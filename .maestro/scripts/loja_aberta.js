@@ -58,6 +58,13 @@ var servico = pedir("POST", "/establishment/" + est.id + "/service-items", {
   estimatedMinutes: 30
 }, sessao.access_token);
 
+// abrir-dia-sem-semana (Backend dce1562): sem a semana montada, o cliente so solicita e nao agenda
+// direto. A agenda repete o horario da loja: passar dele leva 422 PROFESSIONAL_HOURS_OUTSIDE_ESTABLISHMENT.
+var dias = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"].map(function (dia) {
+  return { day: dia, closed: false, opens: "00:00", closes: "23:59" };
+});
+pedir("PUT", "/professional/me/hours/weekly", { days: dias }, sessao.access_token);
+
 // Trabalhando: a loja abre sozinha (open_status derivado, S1 fatia 2).
 pedir("PATCH", "/professional/me/status", { status: "WORKING" }, sessao.access_token);
 
