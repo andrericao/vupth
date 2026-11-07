@@ -18,6 +18,10 @@ appId: ${APP_ID}
 - assertVisible:
     id: "feedback-texto"
     label: "16.00c · vê a caixa do feedback"
+# feedback-caixa-maior (André, 07/11): o título convida a escrever.
+- assertVisible:
+    text: "Queremos ouvir você"
+    label: "16.00c1 · a caixa convida: Queremos ouvir você"
 - tapOn:
     id: "feedback-cancelar"
     label: "16.00d · cancela"

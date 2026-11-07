@@ -91,5 +91,7 @@ describe("Maestro 16 — Enviar feedback (feedback-no-app)", () => {
       expect(etapa).toContain(`id: "${id}"`);
       expect(telas).toContain(`testID="${id}"`);
     }
+    expect(etapa).toContain('text: "Queremos ouvir você"');
+    expect(telas).toContain("Queremos ouvir você");
   });
 });

@@ -5,14 +5,22 @@ import * as Updates from "expo-updates";
 
 import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { ALTURA_MINIMA_DO_CAMPO } from "@components/ReportarProblema";
 import { Box, Heading, Text, VStack } from "@gluestack-ui/themed";
 import { commitDoApp, rotuloDaVersao } from "@domain/versao";
 import { useTema } from "@hooks/useTema";
 import { feedbackAppService } from "@services/feedbackAppService";
 import { useAuthStore } from "@stores/authStore";
 
+// O teto do Backend (FeedbackRequest, @Size(max = 1000)).
 const LIMITE = 1000;
+// feedback-caixa-maior (André, 07/11): uns 7 linhas de cara, para nao parecer um campo de uma linha. Cresce ao digitar.
+const ALTURA_DA_CAIXA = 168;
+const AVISAR_A_PARTIR_DE = 900;
+
+/** O contador so aparece perto do teto: antes disso, nada de sugerir que o texto precisa ser curto. */
+export function contadorDoFeedback(tamanho: number): string | null {
+  return tamanho >= AVISAR_A_PARTIR_DE ? `${tamanho} de ${LIMITE}` : null;
+}
 
 /** A mensagem de cada falha do POST /feedback: o limite diario ganha frase gentil (BAK-14). */
 export function mensagemDoFeedback(erro: unknown): string {
@@ -29,6 +37,7 @@ export function EnviarFeedback({ visivel, onFechar }: { visivel: boolean; onFech
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const { cores } = useTema();
+  const contador = contadorDoFeedback(texto.length);
   const accessToken = useAuthStore((s) => s.accessToken);
 
   const fechar = () => {
@@ -78,24 +87,29 @@ export function EnviarFeedback({ visivel, onFechar }: { visivel: boolean; onFech
         }
       >
         <Heading fontFamily="$heading" fontSize="$lg">
-          Enviar feedback
+          Queremos ouvir você
         </Heading>
         <Text size="sm" color="$brandTextSecondary">
           O app está em teste. Conte o que gostou, o que atrapalhou ou o que falta.
         </Text>
         <Box borderWidth="$1" borderColor="$brandBorder" borderRadius="$xl" px="$3" py="$2">
           <TextInput
-            placeholder="Escreva aqui"
+            placeholder="Conte o que você pensa, o que faltou ou o que poderia ser melhor. Pode escrever à vontade."
             placeholderTextColor={cores.textPlaceholder}
             value={texto}
             onChangeText={setTexto}
             multiline
             maxLength={LIMITE}
             autoCapitalize="sentences"
-            style={{ minHeight: ALTURA_MINIMA_DO_CAMPO, textAlignVertical: "top", color: cores.textPrimary }}
+            style={{ minHeight: ALTURA_DA_CAIXA, textAlignVertical: "top", color: cores.textPrimary }}
             testID="feedback-texto"
           />
         </Box>
+        {contador && (
+          <Text size="xs" color="$brandTextSecondary" textAlign="right" testID="feedback-contador">
+            {contador}
+          </Text>
+        )}
       </CaixaDeModal>
     </Modal>
   );
