@@ -67,6 +67,9 @@ pedir("PUT", "/professional/me/hours/weekly", { days: dias }, sessao.access_toke
 
 // Trabalhando: a loja abre sozinha (open_status derivado, S1 fatia 2).
 pedir("PATCH", "/professional/me/status", { status: "WORKING" }, sessao.access_token);
+// loja-nasce-fechada-e-reset (Backend 5f00a07): o profissional nasce com a fila fechada e ela so abre na mao.
+// Idempotente: no staging de antes do deploy, a fila ja nasce aberta e nada muda.
+pedir("PATCH", "/professional/me/accepting-new", { value: true }, sessao.access_token);
 
 output.LOJA = loja;
 output.LOJA_ID = est.id;

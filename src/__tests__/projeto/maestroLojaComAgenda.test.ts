@@ -21,6 +21,12 @@ describe("loja_aberta.js monta a agenda do profissional", () => {
     expect(script).toContain('opens: "00:00", closes: "23:59"');
   });
 
+  // loja-nasce-fechada-e-reset (Backend 5f00a07): profissional novo nasce com a fila fechada.
+  it("abre a fila depois de pôr o profissional para trabalhar", () => {
+    const abre = script.indexOf('pedir("PATCH", "/professional/me/accepting-new", { value: true }');
+    expect(abre).toBeGreaterThan(script.indexOf('"/professional/me/status"'));
+  });
+
   it("monta a agenda antes de pôr o profissional para trabalhar", () => {
     expect(script.indexOf("/professional/me/hours/weekly")).toBeLessThan(script.indexOf("/professional/me/status"));
   });
