@@ -1,0 +1,45 @@
+# Fumaça no emulador, 2a chamada do Maestro (fumaca-em-duas-chamadas, André, 07/11): continua de onde a 1a parou, com
+# o app aberto e logado, sem reabrir nem limpar. O Maestro não guarda o output entre chamadas: os nomes saem da TAG da
+# rodada (os mesmos do preparo.yaml e do loja_aberta.js) e os ids, da API (fumaca_retoma.js).
+appId: ${APP_ID}
+env:
+  APP_ID: com.vupth.client.preview
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- evalScript:
+    script: "${output.TAG = String(TAG) + '00b'; output.LOJA = 'Loja C' + output.TAG; output.PROF = 'Prof' + output.TAG; output.EMAIL_PROF = 'prop_c' + output.TAG + '@teste.com'; output.NOME_CLIENTE = 'Cliente' + output.TAG}"
+    label: "00b.R1 · refaz os nomes da etapa pela TAG"
+- runScript:
+    file: ../scripts/fumaca_retoma.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "00b.R2 · acha o profissional e o serviço pela API"
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "00b.L1 · abre a loja de teste"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "00b.L2 · escolhe o serviço"
+- runFlow:
+    file: ../etapas/00b_fumaca.yaml
+    env:
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      NOME_CLIENTE: ${output.NOME_CLIENTE}
+    label: "00b.E1 · roda 00b_fumaca"

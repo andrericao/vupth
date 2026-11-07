@@ -186,7 +186,7 @@ ETAPAS_PADRAO="00b 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 2
 # inicio dela; 3) passou, a vez vai para as outras equipes; 4) so depois a regressao completa. A regressao nao
 # repete a fumaca, mas recusa rodar se a fumaca nao passou NESTE commit (aprovados.txt).
 # Teto por perfil: celular 600 s (André, 06/11: "temos que saber até onde passou"; a de 05/11 passou verde em 8min57s,
-# o preparo com login + o L0 gastam ~4min30s); emulador 600 s (a abertura limpa sozinha leva ~40 s la).
+# o preparo com login + o L0 gastam ~4min30s); emulador 600 s POR CHAMADA (a fumaca la sao duas, ver fumaca_em_duas).
 case "$PERFIL" in emulador) FUMACA_PRAZO="${FUMACA_PRAZO:-600}" ;; *) FUMACA_PRAZO="${FUMACA_PRAZO:-600}" ;; esac
 case "$FASE" in
   fumaca) ETAPAS=${ETAPAS:-"00b"} ;;
@@ -274,9 +274,9 @@ case "$PERFIL" in
   *) ETAPA_PRAZO="${ETAPA_PRAZO:-1500}"; ATUALIZACAO_PRAZO="${ATUALIZACAO_PRAZO:-600}" ;;
 esac
 
-# Roda uma etapa na pasta dela; devolve o status do maestro.
+# Roda uma etapa na pasta dela; devolve o status do maestro. Sem o 2o argumento, o fluxo e a avulsa da etapa.
 rodar() {
-  local nome="$1" pasta="$RODADA/$1"
+  local nome="$1" pasta="$RODADA/$1" fluxo="${2:-$DIR/avulsas/$1.yaml}"
   mkdir -p "$pasta"
   echo "=== $nome ==="
   # O logcat (avisos e erros) da etapa: a 21 derruba o aparelho na 21.0B e o
@@ -300,11 +300,28 @@ rodar() {
     -e TAG="$TAG" -e SUPERVISAO="$SUPERVISAO" -e LENTO="$LENTO" -e PERFIL="$PERFIL" -e VERSAO_VERIFICADA="$verificada" \
     --debug-output "$pasta" --flatten-debug-output \
     --test-output-dir "$pasta" \
-    "$DIR/avulsas/$nome.yaml" 2>&1 | tee "$pasta/console.txt"
+    "$fluxo" 2>&1 | tee "$pasta/console.txt"
   local volta="${PIPESTATUS[0]}"
   kill "$logcat" "$logcat_app" 2>/dev/null
   tail -n 3000 "$pasta/logcat.txt" > "$pasta/logcat.tmp" 2>/dev/null && mv "$pasta/logcat.tmp" "$pasta/logcat.txt"
   return "$volta"
+}
+
+# fumaca-em-duas-chamadas (André, 07/11): o emulador cai do adb com ~630 s de Maestro seguido, em qualquer RAM testada
+# (rodadas 085403 a 104518), e o celular nao pode ficar desbloqueado. No emulador a fumaca vira duas chamadas, na mesma
+# ordem e com os mesmos passos: partes/00b_fumaca_1 (preparo e login, ~6min30s) e partes/00b_fumaca_2 (loja, fila,
+# Partner e pagamento, ~6min). O app fica aberto entre elas; a 2a acha pela TAG e pela API o que a 1a criou. O teto
+# FUMACA_PRAZO vale para cada chamada. As duas usam a pasta 00b_fumaca: a que falha e a que fica nela.
+fumaca_em_duas() {
+  rodar "$1" "$DIR/partes/$1_1.yaml" && rodar "$1" "$DIR/partes/$1_2.yaml"
+}
+
+# A etapa na bateria: so a fumaca no emulador muda de forma; o celular segue numa chamada so.
+rodar_etapa() {
+  case "$PERFIL:$1" in
+    emulador:00b_fumaca) fumaca_em_duas "$1" ;;
+    *) rodar "$1" ;;
+  esac
 }
 
 # O print da falha com o nome do passo (DEC-16), na pasta da rodada.
@@ -409,7 +426,7 @@ else
     # etapas-curtas (15/10): a duracao vai ao relatorio; a etapa que passa de
     # ~5 min e a candidata a virar partes (a verde apaga a pasta e o maestro.log).
     INICIO=$(date +%s)
-    rodar "$arquivo"
+    rodar_etapa "$arquivo"
     VOLTA=$?
     # O emulador some do adb por instantes ("device offline", 21 nas baterias de
     # 11/10 06:06, 07:02 e 09:58, cada vez num passo): nao e o fluxo. Espera o
@@ -425,7 +442,7 @@ else
       # TAG novo: as contas da 1a tentativa ja existem (409 no 21.P0, 11/10 11:02).
       TAG_DA_RODADA=$TAG
       TAG=$(date +%s | tail -c 7)
-      rodar "$arquivo"
+      rodar_etapa "$arquivo"
       VOLTA=$?
       TAG=$TAG_DA_RODADA
     fi

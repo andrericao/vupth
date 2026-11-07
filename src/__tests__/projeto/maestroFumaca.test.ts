@@ -73,6 +73,58 @@ describe("Maestro 00b — teste de fumaça", () => {
     expect(ler(".maestro/apoio/esperar_a_fila.yaml")).toContain("queue-position");
   });
 
+  // fumaca-em-duas-chamadas (André, 07/11): o emulador cai do adb com ~630 s de Maestro seguido.
+  describe("no emulador, a fumaça vira duas chamadas do Maestro", () => {
+    const rotulos = (yaml: string) => [...yaml.matchAll(/label: "(00b\.[A-Z0-9]+) ·/g)].map((m) => m[1]);
+    const inteira = ler(".maestro/avulsas/00b_fumaca.yaml");
+    const parte1 = ler(".maestro/partes/00b_fumaca_1.yaml");
+    const parte2 = ler(".maestro/partes/00b_fumaca_2.yaml");
+
+    it("as duas partes têm os passos da avulsa, na mesma ordem", () => {
+      const retomada = ["00b.R1", "00b.R2"];
+      expect([...rotulos(parte1), ...rotulos(parte2).filter((r) => !retomada.includes(r))]).toEqual(rotulos(inteira));
+    });
+
+    it("corta depois do login, sem reabrir nem limpar o app na 2a parte", () => {
+      expect(rotulos(parte1).at(-1)).toBe("00b.L0");
+      expect(parte2).not.toMatch(/clearState|launchApp|apoio\/preparo/);
+    });
+
+    it("só o perfil emulador divide; o celular segue numa chamada", () => {
+      expect(bateria).toMatch(/emulador:00b_fumaca\) fumaca_em_duas "\$1"/);
+      expect(bateria).toMatch(/\*\) rodar "\$1" ;;/);
+      expect(bateria).toMatch(/rodar "\$1" "\$DIR\/partes\/\$1_1\.yaml" && rodar "\$1" "\$DIR\/partes\/\$1_2\.yaml"/);
+    });
+
+    it("a tentativa depois da queda do adb refaz as duas partes, com TAG nova", () => {
+      expect(bateria).toMatch(/TAG=\$\(date \+%s \| tail -c 7\)\s+rodar_etapa "\$arquivo"/);
+    });
+
+    it("as partes ficam fora de avulsas/: a bateria acha a etapa por 00b_*", () => {
+      expect(fs.readdirSync(path.join(ROOT, ".maestro/avulsas")).filter((f) => f.startsWith("00b_"))).toEqual(["00b_fumaca.yaml"]);
+    });
+
+    it("a 2a parte refaz da TAG os nomes do preparo e da loja de teste", () => {
+      const loja = ler(".maestro/scripts/loja_aberta.js");
+      const preparo = ler(".maestro/apoio/preparo.yaml");
+      expect(loja).toContain('"Loja C" + TAG');
+      expect(loja).toContain('"Prof" + TAG');
+      expect(loja).toContain('"prop_c" + TAG + "@teste.com"');
+      expect(preparo).toContain("'Cliente' + output.TAG");
+      for (const nome of ["'Loja C' + output.TAG", "'Prof' + output.TAG", "'prop_c' + output.TAG + '@teste.com'", "'Cliente' + output.TAG"]) {
+        expect(parte2).toContain(nome);
+      }
+    });
+
+    it("a 2a parte busca os ids pela API", () => {
+      const script = ler(".maestro/scripts/fumaca_retoma.js");
+      expect(parte2).toContain("../scripts/fumaca_retoma.js");
+      expect(script).toContain('"/professional/me"');
+      expect(script).toContain("output.PROF_ID");
+      expect(script).toContain("output.SERVICO_ID");
+    });
+  });
+
   it("usa só ids que o app tem", () => {
     const app = fontes("src");
     for (const id of ["primary-queue", "pendencia-pagar", "pix-ja-paguei", "pix-ok"]) {
