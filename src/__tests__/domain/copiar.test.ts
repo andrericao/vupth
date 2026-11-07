@@ -62,12 +62,12 @@ describe('o módulo carregado por padrão', () => {
 
 describe('o link copiado', () => {
   it('produção aponta para o site de produção; o resto, para o de staging', () => {
-    expect(raizDoSite('prod')).toBe('https://vupth.pages.dev');
+    expect(raizDoSite('prod')).toBe('https://app.vupth.com');
     expect(raizDoSite('staging')).toBe('https://dev.vupth.pages.dev');
     expect(raizDoSite('dev')).toBe('https://dev.vupth.pages.dev');
   });
 
   it('é o link público da loja', () => {
-    expect(linkParaCompartilhar(raizDoSite('prod'), 'e1')).toBe('https://vupth.pages.dev/loja/e1');
+    expect(linkParaCompartilhar(raizDoSite('prod'), 'e1')).toBe('https://app.vupth.com/loja/e1');
   });
 });

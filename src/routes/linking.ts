@@ -129,9 +129,9 @@ export function linkParaCompartilhar(
 
 /**
  * Onde o app web do cliente mora — a raiz dos links compartilhados. Producao
- * aponta para o site de producao; o resto (preview, dev) para o de staging, o
- * mesmo par que o Partner usa (`vupth-partner/src/lib/linkPublico.ts`).
+ * aponta para o dominio do app (DEC-180, no ar desde 07/11), que o Android abre
+ * direto no app; o resto (preview, dev) para o site de staging.
  */
 export function raizDoSite(env: string): string {
-  return env === "prod" ? "https://vupth.pages.dev" : "https://dev.vupth.pages.dev";
+  return env === "prod" ? DOMINIO_DO_APP : "https://dev.vupth.pages.dev";
 }
