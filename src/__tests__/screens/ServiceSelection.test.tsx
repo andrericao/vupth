@@ -463,6 +463,7 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
   });
 
   it('Avisar se abrir vaga: sem login vai ao login; quem já está na fila dele não vê a opção', async () => {
+    useAuthStore.setState({ isAuthenticated: false, accessToken: null });
     const visitante = await selectServiceAndOpenMenu();
     fireEvent.press(visitante.getByTestId('more-option-vaga'));
     expect(mockPedirMonitoramento).not.toHaveBeenCalled();
