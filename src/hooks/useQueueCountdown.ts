@@ -3,6 +3,7 @@ import { useQueueStore, ActiveQueue } from '@stores/queueStore';
 import { useAuthStore } from '@stores/authStore';
 import { queueService } from '@services/queueService';
 import { attendanceService } from '@services/attendanceService';
+import { fimDaJanelaSemMulta } from '@domain/queda/quedaBrusca';
 import { reconcileQueueEstimate, AttendanceStatus, saiuSemAtendimento } from '@domain/queue/types';
 
 export type UrgencyLevel = 'normal' | 'urgent';
@@ -106,8 +107,8 @@ export function useQueueCountdown() {
         const patch: Partial<ActiveQueue> = { ...(reconciled ?? {}) };
         if (data.position !== q.position) patch.position = data.position;
         // A tolerancia vem do servidor ou nao vem: o app nao a calcula, porque
-        // e o servidor que cobra (D13/D15).
-        const ate = data.toleranceUntil ? Date.parse(data.toleranceUntil) : null;
+        // e o servidor que cobra (D13/D15). Com queda brusca (DEC-128), vale tambem a janela dela.
+        const ate = fimDaJanelaSemMulta(data.toleranceUntil, data.suddenDropWindowUntil);
         if ((ate || null) !== (q.toleranceUntil ?? null)) patch.toleranceUntil = ate || null;
         const valor = typeof data.exitPenaltyValue === 'number' ? data.exitPenaltyValue : null;
         if (valor !== (q.exitPenaltyValue ?? null)) patch.exitPenaltyValue = valor;

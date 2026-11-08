@@ -42,3 +42,16 @@ export function cronometroDaJanela(janelaAte: number, agora: number): string {
   const pad = (n: number) => n.toString().padStart(2, '0');
   return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
+
+/**
+ * faixa-de-tolerancia-para-quem-vira-a-vez (André, 08/11): quem sobe por queda brusca (o da frente foi para o
+ * final) ganha a janela sem multa do Backend (`suddenDropWindowUntil`). A faixa da fila mostra a que acaba mais
+ * tarde entre a tolerancia da entrada e a da queda; nenhuma das duas = null (sem faixa).
+ */
+export function fimDaJanelaSemMulta(toleranceUntil: unknown, suddenDropWindowUntil: unknown): number | null {
+  const entrada = msDoTexto(toleranceUntil);
+  const queda = msDoTexto(suddenDropWindowUntil);
+  if (entrada == null) return queda;
+  if (queda == null) return entrada;
+  return Math.max(entrada, queda);
+}

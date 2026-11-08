@@ -1,4 +1,4 @@
-import { quedaBruscaDoPush, tituloDaQueda, cronometroDaJanela, msDoTexto } from '@domain/queda/quedaBrusca';
+import { quedaBruscaDoPush, tituloDaQueda, cronometroDaJanela, msDoTexto, fimDaJanelaSemMulta } from '@domain/queda/quedaBrusca';
 
 describe('queda brusca (DEC-128)', () => {
   it('o push SUDDEN_DROP vira o horário novo e o fim da janela', () => {
@@ -36,5 +36,23 @@ describe('queda brusca (DEC-128)', () => {
   it('o cronômetro mostra mm:ss e para em 00:00', () => {
     expect(cronometroDaJanela(20 * 60_000 - 18_000, 0)).toBe('19:42');
     expect(cronometroDaJanela(1000, 5000)).toBe('00:00');
+  });
+});
+
+// faixa-de-tolerancia-para-quem-vira-a-vez (André, 08/11; Backend 85730dc): a faixa vale a janela que acaba mais tarde.
+describe('fimDaJanelaSemMulta', () => {
+  const ms = (iso: string) => Date.parse(iso);
+  const entrada = '2026-11-08T14:00:00-03:00';
+  const queda = '2026-11-08T14:20:00-03:00';
+
+  it('só a da entrada, só a da queda, nenhuma', () => {
+    expect(fimDaJanelaSemMulta(entrada, null)).toBe(ms(entrada));
+    expect(fimDaJanelaSemMulta(null, queda)).toBe(ms(queda));
+    expect(fimDaJanelaSemMulta(undefined, 'null')).toBeNull();
+  });
+
+  it('as duas: vale a que acaba mais tarde', () => {
+    expect(fimDaJanelaSemMulta(entrada, queda)).toBe(ms(queda));
+    expect(fimDaJanelaSemMulta(queda, entrada)).toBe(ms(queda));
   });
 });

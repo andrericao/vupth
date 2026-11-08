@@ -104,6 +104,17 @@ describe('useQueueCountdown — o que o servidor manda', () => {
     );
   });
 
+  // faixa-de-tolerancia-para-quem-vira-a-vez (André, 08/11; Backend 85730dc): quem sobe por queda brusca ganha a faixa.
+  it('com queda brusca, a faixa vai até o fim da janela da queda', async () => {
+    mockWait.mockResolvedValue({
+      data: { estimatedWaitingTime: 5, position: 1, toleranceUntil: null, suddenDropWindowUntil: new Date(AGORA + 600_000).toISOString() },
+    });
+    useQueueStore.setState({ activeQueue: fila() } as never);
+    montar(fila());
+    await avancar(1);
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ toleranceUntil: AGORA + 600_000 }));
+  });
+
   it('sem previsão local, a do servidor entra inteira', async () => {
     mockWait.mockResolvedValue({ data: { estimatedWaitingTime: 12, position: 1 } });
     montar(fila({ estimatedMinutes: null, position: 1, initialPosition: 1 }));
