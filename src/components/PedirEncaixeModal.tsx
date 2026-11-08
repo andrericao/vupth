@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Modal, TextInput, TouchableOpacity } from "react-native";
 import { Box, HStack, Heading, Text, VStack } from "@gluestack-ui/themed";
 
@@ -29,15 +29,20 @@ type Props = {
  */
 export function PedirEncaixeModal({ visivel, titulo, loja, detalhe, textoDoBotao, valorInicial, enviando, onEnviar, onFechar }: Props) {
   const { cores } = useTema();
-  const [texto, setTexto] = useState("");
+  const textoInicial = valorInicial != null ? formatarReais(valorInicial).replace("R$ ", "") : "";
+  const [texto, setTexto] = useState(textoInicial);
   const [tocado, setTocado] = useState(false);
 
-  useEffect(() => {
+  // Cada abertura recomeça do valor inicial (ajuste durante o render, sem efeito: react-hooks/set-state-in-effect).
+  const abertura = visivel ? `aberto:${valorInicial ?? ""}` : "fechado";
+  const [aberturaAnterior, setAberturaAnterior] = useState(abertura);
+  if (abertura !== aberturaAnterior) {
+    setAberturaAnterior(abertura);
     if (visivel) {
-      setTexto(valorInicial != null ? formatarReais(valorInicial).replace("R$ ", "") : "");
+      setTexto(textoInicial);
       setTocado(false);
     }
-  }, [visivel, valorInicial]);
+  }
 
   const valor = lerValor(texto);
   const problema = problemaDoValor(valor);
