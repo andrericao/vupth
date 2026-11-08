@@ -1113,7 +1113,6 @@ export function QueueStatus() {
           tailEtaMs={tailEtaMs}
           isLast={isLastInQueue}
           swapBusy={isPublishingSwap}
-        pedidoAberto={pedidoAberto}
           pedidoAberto={pedidoAberto}
           onMoveToEnd={() => {
             setShowChangeTurn(false);
