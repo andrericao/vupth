@@ -22,6 +22,25 @@ appId: ${APP_ID}
 - assertVisible:
     text: "Queremos ouvir você"
     label: "16.00c1 · a caixa convida: Queremos ouvir você"
+# cancelar-cortado-no-feedback (André, 08/11): no Partner o Cancelar saiu do modal. No Client a caixa e a
+# CaixaDeModal (rodape fixo, fora da rolagem): os dois botoes ficam inteiros, com e sem teclado.
+- assertVisible:
+    id: "feedback-cancelar"
+    label: "16.00c2 · sem teclado, o Cancelar aparece inteiro"
+- takeScreenshot: para-o-andre_16_feedback_sem_teclado
+- tapOn:
+    id: "feedback-texto"
+    label: "16.00c3 · toca na caixa (abre o teclado)"
+- inputText: "Teste do Maestro"
+- assertVisible:
+    id: "feedback-enviar"
+    label: "16.00c4 · com teclado, o Enviar aparece"
+- assertVisible:
+    id: "feedback-cancelar"
+    label: "16.00c5 · com teclado, o Cancelar aparece inteiro"
+- takeScreenshot: para-o-andre_16_feedback_com_teclado
+- hideKeyboard:
+    label: "16.00c6 · fecha o teclado"
 - tapOn:
     id: "feedback-cancelar"
     label: "16.00d · cancela"

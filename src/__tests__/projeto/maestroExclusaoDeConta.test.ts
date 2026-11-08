@@ -94,4 +94,13 @@ describe("Maestro 16 — Enviar feedback (feedback-no-app)", () => {
     expect(etapa).toContain('text: "Queremos ouvir você"');
     expect(telas).toContain("Queremos ouvir você");
   });
+
+  it("confere os dois botoes inteiros com e sem teclado, com print (cancelar-cortado-no-feedback)", () => {
+    const etapa = ler(".maestro/etapas/16_conta.yaml");
+    expect(etapa).toContain('id: "feedback-enviar"');
+    expect(etapa).toContain("para-o-andre_16_feedback_sem_teclado");
+    expect(etapa).toContain("para-o-andre_16_feedback_com_teclado");
+    // O rodape (Enviar e Cancelar) fica fora da rolagem: a caixa de texto alta nao empurra os botoes.
+    expect(ler("src/components/EnviarFeedback.tsx")).toContain("rodape={");
+  });
 });
