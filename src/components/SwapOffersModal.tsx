@@ -10,6 +10,7 @@ import { avisarTrocaAceitaAqui } from "@domain/queue/trocaFeita";
 import { queueService, QueueResponse } from "@services/queueService";
 import { swapOfferService, SwapOfferResponse } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
+import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { useTema } from "@hooks/useTema";
 
 type Props = {
@@ -63,6 +64,12 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (visible) load();
   }, [visible, load]);
+
+  // bolinha-nos-pedidos-de-troca: a lista abriu, a bolinha de Opções e de "Pedidos de troca" apaga.
+  const marcarVistas = useConviteDeTrocaStore((s) => s.marcarVistas);
+  useEffect(() => {
+    if (visible) marcarVistas();
+  }, [visible, marcarVistas]);
 
   async function accept(id: string) {
     if (!accessToken || busyId) return;

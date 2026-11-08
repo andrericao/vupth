@@ -54,6 +54,8 @@ import {
 import { jaSaiuDaFila, mensagemDeFalhaAoSair, multaSemCiencia } from "@domain/queue/leave";
 import { useAuthStore } from "@stores/authStore";
 import { useQueueStore } from "@stores/queueStore";
+import { temPedidoNaoVisto, useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
+import { PontoDoCard } from "@components/PontoDoCard";
 import { useRatedStore } from "@stores/ratedStore";
 import { attendanceService } from "@services/attendanceService";
 import { cutRequestService } from "@services/cutRequestService";
@@ -380,6 +382,10 @@ export function QueueStatus() {
   // aguardando na fila.
   const { data: acceptableOffers = [] } = useSwapOffers(professionalId, canReshuffle);
   const acceptableCount = acceptableOffers.length;
+  // bolinha-nos-pedidos-de-troca (André, 08/11): o convite fechou sem aceite → bolinha em Opções e em
+  // "Pedidos de troca" até a lista abrir (o SwapOffersModal apaga ao abrir).
+  const naoVistas = useConviteDeTrocaStore((s) => s.naoVistas);
+  const pedidoNaoVisto = temPedidoNaoVisto(acceptableOffers, naoVistas);
 
   const borderColor = isInQueue ? color : "#163300";
   const timeColor = isInQueue ? color : "#163300";
@@ -1025,6 +1031,7 @@ export function QueueStatus() {
                 <Text fontFamily="$heading" fontSize={fs(15)} color="$brandGreen">
                   {isRemanejando ? "Um instante..." : "Opções"}
                 </Text>
+                {pedidoNaoVisto && <PontoDoCard testID="queue-options-ponto" />}
               </HStack>
             </TouchableOpacity>
           )}
@@ -1052,6 +1059,7 @@ export function QueueStatus() {
                     title: acceptableCount > 0 ? `Pedidos de troca (${acceptableCount})` : "Pedidos de troca",
                     description: "Os que você pode aceitar e os seus",
                     icon: Repeat2,
+                    ponto: pedidoNaoVisto,
                     onPress: () => {
                       setShowOpcoes(false);
                       setShowSwapOffers(true);

@@ -5,6 +5,7 @@ import { SwapOffersModal } from '@components/SwapOffersModal';
 import { swapOfferService } from '@services/swapOfferService';
 import { queueService } from '@services/queueService';
 import { useAuthStore } from '@stores/authStore';
+import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
 
 // Andre, 26/09: o pedido de troca mostra o lugar e o horário de quem pediu.
 
@@ -26,6 +27,16 @@ describe('SwapOffersModal — o lugar e o horário da troca', () => {
     useAuthStore.setState({ accessToken: 'tk' });
     (swapOfferService.listAcceptable as jest.Mock).mockResolvedValue({ data: [oferta] });
     (swapOfferService.listMine as jest.Mock).mockResolvedValue({ data: [] });
+  });
+
+  // bolinha-nos-pedidos-de-troca (André, 08/11): abrir a lista apaga a bolinha.
+  it('ao abrir, os convites fechados viram vistos', async () => {
+    (queueService.getQueue as jest.Mock).mockRejectedValue(new Error('x'));
+    useConviteDeTrocaStore.setState({ naoVistas: ['of1'] });
+    renderWithProviders(
+      <SwapOffersModal visible professionalId="p1" establishmentId="e1" onClose={jest.fn()} onChanged={jest.fn()} />,
+    );
+    await waitFor(() => expect(useConviteDeTrocaStore.getState().naoVistas).toEqual([]));
   });
 
   it('com a loja, cada oferta diz o lugar e o horário da vaga', async () => {

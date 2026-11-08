@@ -3,6 +3,7 @@ import { VStack, HStack, Box, Text } from "@gluestack-ui/themed";
 import { ChevronRight } from "lucide-react-native";
 import type { ComponentType } from "react";
 import { Button } from "@components/Button";
+import { PontoDoCard } from "@components/PontoDoCard";
 import { useTema } from "@hooks/useTema";
 import { fs } from "@stores/fonteStore";
 
@@ -16,6 +17,8 @@ export type MoreOption = {
   /** Icone lucide opcional — ajuda a distinguir acoes de natureza diferente. */
   icon?: ComponentType<{ size?: number; color?: string }>;
   disabled?: boolean;
+  /** bolinha-nos-pedidos-de-troca: o ponto de pendência no canto da linha (há algo novo para ver). */
+  ponto?: boolean;
   onPress: () => void;
 };
 
@@ -101,6 +104,7 @@ export function MoreOptionsModal({ visible, title, subtitle, options, onClose }:
                       )}
                     </VStack>
                     <ChevronRight size={18} color={cores.textSecondary} />
+                    {option.ponto && <PontoDoCard testID={`more-option-${option.key}-ponto`} />}
                   </HStack>
                 </TouchableOpacity>
               );
