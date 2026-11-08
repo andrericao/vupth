@@ -30,7 +30,10 @@ jest.mock('expo-secure-store');
 // pedir-encaixe (CLI-25): a chave 'encaixe' desligada aqui; o encaixe tem os proprios testes.
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 const mockPedirMonitoramento = jest.fn();
-jest.mock('@hooks/useVagas', () => ({ useMudarMonitoramentoDeVaga: () => ({ pedir: { mutateAsync: mockPedirMonitoramento } }) }));
+const mockPedirGrupo = jest.fn();
+jest.mock('@hooks/useVagas', () => ({
+  useMudarMonitoramentoDeVaga: () => ({ pedir: { mutateAsync: mockPedirMonitoramento }, pedirGrupo: { mutateAsync: mockPedirGrupo } }),
+}));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn() }),
@@ -414,7 +417,7 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
   });
 
   // DEC-191 (08/11): com 2+ serviços, a pergunta curta; cada serviço vira um monitoramento separado.
-  it('Avisar se abrir vaga com 2 serviços: pergunta "os dois ou o que vier primeiro" e pede um por serviço', async () => {
+  it('Avisar se abrir vaga com 2 serviços: pergunta "os dois ou o que vier primeiro" e pede o grupo com o modo', async () => {
     useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
     mockGetServices.mockResolvedValue({
       data: [
@@ -422,7 +425,7 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
         { id: 's2', customName: 'Barba', serviceItemType: 'BARBA', price: 20, weeklyAverageDurationInMinutes: 20 },
       ],
     });
-    mockPedirMonitoramento.mockResolvedValue({ data: {} });
+    mockPedirGrupo.mockResolvedValue({ data: [] });
     const screen = renderWithProviders(<ServiceSelection />);
     fireEvent.press(await screen.findByTestId('service-s1', {}, { timeout: 15000 }));
     fireEvent.press(screen.getByTestId('service-s2'));
@@ -433,7 +436,17 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     await act(async () => {
       chamada[2][1].onPress();
     });
-    expect(mockPedirMonitoramento.mock.calls.map((c) => c[0].service_type)).toEqual(['CORTE_TESOURA', 'BARBA']);
+    expect(mockPedirGrupo).toHaveBeenCalledWith({
+      establishment_id: OPEN_PARAMS.establishmentId,
+      professional_id: 'p1',
+      service_types: ['CORTE_TESOURA', 'BARBA'],
+      mode: 'ANY',
+    });
+    expect(mockPedirMonitoramento).not.toHaveBeenCalled();
+    await act(async () => {
+      chamada[2][0].onPress();
+    });
+    expect(mockPedirGrupo).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'ALL' }));
   });
 
   it('Avisar se abrir vaga: a falha vira frase', async () => {

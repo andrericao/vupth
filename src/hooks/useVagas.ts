@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { vagaService, type PedidoDeMonitoramento } from "@services/vagaService";
+import { vagaService, type PedidoDeGrupo, type PedidoDeMonitoramento } from "@services/vagaService";
 import { useAuthStore } from "@stores/authStore";
 
 export const CHAVE_MONITORAMENTOS_DE_VAGA = ["monitoramentos-de-vaga"] as const;
@@ -25,9 +25,13 @@ export function useMudarMonitoramentoDeVaga() {
     mutationFn: (pedido: PedidoDeMonitoramento) => vagaService.monitorar(pedido, accessToken!),
     onSettled: recarregar,
   });
+  const pedirGrupo = useMutation({
+    mutationFn: (pedido: PedidoDeGrupo) => vagaService.monitorarGrupo(pedido, accessToken!),
+    onSettled: recarregar,
+  });
   const parar = useMutation({
     mutationFn: (id: string) => vagaService.pararDeMonitorar(id, accessToken!),
     onSettled: recarregar,
   });
-  return { pedir, parar };
+  return { pedir, pedirGrupo, parar };
 }

@@ -82,18 +82,13 @@ export function monitoramentosAtivos(lista: MonitoramentoDeVaga[] | null | undef
 }
 
 /**
- * DEC-191 (08/11): com 2+ servicos, o app pergunta "Pretende fazer os dois ou o que vier primeiro?". Cada servico vira
- * um monitoramento separado (sem pacote). O modo do grupo (ALL = os dois, independentes; ANY = o que vier primeiro,
- * aceitar um cancela os outros) segue no pedido quando o contrato do grupo chegar do Backend; ate la, so os separados.
+ * DEC-191 (08/11): com 2+ servicos, o app pergunta "Pretende fazer os dois ou o que vier primeiro?" (curto, sem falar
+ * de fila). Cada servico vira um monitoramento separado num grupo (Backend 3213ece): ALL = os dois, ANY = o que vier
+ * primeiro. Um servico so: sem pergunta e sem grupo.
  */
-export type ModoDoGrupo = 'ALL' | 'ANY';
-
 export const PERGUNTA_DO_GRUPO = 'Pretende fazer os dois ou o que vier primeiro?';
 
-export function pedidosDeMonitoramento(
-  base: { establishment_id: string; professional_id?: string },
-  tiposDosServicos: string[],
-): { establishment_id: string; professional_id?: string; service_type: string }[] {
-  const tipos = [...new Set(tiposDosServicos.filter(Boolean))];
-  return tipos.map((service_type) => ({ ...base, service_type }));
+/** Os tipos dos servicos escolhidos, sem repetir nem vazio. */
+export function tiposParaMonitorar(tiposDosServicos: string[]): string[] {
+  return [...new Set(tiposDosServicos.filter(Boolean))];
 }

@@ -29,7 +29,10 @@ jest.mock('expo-secure-store');
 // pedir-encaixe (CLI-25): a chave 'encaixe' desligada aqui; o encaixe tem os proprios testes.
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 const mockPedirMonitoramento = jest.fn();
-jest.mock('@hooks/useVagas', () => ({ useMudarMonitoramentoDeVaga: () => ({ pedir: { mutateAsync: mockPedirMonitoramento } }) }));
+const mockPedirGrupo = jest.fn();
+jest.mock('@hooks/useVagas', () => ({
+  useMudarMonitoramentoDeVaga: () => ({ pedir: { mutateAsync: mockPedirMonitoramento }, pedirGrupo: { mutateAsync: mockPedirGrupo } }),
+}));
 jest.mock('@hooks/useTabBarInset', () => ({ useTabBarInset: () => 0 }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({

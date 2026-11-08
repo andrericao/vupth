@@ -32,6 +32,18 @@ export interface MonitoramentoDeVaga {
   serviceType: string;
   until: string | null;
   status: 'ACTIVE' | string;
+  groupId?: string | null;
+  groupMode?: ModoDoGrupo | null;
+}
+
+/** 2+ servicos (DEC-191, Backend 3213ece): ANY = "o que vier primeiro" (aceitar um cancela os outros); ALL = "os dois". */
+export type ModoDoGrupo = 'ANY' | 'ALL';
+
+export interface PedidoDeGrupo {
+  establishment_id: string;
+  professional_id?: string;
+  service_types: string[];
+  mode: ModoDoGrupo;
 }
 
 export interface PedidoDeMonitoramento {
@@ -54,6 +66,10 @@ export const vagaService = {
   },
   monitorar(pedido: PedidoDeMonitoramento, accessToken: string) {
     return api.post<MonitoramentoDeVaga>('/vacancy-watches', pedido, auth(accessToken));
+  },
+  /** 201 com a lista (cada um com groupId e groupMode); 2+ sem mode = 422 VACANCY_INVALID. */
+  monitorarGrupo(pedido: PedidoDeGrupo, accessToken: string) {
+    return api.post<MonitoramentoDeVaga[]>('/vacancy-watches/group', pedido, auth(accessToken));
   },
   monitoramentos(accessToken: string) {
     return api.get<MonitoramentoDeVaga[]>('/vacancy-watches/me', auth(accessToken));
