@@ -38,7 +38,7 @@ beforeEach(() => {
   useAuthStore.setState({ accessToken: 'tok', user: { id: 'u1' } } as never);
   useEncaixeStore.setState({ lembrancas: { f2: { loja: 'Studio Beleza Total', ofertaDoCliente: 10 } } });
   recursos.mockResolvedValue({ data: { enabled: ['encaixe'] } });
-  listar.mockResolvedValue({ data: [pendente, contraproposta, { ...pendente, id: 'f3', status: 'ACCEPTED' }] });
+  listar.mockResolvedValue({ data: [pendente, contraproposta, { ...pendente, id: 'f3', status: 'ACCEPTED' }, { ...pendente, id: 'f4', establishment_name: 'Barbearia do Ricardo' }] });
   alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 afterEach(() => alerta.mockRestore());
@@ -58,6 +58,7 @@ describe('CartoesDeEncaixe', () => {
     expect(t.queryByTestId('encaixe-f3')).toBeNull();
     expect(t.getByTestId('encaixe-estado-f1').props.children).toBe('Aguardando');
     expect(t.getByTestId('encaixe-onde-f1').props.children).toBe('hoje, 16:00');
+    expect(t.getByTestId('encaixe-onde-f4').props.children).toBe('Barbearia do Ricardo · hoje, 16:00');
     expect(t.getByTestId('encaixe-estado-f2').props.children).toBe('Contraproposta');
     expect(t.getByTestId('encaixe-onde-f2').props.children).toBe('Studio Beleza Total · hoje, 16:00');
     expect(t.getByTestId('encaixe-valor-f2').props.children).toBe('R$ 15,00 a mais (você ofereceu R$ 10,00)');

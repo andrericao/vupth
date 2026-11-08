@@ -21,6 +21,9 @@ export interface PedidoDeEncaixe {
   final_extra?: number | null;
   client_id?: string;
   professional_id?: string;
+  /** O Backend inclui os nomes (resposta do orquestrador, 08/11); antes disso, o app usa o que lembrou ao pedir. */
+  establishment_name?: string | null;
+  professional_name?: string | null;
   attendance_id?: string | null;
   created_at?: string;
   decided_at?: string | null;

@@ -61,7 +61,7 @@ export function CartoesDeEncaixe() {
               </Text>
             </HStack>
             <Text size="sm" testID={`encaixe-onde-${p.id}`}>
-              {[lembranca?.loja, horarioDoEncaixe(p.desired_time)].filter(Boolean).join(" · ")}
+              {[p.establishment_name ?? lembranca?.loja, horarioDoEncaixe(p.desired_time)].filter(Boolean).join(" · ")}
             </Text>
             <Text fontFamily="$heading" size="sm" testID={`encaixe-valor-${p.id}`}>
               {c.valor}
@@ -105,7 +105,7 @@ export function CartoesDeEncaixe() {
       <PedirEncaixeModal
         visivel={!!contrapondo}
         titulo="Contrapor"
-        loja={contrapondo ? lembrancas[contrapondo.id]?.loja : null}
+        loja={contrapondo ? (contrapondo.establishment_name ?? lembrancas[contrapondo.id]?.loja) : null}
         detalhe={contrapondo ? horarioDoEncaixe(contrapondo.desired_time) : null}
         textoDoBotao="Enviar proposta"
         valorInicial={contrapondo?.current_extra ?? null}
