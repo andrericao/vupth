@@ -15,6 +15,8 @@ import { useQueueCountdown } from '@hooks/useQueueCountdown';
 const mockJoin = jest.fn();
 
 jest.mock('expo-secure-store');
+// pedir-encaixe (CLI-25): o card do encaixe tem o proprio teste (CartoesDeEncaixe.test).
+jest.mock('@components/CartoesDeEncaixe', () => ({ CartoesDeEncaixe: () => null }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: jest.fn(), setParams: jest.fn() }),

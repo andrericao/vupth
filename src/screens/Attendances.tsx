@@ -36,6 +36,7 @@ import { origemDaMulta, partesDasMultas } from "@domain/queue/multasPendentes";
 import { reais, textoDoStatus } from "@domain/pagamento/pendencia";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { AttendanceDetailModal } from "@components/AttendanceDetailModal";
+import { CartoesDeEncaixe } from "@components/CartoesDeEncaixe";
 import { ClientAttendance } from "@services/attendanceService";
 import { intentionsService } from "@services/intentionsService";
 import { swapOfferService } from "@services/swapOfferService";
@@ -282,6 +283,9 @@ export function Attendances() {
             ))}
           </VStack>
         )}
+
+        {/* pedir-encaixe (CLI-25, DEC-143): o encaixe se acompanha so aqui. Chave desligada: nada. */}
+        <CartoesDeEncaixe />
 
         {multas.length > 0 && (
           <VStack px={16} mt="$5" gap="$2" testID="multas-em-atendimentos">
