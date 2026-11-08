@@ -22,8 +22,7 @@ appId: ${APP_ID}
 - assertVisible:
     text: "Queremos ouvir você"
     label: "16.00c1 · a caixa convida: Queremos ouvir você"
-# cancelar-cortado-no-feedback (André, 08/11): no Partner o Cancelar saiu do modal. No Client a caixa e a
-# CaixaDeModal (rodape fixo, fora da rolagem): os dois botoes ficam inteiros, com e sem teclado.
+# cancelar-cortado-no-feedback (André, 08/11): os dois botoes ficam inteiros, com e sem teclado.
 - assertVisible:
     id: "feedback-cancelar"
     label: "16.00c2 · sem teclado, o Cancelar aparece inteiro"
@@ -31,7 +30,10 @@ appId: ${APP_ID}
 - tapOn:
     id: "feedback-texto"
     label: "16.00c3 · toca na caixa (abre o teclado)"
-- inputText: "Teste do Maestro"
+# cancelar-do-feedback-ainda-cortado (André, 08/11): o assertVisible passava com o Cancelar POR BAIXO do teclado
+# (ele segue na arvore). Agora: texto longo (a caixa cresce ate o teto) e o toque no Cancelar COM o teclado
+# aberto. Se o botao estiver sob o teclado, o toque cai numa tecla e a caixa nao fecha: a 16.00e reprova.
+- inputText: "Teste do Maestro. Uma linha longa para a caixa crescer ate o teto e o texto rolar dentro dela, sem empurrar os botoes para baixo do teclado. Mais uma frase. E outra. E mais outra para garantir."
 - assertVisible:
     id: "feedback-enviar"
     label: "16.00c4 · com teclado, o Enviar aparece"
@@ -39,11 +41,17 @@ appId: ${APP_ID}
     id: "feedback-cancelar"
     label: "16.00c5 · com teclado, o Cancelar aparece inteiro"
 - takeScreenshot: para-o-andre_16_feedback_com_teclado
-- hideKeyboard:
-    label: "16.00c6 · fecha o teclado"
 - tapOn:
     id: "feedback-cancelar"
-    label: "16.00d · cancela"
+    label: "16.00d · cancela com o teclado aberto (o botão está acima do teclado)"
+- extendedWaitUntil:
+    notVisible:
+      id: "feedback-texto"
+    timeout: 5000
+    label: "16.00e · a caixa fechou: o toque pegou o Cancelar, não o teclado"
+- hideKeyboard:
+    optional: true
+    label: "16.00f · fecha o teclado, se ficou aberto"
 - tapOn:
     text: "Dados cadastrais"
     label: "16.01a · toca em Dados cadastrais (o submenu do Perfil)"

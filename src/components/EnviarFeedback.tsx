@@ -13,8 +13,11 @@ import { useAuthStore } from "@stores/authStore";
 
 // O teto do Backend (FeedbackRequest, @Size(max = 1000)).
 const LIMITE = 1000;
-// feedback-caixa-maior (André, 07/11): uns 7 linhas de cara, para nao parecer um campo de uma linha. Cresce ao digitar.
-const ALTURA_DA_CAIXA = 168;
+// feedback-caixa-maior (André, 07/11): umas 5 linhas de cara, para nao parecer um campo de uma linha.
+// cancelar-do-feedback-ainda-cortado (André, 08/11; espelha o Partner 34d845d, DEC-68): crescendo sem teto, o
+// Cancelar saia pela borda de baixo. Teto de umas 6 linhas: passou disso, o texto rola dentro da caixa.
+const ALTURA_DA_CAIXA = 112;
+const TETO_DA_CAIXA = 136;
 const AVISAR_A_PARTIR_DE = 900;
 
 /** O contador so aparece perto do teto: antes disso, nada de sugerir que o texto precisa ser curto. */
@@ -101,7 +104,7 @@ export function EnviarFeedback({ visivel, onFechar }: { visivel: boolean; onFech
             multiline
             maxLength={LIMITE}
             autoCapitalize="sentences"
-            style={{ minHeight: ALTURA_DA_CAIXA, textAlignVertical: "top", color: cores.textPrimary }}
+            style={{ minHeight: ALTURA_DA_CAIXA, maxHeight: TETO_DA_CAIXA, textAlignVertical: "top", color: cores.textPrimary }}
             testID="feedback-texto"
           />
         </Box>

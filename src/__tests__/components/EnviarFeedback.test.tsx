@@ -28,7 +28,17 @@ describe('EnviarFeedback', () => {
     expect(caixa.props.placeholder).toContain('Pode escrever à vontade');
     expect(caixa.props.multiline).toBe(true);
     expect(caixa.props.maxLength).toBe(1000);
-    expect(caixa.props.style.minHeight).toBeGreaterThanOrEqual(160);
+    expect(caixa.props.style.minHeight).toBeGreaterThanOrEqual(100);
+  });
+
+  // cancelar-do-feedback-ainda-cortado (André, 08/11; espelha o Partner 34d845d): a caixa tem teto.
+  it('a caixa de texto tem teto: o texto longo rola dentro dela e os botões seguem na tela', () => {
+    const t = renderWithProviders(<EnviarFeedback visivel onFechar={jest.fn()} />);
+    const estilo = t.getByTestId('feedback-texto').props.style;
+    expect(estilo.maxHeight).toBeLessThanOrEqual(140);
+    expect(estilo.maxHeight).toBeGreaterThanOrEqual(estilo.minHeight);
+    fireEvent.changeText(t.getByTestId('feedback-texto'), 'linha\n'.repeat(30));
+    expect(t.getByTestId('feedback-cancelar')).toBeTruthy();
   });
 
   it('o contador só aparece perto do teto do Backend', () => {

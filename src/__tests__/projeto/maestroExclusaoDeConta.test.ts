@@ -103,4 +103,13 @@ describe("Maestro 16 — Enviar feedback (feedback-no-app)", () => {
     // O rodape (Enviar e Cancelar) fica fora da rolagem: a caixa de texto alta nao empurra os botoes.
     expect(ler("src/components/EnviarFeedback.tsx")).toContain("rodape={");
   });
+
+  it("toca no Cancelar com o teclado aberto e confere que a caixa fechou (cancelar-do-feedback-ainda-cortado)", () => {
+    const etapa = ler(".maestro/etapas/16_conta.yaml");
+    const toque = etapa.indexOf('16.00d · cancela com o teclado aberto');
+    expect(toque).toBeGreaterThan(-1);
+    expect(etapa.indexOf("16.00e · a caixa fechou")).toBeGreaterThan(toque);
+    // o teclado so fecha depois do toque: antes, o toque provava pouco
+    expect(etapa.indexOf("hideKeyboard")).toBeGreaterThan(toque);
+  });
 });

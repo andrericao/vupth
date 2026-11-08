@@ -1,8 +1,8 @@
 import { Keyboard, StyleSheet, Text as RNText } from 'react-native';
-import { act } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
-import { CaixaDeModal } from '@components/CaixaDeModal';
+import { CaixaDeModal, sobraDoTeclado } from '@components/CaixaDeModal';
 
 jest.mock('expo-secure-store');
 jest.mock('react-native-safe-area-context', () => {
@@ -43,5 +43,34 @@ describe('CaixaDeModal — área segura', () => {
     expect(veu.paddingTop).toBe(12 + 30);
     expect(veu.paddingBottom).toBe(12);
     espia.mockRestore();
+  });
+
+  // cancelar-do-feedback-ainda-cortado (André, 08/11): o teclado nao encolhe o Modal; o veu guarda o que ele cobre.
+  it('o teclado por cima do véu: o pé da caixa sobe até o topo do teclado', () => {
+    const ouvintes: Record<string, (e?: unknown) => void> = {};
+    const espia = jest.spyOn(Keyboard, 'addListener').mockImplementation(((evento: string, fn: () => void) => {
+      ouvintes[evento] = fn;
+      return { remove: jest.fn() };
+    }) as never);
+    const t = renderWithProviders(
+      <CaixaDeModal rodape={<RNText>Cancelar</RNText>} testID="cx">
+        <RNText>campo</RNText>
+      </CaixaDeModal>,
+    );
+    fireEvent(t.getByTestId('cx-veu'), 'layout', { nativeEvent: { layout: { height: 900 } } });
+    act(() => ouvintes.keyboardDidShow({ endCoordinates: { screenY: 560, height: 340 } }));
+    expect(StyleSheet.flatten(t.getByTestId('cx-veu').props.style).paddingBottom).toBe(12 + 340);
+    act(() => ouvintes.keyboardDidHide());
+    expect(StyleSheet.flatten(t.getByTestId('cx-veu').props.style).paddingBottom).toBe(24 + 48);
+    espia.mockRestore();
+  });
+
+  it('sobraDoTeclado: só o que o teclado cobre do véu; Modal que encolheu, nada', () => {
+    expect(sobraDoTeclado(900, 560)).toBe(340);
+    expect(sobraDoTeclado(560, 560)).toBe(0);
+    expect(sobraDoTeclado(500, 560)).toBe(0);
+    expect(sobraDoTeclado(900, null)).toBe(0);
+    expect(sobraDoTeclado(900, 0)).toBe(0);
+    expect(sobraDoTeclado(0, 560)).toBe(0);
   });
 });

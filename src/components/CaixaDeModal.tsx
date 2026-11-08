@@ -40,22 +40,36 @@ const PADDING = 24;
  * caia embaixo da barra de navegacao: a borda sumia e o Cancelar encostava no fim do cartao. O veu soma a
  * area segura (topo e baixo) aos 24 px; com o teclado aberto, so o topo (o teclado ja cobre a barra).
  */
-function useTecladoAberto(): boolean {
-  const [aberto, setAberto] = useState(false);
+/** O topo do teclado na tela (y em px), ou null com o teclado fechado. */
+function useTopoDoTeclado(): number | null {
+  const [topo, setTopo] = useState<number | null>(null);
   useEffect(() => {
-    const mostrar = Keyboard.addListener("keyboardDidShow", () => setAberto(true));
-    const esconder = Keyboard.addListener("keyboardDidHide", () => setAberto(false));
+    const mostrar = Keyboard.addListener("keyboardDidShow", (e) => setTopo(e?.endCoordinates?.screenY ?? 0));
+    const esconder = Keyboard.addListener("keyboardDidHide", () => setTopo(null));
     return () => {
       mostrar.remove();
       esconder.remove();
     };
   }, []);
-  return aberto;
+  return topo;
+}
+
+/**
+ * cancelar-do-feedback-ainda-cortado (André, 08/11): no Android edge-to-edge (e no iOS) o teclado
+ * encolhe a janela do app, nao a do Modal: o veu segue com a altura da tela e o pe da caixa (Enviar e
+ * Cancelar) ficava por baixo do teclado. O veu guarda embaixo o que o teclado cobre dele. Se o Modal
+ * encolheu de verdade, a conta da zero e nada muda.
+ */
+export function sobraDoTeclado(alturaDoVeu: number, topoDoTeclado: number | null): number {
+  if (topoDoTeclado == null || topoDoTeclado <= 0 || alturaDoVeu <= 0) return 0;
+  return Math.max(0, Math.round(alturaDoVeu - topoDoTeclado));
 }
 
 export function CaixaDeModal({ children, rodape, raio = "card", gap = 0, testID = "caixa-de-modal", rolagemTestID, rodapeTestID }: Props) {
   const { veu } = useTema();
-  const teclado = useTecladoAberto();
+  const topoDoTeclado = useTopoDoTeclado();
+  const teclado = topoDoTeclado != null;
+  const [alturaDoVeu, setAlturaDoVeu] = useState(0);
   const insets = useSafeAreaInsets();
   const miolo = teclado ? 16 : PADDING;
   const margem = teclado ? 12 : PADDING;
@@ -66,7 +80,8 @@ export function CaixaDeModal({ children, rodape, raio = "card", gap = 0, testID 
       justifyContent={teclado ? "flex-start" : "center"}
       px={PADDING}
       pt={margem + insets.top}
-      pb={margem + (teclado ? 0 : insets.bottom)}
+      pb={margem + (teclado ? sobraDoTeclado(alturaDoVeu, topoDoTeclado) : insets.bottom)}
+      onLayout={(e) => setAlturaDoVeu(e.nativeEvent.layout.height)}
       testID={`${testID}-veu`}
     >
       <VStack bg="$painel" borderRadius={raio === "hero" ? "$hero" : "$card"} style={[floatingShadow, { maxHeight: "100%" }]} testID={testID}>
