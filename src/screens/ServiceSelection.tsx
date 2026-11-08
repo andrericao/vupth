@@ -11,7 +11,7 @@ import {
   HStack,
   Center,
 } from "@gluestack-ui/themed";
-import { Check, Calendar, Scissors, Repeat2, Info } from "lucide-react-native";
+import { Check, Calendar, Scissors, Repeat2, Info, Clock } from "lucide-react-native";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { Button } from "@components/Button";
@@ -50,6 +50,13 @@ import { usePendenciaStore } from "@stores/pendenciaStore";
 import { usePendenciasAoEscolher } from "@hooks/usePendenciasAoEscolher";
 import { acaoPrincipal, opcoesDoMenu, MENSAGEM_SO_AGENDA, OpcaoDoMenu, type Intencao } from "@domain/professional/modo";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
+import { PedirEncaixeModal } from "@components/PedirEncaixeModal";
+import { CHAVE_DO_ENCAIXE, horarioDoEncaixe, mensagemDoEncaixe } from "@domain/encaixe/pedido";
+import { clientesAntesDe } from "@domain/encaixe/horarios";
+import { useRecurso } from "@hooks/useRecursos";
+import { encaixeService } from "@services/encaixeService";
+import { queueService } from "@services/queueService";
+import { useEncaixeStore } from "@stores/encaixeStore";
 
 // Sombra do card de resumo (verde escuro sobre fundo claro). Este e um dos
 // POUCOS lugares com sombra legitima: no Pencil o "Resumo" sobre `forest` e um
@@ -175,6 +182,47 @@ export function ServiceSelection() {
   }
   function abrirAgendar() {
     if (semPendencia()) setShowSchedule(true);
+  }
+
+  // pedir-encaixe (CLI-25, DEC-143/190): atras da chave 'encaixe'; so na fila viva de hoje (nao "so agenda").
+  const encaixeLigado = useRecurso(CHAVE_DO_ENCAIXE);
+  const [encaixeEm, setEncaixeEm] = useState<Date | null>(null);
+  const [enviandoEncaixe, setEnviandoEncaixe] = useState(false);
+  function abrirEncaixe() {
+    setShowMoreOptions(false);
+    if (!isAuthenticated || !accessToken) {
+      goToLoginAndComeBack();
+      return;
+    }
+    abrirAgendar();
+  }
+  async function pedirEncaixe(valor: number) {
+    const horario = encaixeEm;
+    if (!horario || !accessToken || enviandoEncaixe) return;
+    setEnviandoEncaixe(true);
+    try {
+      const fila = await queueService
+        .getQueue(professionalId, establishmentId, accessToken)
+        .then((r) => r.data?.attendancesInQueue ?? [])
+        .catch(() => []);
+      const { data } = await encaixeService.criar(
+        {
+          professional_id: professionalId,
+          service_item_ids: selectedIds,
+          ahead_count: clientesAntesDe(fila, horario.getTime()),
+          desired_time: comFuso(horario),
+          extra: valor,
+        },
+        accessToken,
+      );
+      if (data?.id) useEncaixeStore.getState().lembrar(data.id, { loja: establishmentName, ofertaDoCliente: valor });
+      setEncaixeEm(null);
+      Alert.alert("Pedido de encaixe enviado", "O profissional responde por aqui. Acompanhe em Atendimentos.");
+    } catch (e) {
+      Alert.alert("Encaixe", mensagemDoEncaixe((e as { response?: { data?: { code?: string } } })?.response?.data?.code));
+    } finally {
+      setEnviandoEncaixe(false);
+    }
   }
   const multas = pendentes?.penalties ?? [];
   const [showMultas, setShowMultas] = useState(false);
@@ -423,7 +471,19 @@ export function ServiceSelection() {
   };
   // Com a fila fechada (DEC-6) a principal e agendar e o menu leva so o corte.
   // "So agenda" nao tem menu — nao ha nada alem de agendar.
-  const moreOptions: MoreOption[] = opcoesDoMenu(situacao).map((k) => todasAsOpcoes[k]);
+  const opcoesDaSituacao: MoreOption[] = opcoesDoMenu(situacao).map((k) => todasAsOpcoes[k]);
+  // pedir-encaixe (DEC-143): logo abaixo de agendar/pedir corte, antes da troca.
+  const podeEncaixe = encaixeLigado && !soAgenda && !profissionalFora && storeOpen && intencao !== "agendar";
+  const opcaoDoEncaixe: MoreOption = {
+    key: "encaixe",
+    icon: Clock,
+    title: "Solicitar encaixe",
+    description: "Peça um horário já ocupado na fila de hoje, oferecendo um valor a mais.",
+    onPress: abrirEncaixe,
+  };
+  const moreOptions: MoreOption[] = podeEncaixe
+    ? [...opcoesDaSituacao.filter((o) => o.key !== "swap"), opcaoDoEncaixe, ...opcoesDaSituacao.filter((o) => o.key === "swap")]
+    : opcoesDaSituacao;
 
   if (isLoading) {
     // O esqueleto tem de comecar na MESMA altura da tela pronta, senao o
@@ -730,6 +790,17 @@ export function ServiceSelection() {
         onPrecisaLogin={goToLoginAndComeBack}
         onSolicitar={handleRequestCut}
         onAgendado={() => navigation.navigate("home", undefined, { pop: true })}
+        encaixe={podeEncaixe ? { onPedir: setEncaixeEm } : undefined}
+      />
+      <PedirEncaixeModal
+        visivel={!!encaixeEm}
+        titulo="Solicitar encaixe"
+        loja={establishmentName}
+        detalhe={encaixeEm ? `${selectedServices.map((x) => x.name).join(", ")} · ${horarioDoEncaixe(encaixeEm.toISOString())}` : null}
+        textoDoBotao="Enviar pedido"
+        enviando={enviandoEncaixe}
+        onEnviar={pedirEncaixe}
+        onFechar={() => setEncaixeEm(null)}
       />
       <ScheduleModal
         visible={showCorte}
