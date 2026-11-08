@@ -3,6 +3,7 @@ import {
   detalheDaVaga,
   mensagemDaVaga,
   monitoramentosAtivos,
+  pedidosDeMonitoramento,
   servicoParaAVaga,
   tituloDaVaga,
   vagaFoiPreenchida,
@@ -93,5 +94,16 @@ describe('monitoramentosAtivos', () => {
     const lista = [monitor({ id: 'a' }), monitor({ id: 'b', until: as(13) }), monitor({ id: 'c', until: as(18) }), monitor({ id: 'd', status: 'FULFILLED' })];
     expect(monitoramentosAtivos(lista, agora).map((m) => m.id)).toEqual(['a', 'c']);
     expect(monitoramentosAtivos(undefined)).toEqual([]);
+  });
+});
+
+describe('pedidosDeMonitoramento (DEC-191: um por serviço, sem pacote)', () => {
+  it('um pedido por tipo, sem repetir nem vazio', () => {
+    const base = { establishment_id: 'e1', professional_id: 'p1' };
+    expect(pedidosDeMonitoramento(base, ['CORTE_TESOURA', 'BARBA', 'BARBA', ''])).toEqual([
+      { ...base, service_type: 'CORTE_TESOURA' },
+      { ...base, service_type: 'BARBA' },
+    ]);
+    expect(pedidosDeMonitoramento(base, [])).toEqual([]);
   });
 });

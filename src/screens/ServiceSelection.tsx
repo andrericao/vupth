@@ -55,6 +55,7 @@ import { CHAVE_DO_ENCAIXE, horarioDoEncaixe, mensagemDoEncaixe } from "@domain/e
 import { clientesAntesDe } from "@domain/encaixe/horarios";
 import { useRecurso } from "@hooks/useRecursos";
 import { useMudarMonitoramentoDeVaga } from "@hooks/useVagas";
+import { PERGUNTA_DO_GRUPO, pedidosDeMonitoramento } from "@domain/vaga/vaga";
 import { useQueueStore } from "@stores/queueStore";
 import { encaixeService } from "@services/encaixeService";
 import { queueService } from "@services/queueService";
@@ -203,27 +204,39 @@ export function ServiceSelection() {
   // André): com 2+ servicos, "os dois ou o que vier primeiro"; por ora, um servico so.
   const naFilaDele = useQueueStore((s) => s.activeQueue?.professionalId === professionalId);
   const { pedir: pedirMonitoramento } = useMudarMonitoramentoDeVaga();
+  // O modo do grupo (ALL = "Os dois", ANY = "O que vier primeiro") entra no pedido quando o contrato do grupo chegar
+  // (DEC-191, parte 2 do Backend); hoje, os dois botões pedem os monitoramentos separados.
+  async function pedirAvisosDeVaga() {
+    const pedidos = pedidosDeMonitoramento(
+      { establishment_id: establishmentId, professional_id: professionalId },
+      selectedServices.map((s) => s.serviceItemType),
+    );
+    try {
+      for (const pedido of pedidos) await pedirMonitoramento.mutateAsync(pedido);
+      Alert.alert("Aviso pedido", `Se abrir uma vaga com ${professionalName} hoje, avisamos. Quem aceitar primeiro leva.`);
+    } catch (e) {
+      Alert.alert("Avisar se abrir vaga", mensagemDoErro(e, "Não foi possível pedir o aviso agora. Tente de novo."));
+    }
+  }
   function avisarSeAbrirVaga() {
     setShowMoreOptions(false);
     if (!isAuthenticated || !accessToken) {
       goToLoginAndComeBack();
       return;
     }
-    if (selectedServices.length !== 1) {
-      Alert.alert("Avisar se abrir vaga", selectedServices.length === 0 ? "Escolha o serviço primeiro." : "Por enquanto, escolha um serviço só.");
+    if (selectedServices.length === 0) {
+      Alert.alert("Avisar se abrir vaga", "Escolha o serviço primeiro.");
       return;
     }
-    pedirMonitoramento.mutate(
-      { establishment_id: establishmentId, professional_id: professionalId, service_type: selectedServices[0].serviceItemType },
-      {
-        onSuccess: () =>
-          Alert.alert(
-            "Aviso pedido",
-            `Se abrir uma vaga com ${professionalName} hoje, avisamos. Quem aceitar primeiro leva.`,
-          ),
-        onError: (e) => Alert.alert("Avisar se abrir vaga", mensagemDoErro(e, "Não foi possível pedir o aviso agora. Tente de novo.")),
-      },
-    );
+    if (selectedServices.length === 1) {
+      void pedirAvisosDeVaga();
+      return;
+    }
+    // DEC-191: curto, sem falar de fila nem das vagas dos outros.
+    Alert.alert("Avisar se abrir vaga", PERGUNTA_DO_GRUPO, [
+      { text: "Os dois", onPress: () => void pedirAvisosDeVaga() },
+      { text: "O que vier primeiro", onPress: () => void pedirAvisosDeVaga() },
+    ]);
   }
   async function pedirEncaixe(valor: number) {
     const horario = encaixeEm;
