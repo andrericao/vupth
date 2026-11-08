@@ -44,6 +44,7 @@ import { usePendenciaStore } from "@stores/pendenciaStore";
 import { useQueueStore } from "@stores/queueStore";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
+import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
 import { useModoSeguroStore } from "@stores/modoSeguroStore";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { PUSH_PERGUNTADO_KEY } from "@hooks/ofertaDePush";
@@ -251,6 +252,11 @@ export function usePushRegistration() {
         }
         // quase-a-sua-vez-so-em-1h-e-30min: sozinho na fila e a poucos minutos da vez, o aviso nao abre.
         if (dados.type === "QUEUE_NEXT_IN_LINE" && !avisaQuaseASuaVez(useQueueStore.getState().activeQueue?.estimatedMinutes)) return;
+        // troca-um-modal-so: a troca aceita vira um aviso so, com o texto do app (o WS e o aceite local tambem avisam).
+        if (dados.type === "SWAP_OFFER_ACCEPTED") {
+          avisarTrocaFeitaDoServidor(Alert.alert);
+          return;
+        }
         const aviso = avisoDoPush(conteudo);
         // pagamento-ja-paguei: o profissional recusou o "Já paguei"; o aviso leva ao pagamento.
         const pagamento = pagamentoDoPush(dados);

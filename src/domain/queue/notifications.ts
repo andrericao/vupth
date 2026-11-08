@@ -1,4 +1,5 @@
 import { AttendanceStatus, QueueNotification } from './types';
+import { avisarTrocaFeitaDoServidor } from './trocaFeita';
 
 // Efeitos que o handler pode disparar — injetados pelo hook (testável puro).
 export interface QueueNotificationEffects {
@@ -56,9 +57,9 @@ export function handleQueueNotification(
       fx.alert('Pedido expirou', notif.message);
       break;
     // Troca aceita (C13): a posição na fila mudou. O poll da fila/QueueStatus
-    // reflete; aqui só avisa.
+    // reflete; aqui só avisa — uma vez só, com o texto do app (troca-um-modal-so).
     case 'SWAP_OFFER_ACCEPTED':
-      fx.alert('Troca feita', notif.message);
+      avisarTrocaFeitaDoServidor(fx.alert);
       break;
     case 'EARLIER_TURN_OFFERED':
       if (fx.oferecerVezAdiantada) fx.oferecerVezAdiantada(notif.attendanceId, notif.message);

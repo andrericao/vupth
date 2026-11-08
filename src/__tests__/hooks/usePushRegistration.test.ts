@@ -9,6 +9,7 @@ import { useFirstRunStore } from '@stores/firstRunStore';
 import { useModoSeguroStore } from '@stores/modoSeguroStore';
 import { usePushDiagnosticsStore } from '@stores/pushDiagnosticsStore';
 import { PUSH_PERGUNTADO_KEY } from '@hooks/ofertaDePush';
+import { esquecerTrocaFeita } from '@domain/queue/trocaFeita';
 
 // cobertura-98 (08/10): o registro do push (POST /devices), os canais, o aviso
 // com o app aberto e o toque na notificacao.
@@ -236,6 +237,18 @@ describe('usePushRegistration — com o app aberto', () => {
     renderHook(() => usePushRegistration());
     recebido?.({ request: { content: { title: 'Sua vez', body: 'Faltam 2', data: {} } } });
     expect(alerta).toHaveBeenCalledWith('Sua vez', 'Faltam 2', [{ text: 'OK' }]);
+  });
+
+  // troca-um-modal-so (André, 08/11): a troca aceita vira um aviso só, com o texto do app.
+  it('troca aceita: "Troca feita" com acento, e o segundo aviso logo depois não repete', () => {
+    esquecerTrocaFeita();
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    renderHook(() => usePushRegistration());
+    const push = { request: { content: { title: 'Troca feita', body: 'Sua posicao foi atualizada', data: { type: 'SWAP_OFFER_ACCEPTED' } } } };
+    recebido?.(push);
+    recebido?.(push);
+    expect(alerta).toHaveBeenCalledTimes(1);
+    expect(alerta).toHaveBeenCalledWith('Troca feita', 'Sua posição na fila foi atualizada.');
   });
 
   it('push sem texto não mostra nada', () => {

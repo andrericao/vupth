@@ -1,4 +1,5 @@
 import { handleQueueNotification } from '../../domain/queue/notifications';
+import { esquecerTrocaFeita } from '../../domain/queue/trocaFeita';
 import { QueueNotification } from '../../domain/queue/types';
 
 function notif(type: QueueNotification['type'], attendanceId = 'att-1'): QueueNotification {
@@ -59,12 +60,22 @@ describe('handleQueueNotification', () => {
     ['CUT_ACCEPTED', 'Pedido aceito'],
     ['CUT_REFUSED', 'Pedido recusado'],
     ['CUT_EXPIRED', 'Pedido expirou'],
-    ['SWAP_OFFER_ACCEPTED', 'Troca feita'],
   ] as const)('%s → só alerta, sem mexer na fila', (type, title) => {
     const f = fx();
     handleQueueNotification(notif(type), f);
     expect(f.alert).toHaveBeenCalledWith(title, 'msg');
     expect(f.updateQueue).not.toHaveBeenCalled();
     expect(f.leaveQueue).not.toHaveBeenCalled();
+  });
+
+  // troca-um-modal-so (André, 08/11): um aviso só, com o texto do app (o do Backend vinha sem acento).
+  it('SWAP_OFFER_ACCEPTED → "Troca feita" com o texto do app, uma vez só', () => {
+    esquecerTrocaFeita();
+    const f = fx();
+    handleQueueNotification(notif('SWAP_OFFER_ACCEPTED'), f);
+    handleQueueNotification(notif('SWAP_OFFER_ACCEPTED'), f);
+    expect(f.alert).toHaveBeenCalledTimes(1);
+    expect(f.alert).toHaveBeenCalledWith('Troca feita', 'Sua posição na fila foi atualizada.');
+    expect(f.updateQueue).not.toHaveBeenCalled();
   });
 });

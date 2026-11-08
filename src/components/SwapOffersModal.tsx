@@ -6,6 +6,7 @@ import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
 import { acceptOfferErrorMessage, acceptOfferText, myOfferText, vagaNaFila } from "@domain/queue/swap";
 import { formatClockTime } from "@domain/queue/types";
+import { avisarTrocaAceitaAqui } from "@domain/queue/trocaFeita";
 import { queueService, QueueResponse } from "@services/queueService";
 import { swapOfferService, SwapOfferResponse } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
@@ -68,7 +69,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
     setBusyId(id);
     try {
       await swapOfferService.accept(id, accessToken);
-      Alert.alert("Troca feita", "Sua posição na fila foi atualizada.");
+      avisarTrocaAceitaAqui(Alert.alert);
       onChanged();
       onClose();
     } catch (error: any) {

@@ -5,6 +5,7 @@ import { X } from "lucide-react-native";
 import { DURACAO_DO_CONVITE_MS, textoDoConvite } from "@domain/queue/conviteDeTroca";
 import { swapOfferService } from "@services/swapOfferService";
 import { acceptOfferErrorMessage } from "@domain/queue/swap";
+import { avisarTrocaAceitaAqui } from "@domain/queue/trocaFeita";
 import { useAuthStore } from "@stores/authStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { useTema } from "@hooks/useTema";
@@ -75,7 +76,7 @@ export function ConviteDeTroca() {
     try {
       await swapOfferService.accept(atual.id, accessToken);
       fechar();
-      Alert.alert("Troca feita", "Sua posição na fila foi atualizada.");
+      avisarTrocaAceitaAqui(Alert.alert);
     } catch (error: any) {
       fechar();
       Alert.alert("Não foi possível aceitar", acceptOfferErrorMessage(error?.response?.data?.code));
