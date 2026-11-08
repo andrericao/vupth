@@ -4,8 +4,14 @@ import { VStack, HStack, Box, Text, Heading, Divider, Spinner } from "@gluestack
 
 import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { acceptOfferErrorMessage, acceptOfferText, myOfferText, vagaNaFila } from "@domain/queue/swap";
-import { formatClockTime } from "@domain/queue/types";
+import {
+  acceptOfferErrorMessage,
+  acceptOfferText,
+  myOfferText,
+  textoDoHorarioDaTroca,
+  textoDoHorarioDoMeuPedido,
+  vagaNaFila,
+} from "@domain/queue/swap";
 import { avisarTrocaAceitaAqui } from "@domain/queue/trocaFeita";
 import { queueService, QueueResponse } from "@services/queueService";
 import { swapOfferService, SwapOfferResponse } from "@services/swapOfferService";
@@ -136,9 +142,11 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
                 <Text size="sm" color="$brandTextPrimary">{acceptOfferText(o.direction)}</Text>
                 {(() => {
                   const vaga = fila ? vagaNaFila(fila, o.requesterAttendanceId, lidoEm) : null;
-                  return vaga ? (
+                  // pedido-de-troca-mostra-horario: o horario do Backend (offeredTime) vale primeiro.
+                  const horario = textoDoHorarioDaTroca(o.offeredTime, vaga);
+                  return horario ? (
                     <Text size="sm" fontFamily="$heading" color="$brandTextPrimary" mt="$1" testID={`vaga-${o.id}`}>
-                      Você vai para o {vaga.posicao}º lugar, por volta de {formatClockTime(new Date(vaga.horarioMs))}
+                      {horario}
                     </Text>
                   ) : null;
                 })()}
@@ -159,7 +167,14 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
             <Text size="xs" color="$brandTextSecondary" fontFamily="$heading">MEUS PEDIDOS</Text>
             {mine.map((o) => (
               <HStack key={o.id} alignItems="center" justifyContent="space-between">
-                <Text size="sm" color="$brandTextPrimary" flex={1}>{myOfferText(o.direction)}</Text>
+                <VStack flex={1}>
+                  <Text size="sm" color="$brandTextPrimary">{myOfferText(o.direction)}</Text>
+                  {textoDoHorarioDoMeuPedido(o.offeredTime) && (
+                    <Text size="xs" color="$brandTextSecondary" testID={`meu-horario-${o.id}`}>
+                      {textoDoHorarioDoMeuPedido(o.offeredTime)}
+                    </Text>
+                  )}
+                </VStack>
                 <Button
                   title={busyId === o.id ? "..." : "Cancelar"}
                   variant="outline"

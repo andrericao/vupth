@@ -32,7 +32,10 @@ jest.mock('@hooks/useMostraPosicao', () => ({ useMostraPosicao: () => true }));
 jest.mock('@hooks/useQueueCountdown', () => ({ useQueueCountdown: () => mockEstado }));
 const mockPagamento = jest.fn();
 jest.mock('@services/paymentService', () => ({ paymentService: { get: (...a: unknown[]) => mockPagamento(...a) } }));
-jest.mock('@hooks/useSwapOffers', () => ({ useSwapOffers: () => ({ data: [] }) }));
+jest.mock('@hooks/useSwapOffers', () => ({
+  useSwapOffers: () => ({ data: [] }),
+  useMeusPedidosDeTroca: () => ({ data: [], refetch: jest.fn() }),
+}));
 jest.mock('@stores/authStore', () => ({
   useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 'tk', user: { id: 'u1' } }),
 }));

@@ -54,7 +54,10 @@ jest.mock('@hooks/useQueueCountdown', () => ({
     },
   }),
 }));
-jest.mock('@hooks/useSwapOffers', () => ({ useSwapOffers: () => ({ data: [] }) }));
+jest.mock('@hooks/useSwapOffers', () => ({
+  useSwapOffers: () => ({ data: [] }),
+  useMeusPedidosDeTroca: () => ({ data: [], refetch: jest.fn() }),
+}));
 jest.mock('@stores/authStore', () => ({
   useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 'tk', user: null }),
 }));

@@ -1,7 +1,7 @@
 import { fireEvent, within } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
-import { ChangeTurnModal } from '@components/ChangeTurnModal';
+import { ChangeTurnModal, TEXTO_DO_PEDIDO_ABERTO } from '@components/ChangeTurnModal';
 
 // Andre 2026-08-05: "no menu de mudar minha vez, ir para o final etc, quero
 // apenas as opções com a opção de select". As saídas deixaram de ser telas
@@ -24,6 +24,16 @@ function setup(overrides: Partial<React.ComponentProps<typeof ChangeTurnModal>> 
 }
 
 describe('ChangeTurnModal', () => {
+  // nao-reenviar-pedido-de-troca (André, 08/11): com um pedido meu aberto, Adiantar e Trocar ficam desligados.
+  it('com pedido aberto, Adiantar e Trocar desligados com o aviso; Ir para o fim e Agendar seguem', () => {
+    const { getByTestId, getAllByText } = setup({ pedidoAberto: true });
+    expect(getByTestId('change-turn-earlier').props.accessibilityState.disabled).toBe(true);
+    expect(getByTestId('change-turn-later').props.accessibilityState.disabled).toBe(true);
+    expect(getByTestId('change-turn-end').props.accessibilityState.disabled).toBe(false);
+    expect(getByTestId('change-turn-schedule').props.accessibilityState.disabled).toBe(false);
+    expect(getAllByText(TEXTO_DO_PEDIDO_ABERTO)).toHaveLength(2);
+  });
+
   it('mostra as quatro saídas como opções selecionáveis', () => {
     const { getByTestId } = setup();
 

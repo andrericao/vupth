@@ -25,7 +25,10 @@ let mockPodeOferecer = false;
 jest.mock('@hooks/ofertaDePush', () => ({ podeOferecerPush: () => Promise.resolve(mockPodeOferecer) }));
 jest.mock('@hooks/useMostraPosicao', () => ({ useMostraPosicao: () => true }));
 jest.mock('@hooks/useQueueCountdown', () => ({ useQueueCountdown: () => mockEstado }));
-jest.mock('@hooks/useSwapOffers', () => ({ useSwapOffers: () => ({ data: [] }) }));
+jest.mock('@hooks/useSwapOffers', () => ({
+  useSwapOffers: () => ({ data: [] }),
+  useMeusPedidosDeTroca: () => ({ data: [], refetch: jest.fn() }),
+}));
 jest.mock('@stores/authStore', () => ({
   useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 'tk', user: { id: 'u1' } }),
 }));

@@ -4,7 +4,7 @@ import { X } from "lucide-react-native";
 
 import { DURACAO_DO_CONVITE_MS, textoDoConvite } from "@domain/queue/conviteDeTroca";
 import { swapOfferService } from "@services/swapOfferService";
-import { acceptOfferErrorMessage } from "@domain/queue/swap";
+import { acceptOfferErrorMessage, textoDoHorarioDaTroca } from "@domain/queue/swap";
 import { avisarTrocaAceitaAqui } from "@domain/queue/trocaFeita";
 import { useAuthStore } from "@stores/authStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
@@ -140,6 +140,15 @@ export function ConviteDeTroca() {
           <Text style={{ fontFamily: "Inter_400Regular", fontSize: fs(14), lineHeight: fs(20), color: cores.textSecondary }}>
             {texto.mensagem}
           </Text>
+          {/* pedido-de-troca-mostra-horario (André, 08/11): o horario que quem aceita passa a ter. */}
+          {textoDoHorarioDaTroca(atual.offeredTime, null) && (
+            <Text
+              testID="convite-horario"
+              style={{ fontFamily: "Inter_600SemiBold", fontSize: fs(14), lineHeight: fs(20), color: cores.textPrimary }}
+            >
+              {textoDoHorarioDaTroca(atual.offeredTime, null)}
+            </Text>
+          )}
           <BarraDoTempo duracaoMs={DURACAO_DO_CONVITE_MS} chave={atual.id} />
           <Pressable
             onPress={aceitar}

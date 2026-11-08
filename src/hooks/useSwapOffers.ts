@@ -20,3 +20,19 @@ export function useSwapOffers(professionalId: string | undefined, enabled: boole
     refetchInterval: 20000,
   });
 }
+
+/**
+ * nao-reenviar-pedido-de-troca (André, 08/11): os MEUS pedidos abertos (`/swap-offers/me`). A mesma chave do
+ * `useOutOfQueueSwap`, para o cache ser um so. Poll de 20 s enquanto `enabled` (aguardando na fila).
+ */
+export function useMeusPedidosDeTroca(enabled: boolean) {
+  const accessToken = useAuthStore((s) => s.accessToken);
+
+  return useQuery({
+    queryKey: ["swap-offers-mine"],
+    queryFn: () => swapOfferService.listMine(accessToken!).then((r) => r.data),
+    enabled: enabled && !!accessToken,
+    staleTime: 20000,
+    refetchInterval: 20000,
+  });
+}

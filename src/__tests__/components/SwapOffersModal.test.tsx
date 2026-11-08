@@ -39,6 +39,22 @@ describe('SwapOffersModal — o lugar e o horário da troca', () => {
     await waitFor(() => expect(useConviteDeTrocaStore.getState().naoVistas).toEqual([]));
   });
 
+  // pedido-de-troca-mostra-horario (André, 08/11; Backend 9f873af): o horário vem em cada pedido.
+  it('sem a loja, o horário do Backend aparece no pedido e no meu pedido', async () => {
+    (queueService.getQueue as jest.Mock).mockRejectedValue(new Error('x'));
+    (swapOfferService.listAcceptable as jest.Mock).mockResolvedValue({ data: [{ ...oferta, offeredTime: '2026-11-08T14:30:00-03:00' }] });
+    (swapOfferService.listMine as jest.Mock).mockResolvedValue({
+      data: [{ ...oferta, id: 'meu1', direction: 'EARLIER', offeredTime: '2026-11-08T15:10:00-03:00' }],
+    });
+    const { findByTestId } = renderWithProviders(
+      <SwapOffersModal visible professionalId="p1" establishmentId="e1" onClose={jest.fn()} onChanged={jest.fn()} />,
+    );
+    const linha = await findByTestId('vaga-of1', {}, { timeout: 15000 });
+    expect(linha.props.children).toMatch(/^Você passa a ser atendido por volta de \d{2}:\d{2}$/);
+    const meu = await findByTestId('meu-horario-meu1');
+    expect(meu.props.children).toMatch(/^Quem aceitar fica com o horário de \d{2}:\d{2}$/);
+  });
+
   it('com a loja, cada oferta diz o lugar e o horário da vaga', async () => {
     (queueService.getQueue as jest.Mock).mockResolvedValue({
       data: { totalRemainingMinutes: 30, attendancesInQueue: [
