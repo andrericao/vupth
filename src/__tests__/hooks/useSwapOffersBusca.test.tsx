@@ -16,10 +16,7 @@ const listar = swapOfferService.listAcceptable as jest.Mock;
 
 function envolver() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  function ComQueryClient({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-  }
-  return ComQueryClient;
+  return ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
 beforeEach(() => {
