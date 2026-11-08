@@ -796,7 +796,7 @@ export function ServiceSelection() {
         visivel={!!encaixeEm}
         titulo="Solicitar encaixe"
         loja={establishmentName}
-        detalhe={encaixeEm ? `${selectedServices.map((x) => x.name).join(", ")} · ${horarioDoEncaixe(encaixeEm.toISOString())}` : null}
+        detalhe={encaixeEm ? `${selectedServices.map((x) => x.customName).join(", ")} · ${horarioDoEncaixe(encaixeEm.toISOString())}` : null}
         textoDoBotao="Enviar pedido"
         enviando={enviandoEncaixe}
         onEnviar={pedirEncaixe}
