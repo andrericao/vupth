@@ -16,6 +16,12 @@ interface ConviteDeTrocaState {
   fechar: () => void;
   /** A lista de pedidos abriu: a bolinha apaga. */
   marcarVistas: () => void;
+  /**
+   * adiar-corte-so-popup e troca-de-vez-pedido-nao-aparece (CLI-4/5; Backend 29b3a89): chegou SWAP_OFFER_CREATED
+   * (push ou WS). Sobe o contador e a lista de aceitaveis busca na hora, sem esperar o poll de 20 s; o convite abre.
+   */
+  buscasPedidas: number;
+  pedirBusca: () => void;
 }
 
 export const useConviteDeTrocaStore = create<ConviteDeTrocaState>((set, get) => ({
@@ -31,6 +37,8 @@ export const useConviteDeTrocaStore = create<ConviteDeTrocaState>((set, get) => 
     set({ atual: null, naoVistas: atual && !naoVistas.includes(atual.id) ? [...naoVistas, atual.id] : naoVistas });
   },
   marcarVistas: () => set({ naoVistas: [] }),
+  buscasPedidas: 0,
+  pedirBusca: () => set({ buscasPedidas: get().buscasPedidas + 1 }),
 }));
 
 /** A bolinha: algum pedido que ainda da para aceitar passou pelo convite e a lista nao abriu desde entao. */

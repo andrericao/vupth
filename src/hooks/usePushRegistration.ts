@@ -42,6 +42,7 @@ import { abrirAvaliacao, abrirLoja, navigateFromNotification } from "@routes/nav
 import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { useQueueStore } from "@stores/queueStore";
+import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
 import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
@@ -255,6 +256,12 @@ export function usePushRegistration() {
         // troca-um-modal-so: a troca aceita vira um aviso so, com o texto do app (o WS e o aceite local tambem avisam).
         if (dados.type === "SWAP_OFFER_ACCEPTED") {
           avisarTrocaFeitaDoServidor(Alert.alert);
+          return;
+        }
+        // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): alguem pediu para trocar com voce.
+        // Com o app aberto, a lista busca na hora e o convite de troca abre (um popup so, sem o aviso com OK).
+        if (dados.type === "SWAP_OFFER_CREATED") {
+          useConviteDeTrocaStore.getState().pedirBusca();
           return;
         }
         const aviso = avisoDoPush(conteudo);

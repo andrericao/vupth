@@ -34,6 +34,8 @@ export function notificationRoute(data: unknown): RotaDaNotificacao | null {
     type === 'EARLIER_TURN_OFFERED' ||
     type === 'SWAP_ACCEPTED' ||
     type === 'SWAP_OFFER_ACCEPTED' ||
+    // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): alguem pediu para trocar com voce.
+    type === 'SWAP_OFFER_CREATED' ||
     // aviso-de-falta-como-atraso (DEC-86): a falta vale como atraso; o cliente segue na fila.
     type === 'LATE_MARKED'
   ) {

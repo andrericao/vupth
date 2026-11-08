@@ -10,6 +10,8 @@ export interface QueueNotificationEffects {
   activeAttendanceId?: string | null;
   // A vez adiantou: pergunta se o cliente topa (sem isto, so avisa).
   oferecerVezAdiantada?: (attendanceId: string, mensagem: string) => void;
+  // SWAP_OFFER_CREATED: alguem pediu para trocar com voce; a lista de aceitaveis busca na hora (o convite abre).
+  novoPedidoDeTroca?: () => void;
 }
 
 /**
@@ -60,6 +62,11 @@ export function handleQueueNotification(
     // reflete; aqui só avisa — uma vez só, com o texto do app (troca-um-modal-so).
     case 'SWAP_OFFER_ACCEPTED':
       avisarTrocaFeitaDoServidor(fx.alert);
+      break;
+    // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): sem aviso aqui; o convite da
+    // lista e o aviso (o push tambem chega com o app aberto e cai no mesmo caminho).
+    case 'SWAP_OFFER_CREATED':
+      fx.novoPedidoDeTroca?.();
       break;
     case 'EARLIER_TURN_OFFERED':
       if (fx.oferecerVezAdiantada) fx.oferecerVezAdiantada(notif.attendanceId, notif.message);

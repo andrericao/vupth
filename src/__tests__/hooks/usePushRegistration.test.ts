@@ -10,6 +10,7 @@ import { useModoSeguroStore } from '@stores/modoSeguroStore';
 import { usePushDiagnosticsStore } from '@stores/pushDiagnosticsStore';
 import { PUSH_PERGUNTADO_KEY } from '@hooks/ofertaDePush';
 import { esquecerTrocaFeita } from '@domain/queue/trocaFeita';
+import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
 
 // cobertura-98 (08/10): o registro do push (POST /devices), os canais, o aviso
 // com o app aberto e o toque na notificacao.
@@ -249,6 +250,19 @@ describe('usePushRegistration — com o app aberto', () => {
     recebido?.(push);
     expect(alerta).toHaveBeenCalledTimes(1);
     expect(alerta).toHaveBeenCalledWith('Troca feita', 'Sua posição na fila foi atualizada.');
+  });
+
+  // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): com o app aberto, o pedido novo faz
+  // a lista buscar e o convite de troca abrir; nada de aviso com OK por cima.
+  it('pedido de troca novo: pede a busca da lista e não mostra o aviso com OK', () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    useConviteDeTrocaStore.setState({ buscasPedidas: 0 });
+    renderHook(() => usePushRegistration());
+    recebido?.({
+      request: { content: { title: 'Troca de posição', body: 'Um cliente pediu para passar na sua frente', data: { type: 'SWAP_OFFER_CREATED' } } },
+    });
+    expect(useConviteDeTrocaStore.getState().buscasPedidas).toBe(1);
+    expect(alerta).not.toHaveBeenCalled();
   });
 
   it('push sem texto não mostra nada', () => {

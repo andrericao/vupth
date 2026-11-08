@@ -50,7 +50,9 @@ export type QueueNotificationType =
   | 'SWAP_OFFER_ACCEPTED'
   // Adiantado por desistencia (Backend d959214): alguem saiu e a vez adiantou —
   // o cliente topa ou nao o horario novo (a mensagem traz o HH:MM).
-  | 'EARLIER_TURN_OFFERED';
+  | 'EARLIER_TURN_OFFERED'
+  // Alguem publicou um pedido de troca que voce pode aceitar (adiantar ou adiar; Backend 29b3a89).
+  | 'SWAP_OFFER_CREATED';
 
 export interface QueueNotification {
   type: QueueNotificationType;

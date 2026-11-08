@@ -78,4 +78,14 @@ describe('handleQueueNotification', () => {
     expect(f.alert).toHaveBeenCalledWith('Troca feita', 'Sua posição na fila foi atualizada.');
     expect(f.updateQueue).not.toHaveBeenCalled();
   });
+
+  // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): a lista busca na hora, sem aviso.
+  it('SWAP_OFFER_CREATED → pede a busca da lista de trocas, sem alerta', () => {
+    const f = { ...fx(), novoPedidoDeTroca: jest.fn() };
+    handleQueueNotification(notif('SWAP_OFFER_CREATED'), f);
+    expect(f.novoPedidoDeTroca).toHaveBeenCalledTimes(1);
+    expect(f.alert).not.toHaveBeenCalled();
+    // sem o efeito injetado, nada quebra
+    expect(() => handleQueueNotification(notif('SWAP_OFFER_CREATED'), fx())).not.toThrow();
+  });
 });
