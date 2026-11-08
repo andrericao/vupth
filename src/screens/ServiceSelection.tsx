@@ -11,7 +11,7 @@ import {
   HStack,
   Center,
 } from "@gluestack-ui/themed";
-import { Check, Calendar, Scissors, Repeat2, Info, Clock } from "lucide-react-native";
+import { Check, Calendar, Scissors, Repeat2, Info, Clock, BellRing } from "lucide-react-native";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { Button } from "@components/Button";
@@ -54,6 +54,8 @@ import { PedirEncaixeModal } from "@components/PedirEncaixeModal";
 import { CHAVE_DO_ENCAIXE, horarioDoEncaixe, mensagemDoEncaixe } from "@domain/encaixe/pedido";
 import { clientesAntesDe } from "@domain/encaixe/horarios";
 import { useRecurso } from "@hooks/useRecursos";
+import { useMudarMonitoramentoDeVaga } from "@hooks/useVagas";
+import { useQueueStore } from "@stores/queueStore";
 import { encaixeService } from "@services/encaixeService";
 import { queueService } from "@services/queueService";
 import { useEncaixeStore } from "@stores/encaixeStore";
@@ -195,6 +197,33 @@ export function ServiceSelection() {
       return;
     }
     abrirAgendar();
+  }
+  // vagas-e-monitoramento (CLI-1, DEC-191; sem chave): quem nao esta na fila deste profissional pede o aviso de
+  // vaga, que vale ate o fim do expediente e vira atendimento so ao aceitar. Ponto previsto (em alinhamento com o
+  // André): com 2+ servicos, "os dois ou o que vier primeiro"; por ora, um servico so.
+  const naFilaDele = useQueueStore((s) => s.activeQueue?.professionalId === professionalId);
+  const { pedir: pedirMonitoramento } = useMudarMonitoramentoDeVaga();
+  function avisarSeAbrirVaga() {
+    setShowMoreOptions(false);
+    if (!isAuthenticated || !accessToken) {
+      goToLoginAndComeBack();
+      return;
+    }
+    if (selectedServices.length !== 1) {
+      Alert.alert("Avisar se abrir vaga", selectedServices.length === 0 ? "Escolha o serviço primeiro." : "Por enquanto, escolha um serviço só.");
+      return;
+    }
+    pedirMonitoramento.mutate(
+      { establishment_id: establishmentId, professional_id: professionalId, service_type: selectedServices[0].serviceItemType },
+      {
+        onSuccess: () =>
+          Alert.alert(
+            "Aviso pedido",
+            `Se abrir uma vaga com ${professionalName} hoje, avisamos. Quem aceitar primeiro leva.`,
+          ),
+        onError: (e) => Alert.alert("Avisar se abrir vaga", mensagemDoErro(e, "Não foi possível pedir o aviso agora. Tente de novo.")),
+      },
+    );
   }
   async function pedirEncaixe(valor: number) {
     const horario = encaixeEm;
@@ -481,9 +510,20 @@ export function ServiceSelection() {
     description: "Peça um horário já ocupado na fila de hoje, oferecendo um valor a mais.",
     onPress: abrirEncaixe,
   };
-  const moreOptions: MoreOption[] = podeEncaixe
-    ? [...opcoesDaSituacao.filter((o) => o.key !== "swap"), opcaoDoEncaixe, ...opcoesDaSituacao.filter((o) => o.key === "swap")]
-    : opcoesDaSituacao;
+  // vagas-e-monitoramento (DEC-191): a outra porta do menu Encaixe, sem chave; so para quem nao esta na fila dele.
+  const podeAvisarVaga = !soAgenda && !profissionalFora && storeOpen && !naFilaDele && intencao !== "agendar";
+  const opcaoDaVaga: MoreOption = {
+    key: "vaga",
+    icon: BellRing,
+    title: "Avisar se abrir vaga",
+    description: "Se a fila andar mais rápido e abrir um horário hoje, avisamos você.",
+    onPress: avisarSeAbrirVaga,
+  };
+  const doEncaixe = [...(podeEncaixe ? [opcaoDoEncaixe] : []), ...(podeAvisarVaga ? [opcaoDaVaga] : [])];
+  const moreOptions: MoreOption[] =
+    doEncaixe.length > 0
+      ? [...opcoesDaSituacao.filter((o) => o.key !== "swap"), ...doEncaixe, ...opcoesDaSituacao.filter((o) => o.key === "swap")]
+      : opcoesDaSituacao;
 
   if (isLoading) {
     // O esqueleto tem de comecar na MESMA altura da tela pronta, senao o

@@ -10,6 +10,11 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "more-option-encaixe"
     label: "07.00b · chave desligada: sem Solicitar encaixe no menu"
+# vagas-e-monitoramento (CLI-1, DEC-191): a outra porta do encaixe, sem chave. Fora da fila deste profissional e
+# com a loja aberta (loja_aberta), o menu oferece "Avisar se abrir vaga". So confere; nao pede o aviso.
+- assertVisible:
+    id: "more-option-vaga"
+    label: "07.00c · Avisar se abrir vaga no menu (sem chave)"
 - tapOn:
     id: "more-option-schedule"
     label: "07.01 · toca em Agendar, no menu"

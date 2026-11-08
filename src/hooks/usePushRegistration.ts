@@ -43,6 +43,9 @@ import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { useQueueStore } from "@stores/queueStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
+import { useVagaStore } from "@stores/vagaStore";
+import { avisoDaVaga } from "@domain/vaga/vaga";
+import { mostrarVaga } from "@utils/mostrarVaga";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
 import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
@@ -264,6 +267,13 @@ export function usePushRegistration() {
           useConviteDeTrocaStore.getState().pedirBusca();
           return;
         }
+        // vagas-e-monitoramento (DEC-191): a vaga abre o convite (sem aviso com OK); quem perdeu ve "preenchida".
+        const avisoDeVaga = avisoDaVaga(dados);
+        if (avisoDeVaga) {
+          if (avisoDeVaga.tipo === "aberta") void mostrarVaga(avisoDeVaga.vacancyId);
+          else useVagaStore.getState().preencher(avisoDeVaga.vacancyId);
+          return;
+        }
         const aviso = avisoDoPush(conteudo);
         // pagamento-ja-paguei: o profissional recusou o "Já paguei"; o aviso leva ao pagamento.
         const pagamento = pagamentoDoPush(dados);
@@ -324,6 +334,13 @@ export function usePushRegistration() {
       if (avisoDeAbertura) {
         Notifications.dismissNotificationAsync(id).catch(() => {});
         abrirLoja(avisoDeAbertura.establishmentId, avisoDeAbertura.professionalId);
+        return;
+      }
+      // VACANCY_OPEN (DEC-191): o toque abre o convite da vaga; o "preenchida" so fecha a notificacao.
+      const vagaDoToque = avisoDaVaga(data);
+      if (vagaDoToque) {
+        Notifications.dismissNotificationAsync(id).catch(() => {});
+        if (vagaDoToque.tipo === "aberta") void mostrarVaga(vagaDoToque.vacancyId);
         return;
       }
       // SUDDEN_DROP (categoria OK_MAIS_TEMPO): o toque no corpo abre o popup do horário (DEC-128).

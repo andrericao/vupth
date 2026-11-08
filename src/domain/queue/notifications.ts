@@ -12,6 +12,10 @@ export interface QueueNotificationEffects {
   oferecerVezAdiantada?: (attendanceId: string, mensagem: string) => void;
   // SWAP_OFFER_CREATED: alguem pediu para trocar com voce; a lista de aceitaveis busca na hora (o convite abre).
   novoPedidoDeTroca?: () => void;
+  // VACANCY_OPEN (DEC-191): busca as vagas oferecidas e abre o convite. O WS nao traz o id da vaga.
+  vagaAberta?: () => void;
+  // VACANCY_FILLED: quem nao levou ve "vaga preenchida".
+  vagaPreenchida?: () => void;
 }
 
 /**
@@ -67,6 +71,12 @@ export function handleQueueNotification(
     // lista e o aviso (o push tambem chega com o app aberto e cai no mesmo caminho).
     case 'SWAP_OFFER_CREATED':
       fx.novoPedidoDeTroca?.();
+      break;
+    case 'VACANCY_OPEN':
+      fx.vagaAberta?.();
+      break;
+    case 'VACANCY_FILLED':
+      fx.vagaPreenchida?.();
       break;
     case 'EARLIER_TURN_OFFERED':
       if (fx.oferecerVezAdiantada) fx.oferecerVezAdiantada(notif.attendanceId, notif.message);

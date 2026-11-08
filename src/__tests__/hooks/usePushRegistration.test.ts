@@ -11,6 +11,9 @@ import { usePushDiagnosticsStore } from '@stores/pushDiagnosticsStore';
 import { PUSH_PERGUNTADO_KEY } from '@hooks/ofertaDePush';
 import { esquecerTrocaFeita } from '@domain/queue/trocaFeita';
 import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
+import { useVagaStore } from '@stores/vagaStore';
+const mockMostrarVaga = jest.fn();
+jest.mock('@utils/mostrarVaga', () => ({ mostrarVaga: (...a: unknown[]) => mockMostrarVaga(...a) }));
 
 // cobertura-98 (08/10): o registro do push (POST /devices), os canais, o aviso
 // com o app aberto e o toque na notificacao.
@@ -263,6 +266,30 @@ describe('usePushRegistration — com o app aberto', () => {
     });
     expect(useConviteDeTrocaStore.getState().buscasPedidas).toBe(1);
     expect(alerta).not.toHaveBeenCalled();
+  });
+
+  // vagas-e-monitoramento (CLI-1, DEC-191): a vaga abre o convite; o "preenchida" marca o da tela; sem aviso com OK.
+  it('vaga: VACANCY_OPEN busca e abre o convite; VACANCY_FILLED marca preenchida', async () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mockMostrarVaga.mockClear();
+    renderHook(() => usePushRegistration());
+    recebido?.({ request: { content: { title: 'Abriu uma vaga', body: 'Vaga às 14:30', data: { type: 'VACANCY_OPEN', vacancyId: 'v1' } } } });
+    expect(mockMostrarVaga).toHaveBeenCalledWith('v1');
+    useVagaStore.getState().abrir({ id: 'v1' } as never);
+    recebido?.({ request: { content: { title: 'Vaga preenchida', body: 'x', data: { type: 'VACANCY_FILLED', vacancyId: 'v1' } } } });
+    expect(useVagaStore.getState().preenchida).toBe(true);
+    useVagaStore.getState().fechar();
+    expect(alerta).not.toHaveBeenCalled();
+  });
+
+  it('vaga: o toque no VACANCY_OPEN abre o convite; o do preenchida só fecha a notificação', () => {
+    mockMostrarVaga.mockClear();
+    renderHook(() => usePushRegistration());
+    tocou?.(resposta('n-vaga', undefined, { type: 'VACANCY_OPEN', vacancyId: 'v2' }));
+    expect(mockMostrarVaga).toHaveBeenCalledWith('v2');
+    tocou?.(resposta('n-cheia', undefined, { type: 'VACANCY_FILLED', vacancyId: 'v2' }));
+    expect(mockMostrarVaga).toHaveBeenCalledTimes(1);
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-cheia');
   });
 
   it('push sem texto não mostra nada', () => {

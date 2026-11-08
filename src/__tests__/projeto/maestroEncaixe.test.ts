@@ -23,3 +23,12 @@ describe("Maestro 07 — encaixe desligado no Agendar", () => {
     expect(ler("src/components/ScheduleModal.tsx")).toContain('testID="horarios-ocupados"');
   });
 });
+
+describe("Maestro 07 — Avisar se abrir vaga (DEC-191, sem chave)", () => {
+  it("confere a opção no menu, com o id que a tela monta", () => {
+    const etapa = ler(".maestro/etapas/07_agendar_pela_barra.yaml");
+    expect(etapa).toMatch(/assertVisible:\s*\n\s*id: "more-option-vaga"/);
+    expect(ler("src/screens/ServiceSelection.tsx")).toContain('key: "vaga"');
+    expect(ler("src/components/MoreOptionsModal.tsx")).toContain("more-option-${");
+  });
+});

@@ -88,4 +88,16 @@ describe('handleQueueNotification', () => {
     // sem o efeito injetado, nada quebra
     expect(() => handleQueueNotification(notif('SWAP_OFFER_CREATED'), fx())).not.toThrow();
   });
+
+  // vagas-e-monitoramento (CLI-1, DEC-191): o WS da vaga abre o convite ou marca "preenchida", sem alerta.
+  it('VACANCY_OPEN e VACANCY_FILLED chamam os efeitos da vaga', () => {
+    const f = { ...fx(), vagaAberta: jest.fn(), vagaPreenchida: jest.fn() };
+    handleQueueNotification(notif('VACANCY_OPEN'), f);
+    handleQueueNotification(notif('VACANCY_FILLED'), f);
+    expect(f.vagaAberta).toHaveBeenCalledTimes(1);
+    expect(f.vagaPreenchida).toHaveBeenCalledTimes(1);
+    expect(f.alert).not.toHaveBeenCalled();
+    expect(() => handleQueueNotification(notif('VACANCY_OPEN'), fx())).not.toThrow();
+    expect(() => handleQueueNotification(notif('VACANCY_FILLED'), fx())).not.toThrow();
+  });
 });
