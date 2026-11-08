@@ -222,4 +222,26 @@ describe('Promoções', () => {
     expect(queryByTestId('promocoes-disponiveis')).toBeNull();
     expect(queryByTestId('promocoes-passadas')).toBeNull();
   });
+  // campanhas-visual (CLI-4, opção A, espelho do Partner 2a340d0): título, contador e legenda; Passadas em linhas.
+  it('cada seção tem o contador; as Passadas são linhas compactas com o selo', async () => {
+    mockListMine.mockResolvedValue({
+      data: [
+        { id: 'a', name: 'Lançamento', status: 'ACTIVE', value_percent: 10 },
+        { id: 'b', name: 'Antigo', code: 'VELHO', status: 'USED', value_amount: 5 },
+        { id: 'c', name: 'Velho', status: 'EXPIRED' },
+      ],
+    });
+    mockListActive.mockResolvedValue({ data: [{ id: 'd1', name: 'Indique', type: 'REFERRAL_BONUS' }] });
+    const { findByTestId, getByTestId, getByText, queryByTestId } = renderWithProviders(<Promocoes />);
+    await findByTestId('promocoes-disponiveis-contador');
+    expect(getByTestId('promocoes-ativas-contador')).toHaveTextContent('1');
+    expect(getByTestId('promocoes-disponiveis-contador')).toHaveTextContent('1');
+    expect(getByTestId('promocoes-passadas-contador')).toHaveTextContent('2');
+    expect(getByText('Entre com um toque.')).toBeTruthy();
+    expect(getByTestId('cupom-b-estado')).toHaveTextContent('Usado');
+    expect(getByTestId('cupom-c-estado')).toHaveTextContent('Vencido');
+    expect(within(getByTestId('cupom-b')).getByText('R$ 5,00 de desconto · Código: VELHO')).toBeTruthy();
+    // a passada não é ticket: sem o picote
+    expect(queryByTestId('cupom-b-picote-esquerdo')).toBeNull();
+  });
 });

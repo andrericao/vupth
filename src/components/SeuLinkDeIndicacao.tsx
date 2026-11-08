@@ -16,7 +16,16 @@ import { contadorDoLink, ganhoAguardando, linkCompleto, mensagemDoLink } from "@
 // promocoes-ativas-clicaveis, André 24/10): um ticket clicavel por campanha de link em que a
 // pessoa participa; tocar abre o link, o QR, os contadores, Copiar e Compartilhar. Sem campanha, o bloco some. O ganho nasce
 // travado ate o Andre liberar no Painel (pending_release).
-export function SeuLinkDeIndicacao({ recarregar = 0, titulo = "Promoções ativas" }: { recarregar?: number; titulo?: string | null }) {
+export function SeuLinkDeIndicacao({
+  recarregar = 0,
+  titulo = "Promoções ativas",
+  aoCarregar,
+}: {
+  recarregar?: number;
+  titulo?: string | null;
+  /** Quantas campanhas de link vieram (campanhas-visual: o contador da seção Ativas). */
+  aoCarregar?: (quantas: number) => void;
+}) {
   const { veu } = useTema();
   const [aberta, setAberta] = useState<string | null>(null);
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -29,7 +38,10 @@ export function SeuLinkDeIndicacao({ recarregar = 0, titulo = "Promoções ativa
       referralService
         .me(accessToken)
         .then((r) => {
-          if (vivo) setDados(r.data && Array.isArray(r.data.campaigns) ? r.data : null);
+          if (!vivo) return;
+          const lido = r.data && Array.isArray(r.data.campaigns) ? r.data : null;
+          setDados(lido);
+          aoCarregar?.(lido ? lido.campaigns.length : 0);
         })
         .catch(() => {});
       return () => {
