@@ -36,6 +36,8 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
   const [acceptable, setAcceptable] = useState<SwapOfferResponse[]>([]);
   const [mine, setMine] = useState<SwapOfferResponse[]>([]);
   const [loading, setLoading] = useState(false);
+  // pedido-de-troca-nao-aparece-ao-outro-cliente (André, 08/11): a falha da busca nao pode parecer lista vazia.
+  const [falhou, setFalhou] = useState(false);
   const [fila, setFila] = useState<QueueResponse | null>(null);
   const [lidoEm, setLidoEm] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -43,6 +45,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
   const load = useCallback(async () => {
     if (!accessToken || !professionalId) return;
     setLoading(true);
+    setFalhou(false);
     try {
       const [a, m] = await Promise.all([
         swapOfferService.listAcceptable(professionalId, accessToken),
@@ -58,7 +61,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
         setLidoEm(Date.now());
       }
     } catch {
-      // silencioso — o modal só mostra vazio
+      setFalhou(true);
     } finally {
       setLoading(false);
     }
@@ -107,7 +110,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
     }
   }
 
-  const empty = !loading && acceptable.length === 0 && mine.length === 0;
+  const empty = !loading && !falhou && acceptable.length === 0 && mine.length === 0;
 
   const rodape = (
     <Button title="Fechar" variant="outline" onPress={onClose} />
@@ -125,6 +128,15 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
             <Spinner color={cores.textPrimary} />
             <Text size="sm" color="$brandTextSecondary">Carregando ofertas...</Text>
           </HStack>
+        )}
+
+        {!loading && falhou && (
+          <VStack gap="$2" mt="$3" testID="trocas-falhou">
+            <Text size="sm" color="$brandTextSecondary">
+              Não foi possível carregar as ofertas de troca.
+            </Text>
+            <Button title="Tentar de novo" variant="outline" onPress={load} testID="trocas-tentar-de-novo" />
+          </VStack>
         )}
 
         {empty && (

@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { SwapOffersModal } from '@components/SwapOffersModal';
@@ -79,5 +79,24 @@ describe('SwapOffersModal — o lugar e o horário da troca', () => {
     );
     expect(await findByText(/Aceitar troca/, {}, { timeout: 15000 })).toBeTruthy();
     await waitFor(() => expect(queryByTestId('vaga-of1')).toBeNull());
+  });
+});
+
+// pedido-de-troca-nao-aparece-ao-outro-cliente (André, 08/11): a falha da busca não vira "Nenhuma oferta".
+describe('SwapOffersModal — a busca falhou', () => {
+  it('diz que não carregou, oferece tentar de novo e não mostra a lista vazia', async () => {
+    useAuthStore.setState({ accessToken: 'tk' });
+    (swapOfferService.listAcceptable as jest.Mock).mockRejectedValueOnce(new Error('rede'));
+    (swapOfferService.listMine as jest.Mock).mockResolvedValue({ data: [] });
+    (queueService.getQueue as jest.Mock).mockRejectedValue(new Error('x'));
+    const t = renderWithProviders(
+      <SwapOffersModal visible professionalId="p1" establishmentId="e1" onClose={jest.fn()} onChanged={jest.fn()} />,
+    );
+    await waitFor(() => expect(t.getByTestId('trocas-falhou')).toBeTruthy());
+    expect(t.queryByText(/Nenhuma oferta de troca/)).toBeNull();
+    (swapOfferService.listAcceptable as jest.Mock).mockResolvedValue({ data: [] });
+    fireEvent.press(t.getByTestId('trocas-tentar-de-novo'));
+    await waitFor(() => expect(t.getByText(/Nenhuma oferta de troca/)).toBeTruthy());
+    expect(t.queryByTestId('trocas-falhou')).toBeNull();
   });
 });
