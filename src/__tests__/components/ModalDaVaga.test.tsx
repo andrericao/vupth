@@ -54,7 +54,7 @@ describe('ModalDaVaga', () => {
     expect(t.queryByTestId('vaga-popup')).toBeNull();
     abrir();
     expect(t.getByTestId('vaga-titulo')).toHaveTextContent('Abriu uma vaga às 14:30');
-    expect(t.getByTestId('vaga-detalhe')).toHaveTextContent('40 min livres');
+    expect(t.getByTestId('vaga-detalhe')).toHaveTextContent('40 min livres · quem aceitar primeiro leva.');
   });
 
   it('na fila do profissional: aceita sem serviço e leva à fila', async () => {
