@@ -24,8 +24,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225530376,
-    "sequenceNumber" : 83,
+    "timestamp" : 1794226557331,
+    "sequenceNumber" : 90,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -45,6 +45,29 @@
             "idRegex" : "push-skip",
             "optional" : false
           }
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226425622,
+    "duration" : 3877,
+    "sequenceNumber" : 2,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
         },
         "optional" : false
       }
@@ -88,8 +111,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225568254,
-    "sequenceNumber" : 102,
+    "timestamp" : 1794226594859,
+    "sequenceNumber" : 109,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "4",
@@ -303,8 +326,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225423120,
-    "duration" : 9490,
+    "timestamp" : 1794226450017,
+    "duration" : 13881,
     "sequenceNumber" : 22,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -557,9 +580,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225424259,
-    "duration" : 762,
-    "sequenceNumber" : 26,
+    "timestamp" : 1794226459435,
+    "duration" : 2361,
+    "sequenceNumber" : 33,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -648,9 +671,10 @@
     }
   },
   "metadata" : {
-    "status" : "WARNED",
-    "timestamp" : 1794225426049,
-    "sequenceNumber" : 32,
+    "status" : "COMPLETED",
+    "timestamp" : 1794226462312,
+    "duration" : 1322,
+    "sequenceNumber" : 39,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
@@ -688,7 +712,7 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225399989,
+    "timestamp" : 1794226430212,
     "sequenceNumber" : 10,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -744,8 +768,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225446033,
-    "sequenceNumber" : 42,
+    "timestamp" : 1794226474027,
+    "sequenceNumber" : 49,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -772,6 +796,29 @@
             "optional" : false
           }
         } ],
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226545136,
+    "duration" : 9,
+    "sequenceNumber" : 84,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
         "optional" : false
       }
     }
@@ -1951,8 +1998,8 @@
   },
   "metadata" : {
     "status" : "FAILED",
-    "timestamp" : 1794225568241,
-    "duration" : 532555,
+    "timestamp" : 1794226594846,
+    "duration" : 532764,
     "error" : {
       "cause" : {
         "stackTrace" : [ {
@@ -2314,7 +2361,7 @@
       "message" : "UNAVAILABLE",
       "localizedMessage" : "UNAVAILABLE"
     },
-    "sequenceNumber" : 100,
+    "sequenceNumber" : 107,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -3520,8 +3567,8 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226071902,
-    "sequenceNumber" : 230,
+    "timestamp" : 1794227098105,
+    "sequenceNumber" : 237,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -3584,8 +3631,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225424294,
-    "sequenceNumber" : 28,
+    "timestamp" : 1794226459473,
+    "sequenceNumber" : 35,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -3612,29 +3659,6 @@
             "optional" : false
           }
         } ],
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "PENDING",
-    "timestamp" : 1794226071731,
-    "duration" : 3,
-    "sequenceNumber" : 228,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
         "optional" : false
       }
     }
@@ -3808,9 +3832,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794226083521,
-    "duration" : 15913,
-    "sequenceNumber" : 236,
+    "timestamp" : 1794227110420,
+    "duration" : 15788,
+    "sequenceNumber" : 243,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -3980,40 +4004,24 @@
   }
 }, {
   "command" : {
-    "scrollUntilVisible" : {
-      "selector" : {
-        "textRegex" : "Versão do app",
-        "optional" : false
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
       },
-      "direction" : "DOWN",
-      "scrollDuration" : "40",
-      "visibilityPercentage" : 100,
-      "timeout" : "20000",
-      "centerElement" : false,
-      "originalSpeedValue" : "40",
-      "optional" : false,
-      "visibilityPercentageNormalized" : 1.0
+      "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225575265,
-    "duration" : 139,
-    "sequenceNumber" : 103,
+    "timestamp" : 1794226463954,
+    "duration" : 7,
+    "sequenceNumber" : 44,
     "evaluatedCommand" : {
-      "scrollUntilVisible" : {
-        "selector" : {
-          "textRegex" : "Versão do app",
-          "optional" : false
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
         },
-        "direction" : "DOWN",
-        "scrollDuration" : "601",
-        "visibilityPercentage" : 100,
-        "timeout" : "20000",
-        "centerElement" : false,
-        "originalSpeedValue" : "40",
-        "optional" : false,
-        "visibilityPercentageNormalized" : 1.0
+        "optional" : false
       }
     }
   }
@@ -4093,9 +4101,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225432667,
-    "duration" : 1374,
-    "sequenceNumber" : 36,
+    "timestamp" : 1794226463947,
+    "duration" : 600,
+    "sequenceNumber" : 43,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -4178,7 +4186,7 @@
         "API" : "https://vupth-backend-ia.onrender.com",
         "SENHA" : "Teste@123",
         "COMMIT" : "1de70b24",
-        "TAG" : "225370",
+        "TAG" : "226401",
         "SUPERVISAO" : "0",
         "LENTO" : "2",
         "PERFIL" : "emulador",
@@ -4193,8 +4201,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225395371,
-    "duration" : 77,
+    "timestamp" : 1794226425552,
+    "duration" : 28,
     "sequenceNumber" : 0,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -4203,7 +4211,7 @@
           "API" : "https://vupth-backend-ia.onrender.com",
           "SENHA" : "Teste@123",
           "COMMIT" : "1de70b24",
-          "TAG" : "225370",
+          "TAG" : "226401",
           "SUPERVISAO" : "0",
           "LENTO" : "2",
           "PERFIL" : "emulador",
@@ -4226,9 +4234,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225503232,
-    "duration" : 27,
-    "sequenceNumber" : 69,
+    "timestamp" : 1794226530731,
+    "duration" : 10,
+    "sequenceNumber" : 76,
     "evaluatedCommand" : {
       "setClipboardCommand" : {
         "text" : "Teste@123",
@@ -4262,8 +4270,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225469404,
-    "sequenceNumber" : 56,
+    "timestamp" : 1794226493723,
+    "sequenceNumber" : 63,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -4290,6 +4298,45 @@
   }
 }, {
   "command" : {
+    "scrollUntilVisible" : {
+      "selector" : {
+        "textRegex" : "Versão do app",
+        "optional" : false
+      },
+      "direction" : "DOWN",
+      "scrollDuration" : "40",
+      "visibilityPercentage" : 100,
+      "timeout" : "20000",
+      "centerElement" : false,
+      "originalSpeedValue" : "40",
+      "optional" : false,
+      "visibilityPercentageNormalized" : 1.0
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226601921,
+    "duration" : 130,
+    "sequenceNumber" : 110,
+    "evaluatedCommand" : {
+      "scrollUntilVisible" : {
+        "selector" : {
+          "textRegex" : "Versão do app",
+          "optional" : false
+        },
+        "direction" : "DOWN",
+        "scrollDuration" : "601",
+        "visibilityPercentage" : 100,
+        "timeout" : "20000",
+        "centerElement" : false,
+        "originalSpeedValue" : "40",
+        "optional" : false,
+        "visibilityPercentageNormalized" : 1.0
+      }
+    }
+  }
+}, {
+  "command" : {
     "defineVariablesCommand" : {
       "env" : {
         "EMAIL_CLIENTE" : "${output.EMAIL_CLIENTE}"
@@ -4299,13 +4346,13 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225469799,
-    "duration" : 6,
-    "sequenceNumber" : 59,
+    "timestamp" : 1794226494186,
+    "duration" : 7,
+    "sequenceNumber" : 66,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
         "env" : {
-          "EMAIL_CLIENTE" : "client_c22537000@teste.com"
+          "EMAIL_CLIENTE" : "client_c22640100@teste.com"
         },
         "optional" : false
       }
@@ -4320,9 +4367,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225559163,
-    "duration" : 1322,
-    "sequenceNumber" : 95,
+    "timestamp" : 1794226585916,
+    "duration" : 1243,
+    "sequenceNumber" : 102,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
         "timeout" : "3000",
@@ -4332,22 +4379,52 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
+    "runFlowCommand" : {
+      "commands" : [ {
+        "tapOnElement" : {
+          "selector" : {
+            "idRegex" : "dialogo-botao-0",
+            "optional" : false
+          },
+          "retryIfNoChange" : false,
+          "waitUntilVisible" : false,
+          "longPress" : false,
+          "optional" : false
+        }
+      } ],
+      "condition" : {
+        "visible" : {
+          "idRegex" : "dialogo-botao-0",
+          "optional" : false
+        }
       },
       "optional" : false
     }
   },
   "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225551691,
-    "duration" : 4,
-    "sequenceNumber" : 90,
+    "status" : "PENDING",
+    "timestamp" : 1794227099643,
+    "duration" : 2434,
+    "sequenceNumber" : 239,
     "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
+      "runFlowCommand" : {
+        "commands" : [ {
+          "tapOnElement" : {
+            "selector" : {
+              "idRegex" : "dialogo-botao-0",
+              "optional" : false
+            },
+            "retryIfNoChange" : false,
+            "waitUntilVisible" : false,
+            "longPress" : false,
+            "optional" : false
+          }
+        } ],
+        "condition" : {
+          "visible" : {
+            "idRegex" : "dialogo-botao-0",
+            "optional" : false
+          }
         },
         "optional" : false
       }
@@ -4569,9 +4646,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225446527,
-    "duration" : 23247,
-    "sequenceNumber" : 44,
+    "timestamp" : 1794226474494,
+    "duration" : 19651,
+    "sequenceNumber" : 51,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -4788,52 +4865,22 @@
   }
 }, {
   "command" : {
-    "runFlowCommand" : {
-      "commands" : [ {
-        "tapOnElement" : {
-          "selector" : {
-            "idRegex" : "dialogo-botao-0",
-            "optional" : false
-          },
-          "retryIfNoChange" : false,
-          "waitUntilVisible" : false,
-          "longPress" : false,
-          "optional" : false
-        }
-      } ],
-      "condition" : {
-        "visible" : {
-          "idRegex" : "dialogo-botao-0",
-          "optional" : false
-        }
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
       },
       "optional" : false
     }
   },
   "metadata" : {
-    "status" : "PENDING",
-    "timestamp" : 1794226073481,
-    "duration" : 1925,
-    "sequenceNumber" : 232,
+    "status" : "COMPLETED",
+    "timestamp" : 1794226578525,
+    "duration" : 5,
+    "sequenceNumber" : 99,
     "evaluatedCommand" : {
-      "runFlowCommand" : {
-        "commands" : [ {
-          "tapOnElement" : {
-            "selector" : {
-              "idRegex" : "dialogo-botao-0",
-              "optional" : false
-            },
-            "retryIfNoChange" : false,
-            "waitUntilVisible" : false,
-            "longPress" : false,
-            "optional" : false
-          }
-        } ],
-        "condition" : {
-          "visible" : {
-            "idRegex" : "dialogo-botao-0",
-            "optional" : false
-          }
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
         },
         "optional" : false
       }
@@ -4871,8 +4918,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225520725,
-    "sequenceNumber" : 79,
+    "timestamp" : 1794226548096,
+    "sequenceNumber" : 86,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -4935,8 +4982,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794226083539,
-    "sequenceNumber" : 240,
+    "timestamp" : 1794227110436,
+    "sequenceNumber" : 247,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -4963,29 +5010,6 @@
             "optional" : false
           }
         } ],
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "PENDING",
-    "timestamp" : 1794226071719,
-    "duration" : 6,
-    "sequenceNumber" : 226,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
         "optional" : false
       }
     }
@@ -5022,8 +5046,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225468952,
-    "sequenceNumber" : 55,
+    "timestamp" : 1794226493365,
+    "sequenceNumber" : 62,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -5092,9 +5116,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225538243,
-    "duration" : 10464,
-    "sequenceNumber" : 85,
+    "timestamp" : 1794226564936,
+    "duration" : 10348,
+    "sequenceNumber" : 92,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "4",
@@ -5146,8 +5170,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225413515,
-    "duration" : 1309,
+    "timestamp" : 1794226441238,
+    "duration" : 1218,
     "sequenceNumber" : 17,
     "evaluatedCommand" : {
       "launchAppCommand" : {
@@ -5194,8 +5218,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225517968,
-    "sequenceNumber" : 78,
+    "timestamp" : 1794226545147,
+    "sequenceNumber" : 85,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -5241,9 +5265,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225575524,
-    "duration" : 3348,
-    "sequenceNumber" : 105,
+    "timestamp" : 1794226602159,
+    "duration" : 3272,
+    "sequenceNumber" : 112,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -5253,6 +5277,29 @@
         "retryIfNoChange" : false,
         "waitUntilVisible" : false,
         "longPress" : false,
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226442489,
+    "duration" : 23,
+    "sequenceNumber" : 19,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
         "optional" : false
       }
     }
@@ -5272,9 +5319,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225482098,
-    "duration" : 4043,
-    "sequenceNumber" : 65,
+    "timestamp" : 1794226506151,
+    "duration" : 8365,
+    "sequenceNumber" : 72,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -5314,7 +5361,7 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225412935,
+    "timestamp" : 1794226440845,
     "sequenceNumber" : 16,
     "evaluatedCommand" : {
       "repeatCommand" : {
@@ -5372,8 +5419,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225529980,
-    "sequenceNumber" : 82,
+    "timestamp" : 1794226556989,
+    "sequenceNumber" : 89,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -5662,8 +5709,8 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226065598,
-    "sequenceNumber" : 224,
+    "timestamp" : 1794227090922,
+    "sequenceNumber" : 231,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -5996,9 +6043,9 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226071725,
-    "duration" : 484,
-    "sequenceNumber" : 227,
+    "timestamp" : 1794227097932,
+    "duration" : 453,
+    "sequenceNumber" : 234,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -6075,38 +6122,15 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794226083535,
-    "duration" : 3,
-    "sequenceNumber" : 239,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "pasteTextCommand" : {
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225503260,
-    "duration" : 4464,
-    "sequenceNumber" : 70,
+    "timestamp" : 1794226530741,
+    "duration" : 4751,
+    "sequenceNumber" : 77,
     "evaluatedCommand" : {
       "pasteTextCommand" : {
         "optional" : false
@@ -7297,8 +7321,8 @@
   },
   "metadata" : {
     "status" : "FAILED",
-    "timestamp" : 1794225568226,
-    "duration" : 532573,
+    "timestamp" : 1794226594826,
+    "duration" : 532786,
     "error" : {
       "cause" : {
         "stackTrace" : [ {
@@ -7660,7 +7684,7 @@
       "message" : "UNAVAILABLE",
       "localizedMessage" : "UNAVAILABLE"
     },
-    "sequenceNumber" : 99,
+    "sequenceNumber" : 106,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -8875,8 +8899,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225567662,
-    "sequenceNumber" : 97,
+    "timestamp" : 1794226594341,
+    "sequenceNumber" : 104,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -9120,8 +9144,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225530768,
-    "sequenceNumber" : 84,
+    "timestamp" : 1794226557734,
+    "sequenceNumber" : 91,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -9343,8 +9367,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225399758,
-    "duration" : 69,
+    "timestamp" : 1794226429925,
+    "duration" : 117,
     "sequenceNumber" : 6,
     "evaluatedCommand" : {
       "evalScriptCommand" : {
@@ -9379,8 +9403,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225400043,
-    "duration" : 5582,
+    "timestamp" : 1794226430249,
+    "duration" : 3223,
     "sequenceNumber" : 11,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -9575,9 +9599,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225432617,
-    "duration" : 13908,
-    "sequenceNumber" : 34,
+    "timestamp" : 1794226463899,
+    "duration" : 10594,
+    "sequenceNumber" : 41,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -9778,8 +9802,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794226098871,
-    "sequenceNumber" : 244,
+    "timestamp" : 1794227125581,
+    "sequenceNumber" : 251,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -9842,8 +9866,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225458917,
-    "sequenceNumber" : 51,
+    "timestamp" : 1794226483882,
+    "sequenceNumber" : 58,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -10043,9 +10067,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225551685,
-    "duration" : 16539,
-    "sequenceNumber" : 89,
+    "timestamp" : 1794226578509,
+    "duration" : 16315,
+    "sequenceNumber" : 96,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -10245,8 +10269,8 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226075406,
-    "sequenceNumber" : 234,
+    "timestamp" : 1794227102078,
+    "sequenceNumber" : 241,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -10303,8 +10327,8 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226082636,
-    "sequenceNumber" : 235,
+    "timestamp" : 1794227109294,
+    "sequenceNumber" : 242,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -10344,9 +10368,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225499756,
-    "duration" : 3475,
-    "sequenceNumber" : 68,
+    "timestamp" : 1794226526134,
+    "duration" : 4596,
+    "sequenceNumber" : 75,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -10375,9 +10399,9 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794225592341,
-    "duration" : 1849,
-    "sequenceNumber" : 118,
+    "timestamp" : 1794226619757,
+    "duration" : 2196,
+    "sequenceNumber" : 125,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -10422,8 +10446,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225451532,
-    "sequenceNumber" : 46,
+    "timestamp" : 1794226476463,
+    "sequenceNumber" : 53,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -10455,32 +10479,47 @@
   }
 }, {
   "command" : {
-    "assertConditionCommand" : {
-      "condition" : {
-        "visible" : {
-          "textRegex" : "(Atualização baixada|Tudo certo|Não foi possível verificar)",
-          "optional" : false
-        }
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
       },
-      "timeout" : "${60000 * LENTO}",
-      "optional" : true
+      "optional" : false
     }
   },
   "metadata" : {
-    "status" : "PENDING",
-    "timestamp" : 1794226064585,
-    "duration" : 1010,
-    "sequenceNumber" : 223,
+    "status" : "COMPLETED",
+    "timestamp" : 1794226463930,
+    "duration" : 16,
+    "sequenceNumber" : 42,
     "evaluatedCommand" : {
-      "assertConditionCommand" : {
-        "condition" : {
-          "visible" : {
-            "textRegex" : "(Atualização baixada|Tudo certo|Não foi possível verificar)",
-            "optional" : false
-          }
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
         },
-        "timeout" : "120000",
-        "optional" : true
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226483875,
+    "duration" : 6,
+    "sequenceNumber" : 57,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
       }
     }
   }
@@ -10499,8 +10538,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225399729,
-    "duration" : 7,
+    "timestamp" : 1794226429835,
+    "duration" : 17,
     "sequenceNumber" : 4,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -10526,9 +10565,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225432651,
-    "duration" : 15,
-    "sequenceNumber" : 35,
+    "timestamp" : 1794226429874,
+    "duration" : 46,
+    "sequenceNumber" : 5,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
         "config" : {
@@ -10553,9 +10592,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225479671,
-    "duration" : 2426,
-    "sequenceNumber" : 64,
+    "timestamp" : 1794226503818,
+    "duration" : 2332,
+    "sequenceNumber" : 71,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -10588,9 +10627,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225548709,
-    "duration" : 2975,
-    "sequenceNumber" : 88,
+    "timestamp" : 1794226575286,
+    "duration" : 3222,
+    "sequenceNumber" : 95,
     "evaluatedCommand" : {
       "scrollUntilVisible" : {
         "selector" : {
@@ -10634,8 +10673,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225425022,
-    "sequenceNumber" : 30,
+    "timestamp" : 1794226461797,
+    "sequenceNumber" : 37,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -10657,6 +10696,37 @@
           }
         },
         "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "assertConditionCommand" : {
+      "condition" : {
+        "visible" : {
+          "textRegex" : "(Atualização baixada|Tudo certo|Não foi possível verificar)",
+          "optional" : false
+        }
+      },
+      "timeout" : "${60000 * LENTO}",
+      "optional" : true
+    }
+  },
+  "metadata" : {
+    "status" : "PENDING",
+    "timestamp" : 1794227090813,
+    "duration" : 108,
+    "sequenceNumber" : 230,
+    "evaluatedCommand" : {
+      "assertConditionCommand" : {
+        "condition" : {
+          "visible" : {
+            "textRegex" : "(Atualização baixada|Tudo certo|Não foi possível verificar)",
+            "optional" : false
+          }
+        },
+        "timeout" : "120000",
+        "optional" : true
       }
     }
   }
@@ -10688,7 +10758,7 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225399941,
+    "timestamp" : 1794226430159,
     "sequenceNumber" : 9,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -10712,6 +10782,29 @@
           "scriptCondition" : "false"
         },
         "label" : "00.P4 · fecha a fila pela API (um cliente entra antes)",
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794227110432,
+    "duration" : 4,
+    "sequenceNumber" : 246,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
         "optional" : false
       }
     }
@@ -10742,8 +10835,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794226099113,
-    "sequenceNumber" : 245,
+    "timestamp" : 1794227125862,
+    "sequenceNumber" : 252,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -10783,9 +10876,9 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226073534,
-    "duration" : 1871,
-    "sequenceNumber" : 233,
+    "timestamp" : 1794227099716,
+    "duration" : 2361,
+    "sequenceNumber" : 240,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -10968,9 +11061,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225517913,
-    "duration" : 12853,
-    "sequenceNumber" : 74,
+    "timestamp" : 1794226545098,
+    "duration" : 12635,
+    "sequenceNumber" : 81,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -14196,8 +14289,8 @@
   },
   "metadata" : {
     "status" : "FAILED",
-    "timestamp" : 1794225399524,
-    "duration" : 701277,
+    "timestamp" : 1794226429515,
+    "duration" : 698099,
     "error" : {
       "cause" : {
         "stackTrace" : [ {
@@ -17618,6 +17711,29 @@
   }
 }, {
   "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "PENDING",
+    "timestamp" : 1794227097937,
+    "duration" : 4,
+    "sequenceNumber" : 235,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
     "runFlowCommand" : {
       "commands" : [ {
         "tapOnElement" : {
@@ -17642,8 +17758,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225567979,
-    "sequenceNumber" : 98,
+    "timestamp" : 1794226594581,
+    "sequenceNumber" : 105,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -17677,35 +17793,12 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225486142,
-    "duration" : 26,
-    "sequenceNumber" : 66,
+    "timestamp" : 1794226514517,
+    "duration" : 7,
+    "sequenceNumber" : 73,
     "evaluatedCommand" : {
       "setClipboardCommand" : {
-        "text" : "client_c22537000@teste.com",
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225469806,
-    "duration" : 6,
-    "sequenceNumber" : 60,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
+        "text" : "client_c22640100@teste.com",
         "optional" : false
       }
     }
@@ -17725,9 +17818,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225578873,
-    "duration" : 3894,
-    "sequenceNumber" : 106,
+    "timestamp" : 1794226605432,
+    "duration" : 4881,
+    "sequenceNumber" : 113,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -17756,9 +17849,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225446541,
-    "duration" : 4988,
-    "sequenceNumber" : 45,
+    "timestamp" : 1794226474517,
+    "duration" : 1945,
+    "sequenceNumber" : 52,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -17768,23 +17861,6 @@
         "retryIfNoChange" : true,
         "waitUntilVisible" : false,
         "longPress" : false,
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "pasteTextCommand" : {
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225486173,
-    "duration" : 13580,
-    "sequenceNumber" : 67,
-    "evaluatedCommand" : {
-      "pasteTextCommand" : {
         "optional" : false
       }
     }
@@ -17804,9 +17880,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225513457,
-    "duration" : 4455,
-    "sequenceNumber" : 73,
+    "timestamp" : 1794226540843,
+    "duration" : 4254,
+    "sequenceNumber" : 80,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
@@ -17817,6 +17893,46 @@
         },
         "timeout" : "180000",
         "optional" : true
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226450063,
+    "duration" : 13,
+    "sequenceNumber" : 24,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "pasteTextCommand" : {
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226514525,
+    "duration" : 11608,
+    "sequenceNumber" : 74,
+    "evaluatedCommand" : {
+      "pasteTextCommand" : {
+        "optional" : false
       }
     }
   }
@@ -17852,8 +17968,8 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226071735,
-    "sequenceNumber" : 229,
+    "timestamp" : 1794227097941,
+    "sequenceNumber" : 236,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -17886,29 +18002,6 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225568249,
-    "duration" : 4,
-    "sequenceNumber" : 101,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "runFlowCommand" : {
       "commands" : [ {
         "tapOnElement" : {
@@ -17933,8 +18026,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225461602,
-    "sequenceNumber" : 54,
+    "timestamp" : 1794226486120,
+    "sequenceNumber" : 61,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -17961,159 +18054,6 @@
   }
 }, {
   "command" : {
-    "runFlowCommand" : {
-      "commands" : [ {
-        "applyConfigurationCommand" : {
-          "config" : {
-            "appId" : "${APP_ID}"
-          },
-          "optional" : false
-        }
-      }, {
-        "repeatCommand" : {
-          "times" : "3",
-          "condition" : {
-            "visible" : {
-              "idRegex" : "android:id/aerr_wait",
-              "optional" : false
-            }
-          },
-          "commands" : [ {
-            "tapOnElement" : {
-              "selector" : {
-                "idRegex" : "android:id/aerr_wait",
-                "optional" : false
-              },
-              "retryIfNoChange" : false,
-              "waitUntilVisible" : false,
-              "longPress" : false,
-              "optional" : false
-            }
-          }, {
-            "waitForAnimationToEndCommand" : {
-              "timeout" : "2000",
-              "optional" : false
-            }
-          } ],
-          "optional" : false
-        }
-      }, {
-        "repeatCommand" : {
-          "times" : "3",
-          "condition" : {
-            "visible" : {
-              "textRegex" : "(.*isn.t responding|.*não está respondendo)",
-              "optional" : false
-            }
-          },
-          "commands" : [ {
-            "tapOnElement" : {
-              "selector" : {
-                "textRegex" : "(Wait|Aguardar)",
-                "optional" : true
-              },
-              "retryIfNoChange" : false,
-              "waitUntilVisible" : false,
-              "longPress" : false,
-              "optional" : true
-            }
-          }, {
-            "waitForAnimationToEndCommand" : {
-              "timeout" : "2000",
-              "optional" : false
-            }
-          } ],
-          "optional" : false
-        }
-      } ],
-      "sourceDescription" : "esperar_o_sistema.yaml",
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794226083531,
-    "duration" : 6849,
-    "sequenceNumber" : 238,
-    "evaluatedCommand" : {
-      "runFlowCommand" : {
-        "commands" : [ {
-          "applyConfigurationCommand" : {
-            "config" : {
-              "appId" : "${APP_ID}"
-            },
-            "optional" : false
-          }
-        }, {
-          "repeatCommand" : {
-            "times" : "3",
-            "condition" : {
-              "visible" : {
-                "idRegex" : "android:id/aerr_wait",
-                "optional" : false
-              }
-            },
-            "commands" : [ {
-              "tapOnElement" : {
-                "selector" : {
-                  "idRegex" : "android:id/aerr_wait",
-                  "optional" : false
-                },
-                "retryIfNoChange" : false,
-                "waitUntilVisible" : false,
-                "longPress" : false,
-                "optional" : false
-              }
-            }, {
-              "waitForAnimationToEndCommand" : {
-                "timeout" : "2000",
-                "optional" : false
-              }
-            } ],
-            "optional" : false
-          }
-        }, {
-          "repeatCommand" : {
-            "times" : "3",
-            "condition" : {
-              "visible" : {
-                "textRegex" : "(.*isn.t responding|.*não está respondendo)",
-                "optional" : false
-              }
-            },
-            "commands" : [ {
-              "tapOnElement" : {
-                "selector" : {
-                  "textRegex" : "(Wait|Aguardar)",
-                  "optional" : true
-                },
-                "retryIfNoChange" : false,
-                "waitUntilVisible" : false,
-                "longPress" : false,
-                "optional" : true
-              }
-            }, {
-              "waitForAnimationToEndCommand" : {
-                "timeout" : "2000",
-                "optional" : false
-              }
-            } ],
-            "optional" : false
-          }
-        } ],
-        "sourceDescription" : "esperar_o_sistema.yaml",
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "applyConfigurationCommand" : {
       "config" : {
         "appId" : "${APP_ID}"
@@ -18123,9 +18063,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225458900,
-    "duration" : 4,
-    "sequenceNumber" : 48,
+    "timestamp" : 1794226494194,
+    "duration" : 6,
+    "sequenceNumber" : 67,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
         "config" : {
@@ -18211,9 +18151,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225517944,
-    "duration" : 3213,
-    "sequenceNumber" : 76,
+    "timestamp" : 1794227110429,
+    "duration" : 6749,
+    "sequenceNumber" : 245,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -18281,6 +18221,182 @@
           }
         } ],
         "sourceDescription" : "esperar_o_sistema.yaml",
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "runFlowCommand" : {
+      "commands" : [ {
+        "applyConfigurationCommand" : {
+          "config" : {
+            "appId" : "${APP_ID}"
+          },
+          "optional" : false
+        }
+      }, {
+        "repeatCommand" : {
+          "times" : "3",
+          "condition" : {
+            "visible" : {
+              "idRegex" : "android:id/aerr_wait",
+              "optional" : false
+            }
+          },
+          "commands" : [ {
+            "tapOnElement" : {
+              "selector" : {
+                "idRegex" : "android:id/aerr_wait",
+                "optional" : false
+              },
+              "retryIfNoChange" : false,
+              "waitUntilVisible" : false,
+              "longPress" : false,
+              "optional" : false
+            }
+          }, {
+            "waitForAnimationToEndCommand" : {
+              "timeout" : "2000",
+              "optional" : false
+            }
+          } ],
+          "optional" : false
+        }
+      }, {
+        "repeatCommand" : {
+          "times" : "3",
+          "condition" : {
+            "visible" : {
+              "textRegex" : "(.*isn.t responding|.*não está respondendo)",
+              "optional" : false
+            }
+          },
+          "commands" : [ {
+            "tapOnElement" : {
+              "selector" : {
+                "textRegex" : "(Wait|Aguardar)",
+                "optional" : true
+              },
+              "retryIfNoChange" : false,
+              "waitUntilVisible" : false,
+              "longPress" : false,
+              "optional" : true
+            }
+          }, {
+            "waitForAnimationToEndCommand" : {
+              "timeout" : "2000",
+              "optional" : false
+            }
+          } ],
+          "optional" : false
+        }
+      } ],
+      "sourceDescription" : "esperar_o_sistema.yaml",
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226545129,
+    "duration" : 3315,
+    "sequenceNumber" : 83,
+    "evaluatedCommand" : {
+      "runFlowCommand" : {
+        "commands" : [ {
+          "applyConfigurationCommand" : {
+            "config" : {
+              "appId" : "${APP_ID}"
+            },
+            "optional" : false
+          }
+        }, {
+          "repeatCommand" : {
+            "times" : "3",
+            "condition" : {
+              "visible" : {
+                "idRegex" : "android:id/aerr_wait",
+                "optional" : false
+              }
+            },
+            "commands" : [ {
+              "tapOnElement" : {
+                "selector" : {
+                  "idRegex" : "android:id/aerr_wait",
+                  "optional" : false
+                },
+                "retryIfNoChange" : false,
+                "waitUntilVisible" : false,
+                "longPress" : false,
+                "optional" : false
+              }
+            }, {
+              "waitForAnimationToEndCommand" : {
+                "timeout" : "2000",
+                "optional" : false
+              }
+            } ],
+            "optional" : false
+          }
+        }, {
+          "repeatCommand" : {
+            "times" : "3",
+            "condition" : {
+              "visible" : {
+                "textRegex" : "(.*isn.t responding|.*não está respondendo)",
+                "optional" : false
+              }
+            },
+            "commands" : [ {
+              "tapOnElement" : {
+                "selector" : {
+                  "textRegex" : "(Wait|Aguardar)",
+                  "optional" : true
+                },
+                "retryIfNoChange" : false,
+                "waitUntilVisible" : false,
+                "longPress" : false,
+                "optional" : true
+              }
+            }, {
+              "waitForAnimationToEndCommand" : {
+                "timeout" : "2000",
+                "optional" : false
+              }
+            } ],
+            "optional" : false
+          }
+        } ],
+        "sourceDescription" : "esperar_o_sistema.yaml",
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226578516,
+    "duration" : 4,
+    "sequenceNumber" : 97,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
         "config" : {
           "appId" : "com.vupth.client.preview"
         },
@@ -19049,9 +19165,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225469775,
-    "duration" : 98450,
-    "sequenceNumber" : 57,
+    "timestamp" : 1794226494145,
+    "duration" : 100680,
+    "sequenceNumber" : 64,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -19813,29 +19929,6 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225517959,
-    "duration" : 6,
-    "sequenceNumber" : 77,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "repeatCommand" : {
       "times" : "14",
       "condition" : {
@@ -20467,8 +20560,8 @@
   },
   "metadata" : {
     "status" : "FAILED",
-    "timestamp" : 1794225589941,
-    "duration" : 510853,
+    "timestamp" : 1794226617451,
+    "duration" : 510157,
     "error" : {
       "cause" : {
         "stackTrace" : [ {
@@ -20830,7 +20923,7 @@
       "message" : "UNAVAILABLE",
       "localizedMessage" : "UNAVAILABLE"
     },
-    "sequenceNumber" : 109,
+    "sequenceNumber" : 116,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "14",
@@ -21471,9 +21564,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225434049,
-    "duration" : 4845,
-    "sequenceNumber" : 40,
+    "timestamp" : 1794226464548,
+    "duration" : 2278,
+    "sequenceNumber" : 47,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
         "timeout" : "3000",
@@ -21507,8 +21600,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794226091564,
-    "sequenceNumber" : 243,
+    "timestamp" : 1794227118351,
+    "sequenceNumber" : 250,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -21559,7 +21652,7 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225405686,
+    "timestamp" : 1794226433549,
     "sequenceNumber" : 15,
     "evaluatedCommand" : {
       "repeatCommand" : {
@@ -22337,9 +22430,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225469789,
-    "duration" : 98436,
-    "sequenceNumber" : 58,
+    "timestamp" : 1794226494175,
+    "duration" : 100649,
+    "sequenceNumber" : 65,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -23092,38 +23185,15 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794226083527,
-    "duration" : 4,
-    "sequenceNumber" : 237,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "hideKeyboardCommand" : {
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225507725,
-    "duration" : 3036,
-    "sequenceNumber" : 71,
+    "timestamp" : 1794226535493,
+    "duration" : 2849,
+    "sequenceNumber" : 78,
     "evaluatedCommand" : {
       "hideKeyboardCommand" : {
         "optional" : false
@@ -23143,8 +23213,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225395460,
-    "duration" : 7,
+    "timestamp" : 1794226425602,
+    "duration" : 15,
     "sequenceNumber" : 1,
     "evaluatedCommand" : {
       "defineVariablesCommand" : {
@@ -23171,9 +23241,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225432100,
-    "duration" : 505,
-    "sequenceNumber" : 33,
+    "timestamp" : 1794226463759,
+    "duration" : 137,
+    "sequenceNumber" : 40,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
@@ -23329,8 +23399,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225423232,
-    "duration" : 8867,
+    "timestamp" : 1794226450079,
+    "duration" : 13678,
     "sequenceNumber" : 25,
     "evaluatedCommand" : {
       "repeatCommand" : {
@@ -23475,6 +23545,29 @@
   }
 }, {
   "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "PENDING",
+    "timestamp" : 1794227097926,
+    "duration" : 4,
+    "sequenceNumber" : 233,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
     "repeatCommand" : {
       "times" : "3",
       "condition" : {
@@ -23505,8 +23598,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794226090121,
-    "sequenceNumber" : 241,
+    "timestamp" : 1794227116894,
+    "sequenceNumber" : 248,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -23613,9 +23706,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225458905,
-    "duration" : 939,
-    "sequenceNumber" : 49,
+    "timestamp" : 1794226483867,
+    "duration" : 800,
+    "sequenceNumber" : 56,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -23722,8 +23815,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225558892,
-    "sequenceNumber" : 94,
+    "timestamp" : 1794226585631,
+    "sequenceNumber" : 101,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -23756,29 +23849,6 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225551702,
-    "duration" : 4,
-    "sequenceNumber" : 92,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "tapOnElement" : {
       "selector" : {
         "idRegex" : "check-update",
@@ -23792,9 +23862,9 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226060608,
-    "duration" : 3976,
-    "sequenceNumber" : 222,
+    "timestamp" : 1794227087258,
+    "duration" : 3554,
+    "sequenceNumber" : 229,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -23834,8 +23904,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225560486,
-    "sequenceNumber" : 96,
+    "timestamp" : 1794226587160,
+    "sequenceNumber" : 103,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -23875,9 +23945,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225539011,
-    "duration" : 2605,
-    "sequenceNumber" : 86,
+    "timestamp" : 1794226565692,
+    "duration" : 2567,
+    "sequenceNumber" : 93,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -23902,9 +23972,32 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225458911,
-    "duration" : 5,
-    "sequenceNumber" : 50,
+    "timestamp" : 1794227110425,
+    "duration" : 3,
+    "sequenceNumber" : 244,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226433509,
+    "duration" : 32,
+    "sequenceNumber" : 14,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
         "config" : {
@@ -23956,8 +24049,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225472683,
-    "sequenceNumber" : 63,
+    "timestamp" : 1794226496935,
+    "sequenceNumber" : 70,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -24013,9 +24106,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225510763,
-    "duration" : 2691,
-    "sequenceNumber" : 72,
+    "timestamp" : 1794226538343,
+    "duration" : 2499,
+    "sequenceNumber" : 79,
     "evaluatedCommand" : {
       "tapOnElement" : {
         "selector" : {
@@ -24094,8 +24187,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225405630,
-    "duration" : 7884,
+    "timestamp" : 1794226433474,
+    "duration" : 7762,
     "sequenceNumber" : 13,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -24192,8 +24285,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225459382,
-    "sequenceNumber" : 52,
+    "timestamp" : 1794226484247,
+    "sequenceNumber" : 59,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -24239,9 +24332,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225575404,
-    "duration" : 119,
-    "sequenceNumber" : 104,
+    "timestamp" : 1794226602052,
+    "duration" : 106,
+    "sequenceNumber" : 111,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
@@ -24251,6 +24344,29 @@
           }
         },
         "label" : "o menu Suporte esta no Perfil",
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226459453,
+    "duration" : 19,
+    "sequenceNumber" : 34,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
         "optional" : false
       }
     }
@@ -24287,8 +24403,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225551707,
-    "sequenceNumber" : 93,
+    "timestamp" : 1794226578530,
+    "sequenceNumber" : 100,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -24328,9 +24444,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794226090381,
-    "duration" : 1182,
-    "sequenceNumber" : 242,
+    "timestamp" : 1794227117179,
+    "duration" : 1171,
+    "sequenceNumber" : 249,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
         "timeout" : "3000",
@@ -24353,9 +24469,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225541617,
-    "duration" : 164,
-    "sequenceNumber" : 87,
+    "timestamp" : 1794226568260,
+    "duration" : 124,
+    "sequenceNumber" : 94,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
@@ -24395,8 +24511,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225438898,
-    "sequenceNumber" : 41,
+    "timestamp" : 1794226466827,
+    "sequenceNumber" : 48,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -24445,7 +24561,7 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225399862,
+    "timestamp" : 1794226430100,
     "sequenceNumber" : 8,
     "evaluatedCommand" : {
       "runFlowCommand" : {
@@ -24495,7 +24611,7 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225414913,
+    "timestamp" : 1794226442513,
     "sequenceNumber" : 20,
     "evaluatedCommand" : {
       "repeatCommand" : {
@@ -24523,23 +24639,31 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
+    "tapOnElement" : {
+      "selector" : {
+        "textRegex" : "Perfil",
+        "optional" : false
       },
+      "retryIfNoChange" : true,
+      "waitUntilVisible" : false,
+      "longPress" : false,
       "optional" : false
     }
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225405666,
-    "duration" : 15,
-    "sequenceNumber" : 14,
+    "timestamp" : 1794226494201,
+    "duration" : 2598,
+    "sequenceNumber" : 68,
     "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
+      "tapOnElement" : {
+        "selector" : {
+          "textRegex" : "Perfil",
+          "optional" : false
         },
+        "retryIfNoChange" : true,
+        "waitUntilVisible" : false,
+        "longPress" : false,
         "optional" : false
       }
     }
@@ -24570,8 +24694,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225425564,
-    "sequenceNumber" : 31,
+    "timestamp" : 1794226462051,
+    "sequenceNumber" : 38,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -24598,37 +24722,6 @@
   }
 }, {
   "command" : {
-    "tapOnElement" : {
-      "selector" : {
-        "textRegex" : "Perfil",
-        "optional" : false
-      },
-      "retryIfNoChange" : true,
-      "waitUntilVisible" : false,
-      "longPress" : false,
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225469814,
-    "duration" : 2737,
-    "sequenceNumber" : 61,
-    "evaluatedCommand" : {
-      "tapOnElement" : {
-        "selector" : {
-          "textRegex" : "Perfil",
-          "optional" : false
-        },
-        "retryIfNoChange" : true,
-        "waitUntilVisible" : false,
-        "longPress" : false,
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
@@ -24642,9 +24735,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225582768,
-    "duration" : 99,
-    "sequenceNumber" : 107,
+    "timestamp" : 1794226610314,
+    "duration" : 74,
+    "sequenceNumber" : 114,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
@@ -24667,9 +24760,9 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226072210,
-    "duration" : 1270,
-    "sequenceNumber" : 231,
+    "timestamp" : 1794227098386,
+    "duration" : 1256,
+    "sequenceNumber" : 238,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
         "timeout" : "3000",
@@ -24688,7 +24781,7 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225423188,
+    "timestamp" : 1794226450055,
     "duration" : 6,
     "sequenceNumber" : 23,
     "evaluatedCommand" : {
@@ -24732,8 +24825,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225433771,
-    "sequenceNumber" : 39,
+    "timestamp" : 1794226464276,
+    "sequenceNumber" : 46,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -24773,35 +24866,12 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225459845,
-    "duration" : 1756,
-    "sequenceNumber" : 53,
+    "timestamp" : 1794226484668,
+    "duration" : 1451,
+    "sequenceNumber" : 60,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
         "timeout" : "3000",
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225424274,
-    "duration" : 19,
-    "sequenceNumber" : 27,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
         "optional" : false
       }
     }
@@ -24832,7 +24902,7 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225422485,
+    "timestamp" : 1794226449706,
     "sequenceNumber" : 21,
     "evaluatedCommand" : {
       "repeatCommand" : {
@@ -24884,8 +24954,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225446302,
-    "sequenceNumber" : 43,
+    "timestamp" : 1794226474238,
+    "sequenceNumber" : 50,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -24986,9 +25056,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225551696,
-    "duration" : 7466,
-    "sequenceNumber" : 91,
+    "timestamp" : 1794226578521,
+    "duration" : 7395,
+    "sequenceNumber" : 98,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -25065,29 +25135,6 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225414879,
-    "duration" : 28,
-    "sequenceNumber" : 19,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
@@ -25101,8 +25148,8 @@
   },
   "metadata" : {
     "status" : "FAILED",
-    "timestamp" : 1794226099435,
-    "duration" : 1356,
+    "timestamp" : 1794227126209,
+    "duration" : 1397,
     "error" : {
       "cause" : {
         "stackTrace" : [ {
@@ -25464,7 +25511,7 @@
       "message" : "UNAVAILABLE",
       "localizedMessage" : "UNAVAILABLE"
     },
-    "sequenceNumber" : 246,
+    "sequenceNumber" : 253,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
@@ -25475,29 +25522,6 @@
         },
         "timeout" : "60000",
         "optional" : true
-      }
-    }
-  }
-}, {
-  "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225432685,
-    "duration" : 19,
-    "sequenceNumber" : 37,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
       }
     }
   }
@@ -25759,8 +25783,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225582868,
-    "sequenceNumber" : 108,
+    "timestamp" : 1794226610388,
+    "sequenceNumber" : 115,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -26043,8 +26067,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225522550,
-    "sequenceNumber" : 81,
+    "timestamp" : 1794226549755,
+    "sequenceNumber" : 88,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -26085,8 +26109,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225400077,
-    "duration" : 5537,
+    "timestamp" : 1794226430271,
+    "duration" : 3199,
     "sequenceNumber" : 12,
     "evaluatedCommand" : {
       "runScriptCommand" : {
@@ -26094,33 +26118,10 @@
         "env" : {
           "API" : "https://vupth-backend-ia.onrender.com",
           "SENHA" : "Teste@123",
-          "EMAIL_CLIENTE" : "client_c22537000@teste.com",
-          "NOME_CLIENTE" : "Cliente22537000"
+          "EMAIL_CLIENTE" : "client_c22640100@teste.com",
+          "NOME_CLIENTE" : "Cliente22640100"
         },
         "sourceDescription" : "/home/andre/Documentos/programacao/vupth-project/vupth/.maestro/scripts/cliente.js",
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225399739,
-    "duration" : 16,
-    "sequenceNumber" : 5,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
         "optional" : false
       }
     }
@@ -26135,8 +26136,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225399831,
-    "duration" : 26,
+    "timestamp" : 1794226430047,
+    "duration" : 47,
     "sequenceNumber" : 7,
     "evaluatedCommand" : {
       "evalScriptCommand" : {
@@ -26157,9 +26158,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225423203,
-    "duration" : 24,
-    "sequenceNumber" : 24,
+    "timestamp" : 1794226594854,
+    "duration" : 5,
+    "sequenceNumber" : 108,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
         "config" : {
@@ -26338,9 +26339,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225458890,
-    "duration" : 10884,
-    "sequenceNumber" : 47,
+    "timestamp" : 1794226483847,
+    "duration" : 10297,
+    "sequenceNumber" : 54,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -26510,52 +26511,6 @@
   }
 }, {
   "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225517929,
-    "duration" : 14,
-    "sequenceNumber" : 75,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1794225395471,
-    "duration" : 4050,
-    "sequenceNumber" : 2,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "repeatCommand" : {
       "times" : "3",
       "condition" : {
@@ -26586,8 +26541,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225432706,
-    "sequenceNumber" : 38,
+    "timestamp" : 1794226463962,
+    "sequenceNumber" : 45,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -26627,9 +26582,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225521157,
-    "duration" : 1389,
-    "sequenceNumber" : 80,
+    "timestamp" : 1794226548445,
+    "duration" : 1309,
+    "sequenceNumber" : 87,
     "evaluatedCommand" : {
       "waitForAnimationToEndCommand" : {
         "timeout" : "3000",
@@ -26669,8 +26624,8 @@
   },
   "metadata" : {
     "status" : "SKIPPED",
-    "timestamp" : 1794225424663,
-    "sequenceNumber" : 29,
+    "timestamp" : 1794226459792,
+    "sequenceNumber" : 36,
     "evaluatedCommand" : {
       "repeatCommand" : {
         "times" : "3",
@@ -26870,9 +26825,9 @@
   },
   "metadata" : {
     "status" : "PENDING",
-    "timestamp" : 1794226071713,
-    "duration" : 11145,
-    "sequenceNumber" : 225,
+    "timestamp" : 1794227097921,
+    "duration" : 11653,
+    "sequenceNumber" : 232,
     "evaluatedCommand" : {
       "runFlowCommand" : {
         "commands" : [ {
@@ -27042,6 +26997,52 @@
   }
 }, {
   "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226545116,
+    "duration" : 11,
+    "sequenceNumber" : 82,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1794226483858,
+    "duration" : 7,
+    "sequenceNumber" : 55,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
     "assertConditionCommand" : {
       "condition" : {
         "visible" : {
@@ -27055,9 +27056,9 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225472551,
-    "duration" : 131,
-    "sequenceNumber" : 62,
+    "timestamp" : 1794226496801,
+    "duration" : 133,
+    "sequenceNumber" : 69,
     "evaluatedCommand" : {
       "assertConditionCommand" : {
         "condition" : {
@@ -27136,8 +27137,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1794225414829,
-    "duration" : 8285,
+    "timestamp" : 1794226442460,
+    "duration" : 7553,
     "sequenceNumber" : 18,
     "evaluatedCommand" : {
       "runFlowCommand" : {

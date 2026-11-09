@@ -222,13 +222,4 @@ Caused by: java.io.IOException: Command failed (host:transport:emulator-5554): d
 
 ==== Debug output (logs & screenshots) ====
 
-/home/andre/Documentos/programacao/vupth-project/vupth/.maestro/logs/2026-11-09_085610/00_atualizacao
-╭────────────────────────────────────────────────────────────────────────────────────────────────╮
-│                                                                                                │
-│   Debug tests faster by easy access to test recordings, maestro logs, screenshots, and more.   │
-│                                                                                                │
-│   Run your flows on Maestro Cloud:                                                             │
-│   maestro cloud app_file flows_folder/                                                         │
-│                                                                                                │
-╰────────────────────────────────────────────────────────────────────────────────────────────────╯
-
+/home/andre/Documentos/programacao/vupth-project/vupth/.maestro/logs/2026-11-09_091321/00_atualizacao
