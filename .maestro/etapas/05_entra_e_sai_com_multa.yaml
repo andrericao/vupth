@@ -136,6 +136,14 @@ appId: ${APP_ID}
       id: "queue-options"
     timeout: ${10000 * LENTO}
     label: "05.1B · a tela da fila está livre"
+# faixa-de-tolerancia-para-quem-vira-a-vez (909848c6, Backend 85730dc): quando a vez chega, abre uma faixa
+# "sem custo" NOVA (bateria 094047: a primeira saiu, a da vez abriu as 10:25 e a caixa veio sem a linha da multa).
+# Espera a vez chegar antes de esperar a faixa sumir, para as voltas abaixo esperarem a faixa certa.
+- extendedWaitUntil:
+    visible: "Sua vez chegou!"
+    timeout: ${900000 * LENTO}
+    optional: true
+    label: "05.1B2 · espera a vez chegar (a faixa da vez abre aqui)"
 - repeat:
     times: 30
     commands:
