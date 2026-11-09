@@ -46,6 +46,7 @@ import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { useVagaStore } from "@stores/vagaStore";
 import { avisoDaVaga } from "@domain/vaga/vaga";
 import { mostrarVaga } from "@utils/mostrarVaga";
+import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
 import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
@@ -271,7 +272,10 @@ export function usePushRegistration() {
         const avisoDeVaga = avisoDaVaga(dados);
         if (avisoDeVaga) {
           if (avisoDeVaga.tipo === "aberta") void mostrarVaga(avisoDeVaga.vacancyId);
-          else useVagaStore.getState().preencher(avisoDeVaga.vacancyId);
+          else {
+            useVagaStore.getState().preencher(avisoDeVaga.vacancyId);
+            void limparAvisoDaVaga(avisoDeVaga.vacancyId);
+          }
           return;
         }
         const aviso = avisoDoPush(conteudo);

@@ -5,6 +5,11 @@ const mockResponder = jest.fn();
 jest.mock('expo-task-manager', () => ({ defineTask: (...a: unknown[]) => mockDefine(...a) }));
 jest.mock('expo-notifications', () => ({ registerTaskAsync: (...a: unknown[]) => mockRegistrar(...a) }));
 jest.mock('@utils/trocaPeloPush', () => ({ responderPeloPush: (...a: unknown[]) => mockResponder(...a) }));
+const mockLimpar = jest.fn();
+jest.mock('@utils/limparAvisoDaVaga', () => ({
+  ...jest.requireActual('@utils/limparAvisoDaVaga'),
+  limparAvisoDaVaga: (...a: unknown[]) => mockLimpar(...a),
+}));
 
 // O import precisa vir depois dos `const` dos mocks (o import estático sobe acima deles): o módulo
 // define e registra a tarefa ao carregar.
@@ -32,6 +37,15 @@ describe('tarefa de notificação em segundo plano', () => {
     await tratarPayloadDaTarefa({ notification: null, data: { dataString: '{}' } });
     await tratarPayloadDaTarefa(null);
     expect(mockResponder).not.toHaveBeenCalled();
+  });
+
+  // vaga-preenchida-limpa-bandeja (DEC-191): o VACANCY_FILLED recebido em segundo plano tira o "Abriu uma vaga".
+  it('VACANCY_FILLED recebido limpa a bandeja da mesma vaga', async () => {
+    mockLimpar.mockClear();
+    await tratarPayloadDaTarefa({ data: { dataString: JSON.stringify({ type: 'VACANCY_FILLED', vacancyId: 'v1' }) } });
+    expect(mockLimpar).toHaveBeenCalledWith('v1');
+    await tratarPayloadDaTarefa({ data: { dataString: '{}' } });
+    expect(mockLimpar).toHaveBeenCalledTimes(1);
   });
 
   it('o executor da tarefa ignora o erro e trata o payload', async () => {

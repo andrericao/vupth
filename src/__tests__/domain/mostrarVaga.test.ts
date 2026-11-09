@@ -4,7 +4,10 @@ import { useVagaStore } from '@stores/vagaStore';
 
 // vagas-e-monitoramento (CLI-1, DEC-191): o VACANCY_OPEN busca as vagas oferecidas e abre o convite.
 const mockMinhas = jest.fn();
-jest.mock('@services/vagaService', () => ({ vagaService: { minhas: (...a: unknown[]) => mockMinhas(...a) } }));
+const mockUma = jest.fn();
+jest.mock('@services/vagaService', () => ({
+  vagaService: { minhas: (...a: unknown[]) => mockMinhas(...a), uma: (...a: unknown[]) => mockUma(...a) },
+}));
 jest.mock('expo-secure-store');
 
 const vaga = (id: string, h: number) => ({
@@ -44,6 +47,23 @@ describe('mostrarVaga', () => {
     await mostrarVaga(null);
     mockMinhas.mockRejectedValue(new Error('x'));
     await mostrarVaga(null);
+    expect(useVagaStore.getState().vaga).toBeNull();
+  });
+
+  // vaga-preenchida-limpa-bandeja: o toque numa notificação antiga abre "Vaga preenchida".
+  it('vaga do aviso já preenchida: abre como preenchida; a minha ou sumida não abre', async () => {
+    mockMinhas.mockResolvedValue({ data: [] });
+    mockUma.mockResolvedValue({ data: { ...vaga('x', 14), status: 'FILLED' } });
+    await mostrarVaga('x');
+    expect(mockUma).toHaveBeenCalledWith('x', 'tk');
+    expect(useVagaStore.getState().vaga?.id).toBe('x');
+    expect(useVagaStore.getState().preenchida).toBe(true);
+    useVagaStore.getState().fechar();
+    mockUma.mockResolvedValue({ data: { ...vaga('x', 14), status: 'FILLED', mine: true } });
+    await mostrarVaga('x');
+    expect(useVagaStore.getState().vaga).toBeNull();
+    mockUma.mockRejectedValue({ response: { status: 404 } });
+    await mostrarVaga('x');
     expect(useVagaStore.getState().vaga).toBeNull();
   });
 });

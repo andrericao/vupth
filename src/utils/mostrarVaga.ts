@@ -13,7 +13,18 @@ export async function mostrarVaga(vacancyId: string | null): Promise<void> {
   try {
     const { data } = await vagaService.minhas(accessToken);
     const vaga = vagaParaMostrar(Array.isArray(data) ? data : [], vacancyId);
-    if (vaga) useVagaStore.getState().abrir(vaga);
+    if (vaga) {
+      useVagaStore.getState().abrir(vaga);
+      return;
+    }
+    // vaga-preenchida-limpa-bandeja: o toque numa notificacao antiga, de vaga que ja foi preenchida ou fechou, abre
+    // "Vaga preenchida" em vez de nada.
+    if (!vacancyId) return;
+    const { data: uma } = await vagaService.uma(vacancyId, accessToken);
+    if (uma && uma.status !== "OPEN" && !uma.mine) {
+      useVagaStore.getState().abrir(uma);
+      useVagaStore.getState().preencher(uma.id);
+    }
   } catch {
     // sem a lista, o push do sistema ja avisou; o proximo aviso tenta de novo.
   }

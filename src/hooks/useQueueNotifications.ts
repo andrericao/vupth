@@ -6,6 +6,7 @@ import { useQueueStore } from "@stores/queueStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { useVagaStore } from "@stores/vagaStore";
 import { mostrarVaga } from "@utils/mostrarVaga";
+import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { QueueNotification, AttendanceStatus } from "@domain/queue/types";
 import { handleQueueNotification } from "@domain/queue/notifications";
 import { oferecerVezAdiantada } from "@utils/vezAdiantada";
@@ -44,7 +45,10 @@ export function useQueueNotifications(enabled: boolean) {
           oferecerVezAdiantada,
           novoPedidoDeTroca: () => useConviteDeTrocaStore.getState().pedirBusca(),
           vagaAberta: () => void mostrarVaga(null),
-          vagaPreenchida: () => useVagaStore.getState().preencher(null),
+          vagaPreenchida: () => {
+            useVagaStore.getState().preencher(null);
+            void limparAvisoDaVaga(null);
+          },
         });
       } catch (e) {
         if (__DEV__) console.log("[ws] erro ao processar notificacao", e);
