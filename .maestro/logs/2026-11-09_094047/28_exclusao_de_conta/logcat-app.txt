@@ -1,0 +1,30 @@
+--------- beginning of kernel
+--------- beginning of system
+--------- beginning of main
+11-09 12:48:13.975 D/AndroidRuntime(26989): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-09 12:48:13.990 I/AndroidRuntime(26989): Using default boot image
+11-09 12:48:13.991 I/AndroidRuntime(26989): Leaving lock profiling enabled
+11-09 12:48:14.382 D/AndroidRuntime(26989): Calling main entry com.android.commands.am.Am
+11-09 12:48:34.445 D/Sentry  (27089): io.sentry.auto-init read: false
+11-09 12:48:38.811 W/ReactNativeJS(27089): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-09 12:48:40.060 I/ReactNativeJS(27089): Running "main"
+11-09 12:48:40.357 E/ReactNativeJS(27089): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-09 12:48:52.216 W/ReactNativeJS(27089): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-09 12:48:52.930 I/ReactNativeJS(27089): Running "main"
+11-09 12:48:53.263 E/ReactNativeJS(27089): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-09 12:50:02.157 D/AndroidRuntime(27265): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-09 12:50:02.189 I/AndroidRuntime(27265): Using default boot image
+11-09 12:50:02.191 I/AndroidRuntime(27265): Leaving lock profiling enabled
+11-09 12:50:02.357 D/AndroidRuntime(27265): Calling main entry com.android.commands.input.Input
+11-09 12:50:02.692 D/AndroidRuntime(27265): Shutting down VM
+11-09 12:50:43.729 D/AndroidRuntime(27292): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-09 12:50:43.744 I/AndroidRuntime(27292): Using default boot image
+11-09 12:50:43.746 I/AndroidRuntime(27292): Leaving lock profiling enabled
+11-09 12:50:43.973 D/AndroidRuntime(27292): Calling main entry com.android.commands.input.Input
+11-09 12:50:44.629 D/AndroidRuntime(27292): Shutting down VM
+11-09 12:51:24.713 D/AndroidRuntime(27307): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-09 12:51:24.730 I/AndroidRuntime(27307): Using default boot image
+11-09 12:51:24.731 I/AndroidRuntime(27307): Leaving lock profiling enabled
+11-09 12:51:25.049 D/AndroidRuntime(27307): Calling main entry com.android.commands.input.Input
+11-09 12:51:25.100 D/AndroidRuntime(27307): Shutting down VM
+11-09 12:52:22.999 I/AndroidRuntime(26989): VM exiting with result code 0.
