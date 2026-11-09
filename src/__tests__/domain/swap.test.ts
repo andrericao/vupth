@@ -6,6 +6,11 @@ import {
   isOutOfQueueOffer,
   vanishedPendingOffers,
   findSwapAttendance,
+  inQueueOfferErrorMessage,
+  PEDIDO_DE_TROCA_JA_ABERTO,
+  temPedidoDeTrocaAberto,
+  textoDoHorarioDaTroca,
+  textoDoHorarioDoMeuPedido,
 } from '../../domain/queue/swap';
 
 describe('swap text', () => {
@@ -98,5 +103,47 @@ describe('acceptOfferErrorMessage', () => {
   it('oferta sumida e o caso geral seguem como antes', () => {
     expect(acceptOfferErrorMessage('QUEUE_SWAP_OFFER_NOT_FOUND')).toBe('Essa oferta não está mais disponível.');
     expect(acceptOfferErrorMessage(undefined)).toMatch(/aceita por outra pessoa/);
+  });
+});
+
+// pedido-de-troca-mostra-horario e nao-reenviar-pedido-de-troca (André, 08/11; Backend 9f873af).
+describe('troca: horário do pedido e pedido repetido', () => {
+  const hhmm = (iso: string) => {
+    const d = new Date(iso);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+
+  it('o horário do Backend vale primeiro; com a fila em mãos, diz o lugar', () => {
+    const iso = '2026-11-08T14:30:00-03:00';
+    const vaga = { posicao: 2, horarioMs: new Date('2026-11-08T15:00:00-03:00').getTime() };
+    expect(textoDoHorarioDaTroca(iso, vaga)).toBe(`Você vai para o 2º lugar, por volta de ${hhmm(iso)}`);
+    expect(textoDoHorarioDaTroca(iso, null)).toBe(`Você passa a ser atendido por volta de ${hhmm(iso)}`);
+  });
+
+  it('sem o horário do Backend, usa a conta da fila; sem nada, null', () => {
+    const vaga = { posicao: 3, horarioMs: new Date('2026-11-08T15:00:00-03:00').getTime() };
+    expect(textoDoHorarioDaTroca(null, vaga)).toMatch(/^Você vai para o 3º lugar, por volta de \d{2}:\d{2}$/);
+    expect(textoDoHorarioDaTroca(undefined, null)).toBeNull();
+    expect(textoDoHorarioDaTroca('não é data', null)).toBeNull();
+  });
+
+  it('o meu pedido diz o horário de quem aceitar', () => {
+    const iso = '2026-11-08T16:05:00-03:00';
+    expect(textoDoHorarioDoMeuPedido(iso)).toBe(`Quem aceitar fica com o horário de ${hhmm(iso)}`);
+    expect(textoDoHorarioDoMeuPedido(null)).toBeNull();
+    expect(textoDoHorarioDoMeuPedido('x')).toBeNull();
+  });
+
+  it('409 QUEUE_SWAP_OFFER_ALREADY_OPEN tem mensagem clara, de dentro e de fora da fila', () => {
+    expect(inQueueOfferErrorMessage('QUEUE_SWAP_OFFER_ALREADY_OPEN')).toBe(PEDIDO_DE_TROCA_JA_ABERTO);
+    expect(outOfQueueOfferErrorMessage('QUEUE_SWAP_OFFER_ALREADY_OPEN', 409)).toBe(PEDIDO_DE_TROCA_JA_ABERTO);
+    expect(inQueueOfferErrorMessage('QUEUE_SWAP_OFFER_NOT_ALLOWED')).toMatch(/aguardando na fila/);
+    expect(inQueueOfferErrorMessage('OUTRO')).toBeNull();
+  });
+
+  it('temPedidoDeTrocaAberto: só o OPEN conta', () => {
+    expect(temPedidoDeTrocaAberto([{ status: 'OPEN' }])).toBe(true);
+    expect(temPedidoDeTrocaAberto([{ status: 'CANCELLED' }])).toBe(false);
+    expect(temPedidoDeTrocaAberto([])).toBe(false);
   });
 });

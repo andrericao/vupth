@@ -2,6 +2,7 @@ import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 
 import { responderPeloPush } from "@utils/trocaPeloPush";
+import { limparAvisoDaVaga, vagaPreenchidaDoPayload } from "@utils/limparAvisoDaVaga";
 
 // push-resolve-sem-abrir-o-app (24/10, o André instalou o expo-task-manager): Trocar, Aceitar e
 // Recusar do push respondem SEM abrir o app. No Android, o toque no botao com `opensAppToForeground:
@@ -16,9 +17,16 @@ const ehResposta = (p: unknown): p is Resposta =>
   typeof (p as Resposta).actionIdentifier === "string" &&
   typeof (p as Resposta).notification?.request?.identifier === "string";
 
-/** O payload da tarefa: so a resposta a um botao interessa; a notificacao recebida nao faz nada. */
+/**
+ * O payload da tarefa: a resposta a um botao, ou o VACANCY_FILLED recebido (vaga-preenchida-limpa-bandeja: tira da
+ * bandeja o "Abriu uma vaga" da mesma vaga). O resto nao faz nada.
+ */
 export async function tratarPayloadDaTarefa(payload: unknown): Promise<void> {
-  if (!ehResposta(payload)) return;
+  if (!ehResposta(payload)) {
+    const preenchida = vagaPreenchidaDoPayload(payload);
+    if (preenchida) await limparAvisoDaVaga(preenchida.vacancyId);
+    return;
+  }
   const { actionIdentifier, notification } = payload;
   await responderPeloPush(notification.request.identifier, actionIdentifier, notification.request.content.data, true);
 }

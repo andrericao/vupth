@@ -6,6 +6,7 @@ import { establishmentService } from '@services/establishmentService';
 import { swapOfferService } from '@services/swapOfferService';
 import { cutRequestService } from '@services/cutRequestService';
 import { useAuthStore } from '@stores/authStore';
+import { useQueueStore } from '@stores/queueStore';
 import { dataISO } from '@domain/establishment/horarios';
 
 const mockNavigate = jest.fn();
@@ -26,6 +27,13 @@ jest.mock('@hooks/useMeusCupons', () => ({ useMeusCupons: () => mockCupons }));
 jest.mock('@hooks/usePagamentoAdiantado', () => ({ ...jest.requireActual('@hooks/usePagamentoAdiantado'), usePagamentoAdiantado: () => false }));
 jest.mock('@hooks/useTabBarInset', () => ({ useTabBarInset: () => mockInset }));
 jest.mock('expo-secure-store');
+// pedir-encaixe (CLI-25): a chave 'encaixe' desligada aqui; o encaixe tem os proprios testes.
+jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
+const mockPedirMonitoramento = jest.fn();
+const mockPedirGrupo = jest.fn();
+jest.mock('@hooks/useVagas', () => ({
+  useMudarMonitoramentoDeVaga: () => ({ pedir: { mutateAsync: mockPedirMonitoramento }, pedirGrupo: { mutateAsync: mockPedirGrupo } }),
+}));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn() }),
@@ -387,6 +395,83 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     expect(queryByTestId('second-door-schedule')).toBeNull();
     expect(getByTestId('more-option-schedule')).toBeTruthy();
     expect(getByTestId('more-option-swap')).toBeTruthy();
+  });
+
+  // vagas-e-monitoramento (CLI-1, DEC-191): "Avisar se abrir vaga" no menu, sem chave; pede o aviso com o tipo do serviço.
+  it('Avisar se abrir vaga: pede o monitoramento do profissional com o tipo do serviço escolhido', async () => {
+    useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
+    mockGetServices.mockResolvedValue({
+      data: [{ id: 's1', customName: 'Corte', serviceItemType: 'CORTE_TESOURA', price: 30, weeklyAverageDurationInMinutes: 30 }],
+    });
+    mockPedirMonitoramento.mockResolvedValue({ data: {} });
+    const { getByTestId } = await selectServiceAndOpenMenu();
+    await act(async () => {
+      fireEvent.press(getByTestId('more-option-vaga'));
+    });
+    expect(mockPedirMonitoramento).toHaveBeenCalledWith({
+      establishment_id: OPEN_PARAMS.establishmentId,
+      professional_id: 'p1',
+      service_type: 'CORTE_TESOURA',
+    });
+    expect(Alert.alert).toHaveBeenCalledWith('Aviso pedido', expect.stringContaining('Quem aceitar primeiro leva'));
+  });
+
+  // DEC-191 (08/11): com 2+ serviços, a pergunta curta; cada serviço vira um monitoramento separado.
+  it('Avisar se abrir vaga com 2 serviços: pergunta "os dois ou o que vier primeiro" e pede o grupo com o modo', async () => {
+    useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
+    mockGetServices.mockResolvedValue({
+      data: [
+        { id: 's1', customName: 'Corte', serviceItemType: 'CORTE_TESOURA', price: 30, weeklyAverageDurationInMinutes: 30 },
+        { id: 's2', customName: 'Barba', serviceItemType: 'BARBA', price: 20, weeklyAverageDurationInMinutes: 20 },
+      ],
+    });
+    mockPedirGrupo.mockResolvedValue({ data: [] });
+    const screen = renderWithProviders(<ServiceSelection />);
+    fireEvent.press(await screen.findByTestId('service-s1', {}, { timeout: 15000 }));
+    fireEvent.press(screen.getByTestId('service-s2'));
+    fireEvent.press(screen.getByTestId('more-options'));
+    fireEvent.press(screen.getByTestId('more-option-vaga'));
+    const chamada = (Alert.alert as jest.Mock).mock.calls.find((c) => c[1] === 'Pretende fazer os dois ou o que vier primeiro?');
+    expect(chamada[2].map((b: { text: string }) => b.text)).toEqual(['Os dois', 'O que vier primeiro']);
+    await act(async () => {
+      chamada[2][1].onPress();
+    });
+    expect(mockPedirGrupo).toHaveBeenCalledWith({
+      establishment_id: OPEN_PARAMS.establishmentId,
+      professional_id: 'p1',
+      service_types: ['CORTE_TESOURA', 'BARBA'],
+      mode: 'ANY',
+    });
+    expect(mockPedirMonitoramento).not.toHaveBeenCalled();
+    await act(async () => {
+      chamada[2][0].onPress();
+    });
+    expect(mockPedirGrupo).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'ALL' }));
+  });
+
+  it('Avisar se abrir vaga: a falha vira frase', async () => {
+    useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
+    mockGetServices.mockResolvedValue({
+      data: [{ id: 's1', customName: 'Corte', serviceItemType: 'CORTE_TESOURA', price: 30, weeklyAverageDurationInMinutes: 30 }],
+    });
+    mockPedirMonitoramento.mockRejectedValue(new Error('x'));
+    const { getByTestId } = await selectServiceAndOpenMenu();
+    await act(async () => {
+      fireEvent.press(getByTestId('more-option-vaga'));
+    });
+    expect(Alert.alert).toHaveBeenCalledWith('Avisar se abrir vaga', expect.stringContaining('Tente de novo'));
+  });
+
+  it('Avisar se abrir vaga: sem login vai ao login; quem já está na fila dele não vê a opção', async () => {
+    useAuthStore.setState({ isAuthenticated: false, accessToken: null });
+    const visitante = await selectServiceAndOpenMenu();
+    fireEvent.press(visitante.getByTestId('more-option-vaga'));
+    expect(mockPedirMonitoramento).not.toHaveBeenCalled();
+    visitante.unmount();
+    useQueueStore.setState({ activeQueue: { professionalId: 'p1' } } as never);
+    const naFila = await selectServiceAndOpenMenu();
+    expect(naFila.queryByTestId('more-option-vaga')).toBeNull();
+    useQueueStore.setState({ activeQueue: null } as never);
   });
 
   it('restaura a seleção que voltou do portão de auth (serviceItemIds na rota)', async () => {

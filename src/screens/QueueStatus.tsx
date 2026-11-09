@@ -36,7 +36,8 @@ import { useCronometroDaVez } from "@hooks/useCronometroDaVez";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { ChangeTurnModal } from "@components/ChangeTurnModal";
 import { SwapOffersModal } from "@components/SwapOffersModal";
-import { useSwapOffers } from "@hooks/useSwapOffers";
+import { useMeusPedidosDeTroca, useSwapOffers } from "@hooks/useSwapOffers";
+import { inQueueOfferErrorMessage, temPedidoDeTrocaAberto } from "@domain/queue/swap";
 import {
   canCancelAttendance,
   formatWaitTime,
@@ -54,6 +55,8 @@ import {
 import { jaSaiuDaFila, mensagemDeFalhaAoSair, multaSemCiencia } from "@domain/queue/leave";
 import { useAuthStore } from "@stores/authStore";
 import { useQueueStore } from "@stores/queueStore";
+import { temPedidoNaoVisto, useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
+import { PontoDoCard } from "@components/PontoDoCard";
 import { useRatedStore } from "@stores/ratedStore";
 import { attendanceService } from "@services/attendanceService";
 import { cutRequestService } from "@services/cutRequestService";
@@ -380,6 +383,13 @@ export function QueueStatus() {
   // aguardando na fila.
   const { data: acceptableOffers = [] } = useSwapOffers(professionalId, canReshuffle);
   const acceptableCount = acceptableOffers.length;
+  // bolinha-nos-pedidos-de-troca (André, 08/11): o convite fechou sem aceite → bolinha em Opções e em
+  // "Pedidos de troca" até a lista abrir (o SwapOffersModal apaga ao abrir).
+  const naoVistas = useConviteDeTrocaStore((s) => s.naoVistas);
+  const pedidoNaoVisto = temPedidoNaoVisto(acceptableOffers, naoVistas);
+  // nao-reenviar-pedido-de-troca (André, 08/11): com um pedido meu aberto, Adiantar e Trocar ficam desligados.
+  const { data: meusPedidos = [], refetch: refetchMeusPedidos } = useMeusPedidosDeTroca(canReshuffle);
+  const pedidoAberto = temPedidoDeTrocaAberto(meusPedidos);
 
   const borderColor = isInQueue ? color : "#163300";
   const timeColor = isInQueue ? color : "#163300";
@@ -634,6 +644,7 @@ export function QueueStatus() {
     try {
       await swapOfferService.create({ attendanceId, direction }, accessToken);
       setShowChangeTurn(false);
+      refetchMeusPedidos();
       Alert.alert(
         "Pedido publicado",
         direction === "EARLIER"
@@ -642,12 +653,8 @@ export function QueueStatus() {
       );
     } catch (error: any) {
       const code = error.response?.data?.code;
-      Alert.alert(
-        "Não foi possível publicar",
-        code === "QUEUE_SWAP_OFFER_NOT_ALLOWED"
-          ? "A troca só vale enquanto você está aguardando na fila."
-          : mensagemDoErro(error, "Tente novamente em instantes."),
-      );
+      Alert.alert("Não foi possível publicar", inQueueOfferErrorMessage(code) ?? mensagemDoErro(error, "Tente novamente em instantes."));
+      if (code === "QUEUE_SWAP_OFFER_ALREADY_OPEN") setShowChangeTurn(false);
     } finally {
       if (mountedRef.current) setIsPublishingSwap(false);
     }
@@ -1025,6 +1032,7 @@ export function QueueStatus() {
                 <Text fontFamily="$heading" fontSize={fs(15)} color="$brandGreen">
                   {isRemanejando ? "Um instante..." : "Opções"}
                 </Text>
+                {pedidoNaoVisto && <PontoDoCard testID="queue-options-ponto" />}
               </HStack>
             </TouchableOpacity>
           )}
@@ -1052,6 +1060,7 @@ export function QueueStatus() {
                     title: acceptableCount > 0 ? `Pedidos de troca (${acceptableCount})` : "Pedidos de troca",
                     description: "Os que você pode aceitar e os seus",
                     icon: Repeat2,
+                    ponto: pedidoNaoVisto,
                     onPress: () => {
                       setShowOpcoes(false);
                       setShowSwapOffers(true);
@@ -1104,6 +1113,7 @@ export function QueueStatus() {
           tailEtaMs={tailEtaMs}
           isLast={isLastInQueue}
           swapBusy={isPublishingSwap}
+          pedidoAberto={pedidoAberto}
           onMoveToEnd={() => {
             setShowChangeTurn(false);
             handleMoveToEnd();
@@ -1119,7 +1129,10 @@ export function QueueStatus() {
           visible={showSwapOffers}
           professionalId={professionalId}
           establishmentId={establishmentId}
-          onClose={() => setShowSwapOffers(false)}
+          onClose={() => {
+            setShowSwapOffers(false);
+            refetchMeusPedidos();
+          }}
           onChanged={refresh}
         />
         <QueueDisclaimerModal visible={showDisclaimer} onClose={handleCloseDisclaimer} />
@@ -1320,7 +1333,10 @@ export function QueueStatus() {
         visible={showSwapOffers}
         professionalId={professionalId}
         establishmentId={establishmentId}
-        onClose={() => setShowSwapOffers(false)}
+        onClose={() => {
+            setShowSwapOffers(false);
+            refetchMeusPedidos();
+          }}
         onChanged={refresh}
       />
       <QueueDisclaimerModal visible={showDisclaimer} onClose={handleCloseDisclaimer} />

@@ -43,4 +43,11 @@ describe("Maestro 25 e 26 — campanhas de teste", () => {
     }
     expect(cupom).toMatch(/text: "MAESTRO CLIENT CUPOM"\s*\n\s*childOf:\s*\n\s*id: "cupons-meus"/);
   });
+
+  // campanhas-visual (CLI-4): a 25 confere o contador de Ativas, com o id que o cabeçalho monta.
+  it("a 25 confere o contador de Ativas, com o id que a tela tem", () => {
+    expect(cupom).toContain('id: "promocoes-ativas-contador"');
+    expect(ler("src/components/SecaoDePromocoes.tsx")).toContain("testID={`${testID}-contador`}");
+    expect(ler("src/screens/Promocoes.tsx")).toMatch(/titulo="Ativas"[\s\S]*?testID="promocoes-ativas"/);
+  });
 });

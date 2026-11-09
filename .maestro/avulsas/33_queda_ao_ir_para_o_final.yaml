@@ -1,0 +1,72 @@
+# Etapa avulsa 33 (faixa-de-tolerancia-para-quem-vira-a-vez): roda num maestro test proprio. Dois clientes na
+# mesma fila pela API: o outro em 1º, o do app em 2º.
+appId: ${APP_ID}
+env:
+  APP_ID: com.vupth.client.preview
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "33"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "33.P0 · prepara a etapa"
+- evalScript:
+    script: "${output.EMAIL_OUTRO = 'client_o' + output.TAG + '@teste.com'; output.NOME_OUTRO = 'Outro' + output.TAG}"
+    label: "33.P1 · nome do outro cliente"
+- runScript:
+    file: ../scripts/cliente.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      NOME_CLIENTE: ${output.NOME_OUTRO}
+    label: "33.P2 · cria o outro cliente (API)"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "33.P3 · o outro entra em 1º (API)"
+- evalScript:
+    script: "${output.ATENDIMENTO_OUTRO = output.ATENDIMENTO_ID}"
+    label: "33.P4 · guarda o atendimento do outro"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "33.P5 · o cliente do app entra em 2º (API)"
+# Com o app aberto, a entrada pela API so aparece ao reabrir (21a).
+- stopApp:
+    label: "33.P6 · fecha o app"
+- launchApp:
+    permissions:
+      location: deny
+      notifications: allow
+    label: "33.P7 · abre o app de novo (traz a fila ativa)"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "33.P8 · fecha as caixas"
+- runFlow:
+    file: ../etapas/33_queda_ao_ir_para_o_final.yaml
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_OUTRO: ${output.EMAIL_OUTRO}
+      ATENDIMENTO_OUTRO: ${output.ATENDIMENTO_OUTRO}
+    label: "33.E1 · roda 33_queda_ao_ir_para_o_final"

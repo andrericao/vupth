@@ -7,6 +7,7 @@ import { Button } from "@components/Button";
 import { DaySelector } from "@components/DaySelector";
 import { CaixaDeModal } from "@components/CaixaDeModal";
 import { horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
+import { horariosOcupadosDeHoje } from "@domain/encaixe/horarios";
 import { formatClockTime } from "@domain/queue/types";
 import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
 import { intentionsService } from "@services/intentionsService";
@@ -45,6 +46,11 @@ type Props = {
    * agenda: em vez de agendar, o cliente SOLICITA (o dono da tela envia o pedido com dia e horario).
    */
   onSolicitar?: (horario: Date) => void;
+  /**
+   * pedir-encaixe (CLI-25, mockup ②, DEC-143): com a chave 'encaixe' ligada, hoje mostra tambem os horarios
+   * ocupados; o toque abre o aviso "Horário ocupado" com "Solicitar encaixe" (o dono da tela abre o pedido).
+   */
+  encaixe?: { onPedir: (horario: Date) => void };
 };
 
 // Relógio fora do componente (regra de pureza do React): o aviso de chegada lê o agora.
@@ -55,7 +61,7 @@ const relogio = () => Date.now();
 // incluir essa funcionalidade"). Os horarios vem da agenda publica do
 // profissional (piso da fila e reservados, anonimos) e do horario da loja.
 export function ScheduleModal({
-  visible, onClose, professionalId, establishmentId, serviceItemIds = [], minutosDoServico = 30, onPrecisaLogin, onAgendado, corte, couponCampaignId, onCupomInvalido, onSolicitar,
+  visible, onClose, professionalId, establishmentId, serviceItemIds = [], minutosDoServico = 30, onPrecisaLogin, onAgendado, corte, couponCampaignId, onCupomInvalido, onSolicitar, encaixe,
 }: Props) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const adiantado = usePagamentoAdiantado(visible && !corte);
@@ -66,6 +72,7 @@ export function ScheduleModal({
   const [horariosDaLoja, setHorariosDaLoja] = useState<HorariosDaLoja | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [agora, setAgora] = useState(0);
+  const [ocupado, setOcupado] = useState<Date | null>(null);
 
   // A agenda e o horario da loja: uma leitura ao abrir.
   useEffect(() => {
@@ -88,6 +95,7 @@ export function ScheduleModal({
   function close() {
     setSelectedDate(null);
     setHorario(null);
+    setOcupado(null);
     // Ao reabrir, le de novo: "agora" zerado = carregando.
     setAgora(0);
     onClose();
@@ -96,6 +104,11 @@ export function ScheduleModal({
   const doDia = selectedDate && agora
     ? horariosDoDia({ dia: selectedDate, agoraMs: agora, horarios: horariosDaLoja, agenda, minutosDoServico })
     : null;
+
+  const ehHoje = selectedDate != null && agora > 0 && new Date(agora).toDateString() === selectedDate.toDateString();
+  const ocupadosDeHoje = encaixe && !corte && ehHoje
+    ? horariosOcupadosDeHoje({ agoraMs: agora, horarios: horariosDaLoja, agenda, minutosDoServico })
+    : [];
 
   // agenda-da-semana-nao-liberada: a loja abre e o profissional nao liberou o dia = Solicitar.
   const solicitar = !corte && !!onSolicitar && selectedDate != null && situacaoDoDia(agenda, selectedDate) === "solicitar";
@@ -235,6 +248,7 @@ export function ScheduleModal({
             onSelect={(d) => {
               setSelectedDate(d);
               setHorario(null);
+              setOcupado(null);
             }}
           />
         </Box>
@@ -257,7 +271,7 @@ export function ScheduleModal({
                 {doDia.horarios.map((h) => {
                   const ativo = horario?.getTime() === h.getTime();
                   return (
-                    <TouchableOpacity key={h.getTime()} onPress={() => setHorario(h)} testID={`horario-${formatClockTime(h)}`}>
+                    <TouchableOpacity key={h.getTime()} onPress={() => { setOcupado(null); setHorario(h); }} testID={`horario-${formatClockTime(h)}`}>
                       <Box bg={ativo ? "$selecionado" : "$sobrePainel"} borderRadius="$full" px={14} py={8}>
                         <Text fontWeight="$bold" color={ativo ? "$onSelecionado" : "$brandTextPrimary"}>{formatClockTime(h)}</Text>
                       </Box>
@@ -275,6 +289,61 @@ export function ScheduleModal({
               </Text>
             )}
           </Box>
+        )}
+
+        {ocupadosDeHoje.length > 0 && (
+          <Box mt="$4" testID="horarios-ocupados">
+            <Text size="xs" color="$brandTextSecondary" mb="$2">
+              Ocupados hoje
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {ocupadosDeHoje.map((h) => {
+                const ativo = ocupado?.getTime() === h.getTime();
+                return (
+                  <TouchableOpacity
+                    key={h.getTime()}
+                    onPress={() => {
+                      setHorario(null);
+                      setOcupado(h);
+                    }}
+                    testID={`ocupado-${formatClockTime(h)}`}
+                  >
+                    <Box
+                      borderRadius="$full"
+                      px={14}
+                      py={8}
+                      borderWidth="$1"
+                      borderColor={ativo ? "$brandTextPrimary" : "$brandBorder"}
+                      style={{ borderStyle: "dashed" }}
+                    >
+                      <Text color="$brandTextSecondary" style={{ textDecorationLine: ativo ? "none" : "line-through" }}>
+                        {formatClockTime(h)}
+                      </Text>
+                    </Box>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </Box>
+        )}
+
+        {/* pedir-encaixe (mockup ②, DEC-144): só "Horário ocupado" e a ação; sem o texto "Você pode solicitar encaixe". */}
+        {ocupado && encaixe && (
+          <VStack mt="$4" gap="$2" bg="$sobrePainel" borderRadius="$card" p="$4" testID="horario-ocupado">
+            <Text fontFamily="$heading" size="sm">
+              Horário ocupado
+            </Text>
+            <Button
+              title="Solicitar encaixe"
+              onPress={() => {
+                const h = ocupado;
+                close();
+                encaixe.onPedir(h);
+              }}
+              testID="encaixe-solicitar"
+            />
+            <Button title="Escolher outro horário" variant="outline" onPress={() => setOcupado(null)} testID="encaixe-outro-horario" />
+          </VStack>
         )}
       </CaixaDeModal>
     </Modal>

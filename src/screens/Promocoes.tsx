@@ -9,6 +9,7 @@ import { Button } from "@components/Button";
 import { SeuLinkDeIndicacao } from "@components/SeuLinkDeIndicacao";
 import { CartaoTicket } from "@components/CartaoTicket";
 import { CartaoDeCampanha } from "@components/CartaoDeCampanha";
+import { CabecalhoDaSecao, LinhaPassada, SecaoDePromocoes } from "@components/SecaoDePromocoes";
 import { useCampanhasDisponiveis } from "@hooks/useCampanhasAtivas";
 import { useAuthStore } from "@stores/authStore";
 import { avisoDeFimDaCampanha } from "@utils/avisoDeFimDaCampanha";
@@ -22,7 +23,6 @@ import {
   regraDoCupom,
   saibaMaisDoCupom,
   separarCupons,
-  situacaoDoCupom,
   validadeDoCupom,
   validadeDoTicket,
   valorDoTicket,
@@ -41,6 +41,8 @@ export function Promocoes() {
   const { campanhas: disponiveis, recarregar: recarregarDisponiveis } = useCampanhasDisponiveis();
   // Depois de Participar, o link novo aparece em Ativas.
   const [recarregarLinks, setRecarregarLinks] = useState(0);
+  const [quantosLinks, setQuantosLinks] = useState(0);
+  const nAtivas = ativos.length + quantosLinks;
 
   const carregar = useCallback(async () => {
     if (!accessToken) return;
@@ -110,21 +112,35 @@ export function Promocoes() {
             isDisabled={enviando || !cupomDigitado(cupom)}
             testID="cupom-usar"
           />
-          {/* promocoes-ativas-clicaveis (André, 24/10): o cupom abre o código que o valida, o link abre o QR e o
-              link (SeuLinkDeIndicacao). */}
-          {ativos.length > 0 && (
-            <VStack gap="$3" mt="$4" testID="cupons-meus">
-              <Text size="sm" fontWeight="$bold" color="$brandTextSecondary">Ativas</Text>
-              {ativos.map((c) => (
-                <CartaoDoCupom key={c.id} cupom={c} />
-              ))}
-              <SeuLinkDeIndicacao titulo={null} recarregar={recarregarLinks} />
-            </VStack>
-          )}
-          {ativos.length === 0 && <SeuLinkDeIndicacao titulo="Ativas" recarregar={recarregarLinks} />}
+          {/* campanhas-visual (CLI-4, opção A): cada seção com título, contador e legenda; as Passadas em linhas
+              compactas. O link (SeuLinkDeIndicacao) fica sempre montado: é ele que busca e conta as campanhas de link. */}
+          <VStack gap="$3" mt={nAtivas > 0 ? "$4" : "$0"} testID="promocoes-ativas">
+            {nAtivas > 0 && (
+              <CabecalhoDaSecao
+                titulo="Ativas"
+                contador={nAtivas}
+                legenda="Você participa. Toque para ver o código ou o link."
+                testID="promocoes-ativas"
+              />
+            )}
+            {/* promocoes-ativas-clicaveis (André, 24/10): o cupom abre o código que o valida, o link abre o QR e o
+                link (SeuLinkDeIndicacao). */}
+            {ativos.length > 0 && (
+              <VStack gap="$3" testID="cupons-meus">
+                {ativos.map((c) => (
+                  <CartaoDoCupom key={c.id} cupom={c} />
+                ))}
+              </VStack>
+            )}
+            <SeuLinkDeIndicacao titulo={null} recarregar={recarregarLinks} aoCarregar={setQuantosLinks} />
+          </VStack>
           {disponiveis.length > 0 && (
-            <VStack gap="$3" mt="$4" testID="promocoes-disponiveis">
-              <Text size="sm" fontWeight="$bold" color="$brandTextSecondary">Disponíveis</Text>
+            <SecaoDePromocoes
+              titulo="Disponíveis"
+              contador={disponiveis.length}
+              legenda="Entre com um toque."
+              testID="promocoes-disponiveis"
+            >
               {disponiveis.map((c) => (
                 <CartaoDeCampanha
                   key={c.id}
@@ -135,17 +151,16 @@ export function Promocoes() {
                   }}
                 />
               ))}
-            </VStack>
+            </SecaoDePromocoes>
           )}
-          {/* cupom-usado-some-da-selecao (André, 24/10): o usado sai da escolha do serviço e mora aqui,
-              esmaecido e marcado "Usado" ou "Vencido". Sem contagem. */}
+          {/* cupom-usado-some-da-selecao (André, 24/10): o usado sai da escolha do serviço e mora aqui, com o selo
+              "Usado" ou "Vencido". */}
           {encerrados.length > 0 && (
-            <VStack gap="$2" mt="$4" testID="promocoes-passadas">
-              <Text size="sm" fontWeight="$bold" color="$brandTextSecondary">Passadas</Text>
+            <SecaoDePromocoes titulo="Passadas" contador={encerrados.length} testID="promocoes-passadas" gap="$2">
               {encerrados.map((c) => (
-                <CartaoDoCupom key={c.id} cupom={c} encerrado />
+                <LinhaPassada key={c.id} cupom={c} />
               ))}
-            </VStack>
+            </SecaoDePromocoes>
           )}
         </VStack>
       </VStack>
@@ -153,19 +168,18 @@ export function Promocoes() {
   );
 }
 
-// card-ticket-pontilhado (André, 24/10): o cupom é um ticket, com o valor grande e a validade;
-// usado e vencido ficam esmaecidos, com o estado no lugar do botão.
-function CartaoDoCupom({ cupom, encerrado }: { cupom: Campanha; encerrado?: boolean }) {
+// card-ticket-pontilhado (André, 24/10): o cupom ativo é um ticket, com o valor grande e a validade. O usado e o
+// vencido moram em Passadas, em LinhaPassada (campanhas-visual).
+function CartaoDoCupom({ cupom }: { cupom: Campanha }) {
   return (
     <CartaoTicket
       testID={`cupom-${cupom.id}`}
       rotulo={regraDoCupom(cupom) || undefined}
       valor={valorDoTicket(cupom)}
       nome={nomeDaCampanha(cupom)}
-      detalhe={encerrado ? undefined : validadeDoTicket(cupom) || validadeDoCupom(cupom)}
+      detalhe={validadeDoTicket(cupom) || validadeDoCupom(cupom)}
       codigo={cupom.code}
-      situacao={encerrado ? situacaoDoCupom(cupom) : undefined}
-      onPress={encerrado ? undefined : () => Alert.alert(nomeDaCampanha(cupom), cupom.code ? `Código: ${cupom.code}` : undefined)}
+      onPress={() => Alert.alert(nomeDaCampanha(cupom), cupom.code ? `Código: ${cupom.code}` : undefined)}
     />
   );
 }

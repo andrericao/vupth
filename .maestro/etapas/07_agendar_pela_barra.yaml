@@ -5,6 +5,16 @@ appId: ${APP_ID}
 - tapOn:
     id: "more-options"
     label: "07.00 · toca em Mais opções"
+# pedir-encaixe (CLI-25, DEC-190): a chave 'encaixe' nasce desligada: o menu nao oferece "Solicitar encaixe"
+# e a agenda de hoje nao mostra os horarios ocupados.
+- assertNotVisible:
+    id: "more-option-encaixe"
+    label: "07.00b · chave desligada: sem Solicitar encaixe no menu"
+# vagas-e-monitoramento (CLI-1, DEC-191): a outra porta do encaixe, sem chave. Fora da fila deste profissional e
+# com a loja aberta (loja_aberta), o menu oferece "Avisar se abrir vaga". So confere; nao pede o aviso.
+- assertVisible:
+    id: "more-option-vaga"
+    label: "07.00c · Avisar se abrir vaga no menu (sem chave)"
 - tapOn:
     id: "more-option-schedule"
     label: "07.01 · toca em Agendar, no menu"
@@ -19,6 +29,9 @@ appId: ${APP_ID}
       id: "barra-de-encaixe"
     timeout: ${30000 * LENTO}
     label: "07.02 · espera barra-de-encaixe"
+- assertNotVisible:
+    id: "horarios-ocupados"
+    label: "07.02b · chave desligada: sem os horários ocupados"
 - tapOn:
     id: "horario-.*"
     index: 0

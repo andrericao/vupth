@@ -40,6 +40,18 @@ describe('o convite de troca (D16)', () => {
     expect(queryByTestId('convite-de-troca')).toBeNull();
   });
 
+  // pedido-de-troca-mostra-horario (André, 08/11): o convite diz o horário que quem aceita passa a ter.
+  it('com o horário do Backend, o convite mostra o horário; sem ele, nada', () => {
+    act(() => useConviteDeTrocaStore.getState().mostrar({ ...oferta(), offeredTime: '2026-11-08T14:30:00-03:00' }));
+    const { getByTestId, unmount } = render(<ConviteDeTroca />);
+    expect(getByTestId('convite-horario').props.children).toMatch(/^Você passa a ser atendido por volta de \d{2}:\d{2}$/);
+    unmount();
+    act(() => useConviteDeTrocaStore.setState({ atual: null, jaMostradas: [] }));
+    act(() => useConviteDeTrocaStore.getState().mostrar(oferta()));
+    const segundo = render(<ConviteDeTroca />);
+    expect(segundo.queryByTestId('convite-horario')).toBeNull();
+  });
+
   // Andre, 26/09: "algo visual que demonstre os 5 segundos sendo contados".
   it('a barra do tempo começa cheia e esvazia junto com os 5 segundos', () => {
     act(() => useConviteDeTrocaStore.getState().mostrar(oferta()));

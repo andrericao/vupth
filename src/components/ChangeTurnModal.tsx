@@ -15,6 +15,8 @@ type Props = {
   // Cliente já é o último da fila? (não faz sentido "ir para o fim").
   isLast: boolean;
   swapBusy?: boolean; // publicando a oferta de troca
+  /** nao-reenviar-pedido-de-troca (André, 08/11): já há um pedido de troca meu aberto — Adiantar e Trocar ficam desligados. */
+  pedidoAberto?: boolean;
   onMoveToEnd: () => void; // ser o último da fila
   onReschedule: () => void; // agendar para depois
   onCreateSwapOffer: (direction: SwapOfferDirection) => void; // publica oferta de troca
@@ -22,6 +24,8 @@ type Props = {
 };
 
 type TurnOption = "earlier" | "later" | "end" | "schedule";
+
+export const TEXTO_DO_PEDIDO_ABERTO = "Você já tem um pedido de troca aberto. Veja em Pedidos de troca.";
 
 // Todas as saídas em UMA lista de escolha, em vez de telas encadeadas de botões
 // (Andre 2026-08-05: "no menu de mudar minha vez, ir para o final etc, quero
@@ -99,7 +103,7 @@ function Radio({ selected, disabled }: { selected: boolean; disabled?: boolean }
 
 // "Mudar minha vez" (consolida remanejar + troca). O cliente MARCA uma opção e
 // confirma. Troca = /swap-offers (backend fatia 1), nunca gera multa.
-export function ChangeTurnModal({ visible, tailEtaMs, isLast, swapBusy, onMoveToEnd, onReschedule, onCreateSwapOffer, onClose }: Props) {
+export function ChangeTurnModal({ visible, tailEtaMs, isLast, swapBusy, pedidoAberto = false, onMoveToEnd, onReschedule, onCreateSwapOffer, onClose }: Props) {
   const [selected, setSelected] = useState<TurnOption | null>(null);
 
   function close() {
@@ -109,6 +113,7 @@ export function ChangeTurnModal({ visible, tailEtaMs, isLast, swapBusy, onMoveTo
 
   // Já é o último: "ir para o fim" não faz nada, então não pode nem ser marcado.
   function isDisabled(option: TurnOption) {
+    if (pedidoAberto && (option === "earlier" || option === "later")) return true;
     return option === "end" && isLast;
   }
 
@@ -217,7 +222,9 @@ export function ChangeTurnModal({ visible, tailEtaMs, isLast, swapBusy, onMoveTo
                       <Text size="xs" color="$brandTextSecondary">
                         {disabled && option.value === "end"
                           ? "Você já é o último da fila."
-                          : option.description}
+                          : disabled
+                            ? TEXTO_DO_PEDIDO_ABERTO
+                            : option.description}
                       </Text>
                     </VStack>
                   </HStack>

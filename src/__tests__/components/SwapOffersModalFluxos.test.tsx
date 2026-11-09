@@ -95,10 +95,12 @@ describe('SwapOffersModal — vazio', () => {
     expect(await findByText(/Nenhuma oferta de troca no momento/)).toBeTruthy();
   });
 
-  it('a lista falhando também fica vazia', async () => {
+  // pedido-de-troca-nao-aparece (ab72d563): a falha não se passa por lista vazia; diz que não carregou.
+  it('a lista falhando diz que não carregou, não que está vazia', async () => {
     svc.listAcceptable.mockRejectedValue(new Error('x'));
-    const { findByText } = montar();
-    expect(await findByText(/Nenhuma oferta de troca no momento/)).toBeTruthy();
+    const { findByText, queryByText } = montar();
+    expect(await findByText('Não foi possível carregar as ofertas de troca.')).toBeTruthy();
+    expect(queryByText(/Nenhuma oferta de troca no momento/)).toBeNull();
   });
 
   it('Fechar', async () => {

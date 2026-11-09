@@ -1,0 +1,68 @@
+# Etapa 33 (faixa-de-tolerancia-para-quem-vira-a-vez, André, 08/11; Backend 85730dc): o cliente do app
+# esta em 2º; o 1º (outro cliente, pela API) vai para o final. Quem sobe a 1º ve a faixa sem custo
+# (a janela da queda brusca, suddenDropWindowUntil) e o caminho para Opções. O popup "Sua vez adiantou"
+# vem pelo push: com o push, fecha; sem ele (emulador), segue.
+# env: API, SENHA, EMAIL_OUTRO, ATENDIMENTO_OUTRO
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Início"
+    label: "33.01 · toca em Início"
+- extendedWaitUntil:
+    visible:
+      id: "card-da-fila"
+    timeout: ${60000 * LENTO}
+    label: "33.02 · espera card-da-fila"
+- tapOn:
+    id: "card-da-fila"
+    label: "33.03 · abre a fila (2º lugar)"
+- runFlow:
+    file: ../apoio/esperar_a_fila.yaml
+    label: "33.04 · espera queue-position"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "33.05 · fecha as caixas"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "final"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_OUTRO}
+      ATENDIMENTO_ID: ${ATENDIMENTO_OUTRO}
+    label: "33.06 · o 1º vai para o final (API)"
+- extendedWaitUntil:
+    visible: "Sua vez adiantou.*"
+    timeout: ${30000 * LENTO}
+    optional: true
+    label: "33.07 · espera o aviso da queda brusca (push), se vier"
+- runFlow:
+    when:
+      visible: "Sua vez adiantou.*"
+    commands:
+      - takeScreenshot: para-o-andre_33_aviso_da_queda
+      - pressKey: back
+    label: "33.08 · com o aviso, tira o print e fecha"
+# O poll da fila (ate 2 min) traz a janela da queda: a faixa sem custo aparece.
+- repeat:
+    while:
+      notVisible:
+        id: "faixa-da-tolerancia"
+    times: 8
+    commands:
+      - swipe:
+          direction: DOWN
+          duration: 400
+      - runFlow:
+          file: ../apoio/esperar_o_sistema.yaml
+    label: "33.09 · puxa para atualizar até a faixa aparecer"
+- assertVisible:
+    id: "faixa-da-tolerancia"
+    label: "33.10 · quem subiu vê a faixa sem custo"
+- assertVisible:
+    text: "Você pode sair da fila sem custo até.*"
+    label: "33.11 · a faixa diz até quando"
+- assertVisible:
+    id: "queue-options"
+    label: "33.12 · e o caminho para Opções"
+- takeScreenshot: para-o-andre_33_faixa_depois_da_queda

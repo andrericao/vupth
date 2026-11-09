@@ -36,7 +36,7 @@ describe('FaixaBaixarApp', () => {
     const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     const { getByTestId } = renderWithProviders(<FaixaBaixarApp apkNoAr />);
     fireEvent.press(getByTestId('baixar-o-app'));
-    expect(abrir).toHaveBeenCalledWith('https://vupth.pages.dev/baixar');
+    expect(abrir).toHaveBeenCalledWith('https://app.vupth.com/baixar');
     abrir.mockRestore();
   });
 

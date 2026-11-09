@@ -4,11 +4,19 @@ import { VStack, HStack, Box, Text, Heading, Divider, Spinner } from "@gluestack
 
 import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { acceptOfferErrorMessage, acceptOfferText, myOfferText, vagaNaFila } from "@domain/queue/swap";
-import { formatClockTime } from "@domain/queue/types";
+import {
+  acceptOfferErrorMessage,
+  acceptOfferText,
+  myOfferText,
+  textoDoHorarioDaTroca,
+  textoDoHorarioDoMeuPedido,
+  vagaNaFila,
+} from "@domain/queue/swap";
+import { avisarTrocaAceitaAqui } from "@domain/queue/trocaFeita";
 import { queueService, QueueResponse } from "@services/queueService";
 import { swapOfferService, SwapOfferResponse } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
+import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { useTema } from "@hooks/useTema";
 
 type Props = {
@@ -28,6 +36,8 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
   const [acceptable, setAcceptable] = useState<SwapOfferResponse[]>([]);
   const [mine, setMine] = useState<SwapOfferResponse[]>([]);
   const [loading, setLoading] = useState(false);
+  // pedido-de-troca-nao-aparece-ao-outro-cliente (André, 08/11): a falha da busca nao pode parecer lista vazia.
+  const [falhou, setFalhou] = useState(false);
   const [fila, setFila] = useState<QueueResponse | null>(null);
   const [lidoEm, setLidoEm] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -35,6 +45,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
   const load = useCallback(async () => {
     if (!accessToken || !professionalId) return;
     setLoading(true);
+    setFalhou(false);
     try {
       const [a, m] = await Promise.all([
         swapOfferService.listAcceptable(professionalId, accessToken),
@@ -50,7 +61,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
         setLidoEm(Date.now());
       }
     } catch {
-      // silencioso — o modal só mostra vazio
+      setFalhou(true);
     } finally {
       setLoading(false);
     }
@@ -63,12 +74,18 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
     if (visible) load();
   }, [visible, load]);
 
+  // bolinha-nos-pedidos-de-troca: a lista abriu, a bolinha de Opções e de "Pedidos de troca" apaga.
+  const marcarVistas = useConviteDeTrocaStore((s) => s.marcarVistas);
+  useEffect(() => {
+    if (visible) marcarVistas();
+  }, [visible, marcarVistas]);
+
   async function accept(id: string) {
     if (!accessToken || busyId) return;
     setBusyId(id);
     try {
       await swapOfferService.accept(id, accessToken);
-      Alert.alert("Troca feita", "Sua posição na fila foi atualizada.");
+      avisarTrocaAceitaAqui(Alert.alert);
       onChanged();
       onClose();
     } catch (error: any) {
@@ -93,7 +110,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
     }
   }
 
-  const empty = !loading && acceptable.length === 0 && mine.length === 0;
+  const empty = !loading && !falhou && acceptable.length === 0 && mine.length === 0;
 
   const rodape = (
     <Button title="Fechar" variant="outline" onPress={onClose} />
@@ -113,6 +130,15 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
           </HStack>
         )}
 
+        {!loading && falhou && (
+          <VStack gap="$2" mt="$3" testID="trocas-falhou">
+            <Text size="sm" color="$brandTextSecondary">
+              Não foi possível carregar as ofertas de troca.
+            </Text>
+            <Button title="Tentar de novo" variant="outline" onPress={load} testID="trocas-tentar-de-novo" />
+          </VStack>
+        )}
+
         {empty && (
           <Text size="sm" color="$brandTextSecondary" mt="$3">
             Nenhuma oferta de troca no momento. Publique a sua tocando em Mudar
@@ -128,9 +154,11 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
                 <Text size="sm" color="$brandTextPrimary">{acceptOfferText(o.direction)}</Text>
                 {(() => {
                   const vaga = fila ? vagaNaFila(fila, o.requesterAttendanceId, lidoEm) : null;
-                  return vaga ? (
+                  // pedido-de-troca-mostra-horario: o horario do Backend (offeredTime) vale primeiro.
+                  const horario = textoDoHorarioDaTroca(o.offeredTime, vaga);
+                  return horario ? (
                     <Text size="sm" fontFamily="$heading" color="$brandTextPrimary" mt="$1" testID={`vaga-${o.id}`}>
-                      Você vai para o {vaga.posicao}º lugar, por volta de {formatClockTime(new Date(vaga.horarioMs))}
+                      {horario}
                     </Text>
                   ) : null;
                 })()}
@@ -151,7 +179,14 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
             <Text size="xs" color="$brandTextSecondary" fontFamily="$heading">MEUS PEDIDOS</Text>
             {mine.map((o) => (
               <HStack key={o.id} alignItems="center" justifyContent="space-between">
-                <Text size="sm" color="$brandTextPrimary" flex={1}>{myOfferText(o.direction)}</Text>
+                <VStack flex={1}>
+                  <Text size="sm" color="$brandTextPrimary">{myOfferText(o.direction)}</Text>
+                  {textoDoHorarioDoMeuPedido(o.offeredTime) && (
+                    <Text size="xs" color="$brandTextSecondary" testID={`meu-horario-${o.id}`}>
+                      {textoDoHorarioDoMeuPedido(o.offeredTime)}
+                    </Text>
+                  )}
+                </VStack>
                 <Button
                   title={busyId === o.id ? "..." : "Cancelar"}
                   variant="outline"

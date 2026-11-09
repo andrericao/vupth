@@ -31,7 +31,10 @@ jest.mock('@hooks/useQueueCountdown', () => ({
     refresh: jest.fn(), activeQueue: null,
   }),
 }));
-jest.mock('@hooks/useSwapOffers', () => ({ useSwapOffers: () => ({ data: [] }) }));
+jest.mock('@hooks/useSwapOffers', () => ({
+  useSwapOffers: () => ({ data: [] }),
+  useMeusPedidosDeTroca: () => ({ data: [], refetch: jest.fn() }),
+}));
 jest.mock('@services/healthService', () => ({ waitForBackend: jest.fn().mockResolvedValue(true) }));
 jest.mock('@services/attendanceService', () => ({
   attendanceService: { create: jest.fn(), listClientHistory: jest.fn() },

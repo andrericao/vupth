@@ -1,4 +1,5 @@
 import { AttendanceStatus, QueueNotification } from './types';
+import { avisarTrocaFeitaDoServidor } from './trocaFeita';
 
 // Efeitos que o handler pode disparar — injetados pelo hook (testável puro).
 export interface QueueNotificationEffects {
@@ -9,6 +10,12 @@ export interface QueueNotificationEffects {
   activeAttendanceId?: string | null;
   // A vez adiantou: pergunta se o cliente topa (sem isto, so avisa).
   oferecerVezAdiantada?: (attendanceId: string, mensagem: string) => void;
+  // SWAP_OFFER_CREATED: alguem pediu para trocar com voce; a lista de aceitaveis busca na hora (o convite abre).
+  novoPedidoDeTroca?: () => void;
+  // VACANCY_OPEN (DEC-191): busca as vagas oferecidas e abre o convite. O WS nao traz o id da vaga.
+  vagaAberta?: () => void;
+  // VACANCY_FILLED: quem nao levou ve "vaga preenchida".
+  vagaPreenchida?: () => void;
 }
 
 /**
@@ -56,9 +63,20 @@ export function handleQueueNotification(
       fx.alert('Pedido expirou', notif.message);
       break;
     // Troca aceita (C13): a posição na fila mudou. O poll da fila/QueueStatus
-    // reflete; aqui só avisa.
+    // reflete; aqui só avisa — uma vez só, com o texto do app (troca-um-modal-so).
     case 'SWAP_OFFER_ACCEPTED':
-      fx.alert('Troca feita', notif.message);
+      avisarTrocaFeitaDoServidor(fx.alert);
+      break;
+    // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): sem aviso aqui; o convite da
+    // lista e o aviso (o push tambem chega com o app aberto e cai no mesmo caminho).
+    case 'SWAP_OFFER_CREATED':
+      fx.novoPedidoDeTroca?.();
+      break;
+    case 'VACANCY_OPEN':
+      fx.vagaAberta?.();
+      break;
+    case 'VACANCY_FILLED':
+      fx.vagaPreenchida?.();
       break;
     case 'EARLIER_TURN_OFFERED':
       if (fx.oferecerVezAdiantada) fx.oferecerVezAdiantada(notif.attendanceId, notif.message);

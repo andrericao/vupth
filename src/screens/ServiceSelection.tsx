@@ -11,7 +11,7 @@ import {
   HStack,
   Center,
 } from "@gluestack-ui/themed";
-import { Check, Calendar, Scissors, Repeat2, Info } from "lucide-react-native";
+import { Check, Calendar, Scissors, Repeat2, Info, Clock, BellRing } from "lucide-react-native";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { Button } from "@components/Button";
@@ -50,6 +50,17 @@ import { usePendenciaStore } from "@stores/pendenciaStore";
 import { usePendenciasAoEscolher } from "@hooks/usePendenciasAoEscolher";
 import { acaoPrincipal, opcoesDoMenu, MENSAGEM_SO_AGENDA, OpcaoDoMenu, type Intencao } from "@domain/professional/modo";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
+import { PedirEncaixeModal } from "@components/PedirEncaixeModal";
+import { CHAVE_DO_ENCAIXE, horarioDoEncaixe, mensagemDoEncaixe } from "@domain/encaixe/pedido";
+import { clientesAntesDe } from "@domain/encaixe/horarios";
+import { useRecurso } from "@hooks/useRecursos";
+import { useMudarMonitoramentoDeVaga } from "@hooks/useVagas";
+import { PERGUNTA_DO_GRUPO, tiposParaMonitorar } from "@domain/vaga/vaga";
+import type { ModoDoGrupo } from "@services/vagaService";
+import { useQueueStore } from "@stores/queueStore";
+import { encaixeService } from "@services/encaixeService";
+import { queueService } from "@services/queueService";
+import { useEncaixeStore } from "@stores/encaixeStore";
 
 // Sombra do card de resumo (verde escuro sobre fundo claro). Este e um dos
 // POUCOS lugares com sombra legitima: no Pencil o "Resumo" sobre `forest` e um
@@ -175,6 +186,83 @@ export function ServiceSelection() {
   }
   function abrirAgendar() {
     if (semPendencia()) setShowSchedule(true);
+  }
+
+  // pedir-encaixe (CLI-25, DEC-143/190): atras da chave 'encaixe'; so na fila viva de hoje (nao "so agenda").
+  const encaixeLigado = useRecurso(CHAVE_DO_ENCAIXE);
+  const [encaixeEm, setEncaixeEm] = useState<Date | null>(null);
+  const [enviandoEncaixe, setEnviandoEncaixe] = useState(false);
+  function abrirEncaixe() {
+    setShowMoreOptions(false);
+    if (!isAuthenticated || !accessToken) {
+      goToLoginAndComeBack();
+      return;
+    }
+    abrirAgendar();
+  }
+  // vagas-e-monitoramento (CLI-1, DEC-191; sem chave): quem nao esta na fila deste profissional pede o aviso de
+  // vaga, que vale ate o fim do expediente e vira atendimento so ao aceitar. Ponto previsto (em alinhamento com o
+  // André): com 2+ servicos, "os dois ou o que vier primeiro"; por ora, um servico so.
+  const naFilaDele = useQueueStore((s) => s.activeQueue?.professionalId === professionalId);
+  const { pedir: pedirMonitoramento, pedirGrupo } = useMudarMonitoramentoDeVaga();
+  async function pedirAvisosDeVaga(modo: ModoDoGrupo | null) {
+    const base = { establishment_id: establishmentId, professional_id: professionalId };
+    const tipos = tiposParaMonitorar(selectedServices.map((s) => s.serviceItemType));
+    try {
+      if (modo && tipos.length > 1) await pedirGrupo.mutateAsync({ ...base, service_types: tipos, mode: modo });
+      else await pedirMonitoramento.mutateAsync({ ...base, service_type: tipos[0] });
+      Alert.alert("Aviso pedido", `Se abrir uma vaga com ${professionalName} hoje, avisamos. Quem aceitar primeiro leva.`);
+    } catch (e) {
+      Alert.alert("Avisar se abrir vaga", mensagemDoErro(e, "Não foi possível pedir o aviso agora. Tente de novo."));
+    }
+  }
+  function avisarSeAbrirVaga() {
+    setShowMoreOptions(false);
+    if (!isAuthenticated || !accessToken) {
+      goToLoginAndComeBack();
+      return;
+    }
+    if (selectedServices.length === 0) {
+      Alert.alert("Avisar se abrir vaga", "Escolha o serviço primeiro.");
+      return;
+    }
+    if (tiposParaMonitorar(selectedServices.map((s) => s.serviceItemType)).length <= 1) {
+      void pedirAvisosDeVaga(null);
+      return;
+    }
+    // DEC-191: curto, sem falar de fila nem das vagas dos outros.
+    Alert.alert("Avisar se abrir vaga", PERGUNTA_DO_GRUPO, [
+      { text: "Os dois", onPress: () => void pedirAvisosDeVaga("ALL") },
+      { text: "O que vier primeiro", onPress: () => void pedirAvisosDeVaga("ANY") },
+    ]);
+  }
+  async function pedirEncaixe(valor: number) {
+    const horario = encaixeEm;
+    if (!horario || !accessToken || enviandoEncaixe) return;
+    setEnviandoEncaixe(true);
+    try {
+      const fila = await queueService
+        .getQueue(professionalId, establishmentId, accessToken)
+        .then((r) => r.data?.attendancesInQueue ?? [])
+        .catch(() => []);
+      const { data } = await encaixeService.criar(
+        {
+          professional_id: professionalId,
+          service_item_ids: selectedIds,
+          ahead_count: clientesAntesDe(fila, horario.getTime()),
+          desired_time: comFuso(horario),
+          extra: valor,
+        },
+        accessToken,
+      );
+      if (data?.id) useEncaixeStore.getState().lembrar(data.id, { loja: establishmentName, ofertaDoCliente: valor });
+      setEncaixeEm(null);
+      Alert.alert("Pedido de encaixe enviado", "O profissional responde por aqui. Acompanhe em Atendimentos.");
+    } catch (e) {
+      Alert.alert("Encaixe", mensagemDoEncaixe((e as { response?: { data?: { code?: string } } })?.response?.data?.code));
+    } finally {
+      setEnviandoEncaixe(false);
+    }
   }
   const multas = pendentes?.penalties ?? [];
   const [showMultas, setShowMultas] = useState(false);
@@ -423,7 +511,30 @@ export function ServiceSelection() {
   };
   // Com a fila fechada (DEC-6) a principal e agendar e o menu leva so o corte.
   // "So agenda" nao tem menu — nao ha nada alem de agendar.
-  const moreOptions: MoreOption[] = opcoesDoMenu(situacao).map((k) => todasAsOpcoes[k]);
+  const opcoesDaSituacao: MoreOption[] = opcoesDoMenu(situacao).map((k) => todasAsOpcoes[k]);
+  // pedir-encaixe (DEC-143): logo abaixo de agendar/pedir corte, antes da troca.
+  const podeEncaixe = encaixeLigado && !soAgenda && !profissionalFora && storeOpen && intencao !== "agendar";
+  const opcaoDoEncaixe: MoreOption = {
+    key: "encaixe",
+    icon: Clock,
+    title: "Solicitar encaixe",
+    description: "Peça um horário já ocupado na fila de hoje, oferecendo um valor a mais.",
+    onPress: abrirEncaixe,
+  };
+  // vagas-e-monitoramento (DEC-191): a outra porta do menu Encaixe, sem chave; so para quem nao esta na fila dele.
+  const podeAvisarVaga = !soAgenda && !profissionalFora && storeOpen && !naFilaDele && intencao !== "agendar";
+  const opcaoDaVaga: MoreOption = {
+    key: "vaga",
+    icon: BellRing,
+    title: "Avisar se abrir vaga",
+    description: "Se a fila andar mais rápido e abrir um horário hoje, avisamos você.",
+    onPress: avisarSeAbrirVaga,
+  };
+  const doEncaixe = [...(podeEncaixe ? [opcaoDoEncaixe] : []), ...(podeAvisarVaga ? [opcaoDaVaga] : [])];
+  const moreOptions: MoreOption[] =
+    doEncaixe.length > 0
+      ? [...opcoesDaSituacao.filter((o) => o.key !== "swap"), ...doEncaixe, ...opcoesDaSituacao.filter((o) => o.key === "swap")]
+      : opcoesDaSituacao;
 
   if (isLoading) {
     // O esqueleto tem de comecar na MESMA altura da tela pronta, senao o
@@ -730,6 +841,17 @@ export function ServiceSelection() {
         onPrecisaLogin={goToLoginAndComeBack}
         onSolicitar={handleRequestCut}
         onAgendado={() => navigation.navigate("home", undefined, { pop: true })}
+        encaixe={podeEncaixe ? { onPedir: setEncaixeEm } : undefined}
+      />
+      <PedirEncaixeModal
+        visivel={!!encaixeEm}
+        titulo="Solicitar encaixe"
+        loja={establishmentName}
+        detalhe={encaixeEm ? `${selectedServices.map((x) => x.customName).join(", ")} · ${horarioDoEncaixe(encaixeEm.toISOString())}` : null}
+        textoDoBotao="Enviar pedido"
+        enviando={enviandoEncaixe}
+        onEnviar={pedirEncaixe}
+        onFechar={() => setEncaixeEm(null)}
       />
       <ScheduleModal
         visible={showCorte}

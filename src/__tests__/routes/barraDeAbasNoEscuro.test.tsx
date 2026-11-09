@@ -13,6 +13,7 @@ jest.mock('expo-secure-store');
 // avisar-quando-abrir (CLI-26): o componente usa React Query e tem teste proprio (AvisarQuandoAbrir.test.tsx).
 jest.mock('@components/AvisarQuandoAbrir', () => ({ AvisarQuandoAbrir: () => null }));
 jest.mock('@components/AvisosDeHoje', () => ({ AvisosDeHoje: () => null }));
+jest.mock('@components/AvisosDeVaga', () => ({ AvisosDeVaga: () => null }));
 jest.mock('lucide-react-native', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const React = require('react');

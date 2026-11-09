@@ -1,0 +1,23 @@
+# Fumaça no emulador, 1a chamada do Maestro (fumaca-em-duas-chamadas, André, 07/11): os mesmos passos e a mesma ordem
+# da avulsa 00b_fumaca, até o login. A 2a chamada continua daqui, com o app aberto.
+# Fica fora de avulsas/ de propósito: a bateria acha a etapa por "00b_*" lá.
+appId: ${APP_ID}
+env:
+  APP_ID: com.vupth.client.preview
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "00b"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "00b.P0 · prepara a etapa"
+- runFlow:
+    file: ../etapas/09_login.yaml
+    env:
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+    label: "00b.L0 · logar: sai da conta e entra de novo com e-mail e senha"

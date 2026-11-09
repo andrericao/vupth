@@ -415,3 +415,51 @@ describe('ScheduleModal — o que sobra (cobertura-98)', () => {
   });
 });
 
+
+// pedir-encaixe (CLI-25, mockup ②, DEC-143/144): com a chave ligada, hoje mostra os ocupados; o toque abre
+// "Horário ocupado" com "Solicitar encaixe" e "Escolher outro horário".
+describe('ScheduleModal — horário ocupado (encaixe)', () => {
+  // Relógio fixo às 10:00: perto da meia-noite (o CI roda em UTC) não sobra horário de hoje e o teste caía.
+  const hoje = new Date(2026, 10, 8, 10, 0);
+  beforeAll(() => {
+    jest.useFakeTimers({ advanceTimers: true });
+    jest.setSystemTime(hoje);
+  });
+  afterAll(() => jest.useRealTimers());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockAdiantado.mockReturnValue(false);
+    useAuthStore.setState({ accessToken: 'tk' });
+    // A fila vai até daqui a 3 h: os horários até lá estão ocupados.
+    (intentionsService.getPublicAgenda as jest.Mock).mockResolvedValue({
+      data: { frame: { projectedQueueEnd: new Date(Date.now() + 3 * 3600_000).toISOString() }, blocks: [] },
+    });
+    (establishmentService.getHours as jest.Mock).mockResolvedValue({
+      data: { configured: true, weekly: [], exceptions: [], upcoming: [{ date: dataISO(hoje), day: 'MONDAY', closed: false, opens: '00:00', closes: '00:00' }] },
+    });
+  });
+
+  it('sem a chave: nenhum ocupado', async () => {
+    const { getByLabelText, queryByTestId } = abrir();
+    await act(async () => {});
+    fireEvent.press(getByLabelText('Hoje'));
+    expect(queryByTestId('horarios-ocupados')).toBeNull();
+  });
+
+  it('com a chave: o ocupado abre o aviso; Solicitar encaixe fecha a agenda e devolve o horário', async () => {
+    const onPedir = jest.fn();
+    const { props, getByLabelText, getAllByTestId, getByTestId, queryByTestId } = abrir({ encaixe: { onPedir } });
+    await act(async () => {});
+    fireEvent.press(getByLabelText('Hoje'));
+    expect(getByTestId('horarios-ocupados')).toBeTruthy();
+    fireEvent.press(getAllByTestId(/^ocupado-/)[0]);
+    expect(getByTestId('horario-ocupado')).toBeTruthy();
+    expect(queryByTestId('horario-ocupado')).toBeTruthy();
+    fireEvent.press(getByTestId('encaixe-outro-horario'));
+    expect(queryByTestId('horario-ocupado')).toBeNull();
+    fireEvent.press(getAllByTestId(/^ocupado-/)[0]);
+    fireEvent.press(getByTestId('encaixe-solicitar'));
+    expect(props.onClose).toHaveBeenCalled();
+    expect(onPedir).toHaveBeenCalledWith(expect.any(Date));
+  });
+});

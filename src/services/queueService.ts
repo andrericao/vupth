@@ -38,6 +38,11 @@ export interface WaitTimeResponse {
    */
   toleranceUntil?: string | null;
   /**
+   * DEC-128 (queda brusca, Backend 85730dc): ate quando sair/cancelar e de graca depois que a estimativa
+   * despencou (ex.: o da frente foi para o final). Nulo sem queda aberta.
+   */
+  suddenDropWindowUntil?: string | null;
+  /**
    * Quanto a saida custaria AGORA (D4: R$ 3 com menos de 1h, R$ 5 com 30 min
    * ou menos; 0 dentro da tolerancia). Pedido ao Backend em 17/09 — opcional:
    * sem ele, o app usa a regra que o servidor aplica hoje (R$ 3, menos de 1h).

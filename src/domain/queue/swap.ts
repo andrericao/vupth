@@ -1,4 +1,5 @@
 import { SwapOfferDirection } from '@services/swapOfferService';
+import { formatClockTime } from './types';
 
 // Textos da troca (C13) do ponto de vista certo. Sem nome do solicitante (o
 // backend não expõe) — a DIREÇÃO diz o que acontece se eu aceitar.
@@ -62,8 +63,26 @@ export function findSwapAttendance<A extends { professionalId: string; status: s
  * pode significar "já estou na fila desse profissional" (a UI nunca manda LATER
  * de fora, e o profissional sem estabelecimento não aparece na Home).
  */
+/** nao-reenviar-pedido-de-troca (Backend 9f873af): um pedido de troca aberto por cliente — o 2º recebe 409. */
+export const PEDIDO_DE_TROCA_JA_ABERTO =
+  'Você já tem um pedido de troca aberto. Espere a resposta ou cancele em Pedidos de troca para pedir outro.';
+
+/** Erro ao publicar o pedido de DENTRO da fila (Mudar minha vez). */
+export function inQueueOfferErrorMessage(code?: string): string | null {
+  switch (code) {
+    case 'QUEUE_SWAP_OFFER_ALREADY_OPEN':
+      return PEDIDO_DE_TROCA_JA_ABERTO;
+    case 'QUEUE_SWAP_OFFER_NOT_ALLOWED':
+      return 'A troca só vale enquanto você está aguardando na fila.';
+    default:
+      return null;
+  }
+}
+
 export function outOfQueueOfferErrorMessage(code?: string, status?: number): string {
   switch (code) {
+    case 'QUEUE_SWAP_OFFER_ALREADY_OPEN':
+      return PEDIDO_DE_TROCA_JA_ABERTO;
     case 'QUEUE_SWAP_OFFER_NOT_ALLOWED':
       return 'Você já está na fila desse profissional — use "Mudar minha vez" para pedir a troca por lá.';
     case 'SERVICE_ITEM_NOT_OF_PROFESSIONAL':
@@ -124,4 +143,32 @@ export function vagaNaFila(
   const emCurso = Math.max(0, (fila.totalRemainingMinutes ?? 0) - deQuemEspera);
   const antes = esperando.slice(0, i).reduce((t, a) => t + minutos(a), 0);
   return { posicao: i + 1, horarioMs: agoraMs + (emCurso + antes) * 60000 };
+}
+
+/**
+ * pedido-de-troca-mostra-horario (André, 08/11): cada pedido, na lista e no convite, diz o horario que
+ * quem aceita passa a ter. O horario vem do Backend (`offeredTime`, 9f873af); sem ele, a conta local da
+ * fila (`vagaNaFila`). O lugar, quando a fila da loja esta em maos. `null` sem nenhum dos dois.
+ */
+export function textoDoHorarioDaTroca(
+  offeredTime: string | null | undefined,
+  vaga: { posicao: number; horarioMs: number } | null,
+): string | null {
+  const doServidor = offeredTime ? new Date(offeredTime) : null;
+  const horario = doServidor && !Number.isNaN(doServidor.getTime()) ? doServidor : vaga ? new Date(vaga.horarioMs) : null;
+  if (!horario) return null;
+  const hora = formatClockTime(horario);
+  return vaga ? `Você vai para o ${vaga.posicao}º lugar, por volta de ${hora}` : `Você passa a ser atendido por volta de ${hora}`;
+}
+
+/** O proprio pedido (MEUS PEDIDOS): o horario que quem aceitar fica. */
+export function textoDoHorarioDoMeuPedido(offeredTime: string | null | undefined): string | null {
+  const d = offeredTime ? new Date(offeredTime) : null;
+  if (!d || Number.isNaN(d.getTime())) return null;
+  return `Quem aceitar fica com o horário de ${formatClockTime(d)}`;
+}
+
+/** nao-reenviar-pedido-de-troca: algum pedido meu ainda aberto (o `/swap-offers/me` so lista OPEN). */
+export function temPedidoDeTrocaAberto(meus: { status: string }[]): boolean {
+  return meus.some((o) => o.status === 'OPEN');
 }

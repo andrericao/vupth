@@ -182,9 +182,17 @@ appId: ${APP_ID}
 # mora em Opcoes. O pedido ("Toque duas vezes seguidas para sair.", em vermelho) esta sempre na
 # descricao da opcao, uma vez so. A saida exige dois toques RAPIDOS (500 ms, JANELA_DO_TOQUE_DUPLO_MS):
 # um toque, uma pausa e outro toque nao sai; o doubleTapOn sai.
+# bolinha-nos-pedidos-de-troca (André, 08/11): sem convite de troca fechado, Opções e "Pedidos de troca" sem
+# bolinha. A bolinha acesa precisa de outra conta pedindo a troca: fica na bateria conjunta.
+- assertNotVisible:
+    id: "queue-options-ponto"
+    label: "05.1D2 · sem convite, Opções sem bolinha"
 - tapOn:
     id: "queue-options"
     label: "05.1E · abre Opções"
+- assertNotVisible:
+    id: "more-option-ver-trocas-ponto"
+    label: "05.1E2 · sem convite, Pedidos de troca sem bolinha"
 - assertVisible:
     text: "Toque duas vezes seguidas para sair."
     label: "05.1F · o pedido do duplo toque já está na opção"

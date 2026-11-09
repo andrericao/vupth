@@ -2,7 +2,7 @@ import { Alert } from 'react-native';
 import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
-import { EnviarFeedback, mensagemDoFeedback } from '@components/EnviarFeedback';
+import { contadorDoFeedback, EnviarFeedback, mensagemDoFeedback } from '@components/EnviarFeedback';
 import { feedbackAppService } from '@services/feedbackAppService';
 import { useAuthStore } from '@stores/authStore';
 
@@ -19,6 +19,37 @@ describe('EnviarFeedback', () => {
     alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
   afterEach(() => alerta.mockRestore());
+
+  // feedback-caixa-maior (André, 07/11)
+  it('convida a escrever: título, texto de exemplo e caixa de várias linhas', () => {
+    const t = renderWithProviders(<EnviarFeedback visivel onFechar={jest.fn()} />);
+    expect(t.getByText('Queremos ouvir você')).toBeTruthy();
+    const caixa = t.getByTestId('feedback-texto');
+    expect(caixa.props.placeholder).toContain('Pode escrever à vontade');
+    expect(caixa.props.multiline).toBe(true);
+    expect(caixa.props.maxLength).toBe(1000);
+    expect(caixa.props.style.minHeight).toBeGreaterThanOrEqual(100);
+  });
+
+  // cancelar-do-feedback-ainda-cortado (André, 08/11; espelha o Partner 34d845d): a caixa tem teto.
+  it('a caixa de texto tem teto: o texto longo rola dentro dela e os botões seguem na tela', () => {
+    const t = renderWithProviders(<EnviarFeedback visivel onFechar={jest.fn()} />);
+    const estilo = t.getByTestId('feedback-texto').props.style;
+    expect(estilo.maxHeight).toBeLessThanOrEqual(140);
+    expect(estilo.maxHeight).toBeGreaterThanOrEqual(estilo.minHeight);
+    fireEvent.changeText(t.getByTestId('feedback-texto'), 'linha\n'.repeat(30));
+    expect(t.getByTestId('feedback-cancelar')).toBeTruthy();
+  });
+
+  it('o contador só aparece perto do teto do Backend', () => {
+    expect(contadorDoFeedback(899)).toBeNull();
+    expect(contadorDoFeedback(900)).toBe('900 de 1000');
+    const t = renderWithProviders(<EnviarFeedback visivel onFechar={jest.fn()} />);
+    fireEvent.changeText(t.getByTestId('feedback-texto'), 'a'.repeat(100));
+    expect(t.queryByTestId('feedback-contador')).toBeNull();
+    fireEvent.changeText(t.getByTestId('feedback-texto'), 'a'.repeat(950));
+    expect(t.getByText('950 de 1000')).toBeTruthy();
+  });
 
   it('Enviar só vale com texto; manda o texto, o app CLIENT e agradece', async () => {
     (feedbackAppService.enviar as jest.Mock).mockResolvedValue({});

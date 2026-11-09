@@ -26,6 +26,13 @@ const mockRouteParams: Record<string, unknown> = { ...ABERTA };
 jest.mock('@hooks/useMeusCupons', () => ({ useMeusCupons: () => [] }));
 jest.mock('@hooks/usePagamentoAdiantado', () => ({ ...jest.requireActual('@hooks/usePagamentoAdiantado'), usePagamentoAdiantado: () => false }));
 jest.mock('expo-secure-store');
+// pedir-encaixe (CLI-25): a chave 'encaixe' desligada aqui; o encaixe tem os proprios testes.
+jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
+const mockPedirMonitoramento = jest.fn();
+const mockPedirGrupo = jest.fn();
+jest.mock('@hooks/useVagas', () => ({
+  useMudarMonitoramentoDeVaga: () => ({ pedir: { mutateAsync: mockPedirMonitoramento }, pedirGrupo: { mutateAsync: mockPedirGrupo } }),
+}));
 jest.mock('@hooks/useTabBarInset', () => ({ useTabBarInset: () => 0 }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({

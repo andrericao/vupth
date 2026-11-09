@@ -1,4 +1,5 @@
 import { handleQueueNotification } from '../../domain/queue/notifications';
+import { esquecerTrocaFeita } from '../../domain/queue/trocaFeita';
 import { QueueNotification } from '../../domain/queue/types';
 
 function notif(type: QueueNotification['type'], attendanceId = 'att-1'): QueueNotification {
@@ -59,12 +60,44 @@ describe('handleQueueNotification', () => {
     ['CUT_ACCEPTED', 'Pedido aceito'],
     ['CUT_REFUSED', 'Pedido recusado'],
     ['CUT_EXPIRED', 'Pedido expirou'],
-    ['SWAP_OFFER_ACCEPTED', 'Troca feita'],
   ] as const)('%s → só alerta, sem mexer na fila', (type, title) => {
     const f = fx();
     handleQueueNotification(notif(type), f);
     expect(f.alert).toHaveBeenCalledWith(title, 'msg');
     expect(f.updateQueue).not.toHaveBeenCalled();
     expect(f.leaveQueue).not.toHaveBeenCalled();
+  });
+
+  // troca-um-modal-so (André, 08/11): um aviso só, com o texto do app (o do Backend vinha sem acento).
+  it('SWAP_OFFER_ACCEPTED → "Troca feita" com o texto do app, uma vez só', () => {
+    esquecerTrocaFeita();
+    const f = fx();
+    handleQueueNotification(notif('SWAP_OFFER_ACCEPTED'), f);
+    handleQueueNotification(notif('SWAP_OFFER_ACCEPTED'), f);
+    expect(f.alert).toHaveBeenCalledTimes(1);
+    expect(f.alert).toHaveBeenCalledWith('Troca feita', 'Sua posição na fila foi atualizada.');
+    expect(f.updateQueue).not.toHaveBeenCalled();
+  });
+
+  // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): a lista busca na hora, sem aviso.
+  it('SWAP_OFFER_CREATED → pede a busca da lista de trocas, sem alerta', () => {
+    const f = { ...fx(), novoPedidoDeTroca: jest.fn() };
+    handleQueueNotification(notif('SWAP_OFFER_CREATED'), f);
+    expect(f.novoPedidoDeTroca).toHaveBeenCalledTimes(1);
+    expect(f.alert).not.toHaveBeenCalled();
+    // sem o efeito injetado, nada quebra
+    expect(() => handleQueueNotification(notif('SWAP_OFFER_CREATED'), fx())).not.toThrow();
+  });
+
+  // vagas-e-monitoramento (CLI-1, DEC-191): o WS da vaga abre o convite ou marca "preenchida", sem alerta.
+  it('VACANCY_OPEN e VACANCY_FILLED chamam os efeitos da vaga', () => {
+    const f = { ...fx(), vagaAberta: jest.fn(), vagaPreenchida: jest.fn() };
+    handleQueueNotification(notif('VACANCY_OPEN'), f);
+    handleQueueNotification(notif('VACANCY_FILLED'), f);
+    expect(f.vagaAberta).toHaveBeenCalledTimes(1);
+    expect(f.vagaPreenchida).toHaveBeenCalledTimes(1);
+    expect(f.alert).not.toHaveBeenCalled();
+    expect(() => handleQueueNotification(notif('VACANCY_OPEN'), fx())).not.toThrow();
+    expect(() => handleQueueNotification(notif('VACANCY_FILLED'), fx())).not.toThrow();
   });
 });

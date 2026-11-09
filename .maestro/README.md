@@ -21,6 +21,12 @@ a avulsa roda antes a etapa de que depende (a 06 roda a 05; a 11, a 10). Uma
 etapa só: `ETAPAS="05 06" bash .maestro/bateria.sh`. O `bateria_completa.yaml`
 segue como roteiro único, para rodar à mão com `maestro test`.
 
+**Fumaça em duas chamadas no emulador (fumaca-em-duas-chamadas, 07/11).** O emulador cai
+do adb com ~630 s de Maestro seguido. No perfil emulador, a `00b` roda
+`partes/00b_fumaca_1.yaml` (preparo e login) e `partes/00b_fumaca_2.yaml` (loja, fila,
+Partner e pagamento), com o app aberto entre as duas; o teto `FUMACA_PRAZO` vale por
+chamada. No celular, segue a avulsa inteira.
+
 **Conjunta (bateria-conjunta, 05/10).** As etapas 18, 19, 21b e 22 abrem o
 Partner no mesmo celular e conferem no Client: o tempo do serviço novo (18), o
 só agenda (19), o atraso marcado (21b; a 21a só abre a fila pelo card) e o atendimento finalizado e avaliado (22). Os subfluxos são os do Partner, lidos do clone ao lado

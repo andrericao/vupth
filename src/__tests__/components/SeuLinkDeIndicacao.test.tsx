@@ -54,6 +54,19 @@ describe('SeuLinkDeIndicacao', () => {
     expect(t.queryByText('Promoções ativas')).toBeNull();
   });
 
+  // campanhas-visual (CLI-4): a tela conta as campanhas de link para o contador de Ativas.
+  it('avisa quantas campanhas de link vieram (e zero quando nenhuma)', async () => {
+    const aoCarregar = jest.fn();
+    const t = renderWithProviders(<SeuLinkDeIndicacao titulo={null} aoCarregar={aoCarregar} />);
+    await t.findByTestId('link-c1');
+    expect(aoCarregar).toHaveBeenLastCalledWith(1);
+    mockMe.mockResolvedValue({ data: null });
+    const vazio = jest.fn();
+    renderWithProviders(<SeuLinkDeIndicacao aoCarregar={vazio} />);
+    await act(async () => {});
+    expect(vazio).toHaveBeenLastCalledWith(0);
+  });
+
   it('sem campanha de link, o bloco some', async () => {
     mockMe.mockResolvedValue({ data: { campaigns: [] } });
     const t = renderWithProviders(<SeuLinkDeIndicacao />);

@@ -5,6 +5,7 @@
 //   entrar: PROF_ID, LOJA_ID, SERVICO_ID — saida: output.ATENDIMENTO_ID
 //   sair:   ATENDIMENTO_ID (dentro da tolerancia, sem multa)
 //   sair-da-ativa: cancela a entrada em aberto do cliente (feita pelo app)
+//   final:  ATENDIMENTO_ID vai para o final da fila (faixa-de-tolerancia-para-quem-vira-a-vez)
 
 // PATCH/PUT sem corpo: o http do Maestro (OkHttp) recusa ("method PATCH must
 // have a request body", bateria 09/10 20:30, 10.07) — vai um "{}".
@@ -43,6 +44,9 @@ if (ACAO === "entrar") {
   for (var i = 0; i < meus.length; i++) {
     if (fim.indexOf(meus[i].status) < 0) pedir("PUT", "/attendances/" + meus[i].id + "/cancel", null, token);
   }
+} else if (ACAO === "final") {
+  // O da frente vai para o final: quem estava atras sobe (queda brusca, DEC-128; Backend 85730dc).
+  pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/move-to-end", null, token);
 } else {
-  throw new Error("ACAO deve ser entrar, sair ou sair-da-ativa, veio: " + ACAO);
+  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa ou final, veio: " + ACAO);
 }

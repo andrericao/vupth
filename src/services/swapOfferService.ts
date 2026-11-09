@@ -40,6 +40,12 @@ export interface SwapOfferResponse {
   resultingAttendanceId: string | null;
   createdAt: string;
   respondedAt: string | null;
+  /**
+   * pedido-de-troca-traz-horario (Backend 9f873af): o horario previsto que QUEM ACEITA passa a ter
+   * (a vaga do solicitante; no pedido de fora da fila, o fim da fila). Previsao: a fila anda.
+   * `null`/ausente quando nao ha como estimar (ou no Backend antigo).
+   */
+  offeredTime?: string | null;
 }
 
 export const swapOfferService = {

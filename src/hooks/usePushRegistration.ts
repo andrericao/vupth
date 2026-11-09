@@ -42,8 +42,14 @@ import { abrirAvaliacao, abrirLoja, navigateFromNotification } from "@routes/nav
 import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { useQueueStore } from "@stores/queueStore";
+import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
+import { useVagaStore } from "@stores/vagaStore";
+import { avisoDaVaga } from "@domain/vaga/vaga";
+import { mostrarVaga } from "@utils/mostrarVaga";
+import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
+import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
 import { useModoSeguroStore } from "@stores/modoSeguroStore";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { PUSH_PERGUNTADO_KEY } from "@hooks/ofertaDePush";
@@ -251,6 +257,27 @@ export function usePushRegistration() {
         }
         // quase-a-sua-vez-so-em-1h-e-30min: sozinho na fila e a poucos minutos da vez, o aviso nao abre.
         if (dados.type === "QUEUE_NEXT_IN_LINE" && !avisaQuaseASuaVez(useQueueStore.getState().activeQueue?.estimatedMinutes)) return;
+        // troca-um-modal-so: a troca aceita vira um aviso so, com o texto do app (o WS e o aceite local tambem avisam).
+        if (dados.type === "SWAP_OFFER_ACCEPTED") {
+          avisarTrocaFeitaDoServidor(Alert.alert);
+          return;
+        }
+        // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): alguem pediu para trocar com voce.
+        // Com o app aberto, a lista busca na hora e o convite de troca abre (um popup so, sem o aviso com OK).
+        if (dados.type === "SWAP_OFFER_CREATED") {
+          useConviteDeTrocaStore.getState().pedirBusca();
+          return;
+        }
+        // vagas-e-monitoramento (DEC-191): a vaga abre o convite (sem aviso com OK); quem perdeu ve "preenchida".
+        const avisoDeVaga = avisoDaVaga(dados);
+        if (avisoDeVaga) {
+          if (avisoDeVaga.tipo === "aberta") void mostrarVaga(avisoDeVaga.vacancyId);
+          else {
+            useVagaStore.getState().preencher(avisoDeVaga.vacancyId);
+            void limparAvisoDaVaga(avisoDeVaga.vacancyId);
+          }
+          return;
+        }
         const aviso = avisoDoPush(conteudo);
         // pagamento-ja-paguei: o profissional recusou o "Já paguei"; o aviso leva ao pagamento.
         const pagamento = pagamentoDoPush(dados);
@@ -311,6 +338,13 @@ export function usePushRegistration() {
       if (avisoDeAbertura) {
         Notifications.dismissNotificationAsync(id).catch(() => {});
         abrirLoja(avisoDeAbertura.establishmentId, avisoDeAbertura.professionalId);
+        return;
+      }
+      // VACANCY_OPEN (DEC-191): o toque abre o convite da vaga; o "preenchida" so fecha a notificacao.
+      const vagaDoToque = avisoDaVaga(data);
+      if (vagaDoToque) {
+        Notifications.dismissNotificationAsync(id).catch(() => {});
+        if (vagaDoToque.tipo === "aberta") void mostrarVaga(vagaDoToque.vacancyId);
         return;
       }
       // SUDDEN_DROP (categoria OK_MAIS_TEMPO): o toque no corpo abre o popup do horário (DEC-128).

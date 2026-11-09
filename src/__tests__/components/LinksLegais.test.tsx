@@ -10,8 +10,8 @@ jest.mock('expo-secure-store');
 
 describe('LinksLegais', () => {
   it('as páginas legais do web do Client: produção e staging', () => {
-    expect(linkLegal('termos', 'prod')).toBe('https://vupth.pages.dev/termos');
-    expect(linkLegal('privacidade', 'prod')).toBe('https://vupth.pages.dev/privacidade');
+    expect(linkLegal('termos', 'prod')).toBe('https://app.vupth.com/termos');
+    expect(linkLegal('privacidade', 'prod')).toBe('https://app.vupth.com/privacidade');
     expect(linkLegal('termos', 'dev')).toBe('https://dev.vupth.pages.dev/termos');
   });
 
