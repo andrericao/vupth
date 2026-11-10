@@ -1,0 +1,18 @@
+--------- beginning of main
+11-09 22:30:28.270 D/AndroidRuntime(11392): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-09 22:30:28.277 I/AndroidRuntime(11392): Using default boot image
+11-09 22:30:28.277 I/AndroidRuntime(11392): Leaving lock profiling enabled
+11-09 22:30:28.407 D/AndroidRuntime(11392): Calling main entry com.android.commands.am.Am
+11-09 22:30:51.084 D/Sentry  (11631): io.sentry.auto-init read: false
+11-09 22:30:52.010 W/ReactNativeJS(11631): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-09 22:30:52.211 I/ReactNativeJS(11631): Running "main"
+11-09 22:30:52.226 E/ReactNativeJS(11631): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-09 22:30:52.883 W/ReactNativeJS(11631): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-09 22:30:53.043 I/ReactNativeJS(11631): Running "main"
+11-09 22:30:53.061 E/ReactNativeJS(11631): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-09 22:34:14.893 D/Sentry  (12349): io.sentry.auto-init read: false
+11-09 22:34:15.894 I/ReactNativeJS(12349): Running "main"
+11-09 22:34:25.416 D/Sentry  (12927): io.sentry.auto-init read: false
+11-09 22:34:26.096 I/ReactNativeJS(12927): Running "main"
+11-09 22:35:09.279 W/ReactNativeJS(12927): Passing an object as the argument to 'navigate' is deprecated. Use 'navigate(name, params, options)' instead.
+11-09 22:35:51.694 I/AndroidRuntime(11392): VM exiting with result code 0.

@@ -1,0 +1,19 @@
+--------- beginning of main
+11-09 22:18:32.340 D/AndroidRuntime( 6806): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-09 22:18:32.355 I/AndroidRuntime( 6806): Using default boot image
+11-09 22:18:32.355 I/AndroidRuntime( 6806): Leaving lock profiling enabled
+11-09 22:18:32.487 D/AndroidRuntime( 6806): Calling main entry com.android.commands.am.Am
+11-09 22:18:56.049 D/Sentry  ( 6992): io.sentry.auto-init read: false
+11-09 22:18:57.060 W/ReactNativeJS( 6992): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-09 22:18:57.257 I/ReactNativeJS( 6992): Running "main"
+11-09 22:18:57.295 E/ReactNativeJS( 6992): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-09 22:18:57.989 W/ReactNativeJS( 6992): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-09 22:18:58.119 I/ReactNativeJS( 6992): Running "main"
+11-09 22:18:58.132 E/ReactNativeJS( 6992): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-09 22:21:46.398 I/AndroidRuntime( 5409): VM exiting with result code 0, cleanup skipped.
+11-09 22:21:53.197 D/Sentry  ( 7938): io.sentry.auto-init read: false
+11-09 22:21:54.033 I/ReactNativeJS( 7938): Running "main"
+11-09 22:22:03.456 D/Sentry  ( 8301): io.sentry.auto-init read: false
+11-09 22:22:04.133 I/ReactNativeJS( 8301): Running "main"
+11-09 22:22:47.816 W/ReactNativeJS( 8301): Passing an object as the argument to 'navigate' is deprecated. Use 'navigate(name, params, options)' instead.
+11-09 22:24:43.124 I/AndroidRuntime( 6806): VM exiting with result code 0.
