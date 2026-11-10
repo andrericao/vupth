@@ -91,21 +91,21 @@ onFlowComplete:
       - waitForAnimationToEnd:
           timeout: 3000
     label: "13.A6 · fecha o push da vez, se cobre a tela 10"
-- extendedWaitUntil:
-    visible:
-      id: "push-accept"
-    timeout: ${30000 * LENTO}
-    label: "13.A7 · espera a tela 10"
-- tapOn:
-    id: "push-accept"
-    label: "13.A8 · toca em Avisar"
+# DEC-149 (01/11): a tela 10 (push-accept) esta OCULTA; a caixa do sistema vem
+# direto (bateria 09/11 23:26, 13.A7). Se ja foi permitida no 13.A4b, segue.
 - extendedWaitUntil:
     visible:
       id: "com.android.permissioncontroller:id/permission_allow_button"
-    timeout: ${30000 * LENTO}
-    label: "13.A9 · a caixa do sistema aparece"
-- tapOn:
-    id: "com.android.permissioncontroller:id/permission_allow_button"
+    timeout: ${15000 * LENTO}
+    optional: true
+    label: "13.A9 · a caixa do sistema aparece (se ainda nao veio no 13.A4)"
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_allow_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
     label: "13.AA · permite"
 - runScript:
     file: ../scripts/fila_pela_api.js

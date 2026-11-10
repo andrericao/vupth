@@ -2,6 +2,18 @@
 # confirmacao e gera a multa que a etapa 06 confere no total.
 appId: ${APP_ID}
 ---
+# DEC-104: a conta sem atendimento finalizado sai da fila sem multa (bateria 09/11 23:26,
+# 05.13: a caixa vinha so com "Você perde a sua vez."). Um corte concluido pela API antes.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "concluir"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "05.00 · um corte concluido pela API (a conta deixa de ser isenta)"
 - tapOn:
     id: "primary-queue"
     label: "05.01 · toca em primary-queue"

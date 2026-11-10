@@ -6,6 +6,9 @@
 //   sair:   ATENDIMENTO_ID (dentro da tolerancia, sem multa)
 //   sair-da-ativa: cancela a entrada em aberto do cliente (feita pelo app)
 //   final:  ATENDIMENTO_ID vai para o final da fila (faixa-de-tolerancia-para-quem-vira-a-vez)
+//   concluir: EMAIL_PROF, PROF_ID, LOJA_ID, SERVICO_ID — o cliente entra e o profissional inicia e
+//     finaliza: a conta ganha um atendimento FINISHED e deixa de ser isenta da multa (DEC-104; bateria
+//     09/11 23:26, 05.13: a conta nova da 05 saia sem multa)
 
 // PATCH/PUT sem corpo: o http do Maestro (OkHttp) recusa ("method PATCH must
 // have a request body", bateria 09/10 20:30, 10.07) — vai um "{}".
@@ -47,6 +50,15 @@ if (ACAO === "entrar") {
 } else if (ACAO === "final") {
   // O da frente vai para o final: quem estava atras sobe (queda brusca, DEC-128; Backend 85730dc).
   pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/move-to-end", null, token);
+} else if (ACAO === "concluir") {
+  var feito = pedir("POST", "/attendances", {
+    professionalId: PROF_ID,
+    establishmentId: LOJA_ID,
+    serviceItemIds: [SERVICO_ID]
+  }, token);
+  var tokenProf = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
+  pedir("PATCH", "/attendances/" + feito.id + "/start", null, tokenProf);
+  pedir("PATCH", "/attendances/" + feito.id + "/finish", null, tokenProf);
 } else {
-  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa ou final, veio: " + ACAO);
+  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final ou concluir, veio: " + ACAO);
 }
