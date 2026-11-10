@@ -155,6 +155,17 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "sem-avaliar-.*"
     label: "22.0Ea · o ponto some"
+# Bateria 09/11 21:18 (22.0F): a caixa "Obrigado — Sua avaliação foi
+# registrada" ficou por cima da lista. Fecha pelo OK, se estiver na tela.
+- runFlow:
+    when:
+      visible: "Sua avaliação foi registrada.*"
+    commands:
+      - tapOn:
+          text: "OK"
+      - waitForAnimationToEnd:
+          timeout: 3000
+    label: "22.0Ef · fecha o 'Obrigado' da avaliação, se veio"
 - tapOn:
     text: ${PROF}
     index: 0

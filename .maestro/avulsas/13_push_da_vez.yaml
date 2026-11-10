@@ -55,12 +55,31 @@ onFlowComplete:
 - runFlow:
     file: ../apoio/confirmar_chegada.yaml
     label: "13.A3b · confirma o aviso 'Esteja na loja', se vier"
+# Bateria 09/11 21:18 (13.A4): a caixa do sistema veio ANTES do Entendi.
+# Notificacoes PERMITIDAS nesta etapa: permite e segue.
+- extendedWaitUntil:
+    visible: "(Entendi|Allow|ALLOW|Permitir|PERMITIR)"
+    timeout: ${60000 * LENTO}
+    label: "13.A4 · espera Entendi ou a caixa do sistema"
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_allow_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
+    label: "13.A4b · permite a caixa do sistema, se veio antes do Entendi"
 - extendedWaitUntil:
     visible: "Entendi"
-    timeout: ${60000 * LENTO}
-    label: "13.A4 · espera Entendi"
-- tapOn:
-    text: "Entendi"
+    timeout: ${15000 * LENTO}
+    optional: true
+    label: "13.A4c · espera o Entendi"
+- runFlow:
+    when:
+      visible: "Entendi"
+    commands:
+      - tapOn:
+          text: "Entendi"
     label: "13.A5 · toca em Entendi"
 - repeat:
     times: 3

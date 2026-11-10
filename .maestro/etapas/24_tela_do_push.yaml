@@ -7,12 +7,31 @@ appId: ${APP_ID}
 - runFlow:
     file: ../apoio/confirmar_chegada.yaml
     label: "24.01b · confirma o aviso 'Esteja na loja', se vier"
+# Bateria 09/11 21:18 (24.02): a caixa do sistema veio ANTES do Entendi e a
+# espera venceu. Espera o que vier primeiro; se for a caixa, permite ja aqui.
+- extendedWaitUntil:
+    visible: "(Entendi|Allow|ALLOW|Permitir|PERMITIR)"
+    timeout: ${60000 * LENTO}
+    label: "24.02 · espera Entendi ou a caixa do sistema"
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_allow_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
+    label: "24.02b · permite a caixa do sistema, se veio antes do Entendi"
 - extendedWaitUntil:
     visible: "Entendi"
-    timeout: ${60000 * LENTO}
-    label: "24.02 · espera Entendi"
-- tapOn:
-    text: "Entendi"
+    timeout: ${15000 * LENTO}
+    optional: true
+    label: "24.02c · espera o Entendi"
+- runFlow:
+    when:
+      visible: "Entendi"
+    commands:
+      - tapOn:
+          text: "Entendi"
     label: "24.03 · toca em Entendi"
 # O push da vez e uma caixa
 # (Modal) e fica POR CIMA da tela 10, que e uma camada na raiz: com uma delas
@@ -37,10 +56,16 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible:
       id: "com.android.permissioncontroller:id/permission_allow_button"
-    timeout: ${30000 * LENTO}
-    label: "24.07 · a caixa do sistema aparece"
-- tapOn:
-    id: "com.android.permissioncontroller:id/permission_allow_button"
+    timeout: ${15000 * LENTO}
+    optional: true
+    label: "24.07 · a caixa do sistema aparece (se ainda nao veio no 24.02)"
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_allow_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
     label: "24.08 · permite"
 - assertNotVisible:
     text: "PODE FECHAR O APP"
