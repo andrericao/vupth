@@ -11,6 +11,32 @@ appId: ${APP_ID}
     label: "05.01b · confirma o aviso 'Esteja na loja', se vier"
 # O push "É quase a sua vez!" pode chegar antes do Entendi e cobri-lo
 # (bateria 09/10 15:13): espera o que vier primeiro e fecha o push, se for ele.
+# Bateria 09/11 21:18 (05.02): a caixa do sistema "Allow ... notifications?"
+# cobriu a tela na espera e ela venceu. Nega a caixa enquanto espera (como o
+# esperar_negando.yaml, mas pelo texto); 20 voltas de ate 3 s.
+- repeat:
+    times: 20
+    while:
+      notVisible: "(Entendi|É quase a sua vez!|Avisar|Agora não)"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "com.android.permissioncontroller:id/permission_deny_button"
+          commands:
+            - tapOn:
+                id: "com.android.permissioncontroller:id/permission_deny_button"
+      - runFlow:
+          when:
+            visible: "(DON.T ALLOW|Don.t allow|NÃO PERMITIR|Não permitir)"
+          commands:
+            - tapOn:
+                text: "(DON.T ALLOW|Don.t allow|NÃO PERMITIR|Não permitir)"
+      - extendedWaitUntil:
+          visible: "(Entendi|É quase a sua vez!|Avisar|Agora não)"
+          timeout: ${3000 * LENTO}
+          optional: true
+    label: "05.02a · nega a caixa de permissao que vier na espera"
 - extendedWaitUntil:
     visible: "(Entendi|É quase a sua vez!|Avisar|Agora não)"
     timeout: ${60000 * LENTO}
