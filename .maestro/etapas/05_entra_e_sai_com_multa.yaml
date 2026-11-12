@@ -84,9 +84,9 @@ appId: ${APP_ID}
           text: "Agora não"
     label: "05.02e · fecha a opção 'Agora não'"
 
-# bateria 10/11 09:27 (05.10): o corte concluido na 05.00 abria o "Avaliar o atendimento" por cima do
-# "Entrar na fila"; o toque da 05.01 caia nele, o "Agora não" fechava e a tela ficava na confirmacao, sem
-# entrar. A 05.00 agora avalia pela API (nao ha o que avaliar); se mesmo assim sobrou a confirmacao, entra de novo.
+# baterias 10/11 09:27 e 12/11 15:28 (05.10): o corte concluido na 05.00 ficava com pagamento pendente; a
+# caixa "Pagamento pendente" (Pagar / Agora não) cobria o "Entrar na fila" e a conta nem podia entrar. A
+# 05.00 agora finaliza recebendo e avalia pela API; se mesmo assim sobrou a confirmacao, entra de novo.
 - runFlow:
     when:
       visible:

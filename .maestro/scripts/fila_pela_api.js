@@ -58,9 +58,12 @@ if (ACAO === "entrar") {
   }, token);
   var tokenProf = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
   pedir("PATCH", "/attendances/" + feito.id + "/start", null, tokenProf);
-  pedir("PATCH", "/attendances/" + feito.id + "/finish", null, tokenProf);
-  // bateria 10/11 09:27 (05.10): o corte sem nota abria "Avaliar o atendimento" por cima do "Entrar na fila".
-  // O cliente avalia aqui (POST /attendances/{id}/rating); se a nota falhar, a 05.02f cobre.
+  // bateria 12/11 15:28 (05.10): finalizado sem receber, o corte ficava com "Pagamento pendente" e a conta
+  // nao entra em fila com pendencia (lembrete-de-pendencia, DEC-78): o "Agora não" que cobria o "Entrar na
+  // fila" era dessa caixa. O profissional finaliza dizendo que recebeu (payment_received: fica PAID).
+  pedir("PATCH", "/attendances/" + feito.id + "/finish", { payment_received: true }, tokenProf);
+  // O corte sem nota deixa a faixa "Como foi com …?" na tela: o cliente avalia aqui
+  // (POST /attendances/{id}/rating); se a nota falhar, o fluxo segue.
   try { pedir("POST", "/attendances/" + feito.id + "/rating", { score: 5 }, token); } catch (e) { console.log("nota nao enviada: " + e); }
 } else {
   throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final ou concluir, veio: " + ACAO);
