@@ -251,19 +251,44 @@ PARA_O_ANDRE="$RODADA/para-o-andre"
 # bateria 10/11 09:27: o console do Maestro nao traz a saida do console.log, so o eco do comando
 # ("...com o nome ' + NOME_CAMPANHA)}... COMPLETED"), e era isso que ia ao relatorio. Limpa o eco: troca a
 # variavel pelo nome da campanha ($1), tira o resto do script e o estado, e descarta a linha que ainda
-# tiver codigo (o PARA-O-ANDRE vem pelo rotulo do print, ja com os valores).
+# tiver codigo. So para o PULADO-CAMPANHA; o para-o-andre.txt le o yaml (abaixo).
 limpar_marcador() {
   local nome="${1//|/ }"
   sed -E "s|' \+ NOME_CAMPANHA|${nome//&/\\&}|; s/'?\)\}\.\.\.( [A-Z]+)?\$//; s/\.\.\.( [A-Z]+)?\$//" \
     | grep -vF -e "' +" -e '${' | awk 'NF && !visto[$0]++'
 }
+# Mesmo conserto do Partner (3884b47, DEC-68): o console do Maestro traz o evalScript sem avaliar, entao o
+# O_QUE de cada print vem do proprio yaml: a linha O_QUE logo abaixo do NOME do print.
+o_que_do_print() { # $1 = NOME do print
+  # NOME e O_QUE com ou sem aspas; NOME com ${VAR} casa com qualquer valor.
+  cat "$DIR"/{etapas,avulsas,apoio,partes}/*.yaml 2>/dev/null | awk -v alvo="$1" '
+    function limpa(v) { sub(/^[ \t]*[A-Z_]+:[ \t]*/, "", v); sub(/[ \t]+$/, "", v); gsub(/^"|"$/, "", v); return v }
+    /^[ \t]*NOME:/ {
+      n = limpa($0); achou = 0
+      if (n == alvo) achou = 1
+      else if (index(n, "${")) {
+        pre = n; sub(/\$\{.*/, "", pre); pos = n; sub(/.*\}/, "", pos)
+        if (length(alvo) >= length(pre) + length(pos) && substr(alvo, 1, length(pre)) == pre &&
+            substr(alvo, length(alvo) - length(pos) + 1) == pos) achou = 1
+      }
+      next
+    }
+    achou && /^[ \t]*O_QUE:/ { print limpa($0); exit }
+    { achou = 0 }'
+}
 juntar_para_o_andre() {
   local pasta="$1" achados
   achados=$(find "$pasta" "$PWD" -maxdepth 2 -name 'para-o-andre_*.png' 2>/dev/null)
-  grep -q 'PARA-O-ANDRE:' "$pasta/console.txt" 2>/dev/null || [ -n "$achados" ] || return 0
+  [ -n "$achados" ] || return 0
   mkdir -p "$PARA_O_ANDRE"
-  grep -oP 'PARA-O-ANDRE: \K.*' "$pasta/console.txt" 2>/dev/null | limpar_marcador "" >> "$PARA_O_ANDRE/para-o-andre.txt"
-  [ -n "$achados" ] && echo "$achados" | while IFS= read -r f; do mv "$f" "$PARA_O_ANDRE/"; done
+  echo "$achados" | while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    local nome o_que
+    nome=$(basename "$f" .png); nome=${nome#para-o-andre_}
+    o_que=$(o_que_do_print "$nome")
+    echo "$nome — ${o_que:-(sem descricao no yaml)}" >> "$PARA_O_ANDRE/para-o-andre.txt"
+    mv "$f" "$PARA_O_ANDRE/"
+  done
   return 0
 }
 
