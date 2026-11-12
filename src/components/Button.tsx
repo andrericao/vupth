@@ -41,6 +41,11 @@ export function Button({
       // que o conteudo. Mesmo idioma do ScreenHeader. Ver DS4 no
       // HANDOFF_DESIGN do partner.
       style={{ minHeight: 54 }}
+      // cancelar-do-feedback-ainda-cortado (bateria 10/11 09:27, 16.00e; mesma raiz do Partner f2e4031, DEC-68):
+      // o tamanho md do Gluestack crava h=40 e o estilo dele vem DEPOIS do `style` do chamador. O pai
+      // reservava 40, o botao desenhava 54 e cada botao invadia 14 dp do padding de baixo da caixa (dois
+      // botoes: o Cancelar saia 28 dp para fora do cartao). A altura fixa sai aqui, na raiz.
+      h="auto"
       rounded="$full"
       bg={isGhost ? "transparent" : "$brandGreen"}
       $active-bg={isDestructive ? "$brandDangerTint" : isOutline ? "$greenTint" : "$brandSuccess"}
