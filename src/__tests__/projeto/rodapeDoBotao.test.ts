@@ -18,7 +18,10 @@ describe("rodape-colado-no-botao", () => {
   it("o Button tem altura mínima, não cravada", () => {
     const botao = fs.readFileSync(path.join(ROOT, "components/Button.tsx"), "utf8");
     expect(botao).toContain("minHeight: 54");
-    expect(botao).not.toMatch(/\bh=["{]/);
+    // bateria 10/11 09:27 (16.00e): sem `h` nenhum, o tamanho md do Gluestack cravava 40 por baixo dos 54 e o
+    // Cancelar saia da caixa. O unico `h` aceito e o "auto", que tira essa altura do tema.
+    expect(botao).toContain('h="auto"');
+    expect(botao).not.toMatch(/\bh=(?!"auto")["{]/);
     expect(botao).not.toMatch(/\bheight:\s*\d/);
   });
 
