@@ -84,6 +84,31 @@ appId: ${APP_ID}
           text: "Agora não"
     label: "05.02e · fecha a opção 'Agora não'"
 
+# bateria 10/11 09:27 (05.10): o corte concluido na 05.00 abria o "Avaliar o atendimento" por cima do
+# "Entrar na fila"; o toque da 05.01 caia nele, o "Agora não" fechava e a tela ficava na confirmacao, sem
+# entrar. A 05.00 agora avalia pela API (nao ha o que avaliar); se mesmo assim sobrou a confirmacao, entra de novo.
+- runFlow:
+    when:
+      visible:
+        id: "primary-queue"
+    commands:
+      - tapOn:
+          id: "primary-queue"
+      - runFlow:
+          file: ../apoio/confirmar_chegada.yaml
+      - extendedWaitUntil:
+          visible: "(Entendi|É quase a sua vez!)"
+          timeout: ${30000 * LENTO}
+          optional: true
+      - runFlow:
+          when:
+            visible: "É quase a sua vez!"
+          commands:
+            - tapOn:
+                id: "dialogo-botao-0"
+                optional: true
+    label: "05.02f · entra de novo, se a tela ficou na confirmação"
+
 - runFlow:
     when:
       visible: "Entendi"

@@ -27,7 +27,7 @@ env:
       LOJA_ID: ${output.LOJA_ID}
       SERVICO_ID: ${output.SERVICO_ID}
     label: "21.PD · entra na fila pela API"
-# A espera de 5 min e meio e com o app FECHADO: a 21b reabre o Client so
+# A espera de 11 min e com o app FECHADO: a 21b reabre o Client so
 # depois que o Partner marca o atraso.
 - stopApp:
     label: "21.PE · fecha o app (a espera e com ele fechado)"

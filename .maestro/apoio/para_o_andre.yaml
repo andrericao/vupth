@@ -4,5 +4,9 @@
 # Entradas: NOME (curto, sem espaco), O_QUE (o que olhar no print)
 appId: ${APP_ID}
 ---
-- takeScreenshot: para-o-andre_${NOME}
+# bateria 10/11 09:27: o console so mostra o eco do evalScript, sem os valores. O rotulo do print sai
+# no console ja com NOME e O_QUE, e e dele que a bateria.sh tira a linha do para-o-andre.txt.
+- takeScreenshot:
+    path: para-o-andre_${NOME}
+    label: "PARA-O-ANDRE: ${NOME} — ${O_QUE}"
 - evalScript: "${console.log('PARA-O-ANDRE: ' + NOME + ' — ' + O_QUE)}"

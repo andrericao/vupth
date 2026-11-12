@@ -59,6 +59,9 @@ if (ACAO === "entrar") {
   var tokenProf = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
   pedir("PATCH", "/attendances/" + feito.id + "/start", null, tokenProf);
   pedir("PATCH", "/attendances/" + feito.id + "/finish", null, tokenProf);
+  // bateria 10/11 09:27 (05.10): o corte sem nota abria "Avaliar o atendimento" por cima do "Entrar na fila".
+  // O cliente avalia aqui (POST /attendances/{id}/rating); se a nota falhar, a 05.02f cobre.
+  try { pedir("POST", "/attendances/" + feito.id + "/rating", { score: 5 }, token); } catch (e) { console.log("nota nao enviada: " + e); }
 } else {
   throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final ou concluir, veio: " + ACAO);
 }

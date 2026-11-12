@@ -86,8 +86,11 @@ onFlowComplete:
     while:
       visible: "É quase a sua vez!"
     commands:
+      # bateria 10/11 09:27 (13.A6): a caixa "É quase a sua vez!" fechou sozinha entre a checagem e o toque
+      # (a vez chegou: a tela ja era "Sua vez chegou!") e o toque reprovava. O toque e opcional.
       - tapOn:
           id: "dialogo-botao-0"
+          optional: true
       - waitForAnimationToEnd:
           timeout: 3000
     label: "13.A6 · fecha o push da vez, se cobre a tela 10"

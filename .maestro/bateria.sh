@@ -248,12 +248,21 @@ aprovar() { grep -vE "^$1 " "$APROVADOS" > "$APROVADOS.tmp"; echo "$1 $COMMIT" >
 
 # Os prints "para o Andre" (apoio/para_o_andre.yaml) e a linha do que olhar.
 PARA_O_ANDRE="$RODADA/para-o-andre"
+# bateria 10/11 09:27: o console do Maestro nao traz a saida do console.log, so o eco do comando
+# ("...com o nome ' + NOME_CAMPANHA)}... COMPLETED"), e era isso que ia ao relatorio. Limpa o eco: troca a
+# variavel pelo nome da campanha ($1), tira o resto do script e o estado, e descarta a linha que ainda
+# tiver codigo (o PARA-O-ANDRE vem pelo rotulo do print, ja com os valores).
+limpar_marcador() {
+  local nome="${1//|/ }"
+  sed -E "s|' \+ NOME_CAMPANHA|${nome//&/\\&}|; s/'?\)\}\.\.\.( [A-Z]+)?\$//; s/\.\.\.( [A-Z]+)?\$//" \
+    | grep -vF -e "' +" -e '${' | awk 'NF && !visto[$0]++'
+}
 juntar_para_o_andre() {
   local pasta="$1" achados
   achados=$(find "$pasta" "$PWD" -maxdepth 2 -name 'para-o-andre_*.png' 2>/dev/null)
   grep -q 'PARA-O-ANDRE:' "$pasta/console.txt" 2>/dev/null || [ -n "$achados" ] || return 0
   mkdir -p "$PARA_O_ANDRE"
-  grep -oP 'PARA-O-ANDRE: \K.*' "$pasta/console.txt" >> "$PARA_O_ANDRE/para-o-andre.txt" 2>/dev/null
+  grep -oP 'PARA-O-ANDRE: \K.*' "$pasta/console.txt" 2>/dev/null | limpar_marcador "" >> "$PARA_O_ANDRE/para-o-andre.txt"
   [ -n "$achados" ] && echo "$achados" | while IFS= read -r f; do mv "$f" "$PARA_O_ANDRE/"; done
   return 0
 }
@@ -450,7 +459,8 @@ else
     DURA=$(( $(date +%s) - INICIO )); DURA="$((DURA / 60))min$(printf '%02d' $((DURA % 60)))s"
     if [ "$VOLTA" -eq 0 ] && grep -q 'PULADO-CAMPANHA:' "$RODADA/$arquivo/console.txt" 2>/dev/null; then
       # maestro-campanha-cupom-e-link: sem a campanha no ar a etapa pula (nao e falha nem aprovacao).
-      echo "⏭  $arquivo ($(grep -oP 'PULADO-CAMPANHA: \K.*' "$RODADA/$arquivo/console.txt" | head -1))" >> "$RODADA/relatorio.txt"
+      CAMPANHA=$(grep -oP 'NOME_CAMPANHA: "\K[^"]+' "$DIR/avulsas/$arquivo.yaml" 2>/dev/null | head -1)
+      echo "⏭  $arquivo ($(grep -oP 'PULADO-CAMPANHA: \K.*' "$RODADA/$arquivo/console.txt" | limpar_marcador "$CAMPANHA" | head -1))" >> "$RODADA/relatorio.txt"
       rm -rf "${RODADA:?}/$arquivo"
     elif [ "$VOLTA" -eq 0 ]; then
       echo "✅ $arquivo ($DURA)" >> "$RODADA/relatorio.txt"
