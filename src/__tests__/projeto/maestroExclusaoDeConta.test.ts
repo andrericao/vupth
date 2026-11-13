@@ -112,4 +112,14 @@ describe("Maestro 16 — Enviar feedback (feedback-no-app)", () => {
     // o teclado so fecha depois do toque: antes, o toque provava pouco
     expect(etapa.indexOf("hideKeyboard")).toBeGreaterThan(toque);
   });
+
+  it("cola o texto longo, sem digitar tecla a tecla (bateria 152840, 16.00c3: DEADLINE_EXCEEDED)", () => {
+    const etapa = ler(".maestro/etapas/16_conta.yaml");
+    const caixa = etapa.indexOf("16.00c3 · toca na caixa");
+    const toque = etapa.indexOf("16.00d · cancela com o teclado aberto");
+    const trecho = etapa.slice(caixa, toque);
+    expect(trecho).toContain("setClipboard:");
+    expect(trecho).toContain("pasteText");
+    expect(trecho).not.toMatch(/^- inputText/m);
+  });
 });

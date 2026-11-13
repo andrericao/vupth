@@ -33,7 +33,11 @@ appId: ${APP_ID}
 # cancelar-do-feedback-ainda-cortado (André, 08/11): o assertVisible passava com o Cancelar POR BAIXO do teclado
 # (ele segue na arvore). Agora: texto longo (a caixa cresce ate o teto) e o toque no Cancelar COM o teclado
 # aberto. Se o botao estiver sob o teclado, o toque cai numa tecla e a caixa nao fecha: a 16.00e reprova.
-- inputText: "Teste do Maestro. Uma linha longa para a caixa crescer ate o teto e o texto rolar dentro dela, sem empurrar os botoes para baixo do teclado. Mais uma frase. E outra. E mais outra para garantir."
+# bateria 2026-11-12_152840 (16.00c3, duas tentativas): o inputText digita tecla a tecla e estourou os 120 s do
+# Maestro no meio da frase (DEADLINE_EXCEEDED). Cola pela area de transferencia, como o entrar.yaml.
+- setClipboard: "Teste do Maestro. Uma linha longa para a caixa crescer ate o teto e o texto rolar dentro dela, sem empurrar os botoes para baixo do teclado. Mais uma frase. E outra. E mais outra para garantir."
+- pasteText:
+    label: "16.00c3b · cola o texto longo (a caixa cresce ate o teto)"
 - assertVisible:
     id: "feedback-enviar"
     label: "16.00c4 · com teclado, o Enviar aparece"
