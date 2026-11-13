@@ -17,8 +17,20 @@ appId: ${APP_ID}
 # no-show-status do Backend). Com 5 min e meio o "Não chegou" estava desativado e o toque abria
 # "Tem 10 minutos de tolerância". 22 voltas de 30 s = 11 min de relogio, sem LENTO (a tolerancia e
 # do servidor: o mesmo tempo no celular e no emulador).
+# bateria 2026-11-13_090946 (PJ2.05, celular): depois dos 11 min o Partner ainda dizia "Tem 10 minutos de
+# tolerância". A tolerancia conta do horario comunicado ao cliente, nao da entrada na fila: a etapa pergunta
+# ao servidor (no-show-status) a cada 30 s, ate 30 min, e so abre o Partner quando ele libera.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "pode-marcar-falta"
+      EMAIL_PROF: ${EMAIL_PROF}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "21.07a · pergunta ao servidor se o Não chegou já vale"
 - repeat:
-    times: 22
+    times: 60
+    while:
+      true: ${output.PODE_MARCAR !== 'sim'}
     commands:
       - extendedWaitUntil:
           visible: "esta-tela-nao-tem-este-texto"
@@ -26,7 +38,16 @@ appId: ${APP_ID}
           optional: true
       - runFlow:
           file: ../apoio/esperar_o_sistema.yaml
-    label: "21.07 · espera 11 min (a tolerância de 10 min)"
+      - runScript:
+          file: ../scripts/fila_pela_api.js
+          env:
+            ACAO: "pode-marcar-falta"
+            EMAIL_PROF: ${EMAIL_PROF}
+            ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "21.07 · espera o servidor liberar o Não chegou (voltas de 30 s)"
+- assertTrue:
+    condition: ${output.PODE_MARCAR === 'sim'}
+    label: "21.07b · o servidor liberou o Não chegou"
 - runFlow:
     file: ../apoio/abrir_partner.yaml
     label: "21.08 · abre o Partner como o profissional"

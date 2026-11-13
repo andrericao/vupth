@@ -9,6 +9,9 @@
 //   concluir: EMAIL_PROF, PROF_ID, LOJA_ID, SERVICO_ID — o cliente entra e o profissional inicia e
 //     finaliza: a conta ganha um atendimento FINISHED e deixa de ser isenta da multa (DEC-104; bateria
 //     09/11 23:26, 05.13: a conta nova da 05 saia sem multa)
+//   pode-marcar-falta: EMAIL_PROF, ATENDIMENTO_ID — pergunta ao servidor se o "Não chegou" ja vale
+//     (GET /attendances/{id}/no-show-status). Saida: output.PODE_MARCAR ("sim"|"nao"). Nao entra com o
+//     cliente; o token do profissional fica em output.TOKEN_PROF (um login so, por causa do 429).
 
 // PATCH/PUT sem corpo: o http do Maestro (OkHttp) recusa ("method PATCH must
 // have a request body", bateria 09/10 20:30, 10.07) — vai um "{}".
@@ -29,8 +32,15 @@ function pedir(metodo, url, corpo, token) {
   return r.body ? json(r.body) : null;
 }
 
-var token = pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
-if (ACAO === "entrar") {
+var token = ACAO === "pode-marcar-falta" ? null : pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
+if (ACAO === "pode-marcar-falta") {
+  // bateria 2026-11-13_090946 (PJ2.05): 11 min de relogio nao bastaram. A tolerancia conta do horario
+  // COMUNICADO ao cliente (LateArrivalService.noShowAvailableAt), nao da entrada: quem sabe e o servidor.
+  if (!output.TOKEN_PROF) output.TOKEN_PROF = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
+  var falta = pedir("GET", "/attendances/" + ATENDIMENTO_ID + "/no-show-status", null, output.TOKEN_PROF);
+  output.PODE_MARCAR = falta && falta.can_mark_no_show ? "sim" : "nao";
+  console.log("no-show-status: pode=" + output.PODE_MARCAR + " motivo=" + (falta && falta.reason) + " faltam=" + (falta && falta.seconds_left) + "s");
+} else if (ACAO === "entrar") {
   var at = pedir("POST", "/attendances", {
     professionalId: PROF_ID,
     establishmentId: LOJA_ID,
@@ -66,5 +76,5 @@ if (ACAO === "entrar") {
   // (POST /attendances/{id}/rating); se a nota falhar, o fluxo segue.
   try { pedir("POST", "/attendances/" + feito.id + "/rating", { score: 5 }, token); } catch (e) { console.log("nota nao enviada: " + e); }
 } else {
-  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final ou concluir, veio: " + ACAO);
+  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir ou pode-marcar-falta, veio: " + ACAO);
 }

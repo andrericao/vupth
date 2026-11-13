@@ -153,8 +153,12 @@ onFlowComplete:
     label: "13.T3 · o backend tem o token de push (POST /devices)"
 
 # 1) App FECHADO: entra pela API, o push chega, o toque abre a fila.
-- stopApp:
-    label: "13.01 · fecha o app"
+# bateria 2026-11-13_090946 (13.04, nunca passou): o stopApp do Maestro e um force-stop, e o Android nao
+# entrega push (FCM) a app parado a forca. O killApp mata o processo como o sistema faria: o push chega.
+# O Home antes: o "am kill" so mata processo em segundo plano.
+- pressKey: Home
+- killApp:
+    label: "13.01 · fecha o app (processo morto, sem force-stop)"
 - runScript:
     file: ../scripts/fila_pela_api.js
     env:
