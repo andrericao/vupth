@@ -47,4 +47,11 @@ describe("Maestro 21b e 13 — o que a bateria de 13/11 ensinou", () => {
     expect(avulsa).not.toMatch(/^- stopApp:/m);
     expect(avulsa.indexOf("- pressKey: Home")).toBeLessThan(fecha);
   });
+
+  it("a 13 cobra o botão do push da vez: Ver minha vez (VER_FILA), não o OK da CIENCIA", () => {
+    const avulsa = ler(".maestro/avulsas/13_push_da_vez.yaml");
+    expect(avulsa).toContain('text: "Ver minha vez"');
+    expect(avulsa).not.toMatch(/text: "OK"/);
+    expect(ler("src/domain/push.ts")).toContain("titulo: 'Ver minha vez'");
+  });
 });
