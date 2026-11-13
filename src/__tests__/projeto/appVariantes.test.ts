@@ -59,6 +59,12 @@ describe('os tres apps convivem no aparelho', () => {
     const nomes = ['development', 'preview', 'prod-apk'].map((p) => identidade(p).nome);
     expect(nomes).toEqual(['VUPTH dev', 'VUPTH preview', appJson.name]);
   });
+
+  it('a producao se chama "Vupth", igual a Play Store (DEC-199); slug e package nao mudam', () => {
+    expect(identidade('production').nome).toBe('Vupth');
+    expect(appJson.slug).toBe('vupth-client');
+    expect(identidade('production').android).toBe('com.vupth.client');
+  });
 });
 
 describe('os perfis do eas.json casam com as variantes', () => {

@@ -11,7 +11,7 @@
 //
 //   development -> com.vupth.client.dev      "VUPTH dev"      Render, Metro local
 //   preview     -> com.vupth.client.preview  "VUPTH preview"  Render, OTA da dev
-//   producao    -> com.vupth.client          "vupth"          Railway, OTA da main
+//   producao    -> com.vupth.client          "Vupth"          Railway, OTA da main
 //
 // ⚠️ So as variantes de TESTE ganham sufixo. O id de producao fica limpo
 // porque, uma vez publicado na loja, ele nao pode mais mudar — quem carrega o
