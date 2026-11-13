@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 import { act, renderHook } from '@testing-library/react-native';
 
-import { useAvisoDeAtraso } from '@hooks/useAvisoDeAtraso';
+import { ESPERA_DA_CONTAGEM_MS, useAvisoDeAtraso } from '@hooks/useAvisoDeAtraso';
 import { useCienciaStore } from '@stores/cienciaStore';
 import { useQueueStore } from '@stores/queueStore';
 
@@ -12,7 +12,7 @@ jest.mock('expo-secure-store');
 const mockAbrir = jest.fn();
 jest.mock('@routes/navigationRef', () => ({ abrirMudarMinhaVez: (f: unknown) => mockAbrir(f) }));
 
-function porNaFila(status: string, attendanceId = 'a1') {
+function porNaFila(status: string, attendanceId = 'a1', lateCount: number | null | undefined = 1) {
   useQueueStore.setState({
     activeQueue: {
       attendanceId,
@@ -23,6 +23,7 @@ function porNaFila(status: string, attendanceId = 'a1') {
       enteredAt: Date.now(),
       estimatedMinutes: null,
       status,
+      lateCount,
     } as never,
   });
 }
@@ -49,6 +50,7 @@ describe('useAvisoDeAtraso', () => {
     // Esboço de 26/09: tom positivo e "Adiar" no mesmo aviso.
     expect(titulo).toBe('Você trocou de lugar');
     expect(mensagem).toMatch(/Esteja na loja em até 5 minutos/);
+    expect(mensagem).toMatch(/Este é o seu 1º atraso/);
     expect(botoes.map((b) => b.text)).toEqual(['Adiar', 'Entendi']);
     expect(opcoes.cancelable).toBe(false);
   });
@@ -108,5 +110,43 @@ describe('useAvisoDeAtraso', () => {
     });
     expect(useCienciaStore.getState().ids).toEqual(['a1']);
     expect(mockAbrir).toHaveBeenCalledWith(expect.objectContaining({ professionalId: 'p1', establishmentId: 'e1' }));
+  });
+
+  // Bateria 2026-11-13_141220 (21.0B): o LATE chegou antes do lateCount e o aviso saiu sem a contagem.
+  describe('LATE sem a contagem do servidor', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('espera a contagem chegar e avisa com ela, uma vez só', () => {
+      porNaFila('LATE', 'a1', undefined);
+      renderHook(() => useAvisoDeAtraso());
+      expect(alerta).not.toHaveBeenCalled();
+
+      act(() => {
+        useQueueStore.setState({ activeQueue: { ...useQueueStore.getState().activeQueue!, lateCount: 1 } as never });
+      });
+      expect(alerta).toHaveBeenCalledTimes(1);
+      expect(alerta.mock.calls[0][1]).toMatch(/Este é o seu 1º atraso/);
+
+      act(() => {
+        useQueueStore.setState({ activeQueue: { ...useQueueStore.getState().activeQueue!, lateCount: 2 } as never });
+        jest.advanceTimersByTime(ESPERA_DA_CONTAGEM_MS);
+      });
+      expect(alerta).toHaveBeenCalledTimes(1);
+    });
+
+    it('a contagem não veio: avisa sem ela depois da espera', () => {
+      porNaFila('LATE', 'a1', null);
+      renderHook(() => useAvisoDeAtraso());
+      act(() => {
+        jest.advanceTimersByTime(ESPERA_DA_CONTAGEM_MS - 1);
+      });
+      expect(alerta).not.toHaveBeenCalled();
+      act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(alerta).toHaveBeenCalledTimes(1);
+      expect(alerta.mock.calls[0][1]).toMatch(/Sem multa por enquanto/);
+    });
   });
 });
