@@ -1,7 +1,0 @@
-16_feedback_com_teclado — (sem descricao no yaml)
-16_feedback_sem_teclado — (sem descricao no yaml)
-22_avaliar_agora_nao — Avaliar o atendimento: o botão Agora não tem folga da borda de baixo do card (não encosta).
-23_pedido_com_prof_fora — O pedido de corte no Início, com o prazo de 5 min, com o profissional em Fora
-24_aguardando_cronometro — A tela Aguardando com o cronometro mm:ss, as informacoes embaixo e sem a tela 10
-33_aviso_da_queda — (sem descricao no yaml)
-33_faixa_depois_da_queda — (sem descricao no yaml)
