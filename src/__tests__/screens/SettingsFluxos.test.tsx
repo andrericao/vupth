@@ -1,4 +1,4 @@
-import { Alert, Linking, StyleSheet } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet } from 'react-native';
 import { act, fireEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
@@ -59,6 +59,14 @@ beforeEach(() => {
 });
 
 describe('Perfil — a conta', () => {
+  // bateria 2026-11-13_090946 (16.00e, celular): os modais do Perfil sao filhos da rolagem; com o padrao "never"
+  // ela capturava o 1o toque para fechar o teclado e o Cancelar do feedback so respondia no 2o.
+  it('a rolagem do Perfil nao engole o toque nos botoes dos modais com o teclado aberto', async () => {
+    const { findByText, UNSAFE_getAllByType } = renderWithProviders(<Settings />);
+    await findByText('Dados cadastrais');
+    expect(UNSAFE_getAllByType(ScrollView)[0].props.keyboardShouldPersistTaps).toBe('handled');
+  });
+
   it('mostra as iniciais e a linha "Dados cadastrais" com nome e e-mail', async () => {
     const { findByText, getByText } = renderWithProviders(<Settings />);
     expect(await findByText('Dados cadastrais')).toBeTruthy();

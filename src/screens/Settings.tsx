@@ -72,6 +72,10 @@ export function Settings() {
       bg="$brandBackground"
       contentContainerStyle={{ flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
+      // cancelar-do-feedback-dois-toques (bateria 2026-11-13_090946, 16.00e, celular): os modais (Enviar feedback,
+      // Reportar problema) sao filhos desta rolagem na arvore do React. Com o teclado aberto, a rolagem com o
+      // padrao "never" capturava o 1o toque para fechar o teclado: Enviar e Cancelar so respondiam no 2o toque.
+      keyboardShouldPersistTaps="handled"
     >
       {/* Cabecalho forest com a identidade (Pencil CLIENT · 14 Perfil): o
           avatar em brand-green e o unico ponto de verde-limao da tela, e ele
