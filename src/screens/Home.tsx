@@ -157,7 +157,8 @@ export function Home() {
   const pedidosDeCorte = usePedidoDeCorteStore((s) => s.pedidos);
   // "Recentes": ultimo atendimento CONCLUIDO de verdade. O backend nao tem
   // "favorito", entao usamos o historico. Sem historico, a secao nao aparece.
-  const { data: history = [] } = useClientAttendances({ status: "FINISHED" });
+  // So o ultimo interessa: uma pagina de 1 (teto-de-busca-12-meses, CLI-18), nao o historico inteiro.
+  const { data: history = [] } = useClientAttendances({ status: "FINISHED" }, 1);
   const lastVisit = history[0];
   const { cores } = useTema();
   const campanhas = useCampanhasAtivas();

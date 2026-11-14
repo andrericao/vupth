@@ -407,6 +407,27 @@ describe('Atendimentos — realizados', () => {
 });
 
 describe('Atendimentos — o que sobra (cobertura-98)', () => {
+  it('histórico com mais páginas: "Carregar mais" pede a próxima; sem próxima, o botão não existe', () => {
+    contagem({ activeQueue: null, isInQueue: false });
+    const fetchNextPage = jest.fn();
+    mockHistory.mockReturnValue({
+      data: [REALIZADO],
+      isLoading: false,
+      refetch: mockRefetch,
+      isRefetching: false,
+      hasNextPage: true,
+      fetchNextPage,
+      isFetchingNextPage: false,
+    });
+    const tela = renderWithProviders(<Attendances />);
+    fireEvent.press(tela.getByTestId('historico-carregar-mais'));
+    expect(fetchNextPage).toHaveBeenCalledTimes(1);
+
+    tela.unmount();
+    historico([REALIZADO]);
+    expect(renderWithProviders(<Attendances />).queryByTestId('historico-carregar-mais')).toBeNull();
+  });
+
   it('sem histórico nem agenda carregados, a tela abre vazia', () => {
     contagem({ activeQueue: null, isInQueue: false });
     mockHistory.mockReturnValue({ data: undefined, isLoading: false, refetch: mockRefetch, isRefetching: false });
