@@ -132,6 +132,24 @@ git -C "$REPO" fetch -q origin "$BRANCH" 2>/dev/null
 COMMIT=$(git -C "$REPO" log -1 --format=%H --invert-grep --grep='^chore(logs)' "origin/$BRANCH" | cut -c1-8)
 [ -n "$COMMIT" ] || COMMIT=$(git -C "$REPO" rev-parse --short=8 "origin/$BRANCH")
 echo "Commit esperado no app: $COMMIT (origin/$BRANCH, sem chore(logs))"
+# maestro-emergencia (DEC-203, 14/11): com o guarda do OTA bloqueando (o nativo mudou, falta build novo; DEC-152), o
+# CI nao publica e o aparelho nunca chega a dev. A 00 esperava a dev e estourava os 600 s sem dizer por que (bateria
+# 2026-11-14_064741: eas.json e expoConfig mudaram em 0c4e340a e 4d6c7d7e; o ultimo OTA era o 1f50e1d7). Agora: guarda
+# bloqueado -> o esperado e o ULTIMO OTA PUBLICADO (ultimo-ota.sh, pelo EAS), e o relatorio avisa que o codigo desde
+# entao nao esta no aparelho. Sem dar para saber o ultimo OTA, para na hora (nao gasta os 600 s).
+AVISO_OTA=""
+NODE_BIN="$(command -v node)"; [ -n "$NODE_BIN" ] || NODE_BIN="$(ls -1 "$HOME"/.nvm/versions/node/*/bin/node 2>/dev/null | tail -1)"
+if [ "$BRANCH" = dev ] && [ -n "$NODE_BIN" ] && ! (cd "$REPO" && "$NODE_BIN" tools/guardaOta.js >/dev/null 2>&1); then
+  OTA=$(bash "$DIR/ultimo-ota.sh" preview)
+  if [ -z "$OTA" ]; then
+    echo "⛔ O guarda do OTA bloqueia (falta build novo) e nao consegui ler o ultimo OTA no EAS (eas login?). A 00 nao tem o que conferir."
+    exit 4
+  fi
+  FORA=$(git -C "$REPO" log --oneline --invert-grep --grep='^chore(logs)' "$OTA..origin/$BRANCH" 2>/dev/null | wc -l)
+  AVISO_OTA="⚠️ OTA bloqueado pelo guarda (falta build novo): o aparelho roda o ultimo OTA, $OTA; $FORA commit(s) da $BRANCH ficam fora desta bateria."
+  echo "$AVISO_OTA"
+  COMMIT="$OTA"
+fi
 # A 00 aceita o commit esperado OU um chore(logs) filho dele (o OTA publicado do HEAD
 # carrega o hash do commit de log, e reprovava a versao certa: 77024f82, 31/10). Os
 # fluxos recebem a lista como regex "a|b" em COMMIT_ACEITOS.
@@ -411,6 +429,7 @@ fi
 
 STATUS=0
 : > "$RODADA/relatorio.txt"
+[ -n "$AVISO_OTA" ] && echo "$AVISO_OTA" >> "$RODADA/relatorio.txt"
 VOLTA_00=0
 [ "$VERSAO_OK" = 0 ] && { rodar 00_atualizacao; VOLTA_00=$?; }
 if [ "$VOLTA_00" -ne 0 ]; then
