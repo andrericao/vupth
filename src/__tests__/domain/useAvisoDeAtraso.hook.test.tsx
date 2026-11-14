@@ -118,7 +118,8 @@ describe('useAvisoDeAtraso', () => {
     afterEach(() => jest.useRealTimers());
 
     it('espera a contagem chegar e avisa com ela, uma vez só', () => {
-      porNaFila('LATE', 'a1', undefined);
+      // `null`, nao `undefined`: o `undefined` cairia no padrao (1) do `porNaFila`.
+      porNaFila('LATE', 'a1', null);
       renderHook(() => useAvisoDeAtraso());
       expect(alerta).not.toHaveBeenCalled();
 
