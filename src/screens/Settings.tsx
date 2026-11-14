@@ -258,7 +258,7 @@ export function Settings() {
               </Text>
             </TouchableOpacity>
           )}
-          {/* termos-vem-do-suporte (CLI-26): os mesmos links das telas de entrada, para o site do Suporte. */}
+          {/* termos-telas-no-app (CLI-2, DEC-205): os mesmos links das telas de entrada; abrem a tela do app (Termos e Privacidade). */}
           {/* termos-sempre-no-rodape (André, 14/11): a versão do visitante vem antes; os links são o último elemento. */}
           {!isAuthenticated && (
             <VersaoDoApp testID="versao-visitante" />

@@ -172,20 +172,11 @@ describe('Perfil — visitante', () => {
     expect(mockParentNavigate).toHaveBeenLastCalledWith('homeTab', { screen: 'login', params: {}, pop: true });
   });
 
-  it('Termos de uso e Política de privacidade: dois links para o site do Suporte (CLI-26)', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  it('Termos de uso e Política de privacidade: dois links, cada um abre a tela do app na sua aba (DEC-205)', () => {
     const { getByTestId, getByText } = renderWithProviders(<Settings />);
     expect(getByText('Termos de uso')).toBeTruthy();
     expect(getByText('Política de privacidade')).toBeTruthy();
-    await act(async () => {
-      fireEvent.press(getByTestId('link-termos'));
-    });
-    expect(abrir).toHaveBeenLastCalledWith('https://suporte.vupth.com/termos');
-    await act(async () => {
-      fireEvent.press(getByTestId('link-privacidade'));
-    });
-    expect(abrir).toHaveBeenLastCalledWith('https://suporte.vupth.com/privacidade');
-    expect(mockNavigate).not.toHaveBeenCalledWith('terms');
-    abrir.mockRestore();
+    fireEvent.press(getByTestId('link-privacidade'));
+    expect(getByText('1. Quem somos')).toBeTruthy();
   });
 });

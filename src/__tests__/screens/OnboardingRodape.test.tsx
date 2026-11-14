@@ -1,14 +1,17 @@
-import { Linking, Platform, StatusBar, StyleSheet } from 'react-native';
+import { Platform, StatusBar, StyleSheet } from 'react-native';
 import { fireEvent, waitFor, within } from '@testing-library/react-native';
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { Onboarding, bordasDaEntrada, PISO_BARRA_DE_NAVEGACAO } from '@screens/Onboarding';
-import { linkLegal } from '@components/LinksLegais';
 
 // O Onboarding fica fora do navegador: ninguem reserva a barra de navegacao do
 // celular. Sem a inset de baixo, o "Entrar" nascia atras dela e nao dava para
 // tocar (Andre, 05/10, no aparelho).
 
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
+// O cabecalho da tela de Termos (aberta pelo rodape) pede a navegacao.
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), canGoBack: () => true }),
+}));
 jest.mock('expo-updates', () => ({ runtimeVersion: '1.0.3', createdAt: new Date(2026, 9, 3, 12, 0) }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: { commit: 'C65338E7F00D' } } } }));
 const mockGoToLogin = jest.fn();
@@ -70,19 +73,16 @@ describe('Onboarding — o rodapé acima da barra do sistema', () => {
       expect(secundario.borderWidth ?? 0).toBe(0);
     });
 
-    it('Termos de uso e Política de privacidade ficam no rodapé fixo, fora da rolagem', async () => {
-      const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-      const { getByTestId } = renderWithProviders(<Onboarding />);
+    it('Termos de uso e Política de privacidade ficam no rodapé fixo, fora da rolagem, e abrem a tela do app', async () => {
+      const { getByTestId, getByText } = renderWithProviders(<Onboarding />);
       const rodape = within(getByTestId('onboarding-rodape'));
       expect(rodape.getByTestId('link-termos')).toBeTruthy();
       expect(rodape.getByTestId('link-privacidade')).toBeTruthy();
       expect(within(getByTestId('onboarding-rolagem')).queryByTestId('links-legais')).toBeNull();
 
+      // termos-telas-no-app (CLI-2, DEC-205): na entrada tambem, a tela do app (sem sair para o navegador).
       fireEvent.press(getByTestId('link-termos'));
-      await waitFor(() => expect(abrir).toHaveBeenLastCalledWith(linkLegal('termos')));
-      fireEvent.press(getByTestId('link-privacidade'));
-      await waitFor(() => expect(abrir).toHaveBeenLastCalledWith(linkLegal('privacidade')));
-      abrir.mockRestore();
+      await waitFor(() => expect(getByText('1. Aceitação')).toBeTruthy());
     });
   });
 

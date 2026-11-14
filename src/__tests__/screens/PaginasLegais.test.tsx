@@ -1,8 +1,7 @@
-import { Linking } from 'react-native';
-import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
-import { irParaOSuporte, Privacy, Terms } from '@screens/Terms';
+import { PRIVACIDADE, Privacy, TERMOS, Terms, VERSAO_DO_TEXTO } from '@screens/Terms';
 import { ExcluirConta } from '@screens/ExcluirConta';
 
 // paginas-legais (Evolucao, Degrau 1, 08/10): /privacidade, /termos e
@@ -23,49 +22,41 @@ jest.mock('react-native-safe-area-context', () => ({
 describe('páginas legais', () => {
   beforeEach(() => mockNavigate.mockClear());
 
-  // termos-vem-do-suporte (CLI-26, André 14/11): o texto mora no site do Suporte; /termos e /privacidade
-  // (web antigo, Play Store) so abrem o Suporte e voltam.
-  it('/termos abre o site do Suporte e volta', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  // termos-telas-no-app (CLI-2, DEC-205, André 14/11): as telas do app ficam, com o texto de suporte.vupth.com.
+  it('Termos abre nos Termos de Uso, só a parte do cliente (DEC-207)', () => {
     const { getByText, queryByText } = renderWithProviders(<Terms />);
-    expect(getByText(/Termos de uso fica no site do Suporte/)).toBeTruthy();
-    await waitFor(() => expect(abrir).toHaveBeenCalledWith('https://suporte.vupth.com/termos'));
-    await waitFor(() => expect(mockGoBack).toHaveBeenCalled());
-    expect(queryByText('1. Aceitação')).toBeNull();
-    abrir.mockRestore();
+    expect(getByText('1. Aceitação')).toBeTruthy();
+    expect(getByText('Para todos')).toBeTruthy();
+    expect(getByText('Cliente')).toBeTruthy();
+    expect(queryByText('Profissional e dono')).toBeNull();
+    expect(queryByText('6. Preços e recebimento')).toBeNull();
+    expect(getByText(/multa de R\$ 3,00/)).toBeTruthy();
+    expect(queryByText('1. Quem somos')).toBeNull();
+    expect(getByText(VERSAO_DO_TEXTO)).toBeTruthy();
+    expect(queryByText(/Rascunho de 8 de outubro/)).toBeNull();
   });
 
-  it('/privacidade abre a Privacidade no Suporte, e o botão abre de novo', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    const { getByTestId } = renderWithProviders(<Privacy />);
-    await waitFor(() => expect(abrir).toHaveBeenCalledWith('https://suporte.vupth.com/privacidade'));
-    await act(async () => {
-      fireEvent.press(getByTestId('abrir-pagina-legal'));
-    });
-    expect(abrir).toHaveBeenCalledTimes(2);
-    abrir.mockRestore();
+  it('/privacidade abre já na Privacidade, com quem responde, o contato e a retenção', () => {
+    const { getByText, queryByText } = renderWithProviders(<Privacy />);
+    expect(getByText('1. Quem somos')).toBeTruthy();
+    expect(getByText('4. Por quanto tempo guardamos')).toBeTruthy();
+    expect(getByText(/30 dias/)).toBeTruthy();
+    expect(getByText(/Os Paulo's/)).toBeTruthy();
+    expect(getByText(/contato@vupth.com/)).toBeTruthy();
+    expect(getByText('9. O que o estabelecimento vê')).toBeTruthy();
+    expect(queryByText('10. O que coletamos')).toBeNull();
   });
 
-  it('na web, redireciona a página para o Suporte (sem abrir outra aba)', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    const trocar = jest.fn();
-    const voltar = jest.fn();
-    await irParaOSuporte('privacidade', voltar, 'web', trocar);
-    expect(trocar).toHaveBeenCalledWith('https://suporte.vupth.com/privacidade');
-    expect(abrir).not.toHaveBeenCalled();
-    expect(voltar).not.toHaveBeenCalled();
-    abrir.mockRestore();
+  it('a aba troca para os Termos', () => {
+    const { getByTestId, getByText } = renderWithProviders(<Privacy />);
+    fireEvent.press(getByTestId('tab-uso'));
+    expect(getByText('1. Aceitação')).toBeTruthy();
   });
 
-  it('no app, abre o navegador e volta', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    const trocar = jest.fn();
-    const voltar = jest.fn();
-    await irParaOSuporte('termos', voltar, 'android', trocar);
-    expect(abrir).toHaveBeenCalledWith('https://suporte.vupth.com/termos');
-    expect(voltar).toHaveBeenCalled();
-    expect(trocar).not.toHaveBeenCalled();
-    abrir.mockRestore();
+  it('o texto é o mesmo do site do Suporte: nada de e-mail pessoal nem prazo antigo', () => {
+    const tudo = JSON.stringify([TERMOS, PRIVACIDADE]);
+    expect(tudo).not.toMatch(/gmail/);
+    expect(tudo).not.toMatch(/35 dias/);
   });
 
   it('/excluir-conta diz como excluir nos dois apps e na web, e o que é apagado', () => {
