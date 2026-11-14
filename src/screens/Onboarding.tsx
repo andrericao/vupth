@@ -4,7 +4,7 @@ import { Users } from "lucide-react-native";
 
 import { goToLoginAfterOnboarding } from "@routes/navigationRef";
 import { Button } from "@components/Button";
-import { LinksLegais } from "@components/LinksLegais";
+import { BotaoTermos, LinksLegais } from "@components/LinksLegais";
 import { BrandMark } from "@components/BrandMark";
 import { VersaoDoApp } from "@components/VersaoDoApp";
 import { useFirstRunStore } from "@stores/firstRunStore";
@@ -99,8 +99,8 @@ export function Onboarding() {
           dela, o rodape descia ate a barra quando a inset chegava depois da
           primeira pintura. A inset ja vem pronta (initialMetrics no
           SafeAreaProvider) e o rodape nao depende do tamanho do conteudo.
-          Os Termos e a Privacidade abrem as paginas da web (termos-no-rodape):
-          a tela esta fora do navegador, nao ha tela de Termos para onde ir. */}
+          Os Termos e a Privacidade abrem a tela do app por cima, num modal
+          (termos-telas-no-app, DEC-205): esta tela esta fora das abas. */}
       <VStack px={16} pt="$3" gap="$3" alignItems="center" style={{ paddingBottom: bottom + 32 }} testID="onboarding-rodape">
         <Button title="Ver filas" onPress={() => go("home")} testID="onboarding-start" />
         {/* O par de botoes e o mesmo do Partner (design-entrada, 17/10): duas
@@ -116,6 +116,8 @@ export function Onboarding() {
           onPress={() => go("login")}
           testID="onboarding-login"
         />
+        {/* termos-telas-no-app (CLI-2, DEC-205): o botão de acesso fácil, logo abaixo do "Entrar". */}
+        <BotaoTermos />
         {/* termos-sempre-no-rodape (André, 14/11): os links são o último elemento da tela, em todos os fronts. */}
         <VersaoDoApp testID="versao-entrada" />
         <LinksLegais />

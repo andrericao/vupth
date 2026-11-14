@@ -84,6 +84,15 @@ describe('Onboarding — o rodapé acima da barra do sistema', () => {
       fireEvent.press(getByTestId('link-termos'));
       await waitFor(() => expect(getByText('1. Aceitação')).toBeTruthy());
     });
+
+    it('o botão "Termos e Privacidade" fica no rodapé fixo, com o "Entrar", e abre a tela com as abas (CLI-2, DEC-205)', async () => {
+      const { getByTestId, getByText } = renderWithProviders(<Onboarding />);
+      const rodape = within(getByTestId('onboarding-rodape'));
+      expect(rodape.getByText('Termos e Privacidade')).toBeTruthy();
+      fireEvent.press(getByTestId('botao-termos'));
+      await waitFor(() => expect(getByText('1. Aceitação')).toBeTruthy());
+      expect(getByTestId('tab-privacidade')).toBeTruthy();
+    });
   });
 
   describe('bordasDaEntrada — insets zeradas na primeira abertura (bateria 09/10 23:42)', () => {
