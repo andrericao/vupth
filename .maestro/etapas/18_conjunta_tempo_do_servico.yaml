@@ -1,6 +1,7 @@
 # Bateria conjunta (Andre, 05/10 — verificacao dos dois lados): o profissional
 # muda o tempo do servico no Partner e o Client, na escolha do servico, mostra
-# o novo (tempo-do-servico). Comeca na escolha, com o servico marcado.
+# o novo (tempo-do-servico); depois muda o preco e o Client mostra o valor novo.
+# Comeca na escolha, com o servico marcado.
 # env: EMAIL_PROF
 appId: ${APP_ID}
 ---
@@ -26,3 +27,28 @@ appId: ${APP_ID}
     visible: "45 min"
     timeout: ${60000 * LENTO}
     label: "18.05 · o Client mostra 45 min"
+# Verificacao dos dois lados (Andre, 05/10): o profissional muda o PRECO no
+# Partner e o Client mostra o valor novo. O Partner digita o que o profissional
+# recebe (R$ 45,00); o Client mostra o preco do cliente, o menor X,90 que cobre
+# as taxas (PriceSplit do Backend): 40 -> 42,90 e 45 -> 47,90.
+- assertVisible:
+    text: ".*42,90.*"
+    label: "18.06 · o Client mostra R$ 42,90"
+- launchApp:
+    appId: com.vupth.partner.preview
+    stopApp: false
+    label: "18.07 · volta ao Partner (sem limpar)"
+- runFlow:
+    file: ../../../vupth-partner/.maestro/conjunta/prof_preco_do_servico.yaml
+    env:
+      APP_ID: com.vupth.partner.preview
+      PRECO: "4500"
+    label: "18.08 · no Partner, o profissional passa a receber R$ 45,00"
+- launchApp:
+    appId: ${APP_ID}
+    stopApp: false
+    label: "18.09 · volta ao Client (sem limpar)"
+- extendedWaitUntil:
+    visible: ".*47,90.*"
+    timeout: ${60000 * LENTO}
+    label: "18.10 · o Client mostra R$ 47,90"
