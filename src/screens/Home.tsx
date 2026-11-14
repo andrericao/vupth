@@ -130,10 +130,10 @@ export function Home() {
   useScrollToTop(listaRef as never);
   const pilula = usePilulaDeTopo();
   const route = useRoute<RouteProp<AppRoutes, "home">>();
-  // Lista paginada (03/10): a vitrine pura vem de 20 em 20; com busca ou
-  // categoria, a lista inteira, filtrada aqui como antes.
-  const paginada = vitrinePaginada({ busca: search, categoria: selectedFilter, praOntem });
-  const vitrine = useVitrinePaginada(paginada);
+  // Lista paginada (03/10): a vitrine vem de 20 em 20, e a categoria vai ao servidor (CLI-18, 14/11); com
+  // busca, a lista inteira, filtrada aqui como antes.
+  const paginada = vitrinePaginada({ busca: search, praOntem });
+  const vitrine = useVitrinePaginada(paginada, selectedFilter);
   const todas = useEstablishments(!praOntem && !paginada);
   // busca-alem-do-teto (04/11): o nome tambem vai ao servidor (a vitrine tem teto de 200 lojas).
   const daBusca = useBuscaDeLojas(search, !praOntem).data;

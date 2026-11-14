@@ -47,6 +47,16 @@ describe('EstablishmentService', () => {
     expect((comGps.data as unknown as { params: unknown }).params).toEqual({ page: 2, size: 10, lat: -22.9, lng: -43.2 });
   });
 
+  it('getPage com categoria manda o serviceType; com ALL, não manda (CLI-18)', async () => {
+    mock.onGet('/establishment').reply((config) => [200, { items: [], params: config.params }]);
+
+    const unha = await establishmentService.getPage(0, null, 20, 'NAIL_SALON');
+    expect((unha.data as unknown as { params: unknown }).params).toEqual({ page: 0, size: 20, serviceType: 'NAIL_SALON' });
+
+    const todas = await establishmentService.getPage(0, null, 20, 'ALL');
+    expect((todas.data as unknown as { params: unknown }).params).toEqual({ page: 0, size: 20 });
+  });
+
   it('getById deve retornar estabelecimento específico', async () => {
     mock.onGet('/establishment/id/est-1').reply(200, {
       id: 'est-1',

@@ -59,10 +59,10 @@ export function juntarPaginas(paginas: PaginaDeLojas[]): Establishment[] {
 }
 
 /**
- * Pagina so a vitrine pura. Com busca ou categoria, a lista vem inteira e o
- * app filtra como antes: a busca do app ignora acento e caixa, e uma categoria
- * rara poderia nao aparecer na primeira pagina — "nenhuma loja" com loja la.
+ * Pagina a vitrine sem busca. A categoria vai ao servidor (`serviceType`, Andre 14/11, CLI-18): a pagina ja
+ * vem so com as lojas da categoria, inclusive as que ficavam fora do teto de 200 da lista inteira. Com busca,
+ * a lista vem inteira e o app filtra como antes (a busca do app ignora acento e caixa).
  */
-export function vitrinePaginada(s: { busca: string; categoria: string; praOntem: boolean }): boolean {
-  return !s.praOntem && s.busca.trim() === '' && s.categoria === 'ALL';
+export function vitrinePaginada(s: { busca: string; praOntem: boolean }): boolean {
+  return !s.praOntem && s.busca.trim() === '';
 }

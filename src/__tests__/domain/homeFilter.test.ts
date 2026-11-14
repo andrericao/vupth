@@ -1,6 +1,6 @@
 import { MOCK_ESTABLISHMENTS } from '@domain/establishment/mockData';
 import { Establishment, isEffectivelyOpen } from '@domain/establishment/types';
-import { filterEstablishments, sortEstablishments, paraBusca } from '@domain/establishment/filter';
+import { daCategoria, filterEstablishments, sortEstablishments, paraBusca } from '@domain/establishment/filter';
 
 describe('Home - Filtro de Estabelecimentos', () => {
   it('esconde as fechadas sem sinal de profissional agendavel (interim, aguarda backend)', () => {
@@ -210,5 +210,19 @@ describe('busca sem acento (Andre, 24/09)', () => {
 
   it('paraBusca tira acento, maiúscula e espaço das pontas', () => {
     expect(paraBusca('  Ação Çapão ')).toBe('acao capao');
+  });
+});
+
+describe('daCategoria — a mesma regra do servidor (CLI-18)', () => {
+  const loja = (over: Partial<Establishment>) => ({ ...MOCK_ESTABLISHMENTS[0], ...over }) as Establishment;
+
+  it('a loja que OFERECE a categoria entra, mesmo com outra categoria principal', () => {
+    expect(daCategoria(loja({ serviceType: 'BARBER', services: ['BARBER', 'BEAUTY_SALON'] }), 'BEAUTY_SALON')).toBe(true);
+    expect(daCategoria(loja({ serviceType: 'BARBER', services: ['BARBER'] }), 'BEAUTY_SALON')).toBe(false);
+  });
+
+  it('sem a lista de serviços (legado), vale a categoria principal', () => {
+    expect(daCategoria(loja({ serviceType: 'BARBER', services: [] }), 'BARBER')).toBe(true);
+    expect(daCategoria(loja({ serviceType: 'BARBER', services: undefined as never }), 'NAIL_SALON')).toBe(false);
   });
 });

@@ -4,7 +4,8 @@ import { useLocationStore } from '@stores/locationStore';
 import { useTelaEmFoco } from '@hooks/useTelaEmFoco';
 import { dadosFrescos } from '@domain/establishment/frescor';
 import { coordsDaLista, listaPodeBuscar } from '@domain/location/abertura';
-import { comoPagina, juntarPaginas, proximaPagina } from '@domain/establishment/paginacao';
+import { LOJAS_POR_PAGINA, comoPagina, juntarPaginas, proximaPagina } from '@domain/establishment/paginacao';
+import { ServiceType } from '@domain/establishment/types';
 import { tirarPosicaoNaLista } from '@domain/establishment/posicaoNaLista';
 
 /** O minimo de letras para a busca ir ao servidor (busca-alem-do-teto). */
@@ -140,15 +141,22 @@ export function useEstablishmentHours(establishmentId: string) {
  * espera pela localizacao decidida e o mesmo poll da lista inteira — o poll
  * relê as paginas ja carregadas.
  */
-export function useVitrinePaginada(ligado: boolean) {
+export function useVitrinePaginada(ligado: boolean, categoria: ServiceType | 'ALL' = 'ALL') {
   const coords = coordsDaLista(useLocationStore((s) => s.coords));
   const hydrated = useLocationStore((s) => s.hydrated);
   const gpsPending = useLocationStore((s) => s.gpsPending);
 
   const query = useInfiniteQuery({
-    queryKey: ['establishments-paginas', coords?.latitude ?? null, coords?.longitude ?? null],
+    // A vitrine pura guarda a chave de sempre (e a que vai ao disco); a categoria ganha a dela.
+    queryKey:
+      categoria === 'ALL'
+        ? ['establishments-paginas', coords?.latitude ?? null, coords?.longitude ?? null]
+        : ['establishments-paginas', coords?.latitude ?? null, coords?.longitude ?? null, categoria],
     queryFn: ({ pageParam }) =>
-      establishmentService.getPage(pageParam, coords).then((res) => comoPagina(res.data, pageParam)),
+      (categoria === 'ALL'
+        ? establishmentService.getPage(pageParam, coords)
+        : establishmentService.getPage(pageParam, coords, LOJAS_POR_PAGINA, categoria)
+      ).then((res) => comoPagina(res.data, pageParam)),
     initialPageParam: 0,
     getNextPageParam: proximaPagina,
     enabled: ligado && listaPodeBuscar({ hydrated, gpsPending }),

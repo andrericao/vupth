@@ -68,20 +68,16 @@ describe('juntarPaginas', () => {
 });
 
 describe('vitrinePaginada — quando a Home pagina', () => {
-  it('a vitrine pura: sem busca, sem categoria, sem Pra ontem', () => {
-    expect(vitrinePaginada({ busca: '', categoria: 'ALL', praOntem: false })).toBe(true);
-    expect(vitrinePaginada({ busca: '   ', categoria: 'ALL', praOntem: false })).toBe(true);
+  it('sem busca e sem Pra ontem (a categoria vai ao servidor junto com a página)', () => {
+    expect(vitrinePaginada({ busca: '', praOntem: false })).toBe(true);
+    expect(vitrinePaginada({ busca: '   ', praOntem: false })).toBe(true);
   });
 
   it('com busca, a lista inteira (a busca do app ignora acento e caixa)', () => {
-    expect(vitrinePaginada({ busca: 'joao', categoria: 'ALL', praOntem: false })).toBe(false);
-  });
-
-  it('com categoria, a lista inteira', () => {
-    expect(vitrinePaginada({ busca: '', categoria: 'NAIL_SALON', praOntem: false })).toBe(false);
+    expect(vitrinePaginada({ busca: 'joao', praOntem: false })).toBe(false);
   });
 
   it('o Pra ontem tem a sua própria busca', () => {
-    expect(vitrinePaginada({ busca: '', categoria: 'ALL', praOntem: true })).toBe(false);
+    expect(vitrinePaginada({ busca: '', praOntem: true })).toBe(false);
   });
 });

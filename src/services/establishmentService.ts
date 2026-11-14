@@ -1,5 +1,5 @@
 import { api } from './api';
-import { Establishment } from '@domain/establishment/types';
+import { Establishment, ServiceType } from '@domain/establishment/types';
 import { Coords } from '@domain/location/gps';
 import { ProfessionalWithQueue, ServiceItemResponse } from '@domain/professional/types';
 import { HorariosDaLoja } from '@domain/establishment/horarios';
@@ -69,11 +69,18 @@ export const establishmentService = {
    * `PaginaDeLojas` — ou o array, se o servidor ainda nao tiver o e0f072f
    * (`comoPagina` trata os dois).
    */
-  getPage(page: number, coords?: Coords | null, size: number = LOJAS_POR_PAGINA) {
+  getPage(
+    page: number,
+    coords?: Coords | null,
+    size: number = LOJAS_POR_PAGINA,
+    serviceType?: ServiceType | 'ALL',
+  ) {
     return api.get<PaginaDeLojas | Establishment[]>('/establishment', {
       params: {
         page,
         size,
+        // Categoria no servidor (CLI-18): as lojas que OFERECEM a categoria, ja paginadas.
+        ...(serviceType && serviceType !== 'ALL' ? { serviceType } : {}),
         // Tem de ir o PAR: coordenada pela metade é 422 no backend.
         ...(coords ? { lat: coords.latitude, lng: coords.longitude } : {}),
       },
