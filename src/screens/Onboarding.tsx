@@ -116,8 +116,9 @@ export function Onboarding() {
           onPress={() => go("login")}
           testID="onboarding-login"
         />
-        <LinksLegais />
+        {/* termos-sempre-no-rodape (André, 14/11): os links são o último elemento da tela, em todos os fronts. */}
         <VersaoDoApp testID="versao-entrada" />
+        <LinksLegais />
       </VStack>
     </VStack>
   );

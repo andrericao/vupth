@@ -262,10 +262,11 @@ export function Settings() {
               aqui levam as telas de Termos e Privacidade do proprio app: ja
               existem, e abrir o site tiraria a pessoa do app para ler o mesmo
               texto. Um unico "Termos e Privacidade" nao dizia que eram dois. */}
-          <LinksLegais aoAbrir={(pagina) => navigation.navigate(pagina === "termos" ? "terms" : "privacy")} />
+          {/* termos-sempre-no-rodape (André, 14/11): a versão do visitante vem antes; os links são o último elemento. */}
           {!isAuthenticated && (
             <VersaoDoApp testID="versao-visitante" />
           )}
+          <LinksLegais aoAbrir={(pagina) => navigation.navigate(pagina === "termos" ? "terms" : "privacy")} />
         </VStack>
       </VStack>
       <ReportarProblema visivel={reportando} onFechar={() => setReportando(false)} />
