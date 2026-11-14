@@ -29,7 +29,15 @@ jobs:
   # Um job unico: instala as deps 1x e roda lint -> typecheck -> testes em
   # sequencia (fail-fast). Antes eram 3 jobs, cada um com seu `npm ci` (3x o
   # custo de instalacao).
+  #
+  # ci-mais-rapido (CLI-26, DEC-206, André 14/11: o repositorio ficou privado e o Actions conta minutos):
+  # (a) o PR aberto dev -> main rodava o MESMO SHA que o push na dev acabou de verificar (2 rodadas de ~10 min
+  #     por push). O PR cuja cabeca e a dev nao roda de novo: o job pulado conta como verde no PR. PR de outra
+  #     branch (Dependabot, feature) roda normal.
+  # (b) node_modules em cache pela chave do lockfile: com o mesmo lockfile, pula o `npm ci` (51 s).
+  # (c) o cache do jest (a transformacao do babel do React Native) passa de uma rodada para a outra.
   verify:
+    if: github.event_name == 'push' || github.head_ref != 'dev'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -38,9 +46,24 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-          cache: 'npm'
 
-      - run: npm ci
+      - name: Cache do node_modules
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: deps-node20-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Cache do jest
+        uses: actions/cache@v4
+        with:
+          path: .jest-cache
+          key: jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
       - name: Lint
         run: npx eslint . --max-warnings 0
@@ -49,7 +72,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Tests
-        run: npm test -- --ci
+        run: npm test -- --ci --cacheDirectory .jest-cache
 
   # EAS Update (OTA): publica a camada JavaScript pela internet, sem rebuild de loja.
   # push em dev  -> branch/canal "preview"     (testers, APK preview)  | API: staging (Render)
@@ -72,9 +95,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
 
-      - run: npm ci
+      - name: Cache do node_modules
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: deps-node22-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci
 
       - uses: expo/expo-github-action@v9
         with:
