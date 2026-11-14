@@ -258,15 +258,12 @@ export function Settings() {
               </Text>
             </TouchableOpacity>
           )}
-          {/* Os mesmos dois links das telas de entrada (termos-no-rodape), mas
-              aqui levam as telas de Termos e Privacidade do proprio app: ja
-              existem, e abrir o site tiraria a pessoa do app para ler o mesmo
-              texto. Um unico "Termos e Privacidade" nao dizia que eram dois. */}
+          {/* termos-vem-do-suporte (CLI-26): os mesmos links das telas de entrada, para o site do Suporte. */}
           {/* termos-sempre-no-rodape (André, 14/11): a versão do visitante vem antes; os links são o último elemento. */}
           {!isAuthenticated && (
             <VersaoDoApp testID="versao-visitante" />
           )}
-          <LinksLegais aoAbrir={(pagina) => navigation.navigate(pagina === "termos" ? "terms" : "privacy")} />
+          <LinksLegais />
         </VStack>
       </VStack>
       <ReportarProblema visivel={reportando} onFechar={() => setReportando(false)} />

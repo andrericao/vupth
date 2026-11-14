@@ -1,4 +1,4 @@
-# Perfil logado: Dados pessoais salva o nome, e os Termos abrem nas duas abas
+# Perfil logado: Dados pessoais salva o nome, e os links de Termos e Privacidade estao no rodape
 # (maestro-maximo — telas de configuracao que so tinham o unitario, DEC-7).
 # env: NOME_CLIENTE
 appId: ${APP_ID}
@@ -45,40 +45,11 @@ appId: ${APP_ID}
     element:
       id: "link-termos"
     label: "15.0C · rola até Termos de uso"
-- tapOn:
-    id: "link-termos"
-    label: "15.0D · toca em Termos de uso"
-- extendedWaitUntil:
-    visible:
-      id: "tab-uso"
-    timeout: ${15000 * LENTO}
-    label: "15.0E · vê a aba Termos de Uso"
-- tapOn:
-    id: "tab-privacidade"
-    label: "15.0F · toca em Privacidade"
-# paginas-legais (10245bc, 732a9c1, 665276f): quem responde e a retencao.
-- extendedWaitUntil:
-    visible: "1. Quem somos"
-    timeout: ${15000 * LENTO}
-    label: "15.0H · vê Quem somos na Privacidade"
-# empresa-nas-paginas-legais (CLI): quem responde e a empresa Os Paulo's, com o contato.
+# termos-vem-do-suporte (CLI-26, André 14/11): os Termos e a Privacidade moram no site do Suporte; o toque abre o
+# navegador, fora do app (o mesmo do menu Suporte). A etapa so confere os dois links; o texto e da bateria do Suporte.
 - assertVisible:
-    text: ".*Os Paulo's.*"
-    label: "15.0Ha · vê a empresa Os Paulo's"
-- scrollUntilVisible:
-    element:
-      text: "7. Por quanto tempo guardamos"
-    label: "15.0I · rola até Por quanto tempo guardamos"
-# Rola ate o proprio texto: o titulo da secao 7 pode parar no pe da tela, com o
-# "35 dias" ainda abaixo (bateria 11/10 23:57, 15.0J).
-- scrollUntilVisible:
-    element:
-      text: ".*35 dias.*"
-    label: "15.0J · vê as cópias de segurança em até 35 dias"
-# O voltar do Android, e nao o back-button: depois de rolar ate a secao 7 o
-# cabecalho sai da tela (bateria 11/10 18:44, 15.0G).
-- back:
-    label: "15.0G · volta ao Perfil"
+    id: "link-privacidade"
+    label: "15.0D · vê Política de privacidade ao lado de Termos de uso"
 # cupom-em-configuracoes (CLI-2): Perfil > Cupom abre o campo para adicionar o
 # cupom (os ativos e os encerrados aparecem abaixo, quando houver).
 - scrollUntilVisible:

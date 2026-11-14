@@ -9,10 +9,10 @@ import { LinksLegais, linkLegal } from '@components/LinksLegais';
 jest.mock('expo-secure-store');
 
 describe('LinksLegais', () => {
-  it('as páginas legais do web do Client: produção e staging', () => {
-    expect(linkLegal('termos', 'prod')).toBe('https://app.vupth.com/termos');
-    expect(linkLegal('privacidade', 'prod')).toBe('https://app.vupth.com/privacidade');
-    expect(linkLegal('termos', 'dev')).toBe('https://dev.vupth.pages.dev/termos');
+  // termos-vem-do-suporte (CLI-26, 14/11): uma fonte só, o site do Suporte, em qualquer ambiente.
+  it('as páginas legais moram no site do Suporte', () => {
+    expect(linkLegal('termos')).toBe('https://suporte.vupth.com/termos');
+    expect(linkLegal('privacidade')).toBe('https://suporte.vupth.com/privacidade');
   });
 
   it('mostra os dois links e cada um abre a sua página', async () => {
@@ -38,20 +38,6 @@ describe('LinksLegais', () => {
       fireEvent.press(getByTestId('link-termos'));
     });
     expect(abrir).toHaveBeenCalled();
-    abrir.mockRestore();
-  });
-
-  // Dentro do navegador (o Perfil) as telas de Termos e Privacidade ja existem:
-  // abrir o site tiraria a pessoa do app para ler o mesmo texto.
-  it('com aoAbrir, o toque navega no app e não abre o navegador', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    const aoAbrir = jest.fn();
-    const { getByTestId } = renderWithProviders(<LinksLegais aoAbrir={aoAbrir} />);
-    fireEvent.press(getByTestId('link-termos'));
-    expect(aoAbrir).toHaveBeenLastCalledWith('termos');
-    fireEvent.press(getByTestId('link-privacidade'));
-    expect(aoAbrir).toHaveBeenLastCalledWith('privacidade');
-    expect(abrir).not.toHaveBeenCalled();
     abrir.mockRestore();
   });
 });
