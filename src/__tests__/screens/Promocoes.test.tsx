@@ -107,12 +107,14 @@ describe('Promoções', () => {
     expect(getByText('Válido até 05/11 às 12:00')).toBeTruthy();
     expect(getByTestId('cupom-a-picote-esquerdo')).toBeTruthy();
     expect(queryByTestId('cupom-a-picote-direito')).toBeNull();
-    // promocoes-em-secoes (05/11): o usado e o vencido juntos em Passadas, cada um com o estado, sem contagem
+    // promocoes-em-secoes (05/11): o usado e o vencido juntos em Passadas, cada um com o estado.
+    // campanhas-abas-no-topo (CLI-20): Passadas é uma aba no topo.
     expect(getByText('Ativas')).toBeTruthy();
     expect(getByText('Passadas')).toBeTruthy();
+    expect(within(getByTestId('cupons-meus')).queryByText('Antigo')).toBeNull();
+    fireEvent.press(getByTestId('aba-promocoes-passadas'));
     expect(within(getByTestId('promocoes-passadas')).getByText('Usado')).toBeTruthy();
     expect(within(getByTestId('promocoes-passadas')).getByText('Vencido')).toBeTruthy();
-    expect(within(getByTestId('cupons-meus')).queryByText('Antigo')).toBeNull();
     expect(queryByText(/\d+ (ativ|dispon)/i)).toBeNull();
     expect(queryByText('Velho')).toBeTruthy();
   });
@@ -134,6 +136,7 @@ describe('Promoções', () => {
     fireEvent.press(getByTestId('cupom-a'));
     expect(alerta).toHaveBeenLastCalledWith('Lançamento', 'Código: VUPTH10');
     alerta.mockClear();
+    fireEvent.press(getByTestId('aba-promocoes-passadas'));
     fireEvent.press(getByTestId('cupom-b'));
     expect(alerta).not.toHaveBeenCalled();
     alerta.mockRestore();
@@ -202,8 +205,12 @@ describe('Promoções', () => {
     });
     mockMe.mockResolvedValue({ data: { campaigns: [{ campaign_id: 'j', link: 'x' }] } });
     const { findByTestId, getByTestId, queryByTestId } = renderWithProviders(<Promocoes />);
+    // campanhas-abas-no-topo (CLI-20): com uma ativa, abre em Ativas; Disponíveis é a aba do meio.
+    await findByTestId('cupons-meus');
+    expect(queryByTestId('promocoes-disponiveis')).toBeNull();
+    fireEvent.press(await findByTestId('aba-promocoes-disponiveis'));
     const secao = await findByTestId('promocoes-disponiveis');
-    expect(within(secao).getByText('Disponíveis')).toBeTruthy();
+    expect(within(secao).getByText('Entre com um toque.')).toBeTruthy();
     expect(within(secao).getByText('Indique')).toBeTruthy();
     expect(within(secao).queryByText('Lançamento')).toBeNull();
     expect(within(secao).queryByText('Já estou')).toBeNull();
@@ -213,7 +220,9 @@ describe('Promoções', () => {
       fireEvent.press(getByTestId('participar-l'));
     });
     expect(mockJoin).toHaveBeenCalledWith('l', 'tk');
+    // Participar leva à aba Ativas.
     await waitFor(() => expect(queryByTestId('promocoes-disponiveis')).toBeNull());
+    expect(getByTestId('aba-promocoes-ativas').props.accessibilityState).toEqual({ selected: true });
   });
 
   it('sem nada no ar, Disponíveis não aparece', async () => {
@@ -237,11 +246,52 @@ describe('Promoções', () => {
     expect(getByTestId('promocoes-ativas-contador')).toHaveTextContent('1');
     expect(getByTestId('promocoes-disponiveis-contador')).toHaveTextContent('1');
     expect(getByTestId('promocoes-passadas-contador')).toHaveTextContent('2');
+    fireEvent.press(getByTestId('aba-promocoes-disponiveis'));
     expect(getByText('Entre com um toque.')).toBeTruthy();
+    fireEvent.press(getByTestId('aba-promocoes-passadas'));
     expect(getByTestId('cupom-b-estado')).toHaveTextContent('Usado');
     expect(getByTestId('cupom-c-estado')).toHaveTextContent('Vencido');
     expect(within(getByTestId('cupom-b')).getByText('R$ 5,00 de desconto · Código: VELHO')).toBeTruthy();
     // a passada não é ticket: sem o picote
     expect(queryByTestId('cupom-b-picote-esquerdo')).toBeNull();
+  });
+
+  // campanhas-abas-no-topo (CLI-20, André 14/11, proposta B): abas no topo, uma seção por vez.
+  it('sem ativa e com alguma no ar, abre em Disponíveis', async () => {
+    mockListActive.mockResolvedValue({ data: [{ id: 'd1', name: 'Indique', type: 'REFERRAL_BONUS' }] });
+    const { findByTestId, getByTestId } = renderWithProviders(<Promocoes />);
+    await findByTestId('promocoes-disponiveis');
+    expect(getByTestId('aba-promocoes-disponiveis').props.accessibilityState).toEqual({ selected: true });
+  });
+
+  it('a aba vazia diz que não há nada; sem nenhuma promoção, nem as abas aparecem', async () => {
+    mockListActive.mockResolvedValue({ data: [{ id: 'd1', name: 'Indique', type: 'REFERRAL_BONUS' }] });
+    const { findByTestId, getByTestId, getByText } = renderWithProviders(<Promocoes />);
+    await findByTestId('promocoes-disponiveis');
+    fireEvent.press(getByTestId('aba-promocoes-passadas'));
+    expect(getByText('Nenhuma promoção passada.')).toBeTruthy();
+    fireEvent.press(getByTestId('aba-promocoes-ativas'));
+    expect(getByText('Nenhuma promoção ativa. Veja as Disponíveis.')).toBeTruthy();
+  });
+
+  it('sem nenhuma promoção, as abas não aparecem', async () => {
+    const { queryByTestId } = renderWithProviders(<Promocoes />);
+    await waitFor(() => expect(mockListActive).toHaveBeenCalled());
+    await act(async () => {});
+    expect(queryByTestId('abas-das-promocoes')).toBeNull();
+    expect(queryByTestId('promocoes-vazia')).toBeNull();
+  });
+
+  it('Passadas mostra 20 por vez, com Carregar mais', async () => {
+    const passadas = Array.from({ length: 25 }, (_, i) => ({ id: `p${i}`, name: `P${i}`, status: 'USED', value_amount: 1 }));
+    mockListMine.mockResolvedValue({ data: passadas });
+    const { findByTestId, getByTestId, queryByTestId } = renderWithProviders(<Promocoes />);
+    fireEvent.press(await findByTestId('aba-promocoes-passadas'));
+    expect(getByTestId('promocoes-passadas-contador')).toHaveTextContent('25');
+    expect(getByTestId('cupom-p19')).toBeTruthy();
+    expect(queryByTestId('cupom-p20')).toBeNull();
+    fireEvent.press(getByTestId('promocoes-passadas-carregar-mais'));
+    expect(getByTestId('cupom-p24')).toBeTruthy();
+    expect(queryByTestId('promocoes-passadas-carregar-mais')).toBeNull();
   });
 });
