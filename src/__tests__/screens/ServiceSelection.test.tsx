@@ -721,6 +721,19 @@ describe('ServiceSelection — o interruptor da posição', () => {
     expect(getByText('3º da fila')).toBeTruthy();
   });
 
+  it('o profissional mudou o preço com a tela aberta: a tela relê os serviços e mostra o novo (conjunta 18)', async () => {
+    mockSnapshot = [{ id: 'p1', service_items: [{ id: 's1', price: 48.9 }] }];
+    mockGetServices
+      .mockReset()
+      .mockResolvedValueOnce({ data: [{ id: 's1', customName: 'Corte', price: 42.9, weeklyAverageDurationInMinutes: 30 }] })
+      .mockResolvedValue({ data: [{ id: 's1', customName: 'Corte', price: 48.9, weeklyAverageDurationInMinutes: 30 }] });
+    const { findAllByText, queryByText } = renderWithProviders(<ServiceSelection />);
+    expect((await findAllByText(/48,90/, {}, { timeout: 15000 })).length).toBeGreaterThan(0);
+    expect(queryByText(/42,90/)).toBeNull();
+    // Leu ao abrir e releu uma vez só: o preço igual ao do snapshot não pede outra leitura.
+    expect(mockGetServices).toHaveBeenCalledTimes(2);
+  });
+
   it('escondida: sem a linha da posição — a previsão continua', async () => {
     mockSnapshot = [{ id: 'p1', show_position: false }];
     const { findByTestId, queryByText, getByText } = renderWithProviders(<ServiceSelection />);

@@ -26,3 +26,22 @@ export function comTempoAtual<T extends { id: string; estimatedMinutes?: number 
     return novo == null || novo === s.estimatedMinutes ? s : { ...s, estimatedMinutes: novo };
   });
 }
+
+/**
+ * A assinatura dos precos que o snapshot da loja traz e que DIFEREM dos lidos ao abrir a tela — ou `null` quando
+ * esta tudo igual. O profissional mudou o preco com o cliente na escolha do servico (bateria conjunta 18, 14/11:
+ * o Client seguia oferecendo "Entrar na fila · R$ 42,90" com o servico ja a R$ 48,90): a tela rele os servicos,
+ * uma vez por assinatura.
+ */
+export function precosMudados(
+  servicos: { id: string; price?: number | null }[],
+  doSnapshot: { id: string; price?: number | null }[] | undefined,
+): string | null {
+  if (!doSnapshot?.length || !servicos.length) return null;
+  const lido = new Map(servicos.map((s) => [s.id, s.price]));
+  const mudados = doSnapshot
+    .filter((s) => s.price != null && lido.has(s.id) && lido.get(s.id) !== s.price)
+    .map((s) => `${s.id}:${s.price}`)
+    .sort();
+  return mudados.length ? mudados.join('|') : null;
+}
