@@ -1,3 +1,4 @@
 ⚠️ OTA bloqueado pelo guarda (falta build novo): o aparelho roda o ultimo OTA, 9bc3d67f; 0 commit(s) da dev ficam fora desta bateria.
 ✅ 00 · versão
-❌ 16_conta — parou em 16.0C · digita a cidade (19min15s)
+❌ 16_conta — parou em 16.09 · toca no bairro (11min14s)
+✅ 16b_senha_e_email (8min14s)
