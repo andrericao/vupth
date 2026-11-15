@@ -35,9 +35,21 @@ appId: ${APP_ID}
 # aberto. Se o botao estiver sob o teclado, o toque cai numa tecla e a caixa nao fecha: a 16.00e reprova.
 # bateria 2026-11-12_152840 (16.00c3, duas tentativas): o inputText digita tecla a tecla e estourou os 120 s do
 # Maestro no meio da frase (DEADLINE_EXCEEDED). Cola pela area de transferencia, como o entrar.yaml.
-- setClipboard: "Teste do Maestro. Uma linha longa para a caixa crescer ate o teto e o texto rolar dentro dela, sem empurrar os botoes para baixo do teclado. Mais uma frase. E outra. E mais outra para garantir."
+# bateria 2026-11-15_123054 (emulador, 16.00c3b, duas tentativas): o pasteText tambem digita tecla a tecla e os ~190
+# caracteres de uma vez estouraram os 120 s (DEADLINE_EXCEEDED). Em 4 colagens de ~50 caracteres, cada uma com o
+# seu prazo; o texto total e o mesmo e a caixa cresce igual.
+- setClipboard: "Teste do Maestro. Uma linha longa para a caixa "
 - pasteText:
-    label: "16.00c3b · cola o texto longo (a caixa cresce ate o teto)"
+    label: "16.00c3b · cola o texto longo, parte 1 de 4"
+- setClipboard: "crescer ate o teto e o texto rolar dentro dela, "
+- pasteText:
+    label: "16.00c3c · cola o texto longo, parte 2 de 4"
+- setClipboard: "sem empurrar os botoes para baixo do teclado. Mais "
+- pasteText:
+    label: "16.00c3d · cola o texto longo, parte 3 de 4"
+- setClipboard: "uma frase. E outra. E mais outra para garantir."
+- pasteText:
+    label: "16.00c3e · cola o texto longo, parte 4 de 4 (a caixa cresce ate o teto)"
 - assertVisible:
     id: "feedback-enviar"
     label: "16.00c4 · com teclado, o Enviar aparece"
