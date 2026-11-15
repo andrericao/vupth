@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { TouchableOpacity } from "react-native";
+import { Alert, TouchableOpacity } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { VStack, ScrollView, Text } from "@gluestack-ui/themed";
 import { User, Mail, Lock, MapPin } from "lucide-react-native";
@@ -8,10 +8,14 @@ import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { ScreenHeader } from "@components/ScreenHeader";
 import { MenuItem, Grupo } from "@components/MenuDoPerfil";
 import { DeleteAccountModal } from "@components/DeleteAccountModal";
+import { FotoEditavel } from "@components/FotoEditavel";
+import type { AcaoDaFoto } from "@components/FotoEditavel";
 import { useAuthStore } from "@stores/authStore";
 import { profileService } from "@services/profileService";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
 import { addressService, AddressResponse } from "@services/addressService";
+import { enviarFoto, escolherFoto, removerFoto, trocarFotoDePerfil } from "@services/fotoDePerfil";
+import type { Enquadrar } from "@services/fotoDePerfil";
 
 // dados-cadastrais-no-submenu (Andre, 17/10): no Perfil, a seção Conta tinha
 // os quatro dados todos expandidos. Agora uma linha "Dados cadastrais" abre
@@ -21,6 +25,7 @@ export function DadosCadastrais() {
   const user = useAuthStore((s) => s.user);
   const accessToken = useAuthStore((s) => s.accessToken);
   const logout = useAuthStore((s) => s.logout);
+  const updateUser = useAuthStore((s) => s.updateUser);
 
   const [mainAddress, setMainAddress] = useState<AddressResponse | null>(null);
 
@@ -75,6 +80,23 @@ export function DadosCadastrais() {
     }
   }
 
+  // foto-de-perfil (CLI-2, André 15/11): como no Partner, escolhe da camera ou da galeria, ajusta, envia para
+  // /profile/me/photo e guarda a URL nova no usuario; remover apaga. Erro vira UMA frase num aviso.
+  function mudarFoto(acao: AcaoDaFoto, enquadrar: Enquadrar) {
+    return trocarFotoDePerfil(!!user?.profile_image_url, {
+      perguntar: async () => acao,
+      escolher: (origem) => escolherFoto({ origem, enquadrar }),
+      enviar: (uri) => enviarFoto(uri),
+      remover: () => removerFoto(),
+      aoMudar: (url) => {
+        void updateUser({ profile_image_url: url });
+      },
+      avisar: async (mensagem) => {
+        Alert.alert("Foto de perfil", mensagem);
+      },
+    });
+  }
+
   // Como VALOR da linha "Dados pessoais", nome vazio e "Não informado": o
   // campo existe e esta em branco, e dizer isso e o certo.
   const nomeCadastrado = [user?.first_name, user?.last_name].filter(Boolean).join(" ");
@@ -87,7 +109,17 @@ export function DadosCadastrais() {
     <ScrollView flex={1} bg="$brandBackground" contentContainerStyle={{ flexGrow: 1 }}>
       <VStack flex={1} px={16} pb={30}>
         <ScreenHeader title="Dados cadastrais" subtitle="Seus dados, e-mail, senha e endereços." />
-        <VStack mt="$4">
+        <VStack mt="$6" alignItems="center">
+          <FotoEditavel
+            nome={nomeCadastrado || user?.email || "?"}
+            uri={user?.profile_image_url}
+            rotulo={user?.profile_image_url ? "Trocar foto de perfil" : "Pôr foto de perfil"}
+            titulo="Foto de perfil"
+            onEscolher={mudarFoto}
+            testID="foto-de-perfil"
+          />
+        </VStack>
+        <VStack mt="$6">
           <Grupo label="Conta">
             <MenuItem
               icon={<User size={20} color="#163300" />}
