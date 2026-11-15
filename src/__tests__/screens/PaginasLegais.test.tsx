@@ -26,24 +26,29 @@ describe('páginas legais', () => {
   it('Termos abre nos Termos de Uso, só a parte do cliente (DEC-207)', () => {
     const { getByText, queryByText } = renderWithProviders(<Terms />);
     expect(getByText('1. Aceitação')).toBeTruthy();
-    expect(getByText('Para todos')).toBeTruthy();
-    expect(getByText('Cliente')).toBeTruthy();
+    expect(getByText('Cliente (app Vupth)')).toBeTruthy();
     expect(queryByText('Profissional e dono')).toBeNull();
     expect(queryByText('6. Preços e recebimento')).toBeNull();
     expect(getByText(/multa de R\$ 3,00/)).toBeTruthy();
+    // DEC-211: R$ 3,00 com 1 hora ou menos; R$ 5,00 com 30 minutos ou menos; e a multa por atraso.
+    expect(getByText(/1 hora ou menos.*R\$ 5,00/s)).toBeTruthy();
     expect(queryByText('1. Quem somos')).toBeNull();
     expect(getByText(VERSAO_DO_TEXTO)).toBeTruthy();
     expect(queryByText(/Rascunho de 8 de outubro/)).toBeNull();
   });
 
   it('/privacidade abre já na Privacidade, com quem responde, o contato e a retenção', () => {
-    const { getByText, queryByText } = renderWithProviders(<Privacy />);
+    const { getByText, getAllByText, queryByText } = renderWithProviders(<Privacy />);
     expect(getByText('1. Quem somos')).toBeTruthy();
     expect(getByText('4. Por quanto tempo guardamos')).toBeTruthy();
-    expect(getByText(/30 dias/)).toBeTruthy();
+    expect(getByText(/apagamos os seus dados pessoais em até 30 dias, exceto/)).toBeTruthy();
+    // DEC-215/217: guarda por categoria (7 anos, provisório até o advogado); o atendimento fica como "usuário removido".
+    expect(getByText(/7 anos da coleta/)).toBeTruthy();
+    expect(getByText(/Prazos provisórios, até a revisão de um advogado/)).toBeTruthy();
+    expect(getByText(/aparece como "usuário removido"/)).toBeTruthy();
     expect(getByText(/Os Paulo's/)).toBeTruthy();
-    expect(getByText(/contato@vupth.com/)).toBeTruthy();
-    expect(getByText('9. O que o estabelecimento vê')).toBeTruthy();
+    expect(getAllByText(/contato@vupth.com/).length).toBeGreaterThan(0);
+    expect(getByText('7. O que o estabelecimento vê')).toBeTruthy();
     expect(queryByText('10. O que coletamos')).toBeNull();
   });
 
@@ -57,6 +62,7 @@ describe('páginas legais', () => {
     const tudo = JSON.stringify([TERMOS, PRIVACIDADE]);
     expect(tudo).not.toMatch(/gmail/);
     expect(tudo).not.toMatch(/35 dias/);
+    expect(tudo).not.toMatch(/não são apagados|Depois de 5 anos/);
   });
 
   it('/excluir-conta diz como excluir nos dois apps e na web, e o que é apagado', () => {

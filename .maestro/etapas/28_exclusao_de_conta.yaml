@@ -19,10 +19,10 @@ appId: ${APP_ID}
 - tapOn:
     id: "delete-account"
     label: "28.05 · toca em Excluir conta"
-# apagar-meus-dados-no-app (CLI-21, DEC-197): o aviso diz o prazo de ate 30 dias.
+# apagar-meus-dados-no-app (CLI-21, DEC-197): o aviso diz o prazo de ate 30 dias e a ressalva legal (DEC-215).
 - assertVisible:
-    text: ".*apagados em até 30 dias.*"
-    label: "28.05b · o aviso diz que os dados são apagados em até 30 dias"
+    text: ".*apagados em até 30 dias, salvo exigência legal.*"
+    label: "28.05b · o aviso diz que os dados pessoais são apagados em até 30 dias, salvo exigência legal"
 - tapOn:
     id: "delete-account-password"
     label: "28.06 · toca na senha"

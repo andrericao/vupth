@@ -27,7 +27,7 @@ describe('DeleteAccountModal — desativar conta', () => {
     expect(getByText('Desativar conta')).toBeTruthy();
     expect(getByText(/dá para reativar depois/)).toBeTruthy();
     expect(queryByText('Saiba mais')).toBeNull();
-    expect(queryByText('Seus dados são apagados em até 30 dias. Digite a senha para confirmar.')).toBeNull();
+    expect(queryByText('Dados pessoais apagados em até 30 dias, salvo exigência legal.')).toBeNull();
     fireEvent.changeText(getByTestId('delete-account-password'), 'senha');
     fireEvent.press(getByText('Desativar'));
     expect(props.onConfirm).toHaveBeenCalledWith('senha');
@@ -38,13 +38,13 @@ describe('DeleteAccountModal — textos curtos (GUIA_DE_TEXTO.md §4.7)', () => 
   it('Excluir conta · uma linha de corpo · Saiba mais · Excluir / Cancelar, sem "Deletar"', () => {
     const { getByText, queryByText, toJSON } = setup();
     expect(getByText('Excluir conta')).toBeTruthy();
-    expect(getByText('Seus dados são apagados em até 30 dias. Digite a senha para confirmar.')).toBeTruthy();
+    expect(getByText('Dados pessoais apagados em até 30 dias, salvo exigência legal.')).toBeTruthy();
     expect(getByText('Saiba mais')).toBeTruthy();
     expect(getByText('Excluir')).toBeTruthy();
     expect(getByText('Cancelar')).toBeTruthy();
     expect(queryByText(/Delet/)).toBeNull();
     expect(JSON.stringify(toJSON())).not.toMatch(/Delet/);
-    expect('Seus dados são apagados em até 30 dias. Digite a senha para confirmar.'.length).toBeLessThanOrEqual(70);
+    expect('Dados pessoais apagados em até 30 dias, salvo exigência legal.'.length).toBeLessThanOrEqual(70);
   });
 
   it('o Saiba mais abre o artigo de excluir a conta no navegador', () => {

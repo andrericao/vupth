@@ -17,15 +17,16 @@ export type Aba = "uso" | "privacidade";
 type Secao = { titulo: string; corpo: string };
 type Grupo = { grupo: string; secoes: Secao[] };
 
-export const VERSAO_DO_TEXTO = "Versão de 14 de novembro de 2026, a mesma de suporte.vupth.com";
+export const VERSAO_DO_TEXTO = "Versão de 15 de novembro de 2026 (prazos provisórios), a mesma de suporte.vupth.com";
 
 export const TERMOS: Grupo[] = [
   {
-    grupo: "Para todos",
+    grupo: "Cliente (app Vupth)",
     secoes: [
       {
         titulo: "1. Aceitação",
-        corpo: "Ao usar a Vupth você concorda com estes termos. Se não concordar, não utilize o aplicativo.",
+        corpo:
+          "Ao usar a Vupth você concorda com estes termos. Se não concordar, não utilize o aplicativo.",
       },
       {
         titulo: "2. O serviço",
@@ -34,13 +35,9 @@ export const TERMOS: Grupo[] = [
       },
       {
         titulo: "3. Sua conta",
-        corpo: "Você é responsável por manter seus dados corretos e pela segurança da sua senha.",
+        corpo:
+          "Você é responsável por manter seus dados corretos e pela segurança da sua senha.",
       },
-    ],
-  },
-  {
-    grupo: "Cliente",
-    secoes: [
       {
         titulo: "4. Uso da fila",
         corpo:
@@ -49,7 +46,7 @@ export const TERMOS: Grupo[] = [
       {
         titulo: "5. Cancelamento",
         corpo:
-          "Você pode sair da fila ou excluir sua conta a qualquer momento pelo aplicativo. Sair da fila faltando menos de 1 hora para a sua vez gera multa de R$ 3,00, cobrada no seu próximo atendimento. Trocar de lugar com outro cliente não tem custo.",
+          "Você pode sair da fila ou excluir sua conta a qualquer momento pelo aplicativo. Sair da fila quando falta 1 hora ou menos para o início do serviço gera multa de R$ 3,00; quando faltam 30 minutos ou menos, a multa é de R$ 5,00. Também há multa por atraso: no 1º e no 2º atraso você só troca de lugar, e o 3º atraso gera multa de R$ 5,00. A multa é cobrada no seu próximo atendimento, junto com o serviço. Trocar de lugar com outro cliente não tem custo. Veja Multas. Ao excluir a conta, seus dados pessoais são apagados, exceto o que a lei manda guardar; o atendimento continua para as outras partes, sem identificar você. Veja a Política de privacidade.",
       },
     ],
   },
@@ -57,7 +54,7 @@ export const TERMOS: Grupo[] = [
 
 export const PRIVACIDADE: Grupo[] = [
   {
-    grupo: "Para todos",
+    grupo: "Cliente (app Vupth)",
     secoes: [
       {
         titulo: "1. Quem somos",
@@ -77,36 +74,32 @@ export const PRIVACIDADE: Grupo[] = [
       {
         titulo: "4. Por quanto tempo guardamos",
         corpo:
-          "Enquanto a sua conta existir. Ao excluir a conta, seus dados pessoais são apagados; os atendimentos já feitos continuam no histórico, como \"usuário removido\". As cópias de segurança são apagadas em até 30 dias, e uma restauração não traz de volta quem excluiu a conta. Os registros de acesso (data, hora e IP) ficam pelo tempo exigido em lei (Marco Civil da Internet, art. 15).",
+          "Prazos provisórios, até a revisão de um advogado.\n• Conta, cadastro e aparelho: enquanto a sua conta existir.\n• Atendimentos, pagamentos, multas, localização e comunicações: o que ocorrer primeiro, a vida útil da conta ou 7 anos da coleta, para impostos, exigências legais e defesa em processo. Passado o prazo, o registro é eliminado ou anonimizado.\n• Registros de acesso (data, hora e IP): 6 meses, como manda o Marco Civil da Internet (art. 15).\n• Ao excluir a conta: apagamos os seus dados pessoais em até 30 dias, exceto o necessário para segurança, prevenção de fraude, exigência legal, pendências (multa, pagamento ou contestação não resolvidos) e litígio.\n• O atendimento fica para as outras partes (a loja, o profissional e o cliente), sem identificar quem saiu: aparece como \"usuário removido\".\n• Cópias de segurança: apagadas em até 30 dias, e uma restauração não traz de volta quem excluiu a conta.",
       },
       {
         titulo: "5. Seus direitos",
         corpo:
-          "Pela LGPD, você pode ver, corrigir e apagar seus dados, sem pedir a ninguém: corrija no app (Perfil) e exclua a conta quando quiser, pelo app ou pela web. Quem confirma é você, com o e-mail cadastrado na conta e a sua senha.",
+          "Pela LGPD, você pode:\n• ter acesso aos seus dados e corrigi-los;\n• pedir a eliminação ou a anonimização dos dados, e o bloqueio dos que forem desnecessários;\n• se opor a um uso dos seus dados;\n• saber com quem compartilhamos os seus dados;\n• pedir a revisão de uma decisão tomada só por sistema automático;\n• recorrer à ANPD (Autoridade Nacional de Proteção de Dados).\n\nCorrija os dados no app (Perfil) e exclua a conta quando quiser, pelo app ou pela web; quem confirma é você, com o e-mail cadastrado na conta e a sua senha. Para os outros pedidos, escreva para contato@vupth.com. Veja Excluir a conta.",
       },
       {
-        titulo: "6. Este site de ajuda",
+        titulo: "6. O que coletamos, para que e com quem compartilhamos",
         corpo:
-          "Aqui não há cookies nem rastreadores. No formulário Fale com a gente, usamos o seu nome e e-mail só para responder. No \"Este artigo ajudou?\", guardamos o voto com o endereço de internet cifrado, só para contar um voto por pessoa.",
+          "Cada dado tem uma finalidade. A base legal é a da LGPD, art. 7.\n• E-mail e senha (obrigatórios): entrar, recuperar a senha e confirmar a exclusão da conta. Só a Vupth vê o e-mail; a senha é guardada de forma que ninguém a lê. Base: execução de contrato.\n• Nome: personalizar o app e o profissional saber quem é o próximo e quem pagou. O profissional que atende vê o seu nome. Base: execução de contrato.\n• Telefone, data de nascimento e gênero (opcionais): guardamos só se você preencher, para estudos estatísticos. Só a Vupth vê. Base: consentimento.\n• Endereço (opcional): mostrar as lojas mais perto quando o GPS está desligado. Só a Vupth vê. Base: consentimento.\n• Localização do aparelho (opcional, só enquanto você usa o app): ordenar as lojas por distância. Ela vai só na busca; não é guardada nem mostrada ao profissional. Base: consentimento.\n• Código de notificação do aparelho (opcional): avisar a sua vez na fila, atrasos e a avaliação. Só a Vupth o vê; o Google Firebase e o Expo entregam o aviso. Base: consentimento.\n• Serviços escolhidos, fila, histórico, multas e avaliações: atender, cobrar a multa combinada e mostrar o seu histórico. A loja vê a nota e o comentário que você dá. Base: execução de contrato.\n• Código de indicação: pagar a campanha a quem indicou. Base: execução de contrato.\n• Relato de erro (Sentry), sem IP nem dado pessoal: corrigir defeitos do app. Base: legítimo interesse.\n\nEstudos estatísticos. Além da finalidade de cada dado, usamos os dados que o app pede para estudos estatísticos sobre o uso do serviço. Nesses estudos, não divulgamos dados que identifiquem você.\n\nO app não pede o seu CPF. A chave Pix que você vê para pagar é a do profissional.",
       },
-    ],
-  },
-  {
-    grupo: "Cliente",
-    secoes: [
       {
-        titulo: "7. O que coletamos",
+        titulo: "7. O que o estabelecimento vê",
         corpo:
-          "E-mail e senha para a sua conta; nome, telefone e endereço quando você preenche; e sua localização, se autorizar, para mostrar os lugares mais perto.",
+          "O profissional que vai te atender vê seu nome e os serviços escolhidos: é o que ele precisa para te atender. Ele não vê o seu e-mail, telefone, endereço nem a sua localização.",
       },
       {
-        titulo: "8. Para que usamos",
-        corpo: "Para colocar você na fila, avisar quando for sua vez e mostrar seu histórico de atendimentos.",
-      },
-      {
-        titulo: "9. O que o estabelecimento vê",
+        titulo: "8. Quem da Vupth acessa os seus dados",
         corpo:
-          "O profissional que vai te atender vê seu nome e os serviços escolhidos: é o que ele precisa para te atender.",
+          "A equipe Vupth acessa os dados só pelo painel interno, com login, segundo fator de segurança, permissão por tela e registro de cada ação.",
+      },
+      {
+        titulo: "9. Fale com o encarregado",
+        corpo:
+          "Para exercer um direito ou tirar uma dúvida sobre os seus dados, escreva para contato@vupth.com.",
       },
     ],
   },

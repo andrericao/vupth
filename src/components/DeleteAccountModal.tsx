@@ -79,7 +79,7 @@ export function DeleteAccountModal({ visible, isDeleting, error, onConfirm, onCl
           {desativar
             ? "Sua conta fica desativada e dá para reativar depois. Para confirmar, digite a senha."
             // apagar-meus-dados-no-app (CLI-21, DEC-197): o prazo de ate 30 dias (as copias de seguranca), como nos Termos.
-            : "Seus dados são apagados em até 30 dias. Digite a senha para confirmar."}
+            : "Dados pessoais apagados em até 30 dias, salvo exigência legal."}
         </Text>
         {!desativar && <SaibaMais artigo="excluirConta" testID="excluir-conta-saiba-mais" />}
 
