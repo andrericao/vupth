@@ -91,8 +91,6 @@ describe('Perfil — a conta', () => {
     for (const [linha, tela] of [
       ['Dados cadastrais', 'dadosCadastrais'],
       ['Tema e tamanho da fonte', 'aparencia'],
-      // termos-telas-no-app (CLI-2, DEC-205): o item da lista abre a tela com as abas.
-      ['Termos e Privacidade', 'terms'],
     ]) {
       fireEvent.press(getByText(linha));
       expect(mockNavigate).toHaveBeenLastCalledWith(tela);

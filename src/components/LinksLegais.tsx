@@ -22,29 +22,6 @@ export function ModalDosTermos({ aba, onFechar }: { aba: Aba | null; onFechar: (
   );
 }
 
-/**
- * O botao "Termos e Privacidade" da entrada (CLI-2, DEC-205, André 14/11: "um botão de acesso fácil"), logo
- * abaixo do "Entrar", alem da linha do rodape. Abre a tela com as abas, nos Termos de Uso.
- */
-export function BotaoTermos() {
-  const [aba, setAba] = useState<Aba | null>(null);
-  return (
-    <>
-      <TouchableOpacity
-        onPress={() => setAba("uso")}
-        hitSlop={8}
-        accessibilityRole="button"
-        testID="botao-termos"
-      >
-        <Text size="sm" fontFamily="$heading" color="$brandTextPrimary">
-          Termos e Privacidade
-        </Text>
-      </TouchableOpacity>
-      <ModalDosTermos aba={aba} onFechar={() => setAba(null)} />
-    </>
-  );
-}
-
 export function LinksLegais() {
   const [aberta, setAberta] = useState<Aba | null>(null);
   const fechar = () => setAberta(null);

@@ -4,7 +4,7 @@ import { Users } from "lucide-react-native";
 
 import { goToLoginAfterOnboarding } from "@routes/navigationRef";
 import { Button } from "@components/Button";
-import { BotaoTermos, LinksLegais } from "@components/LinksLegais";
+import { LinksLegais } from "@components/LinksLegais";
 import { BrandMark } from "@components/BrandMark";
 import { VersaoDoApp } from "@components/VersaoDoApp";
 import { useFirstRunStore } from "@stores/firstRunStore";
@@ -116,8 +116,7 @@ export function Onboarding() {
           onPress={() => go("login")}
           testID="onboarding-login"
         />
-        {/* termos-telas-no-app (CLI-2, DEC-205): o botão de acesso fácil, logo abaixo do "Entrar". */}
-        <BotaoTermos />
+        {/* termos-no-app-igual-ao-partner (DEC-213): um só acesso por tela, a linha do rodapé (sem o botão repetido). */}
         {/* termos-sempre-no-rodape (André, 14/11): os links são o último elemento da tela, em todos os fronts. */}
         <VersaoDoApp testID="versao-entrada" />
         <LinksLegais />

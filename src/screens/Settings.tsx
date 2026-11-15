@@ -10,7 +10,7 @@ import {
   ScrollView,
   Center,
 } from "@gluestack-ui/themed";
-import { User, Smartphone, Palette, LifeBuoy, Ticket, Bug, MessageSquare, FileText } from "lucide-react-native";
+import { User, Smartphone, Palette, LifeBuoy, Ticket, Bug, MessageSquare } from "lucide-react-native";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { ScreenHeader } from "@components/ScreenHeader";
@@ -193,8 +193,8 @@ export function Settings() {
         {/* Suporte (botao-suporte): abre o site de suporte no navegador, fora
             do app. So de quem tem conta, como Aparencia e Sistema (o visitante
             ve so o convite, os Termos e a versao — Andre, 02/10).
-            termos-telas-no-app (CLI-2, DEC-205, André 14/11): "Termos e Privacidade" e um item da lista e abre
-            a tela do app com as abas. O visitante segue sem grupo de menu (02/10): para ele, os links do rodape. */}
+            termos-no-app-igual-ao-partner (DEC-213): Termos e Privacidade tem um so acesso por tela, os links do
+            rodape (sem item na lista). O visitante segue sem grupo de menu (02/10). */}
         {isAuthenticated && (
         <VStack mt="$6">
           <Grupo label="Ajuda">
@@ -209,12 +209,6 @@ export function Settings() {
               label="Enviar feedback"
               onPress={() => setFeedback(true)}
               testID="enviar-feedback"
-            />
-            <MenuItem
-              icon={<FileText size={20} color={cores.textPrimary} />}
-              label="Termos e Privacidade"
-              onPress={() => navigation.navigate("terms")}
-              testID="menu-termos"
               last
             />
           </Grupo>

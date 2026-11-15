@@ -38,10 +38,10 @@ appId: ${APP_ID}
 - assertVisible:
     id: "link-privacidade"
     label: "01.00b · a entrada mostra Política de privacidade no rodape fixo"
-# termos-telas-no-app (CLI-2, DEC-205): o botao "Termos e Privacidade", abaixo do Entrar, abre a tela com as
+# termos-telas-no-app (CLI-2, DEC-205): o link "Termos de uso" do rodape abre a tela com as
 # abas por cima; o voltar do Android fecha e a entrada continua.
 - tapOn:
-    id: "botao-termos"
+    id: "link-termos"
     label: "01.00c · toca em Termos e Privacidade"
 - extendedWaitUntil:
     visible:
