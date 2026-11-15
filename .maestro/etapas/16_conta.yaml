@@ -65,9 +65,21 @@ appId: ${APP_ID}
       id: "feedback-texto"
     timeout: 5000
     label: "16.00e · a caixa fechou: o toque pegou o Cancelar, não o teclado"
-- hideKeyboard:
-    optional: true
-    label: "16.00f · fecha o teclado, se ficou aberto"
+# bateria 2026-11-15_143627 (emulador) e 094328 (celular), 16.01a: o hideKeyboard apertava o Voltar do Android com o
+# teclado ja fechado (o Cancelar o fecha junto com a caixa) e o app saia do Perfil para o Inicio ("Perto de voce").
+# Sem o hideKeyboard; se mesmo assim o Perfil nao estiver na tela, volta a ele; e rola ao topo, onde fica o submenu.
+- runFlow:
+    when:
+      visible: "Perto de você"
+    commands:
+      - tapOn:
+          text: "Perfil"
+          label: "16.00f · voltou ao Início: toca em Perfil de novo"
+- scrollUntilVisible:
+    element:
+      text: "Dados cadastrais"
+    direction: UP
+    label: "16.00g · rola até Dados cadastrais"
 - tapOn:
     text: "Dados cadastrais"
     label: "16.01a · toca em Dados cadastrais (o submenu do Perfil)"
