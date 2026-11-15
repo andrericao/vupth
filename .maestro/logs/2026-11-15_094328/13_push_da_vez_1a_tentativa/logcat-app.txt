@@ -1,0 +1,17 @@
+--------- beginning of main
+11-15 11:06:05.058 D/AndroidRuntime(20992): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-15 11:06:05.064 I/AndroidRuntime(20992): Using default boot image
+11-15 11:06:05.064 I/AndroidRuntime(20992): Leaving lock profiling enabled
+11-15 11:06:05.195 D/AndroidRuntime(20992): Calling main entry com.android.commands.am.Am
+11-15 11:06:26.715 D/Sentry  (21137): io.sentry.auto-init read: false
+11-15 11:06:27.588 W/ReactNativeJS(21137): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-15 11:06:27.755 I/ReactNativeJS(21137): Running "main"
+11-15 11:06:27.772 E/ReactNativeJS(21137): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-15 11:06:28.419 W/ReactNativeJS(21137): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-15 11:06:28.557 I/ReactNativeJS(21137): Running "main"
+11-15 11:06:28.569 E/ReactNativeJS(21137): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-15 11:10:19.209 D/Sentry  (22709): io.sentry.auto-init read: false
+11-15 11:10:23.477 W/ReactNativeJS(22709): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-15 11:10:23.654 I/ReactNativeJS(22709): Running "main"
+11-15 11:10:23.667 E/ReactNativeJS(22709): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-15 11:11:28.504 I/AndroidRuntime(20992): VM exiting with result code 0.
