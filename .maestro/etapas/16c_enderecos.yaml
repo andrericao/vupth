@@ -1,0 +1,117 @@
+# Perfil -> Dados cadastrais -> Enderecos (novo, digitado) (maestro-maximo — telas de configuracao que so tinham o
+# unitario, DEC-7). Conta propria da etapa. Veio da 16 (maestro-16-dividida, 15/11, DEC-209): o formulario de
+# Enderecos foi onde o driver do Maestro mais caiu no emulador sobrecarregado (16.09, 16.0C, 16.0K em 5 rodadas).
+# env: TAG
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Perfil"
+    label: "16c.01 · toca em Perfil"
+# bateria 2026-11-15_143627 (emulador) e 094328 (celular), 16.01a: o hideKeyboard apertava o Voltar do Android com o
+# teclado ja fechado (o Cancelar o fecha junto com a caixa) e o app saia do Perfil para o Inicio ("Perto de voce").
+# Sem o hideKeyboard; se mesmo assim o Perfil nao estiver na tela, volta a ele; e rola ao topo, onde fica o submenu.
+- runFlow:
+    when:
+      visible: "Perto de você"
+    commands:
+      - tapOn:
+          text: "Perfil"
+          label: "16.00f · voltou ao Início: toca em Perfil de novo"
+- scrollUntilVisible:
+    element:
+      text: "Dados cadastrais"
+    direction: UP
+    label: "16.00g · rola até Dados cadastrais"
+- tapOn:
+    text: "Dados cadastrais"
+    label: "16.01a · toca em Dados cadastrais (o submenu do Perfil)"
+- tapOn:
+    text: "Endereços"
+    label: "16.02 · toca em Endereços"
+- tapOn:
+    text: "Adicionar endereço"
+    label: "16.03 · toca em Adicionar endereço"
+# No emulador o 1o toque as vezes nao pega e a tela fica na lista (bateria
+# 11/10 18:44, 16.04): toca de novo enquanto o "Prefiro digitar" nao vem.
+- repeat:
+    times: 2
+    while:
+      notVisible: "Prefiro digitar"
+    commands:
+      - extendedWaitUntil:
+          visible: "Prefiro digitar"
+          timeout: ${5000 * LENTO}
+          optional: true
+      - runFlow:
+          when:
+            visible: "Adicionar endereço"
+          commands:
+            - tapOn:
+                text: "Adicionar endereço"
+    label: "16.03b · toca de novo se a tela não abriu"
+- tapOn:
+    text: "Prefiro digitar"
+    label: "16.04 · recusa o GPS"
+- tapOn:
+    text: "Rua das Flores"
+    label: "16.05 · toca na rua"
+- inputText:
+    text: "Rua da Bateria"
+    label: "16.06 · digita a rua"
+- tapOn:
+    text: "123"
+    label: "16.07 · toca no número"
+- inputText:
+    text: "10"
+    label: "16.08 · digita o número"
+- tapOn:
+    text: "Centro"
+    label: "16.09 · toca no bairro"
+- inputText:
+    text: "Centro"
+    label: "16.0A · digita o bairro"
+- tapOn:
+    text: "São Paulo"
+    label: "16.0B · toca na cidade"
+# Sem acento: o inputText do Maestro so digita ASCII (bateria 09/10 20:30,
+# 16.0C — "Unicode character input is not supported").
+- inputText:
+    text: "Sao Paulo"
+    label: "16.0C · digita a cidade"
+- tapOn:
+    text: "SP"
+    label: "16.0D · toca na UF"
+- inputText:
+    text: "SP"
+    label: "16.0E · digita a UF"
+- hideKeyboard:
+    label: "16.0F · fecha o teclado"
+- scrollUntilVisible:
+    element:
+      text: "01310-100"
+    label: "16.0G · rola até o CEP"
+- tapOn:
+    text: "01310-100"
+    label: "16.0H · toca no CEP"
+- inputText:
+    text: "01310100"
+    label: "16.0I · digita o CEP"
+- hideKeyboard:
+    label: "16.0J · fecha o teclado"
+- scrollUntilVisible:
+    element:
+      text: "Salvar"
+    label: "16.0K · rola até Salvar"
+- tapOn:
+    text: "Salvar"
+    label: "16.0L · toca em Salvar"
+# O CEP digitado por ultimo faz o ViaCEP trocar a rua pela dele (01310-100 =
+# Avenida Paulista; o numero fica). Bateria 10/10 08:06: a lista mostrou
+# "Avenida Paulista, 10" — o endereco salvou certo.
+- extendedWaitUntil:
+    visible: "(Rua da Bateria|Avenida Paulista), 10.*"
+    timeout: ${30000 * LENTO}
+    label: "16.0M · o endereço aparece na lista"
+- tapOn:
+    id: "back-button"
+    label: "16.0N · volta ao Perfil"
