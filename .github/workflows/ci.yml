@@ -60,7 +60,7 @@ jobs:
       - name: Cache do jest
         uses: actions/cache@v4
         with:
-          path: .jest-cache
+          path: /tmp/jest-cache
           key: jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: |
             jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
@@ -72,7 +72,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Tests
-        run: npm test -- --ci --cacheDirectory .jest-cache
+        run: npm test -- --ci --cacheDirectory /tmp/jest-cache
 
   # EAS Update (OTA): publica a camada JavaScript pela internet, sem rebuild de loja.
   # push em dev  -> branch/canal "preview"     (testers, APK preview)  | API: staging (Render)

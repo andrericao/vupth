@@ -1,9 +1,9 @@
 {
-  "hash": "5a5d40cf26cdf5471acf637e796d9cd3179b5016",
-  "buildId": "01a170e3-9f7c-7282-a88c-8fa2fbfb917e",
-  "geradoEm": "2026-11-01T15:04:16.889Z",
+  "hash": "ec64c6c428deffddd28d6c54048a7d66b4f0b467",
+  "buildId": "e944a39d-83b6-47ed-9e9a-898909fd7c2a",
+  "geradoEm": "2026-11-15T11:03:08.438Z",
   "fontes": {
-    "file:eas.json": "a61435a8fe7572fe307bd24e3d64496dea4e4d48",
+    "file:eas.json": "359ffb9b2f66b2ea849e65e9049e3e4eea22b4bc",
     "file:assets/icon.png": "c86cd3c564d7fb61624e48e3b365420ced3c9b36",
     "file:assets/adaptive-icon.png": "c86cd3c564d7fb61624e48e3b365420ced3c9b36",
     "file:assets/splash.png": "af0f435fcf33ae10840ce2f79645def5426f482e",
@@ -163,7 +163,7 @@
     "dir:node_modules/react-native-worklets": "f368a4ae095efdbf123bac5b227179e716448726",
     "dir:node_modules/unimodules-app-loader/android": "43921a766226d891639f39f3a76708cd302eedd9",
     "contents:expoAutolinkingConfig:android": "d3057f1c1e680b760942ac74f183323ceaf513ec",
-    "contents:expoConfig": "42cfbe15a0d703b22cf18cf94a425f5d383421f7",
+    "contents:expoConfig": "99cb7989d2740a5cf6e7a99b1b0b43886dc24d49",
     "contents:package:react-native": "fcc2670b7c65db3cc66b7c9517b05e7c4804506d",
     "contents:packageJson:scripts": "fae407501cf4bfca4160f1e289963487a59f17d3",
     "contents:rncoreAutolinkingConfig:android": "9371ece7d31b13e7c39c5b43b4a03ac84fa69b9d"
