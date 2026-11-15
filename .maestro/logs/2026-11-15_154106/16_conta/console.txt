@@ -43,7 +43,18 @@ Running on vupth_android11
   16.P6b · fecha a cortina, se o app abriu por baixo dela... COMPLETED
   ${ETAPA}.P7 · espera onboarding-start (negando a caixa do sistema)...
     Repeat while id: ${ALVO} is not visible (up to 40 times)...
-    Repeat while id: ${ALVO} is not visible (up to 40 times)... SKIPPED
+      Run esperar_o_sistema.yaml...
+        Repeat while id: android:id/aerr_wait is visible (up to 3 times)...
+        Repeat while id: android:id/aerr_wait is visible (up to 3 times)... SKIPPED
+        Repeat while "(.*isn.t responding|.*não está respondendo)" is visible (up to 3 times)...
+        Repeat while "(.*isn.t responding|.*não está respondendo)" is visible (up to 3 times)... SKIPPED
+      Run esperar_o_sistema.yaml... COMPLETED
+      Run flow when id: com.android.permissioncontroller:id/permission_deny_button is visible...
+      Run flow when id: com.android.permissioncontroller:id/permission_deny_button is visible... SKIPPED
+      Run flow when "(DON.T ALLOW|Don.t allow|NÃO PERMITIR|Não permitir)" is visible...
+      Run flow when "(DON.T ALLOW|Don.t allow|NÃO PERMITIR|Não permitir)" is visible... SKIPPED
+      Assert that (Optional) id: ${ALVO} is visible... WARNED
+    Repeat while id: ${ALVO} is not visible (up to 40 times)... COMPLETED
     Assert that id: ${ALVO} is visible... COMPLETED
   16.P7 · espera onboarding-start (negando a caixa do sistema)... COMPLETED
   ${ETAPA}.P8 · nega a caixa do sistema, se vier...
@@ -170,10 +181,7 @@ Running on vupth_android11
   16.02 · toca em Endereços... COMPLETED
   16.03 · toca em Adicionar endereço... COMPLETED
   16.03b · toca de novo se a tela não abriu...
-    Assert that (Optional) "Prefiro digitar" is visible... COMPLETED
-    Run flow when "Adicionar endereço" is visible...
-    Run flow when "Adicionar endereço" is visible... SKIPPED
-  16.03b · toca de novo se a tela não abriu... COMPLETED
+  16.03b · toca de novo se a tela não abriu... SKIPPED
   16.04 · recusa o GPS... COMPLETED
   16.05 · toca na rua... COMPLETED
   16.06 · digita a rua... COMPLETED
@@ -182,26 +190,28 @@ Running on vupth_android11
   16.09 · toca no bairro... COMPLETED
   16.0A · digita o bairro... COMPLETED
   16.0B · toca na cidade... COMPLETED
-  16.0C · digita a cidade...io.grpc.StatusRuntimeException: UNAVAILABLE
-	at io.grpc.stub.ClientCalls.toStatusRuntimeException(ClientCalls.java:275)
-	at io.grpc.stub.ClientCalls.getUnchecked(ClientCalls.java:256)
-	at io.grpc.stub.ClientCalls.blockingUnaryCall(ClientCalls.java:169)
-	at maestro_android.MaestroDriverGrpc$MaestroDriverBlockingStub.viewHierarchy(MaestroDriverGrpc.java:747)
-	at maestro.drivers.AndroidDriver.callViewHierarchy(AndroidDriver.kt:366)
-	at maestro.drivers.AndroidDriver.callViewHierarchy(AndroidDriver.kt:392)
-	at maestro.drivers.AndroidDriver.callViewHierarchy$default(AndroidDriver.kt:364)
-	at maestro.drivers.AndroidDriver.contentDescriptor$lambda$17(AndroidDriver.kt:326)
+  16.0C · digita a cidade... COMPLETED
+  16.0D · toca na UF... COMPLETED
+  16.0E · digita a UF... COMPLETED
+  16.0F · fecha o teclado... COMPLETED
+  16.0G · rola até o CEP... COMPLETED
+  16.0H · toca no CEP... COMPLETED
+  16.0I · digita o CEP... COMPLETED
+  16.0J · fecha o teclado... COMPLETED
+  16.0K · rola até Salvar...java.io.EOFException
+	at okio.RealBufferedSource.require(RealBufferedSource.kt:225)
+	at okio.RealBufferedSource.readByte(RealBufferedSource.kt:235)
+	at dadb.AdbShellStream.read(AdbShell.kt:62)
+	at dadb.AdbShellStream.readAll(AdbShell.kt:42)
+	at dadb.Dadb$DefaultImpls.shell(Dadb.kt:36)
+	at dadb.adbserver.AdbServerDadb.shell(AdbServer.kt:122)
+	at maestro.drivers.AndroidDriver.directionalSwipe$lambda$25(AndroidDriver.kt:506)
 	at maestro.utils.Metrics.measured(Metrics.kt:48)
-	at maestro.drivers.AndroidDriver.contentDescriptor(AndroidDriver.kt:325)
-	at maestro.ViewHierarchy$Companion.from-8JJjmZI(ViewHierarchy.kt:29)
-	at maestro.utils.ScreenshotUtils$Companion.viewHierarchy-c1iYVAs(ScreenshotUtils.kt:99)
-	at maestro.utils.ScreenshotUtils$Companion.waitForAppToSettle-OpTFbEc(ScreenshotUtils.kt:58)
-	at maestro.drivers.AndroidDriver$waitForAppToSettle$1.invoke-prqvCes(AndroidDriver.kt:741)
-	at maestro.drivers.AndroidDriver$waitForAppToSettle$1.invoke(AndroidDriver.kt:737)
+	at maestro.drivers.AndroidDriver.directionalSwipe(AndroidDriver.kt:505)
+	at maestro.drivers.AndroidDriver.swipe$lambda$24(AndroidDriver.kt:483)
 	at maestro.utils.Metrics.measured(Metrics.kt:48)
-	at maestro.drivers.AndroidDriver.waitForAppToSettle-5RpGHs4(AndroidDriver.kt:737)
-	at maestro.Maestro$waitForAppToSettle$2.invoke-F9mIFpk(Maestro.kt:477)
-	at maestro.Maestro$waitForAppToSettle$2.invoke(Maestro.kt:476)
+	at maestro.drivers.AndroidDriver.swipe(AndroidDriver.kt:478)
+	at maestro.Maestro.swipeFromCenter$lambda$15(Maestro.kt:171)
 	at kotlinx.coroutines.InterruptibleKt.runInterruptibleInExpectedContext(Interruptible.kt:48)
 	at kotlinx.coroutines.InterruptibleKt.access$runInterruptibleInExpectedContext(Interruptible.kt:1)
 	at kotlinx.coroutines.InterruptibleKt$runInterruptible$2.invokeSuspend(Interruptible.kt:40)
@@ -213,21 +223,8 @@ Running on vupth_android11
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
-Caused by: java.io.IOException: Command failed (host:transport:emulator-5554): device 'emulator-5554' not found
-	at dadb.adbserver.AdbServer.send$dadb(AdbServer.kt:103)
-	at dadb.adbserver.AdbServerDadb.open(AdbServer.kt:148)
-	at maestro.drivers.AndroidDriver.channel$lambda$0(AndroidDriver.kt:81)
-	at maestro.android.AdbSocket.connect(AdbSocketFactory.kt:40)
-	at maestro.android.AdbSocket.connect(AdbSocketFactory.kt:44)
-	at maestro.android.AdbSocketFactory.createSocket(AdbSocketFactory.kt:19)
-	at maestro.android.AdbSocketFactory.createSocket(AdbSocketFactory.kt:25)
-	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:535)
-	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
-	at java.base/java.lang.Thread.run(Thread.java:1583)
 
 
 ==== Debug output (logs & screenshots) ====
 
-/home/andre/Documentos/programacao/vupth-project/vupth/.maestro/logs/2026-11-15_150801/16_conta
+/home/andre/Documentos/programacao/vupth-project/vupth/.maestro/logs/2026-11-15_154106/16_conta
