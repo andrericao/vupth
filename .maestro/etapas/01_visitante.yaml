@@ -38,6 +38,23 @@ appId: ${APP_ID}
 - assertVisible:
     id: "link-privacidade"
     label: "01.00b · a entrada mostra Política de privacidade no rodape fixo"
+# termos-telas-no-app (CLI-2, DEC-205): o link "Termos de uso" do rodape abre a tela com as
+# abas por cima; o voltar do Android fecha e a entrada continua.
+- tapOn:
+    id: "link-termos"
+    label: "01.00c · toca em Termos e Privacidade"
+- extendedWaitUntil:
+    visible:
+      id: "tab-privacidade"
+    timeout: ${10000 * LENTO}
+    label: "01.00d · a tela de Termos e Privacidade abriu, com as abas"
+- back:
+    label: "01.00e · fecha a tela dos Termos"
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-login"
+    timeout: ${10000 * LENTO}
+    label: "01.00f · de volta à entrada"
 - tapOn:
     id: "onboarding-login"
     label: "01.01 · toca no botão Entrar"

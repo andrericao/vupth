@@ -17,6 +17,7 @@ import { Users, Clock, ChevronRight, Calendar, Repeat2, Star, X } from "lucide-r
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { ScreenHeader } from "@components/ScreenHeader";
+import { Button } from "@components/Button";
 import { AtualizarNoNavegador } from "@components/AtualizarNoNavegador";
 import { formatarReais } from "@utils/formatarReais";
 import { useQueueCountdown } from "@hooks/useQueueCountdown";
@@ -87,7 +88,15 @@ export function Attendances() {
   const { activeQueue, remaining, isInQueue, isBeingAttended, isPaused, isLate } = useQueueCountdown();
   // Em atendimento OU pausado = card verde de "andamento" (não é fila de espera).
   const emAtendimento = isBeingAttended || isPaused;
-  const { data: history = [], isLoading, refetch, isRefetching } = useClientAttendances();
+  const {
+    data: history = [],
+    isLoading,
+    refetch,
+    isRefetching,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useClientAttendances();
   const { data: agenda, refetch: refetchIntentions } = useClientIntentions();
   const accessToken = useAuthStore((s) => s.accessToken);
   const ratedIds = useRatedStore((s) => s.ids);
@@ -631,6 +640,18 @@ export function Attendances() {
               })}
             </VStack>
           )}
+          {/* Historico em paginas de 25 (teto-de-busca-12-meses, CLI-18): os mais antigos vem a pedido. */}
+          {hasNextPage ? (
+            <Box mt="$4">
+              <Button
+                title="Carregar mais"
+                variant="outline"
+                isLoading={isFetchingNextPage}
+                onPress={() => fetchNextPage()}
+                testID="historico-carregar-mais"
+              />
+            </Box>
+          ) : null}
         </VStack>
       </ScrollView>
       <PilulaVoltarAoTopo

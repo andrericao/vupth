@@ -46,6 +46,18 @@ appId: ${APP_ID}
 - tapOn:
     text: "Perfil"
     label: "29.13 · toca em Perfil"
+# Bateria 09/11 23:26 (29.14): a aba Perfil guardou a tela "Dados cadastrais"
+# aberta antes; o toque volta a ela. Um segundo toque na aba volta ao topo.
+- runFlow:
+    when:
+      visible: "Dados cadastrais"
+      notVisible: "Criar conta grátis"
+    commands:
+      - tapOn:
+          text: "Perfil"
+      - waitForAnimationToEnd:
+          timeout: 3000
+    label: "29.13b · volta ao topo do Perfil, se ficou em Dados cadastrais"
 - extendedWaitUntil:
     visible: "Criar conta grátis"
     timeout: ${15000 * LENTO}

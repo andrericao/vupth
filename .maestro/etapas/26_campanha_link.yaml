@@ -54,6 +54,11 @@ appId: ${APP_ID}
       - tapOn:
           text: "Cupom"
           label: "26.09 · toca em Cupom"
+      # campanhas-abas-no-topo (CLI-20, André 14/11): as seções são abas no topo; a Ativas abre sozinha
+      # depois de ativar ou participar, e o toque garante.
+      - tapOn:
+          id: "aba-promocoes-ativas"
+          label: "26.09a · toca na aba Ativas"
       - scrollUntilVisible:
           element:
             text: "Indique e ganhe"

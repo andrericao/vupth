@@ -55,38 +55,60 @@ onFlowComplete:
 - runFlow:
     file: ../apoio/confirmar_chegada.yaml
     label: "13.A3b · confirma o aviso 'Esteja na loja', se vier"
+# Bateria 09/11 21:18 (13.A4): a caixa do sistema veio ANTES do Entendi.
+# Notificacoes PERMITIDAS nesta etapa: permite e segue.
+- extendedWaitUntil:
+    visible: "(Entendi|Allow|ALLOW|Permitir|PERMITIR)"
+    timeout: ${60000 * LENTO}
+    label: "13.A4 · espera Entendi ou a caixa do sistema"
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_allow_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
+    label: "13.A4b · permite a caixa do sistema, se veio antes do Entendi"
 - extendedWaitUntil:
     visible: "Entendi"
-    timeout: ${60000 * LENTO}
-    label: "13.A4 · espera Entendi"
-- tapOn:
-    text: "Entendi"
+    timeout: ${15000 * LENTO}
+    optional: true
+    label: "13.A4c · espera o Entendi"
+- runFlow:
+    when:
+      visible: "Entendi"
+    commands:
+      - tapOn:
+          text: "Entendi"
     label: "13.A5 · toca em Entendi"
 - repeat:
     times: 3
     while:
       visible: "É quase a sua vez!"
     commands:
+      # bateria 10/11 09:27 (13.A6): a caixa "É quase a sua vez!" fechou sozinha entre a checagem e o toque
+      # (a vez chegou: a tela ja era "Sua vez chegou!") e o toque reprovava. O toque e opcional.
       - tapOn:
           id: "dialogo-botao-0"
+          optional: true
       - waitForAnimationToEnd:
           timeout: 3000
     label: "13.A6 · fecha o push da vez, se cobre a tela 10"
-- extendedWaitUntil:
-    visible:
-      id: "push-accept"
-    timeout: ${30000 * LENTO}
-    label: "13.A7 · espera a tela 10"
-- tapOn:
-    id: "push-accept"
-    label: "13.A8 · toca em Avisar"
+# DEC-149 (01/11): a tela 10 (push-accept) esta OCULTA; a caixa do sistema vem
+# direto (bateria 09/11 23:26, 13.A7). Se ja foi permitida no 13.A4b, segue.
 - extendedWaitUntil:
     visible:
       id: "com.android.permissioncontroller:id/permission_allow_button"
-    timeout: ${30000 * LENTO}
-    label: "13.A9 · a caixa do sistema aparece"
-- tapOn:
-    id: "com.android.permissioncontroller:id/permission_allow_button"
+    timeout: ${15000 * LENTO}
+    optional: true
+    label: "13.A9 · a caixa do sistema aparece (se ainda nao veio no 13.A4)"
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_allow_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
     label: "13.AA · permite"
 - runScript:
     file: ../scripts/fila_pela_api.js
@@ -131,8 +153,12 @@ onFlowComplete:
     label: "13.T3 · o backend tem o token de push (POST /devices)"
 
 # 1) App FECHADO: entra pela API, o push chega, o toque abre a fila.
-- stopApp:
-    label: "13.01 · fecha o app"
+# bateria 2026-11-13_090946 (13.04, nunca passou): o stopApp do Maestro e um force-stop, e o Android nao
+# entrega push (FCM) a app parado a forca. O killApp mata o processo como o sistema faria: o push chega.
+# O Home antes: o "am kill" so mata processo em segundo plano.
+- pressKey: Home
+- killApp:
+    label: "13.01 · fecha o app (processo morto, sem force-stop)"
 - runScript:
     file: ../scripts/fila_pela_api.js
     env:
@@ -190,15 +216,17 @@ onFlowComplete:
     visible: "É quase a sua vez!"
     timeout: ${90000 * LENTO}
     label: "13.0B · espera o push de novo"
-# O botao de acao da notificacao (categoryId CIENCIA): "OK".
+# O botao de acao da notificacao. O QUEUE_NEXT_IN_LINE vem com a categoria VER_FILA (DEC-43, 7b5276bf;
+# Backend ExpoPushSender.CATEGORY_BY_TYPE): "Ver minha vez", que abre o app na fila. Ate 13/11 a etapa
+# esperava o "OK" da CIENCIA, que este push nao leva mais.
+# bateria 2026-11-13_131809 (13.0C, celular): o push chegou SEM botao nenhum (so titulo e texto). Pedido
+# registrado em Solicitadas; a etapa segue cobrando o botao (regra do Andre: toda notificacao tem botao).
 - tapOn:
-    text: "OK"
-    label: "13.0C · toca no OK da notificação"
+    text: "Ver minha vez"
+    label: "13.0C · toca no botão Ver minha vez da notificação"
 - extendedWaitUntil:
-    notVisible: "É quase a sua vez!"
-    timeout: ${10000 * LENTO}
-    label: "13.0D · a notificação sumiu"
-- assertNotVisible:
-    id: "queue-position"
-    label: "13.0E · o OK não abriu o app"
+    visible:
+      id: "(queue-position|card-da-fila)"
+    timeout: ${60000 * LENTO}
+    label: "13.0D · o botão abriu a fila ou o cartão da fila"
 - pressKey: Back

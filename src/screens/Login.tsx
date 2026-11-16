@@ -194,8 +194,9 @@ export function Login() {
           </HStack>
           {/* termos-e-politica-nas-telas-de-entrada (CLI-34): bloco próprio, separado dos botões. */}
           <VStack mt="$4" pt="$4" gap="$2" borderTopWidth={1} borderColor="$brandBorder" testID="bloco-legal">
-            <LinksLegais />
+            {/* termos-sempre-no-rodape (André, 14/11): os links são o último elemento da tela. */}
             <VersaoDoApp testID="versao-login" />
+            <LinksLegais />
           </VStack>
         </VStack>
       </VStack>

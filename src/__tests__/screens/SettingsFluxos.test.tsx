@@ -1,4 +1,4 @@
-import { Alert, Linking, StyleSheet } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet } from 'react-native';
 import { act, fireEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
@@ -59,6 +59,14 @@ beforeEach(() => {
 });
 
 describe('Perfil — a conta', () => {
+  // bateria 2026-11-13_090946 (16.00e, celular): os modais do Perfil sao filhos da rolagem; com o padrao "never"
+  // ela capturava o 1o toque para fechar o teclado e o Cancelar do feedback so respondia no 2o.
+  it('a rolagem do Perfil nao engole o toque nos botoes dos modais com o teclado aberto', async () => {
+    const { findByText, UNSAFE_getAllByType } = renderWithProviders(<Settings />);
+    await findByText('Dados cadastrais');
+    expect(UNSAFE_getAllByType(ScrollView)[0].props.keyboardShouldPersistTaps).toBe('handled');
+  });
+
   it('mostra as iniciais e a linha "Dados cadastrais" com nome e e-mail', async () => {
     const { findByText, getByText } = renderWithProviders(<Settings />);
     expect(await findByText('Dados cadastrais')).toBeTruthy();
@@ -164,13 +172,11 @@ describe('Perfil — visitante', () => {
     expect(mockParentNavigate).toHaveBeenLastCalledWith('homeTab', { screen: 'login', params: {}, pop: true });
   });
 
-  it('Termos de uso e Política de privacidade: dois links, cada um na sua tela do app', () => {
+  it('Termos de uso e Política de privacidade: dois links, cada um abre a tela do app na sua aba (DEC-205)', () => {
     const { getByTestId, getByText } = renderWithProviders(<Settings />);
     expect(getByText('Termos de uso')).toBeTruthy();
     expect(getByText('Política de privacidade')).toBeTruthy();
-    fireEvent.press(getByTestId('link-termos'));
-    expect(mockNavigate).toHaveBeenLastCalledWith('terms');
     fireEvent.press(getByTestId('link-privacidade'));
-    expect(mockNavigate).toHaveBeenLastCalledWith('privacy');
+    expect(getByText('1. Quem somos')).toBeTruthy();
   });
 });

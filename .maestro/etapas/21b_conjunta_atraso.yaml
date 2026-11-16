@@ -3,26 +3,51 @@
 # o cliente nao chegou; o Client, aberto de novo, mostra o aviso "Este e o seu
 # 1º atraso" com Entendi e a fila "Atrasado" (aviso-de-atraso, contagem-de-
 # atrasos). O aviso vive no App (useAvisoDeAtraso), nao na tela da fila: vale
-# em qualquer tela. O Partner so marca 5 min depois do horario: a etapa espera
+# em qualquer tela. O Partner so marca 10 min depois do horario: a etapa espera
 # com o Client FECHADO (menos memoria no aparelho, que caia na 21.0B).
 # Comeca logado, ja na fila (entrou pela API), com o app fechado.
 # env: EMAIL_PROF, NOME_CLIENTE
 appId: ${APP_ID}
 ---
-# O Partner so deixa marcar atraso 5 min depois do horario. E tempo de relogio,
+# O Partner so deixa marcar atraso 10 min depois do horario. E tempo de relogio,
 # nao de aparelho: sem LENTO (no emulador virava 11 min e o adb caia, "device
-# offline", baterias 11/10 06:06 e 07:02). 11 voltas de 30 s, com o "Wait" do
+# offline", baterias 11/10 06:06 e 07:02). Voltas de 30 s, com o "Wait" do
 # aviso de ANR entre elas.
+# bateria 10/11 09:27 (PJ2.05): a tolerancia e de 10 min (menu-da-fila-nao-chegou-tolerancia, 24/10; o
+# no-show-status do Backend). Com 5 min e meio o "Não chegou" estava desativado e o toque abria
+# "Tem 10 minutos de tolerância". 22 voltas de 30 s = 11 min de relogio, sem LENTO (a tolerancia e
+# do servidor: o mesmo tempo no celular e no emulador).
+# bateria 2026-11-13_090946 (PJ2.05, celular): depois dos 11 min o Partner ainda dizia "Tem 10 minutos de
+# tolerância". A tolerancia conta do horario comunicado ao cliente, nao da entrada na fila: a etapa pergunta
+# ao servidor (no-show-status) a cada 30 s, ate 30 min, e so abre o Partner quando ele libera.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "pode-marcar-falta"
+      EMAIL_PROF: ${EMAIL_PROF}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "21.07a · pergunta ao servidor se o Não chegou já vale"
 - repeat:
-    times: 11
+    times: 60
+    while:
+      true: ${output.PODE_MARCAR !== 'sim'}
     commands:
       - extendedWaitUntil:
           visible: "esta-tela-nao-tem-este-texto"
-          timeout: ${30000 * LENTO}
+          timeout: 30000
           optional: true
       - runFlow:
           file: ../apoio/esperar_o_sistema.yaml
-    label: "21.07 · espera 5 min e meio"
+      - runScript:
+          file: ../scripts/fila_pela_api.js
+          env:
+            ACAO: "pode-marcar-falta"
+            EMAIL_PROF: ${EMAIL_PROF}
+            ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "21.07 · espera o servidor liberar o Não chegou (voltas de 30 s)"
+- assertTrue:
+    condition: ${output.PODE_MARCAR === 'sim'}
+    label: "21.07b · o servidor liberou o Não chegou"
 - runFlow:
     file: ../apoio/abrir_partner.yaml
     label: "21.08 · abre o Partner como o profissional"

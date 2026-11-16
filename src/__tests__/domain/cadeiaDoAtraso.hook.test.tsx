@@ -1,8 +1,8 @@
 import { Alert } from 'react-native';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useQueueCountdown } from '@hooks/useQueueCountdown';
-import { useAvisoDeAtraso } from '@hooks/useAvisoDeAtraso';
+import { ESPERA_DA_CONTAGEM_MS, useAvisoDeAtraso } from '@hooks/useAvisoDeAtraso';
 import { attendanceService } from '@services/attendanceService';
 import { queueService } from '@services/queueService';
 import { useAuthStore } from '@stores/authStore';
@@ -46,20 +46,29 @@ describe('a cadeia do aviso de atraso', () => {
     mockWait.mockRejectedValue(new Error('404'));
     mockHistory.mockResolvedValue({ data: [{ id: 'a1', status: 'LATE', services: [] }] });
 
-    renderHook(() => {
-      useQueueCountdown();
-      useAvisoDeAtraso();
-    });
+    // Relogio falso desde o inicio: a espera pela contagem nasce quando o LATE chega.
+    jest.useFakeTimers();
+    try {
+      renderHook(() => {
+        useQueueCountdown();
+        useAvisoDeAtraso();
+      });
 
-    await waitFor(() => expect(useQueueStore.getState().activeQueue?.status).toBe('LATE'));
-    await waitFor(() =>
+      await waitFor(() => expect(useQueueStore.getState().activeQueue?.status).toBe('LATE'));
+      // Sem o wait-time nao ha contagem: o aviso espera por ela (99b31634) e so entao sai, sem o ordinal.
+      expect(Alert.alert).not.toHaveBeenCalled();
+      act(() => {
+        jest.advanceTimersByTime(ESPERA_DA_CONTAGEM_MS);
+      });
       expect(Alert.alert).toHaveBeenCalledWith(
         expect.any(String),
         expect.any(String),
         expect.any(Array),
         expect.objectContaining({ cancelable: false }),
-      ),
-    );
+      );
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('com o lateCount do wait-time (Backend e328629), o aviso diz qual atraso é', async () => {

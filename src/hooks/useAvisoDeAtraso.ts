@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { alertaTipado } from "@utils/alertaTipado";
 
 import { avisoDeAtraso, precisaAvisarAtraso } from "@domain/queue/ciencia";
@@ -21,15 +21,34 @@ import { abrirMudarMinhaVez } from "@routes/navigationRef";
  * (Backend e328629). Sem ela, o aviso diz o que sabe e nao inventa ordinal. O 3o
  * atraso manda o cliente para o fim da fila (status volta a SCHEDULED) — esse
  * chega pelo push LATE_MARKED do servidor, com o texto dele.
+ *
+ * Bateria 2026-11-13_141220 (21.0B): ao reabrir o app, o LATE chegava pela
+ * reconciliacao ANTES do poll do wait-time trazer o `lateCount`, e o aviso saia
+ * sem a contagem ("Sem multa por enquanto"). Agora, LATE sem contagem espera uma
+ * volta do poll (35 s) pela contagem; so depois avisa sem ela.
  */
+export const ESPERA_DA_CONTAGEM_MS = 35_000;
+
 export function useAvisoDeAtraso() {
   const activeQueue = useQueueStore((s) => s.activeQueue);
   const jaAvisados = useCienciaStore((s) => s.ids);
   const registrarCiencia = useCienciaStore((s) => s.registrarCiencia);
+  // O aviso deste atendimento ja esta na tela: nao abre outro por cima quando a contagem muda.
+  const abertoPara = useRef<string | null>(null);
+  // Atendimento cuja espera pela contagem acabou: avisa mesmo sem ela.
+  const [semContagemPara, setSemContagemPara] = useState<string | null>(null);
 
   useEffect(() => {
     const attendanceId = activeQueue?.attendanceId ?? null;
     if (!precisaAvisarAtraso({ status: activeQueue?.status, attendanceId, jaAvisados })) return;
+    if (abertoPara.current === attendanceId) return;
+
+    const temContagem = typeof activeQueue?.lateCount === "number" && activeQueue.lateCount > 0;
+    if (!temContagem && semContagemPara !== attendanceId) {
+      const t = setTimeout(() => setSemContagemPara(attendanceId), ESPERA_DA_CONTAGEM_MS);
+      return () => clearTimeout(t);
+    }
+    abertoPara.current = attendanceId;
 
     const aviso = avisoDeAtraso({ contagem: activeQueue?.lateCount });
     // Lida na hora do toque: a fila mais recente, sem fazer o aviso reabrir a cada poll.
@@ -51,5 +70,5 @@ export function useAvisoDeAtraso() {
       { text: aviso.botao, onPress: () => registrarCiencia(attendanceId!) },
     // modais-de-alerta (CLI-24): o 3o atraso gera multa (dinheiro, selo Multa); antes dele e atencao.
     ], aviso.oferecerAdiar ? { cancelable: false, tipo: "atencao" } : { cancelable: false, tipo: "dinheiro", selo: "Multa" });
-  }, [activeQueue?.attendanceId, activeQueue?.status, activeQueue?.lateCount, jaAvisados, registrarCiencia]);
+  }, [activeQueue?.attendanceId, activeQueue?.status, activeQueue?.lateCount, jaAvisados, registrarCiencia, semContagemPara]);
 }

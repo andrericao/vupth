@@ -1,0 +1,21 @@
+# Etapa avulsa 16c (maestro-maximo, maestro-16-dividida): Enderecos; roda num maestro test proprio.
+appId: ${APP_ID}
+env:
+  APP_ID: com.vupth.client.preview
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "16c"
+      LOJA: "0"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "16c.P0 · prepara a etapa"
+- runFlow:
+    file: ../etapas/16c_enderecos.yaml
+    env:
+      TAG: ${output.TAG}
+    label: "16c.E1 · roda 16c_enderecos"

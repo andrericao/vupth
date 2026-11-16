@@ -3,111 +3,112 @@ import { TouchableOpacity } from "react-native";
 import { VStack, HStack, Text, Box, Center, ScrollView } from "@gluestack-ui/themed";
 
 import { ScreenHeader } from "@components/ScreenHeader";
-import { regraDaMulta } from "@domain/queue/saidaDaFila";
 import { fs } from "@stores/fonteStore";
 
-type Aba = "uso" | "privacidade";
+// termos-telas-no-app (CLI-2, DEC-205, André 14/11): as telas proprias do app ficam (abas Termos de Uso e
+// Privacidade). O texto e o MESMO da parte do cliente (Para todos e Cliente) de suporte.vupth.com/termos e
+// /privacidade (DEC-207: um texto por tipo de usuario; a fonte e o Suporte, que avisa quando mudar). Os links do rodape (LinksLegais) abrem esta tela, na entrada, no Entrar, no Criar
+// conta e no Perfil; /termos e /privacidade no web (a Play Store) tambem.
+//
+// ⚠️ TEXTO JURIDICO — nao e copy de produto. Nao mexer no texto por estilo: so copiando o do Suporte.
+
+export type Aba = "uso" | "privacidade";
 
 type Secao = { titulo: string; corpo: string };
+type Grupo = { grupo: string; secoes: Secao[] };
 
-/**
- * ⚠️ TEXTO JURIDICO — nao e copy de produto.
- *
- * O conteudo abaixo veio do desenho (Pencil CLIENT · 15) e serve de ESTRUTURA.
- * Antes de publicar nas lojas, precisa passar por quem responde juridicamente
- * pelo produto: termos e politica de privacidade tem exigencia legal (LGPD,
- * politicas da App Store e da Play Store) que nao se resolve no design.
- *
- * Nao mexer no texto por motivo de estilo — encurtar clausula por concisao
- * troca um problema (texto longo) por outro pior (garantia incompleta).
- */
-const TERMOS: Secao[] = [
+export const VERSAO_DO_TEXTO = "Versão de 15 de novembro de 2026 (prazos provisórios), a mesma de suporte.vupth.com";
+
+export const TERMOS: Grupo[] = [
   {
-    titulo: "1. Aceitação",
-    corpo:
-      "Ao usar a Vupth você concorda com estes termos. Se não concordar, não utilize o aplicativo.",
-  },
-  {
-    titulo: "2. O serviço",
-    corpo:
-      "A Vupth conecta clientes a barbearias, salões e estúdios de beleza, permitindo entrar em filas de atendimento de forma remota.",
-  },
-  {
-    titulo: "3. Sua conta",
-    corpo:
-      "Você é responsável por manter seus dados corretos e pela segurança da sua senha.",
-  },
-  {
-    titulo: "4. Uso da fila",
-    corpo:
-      "A posição na fila é gerenciada pelo estabelecimento. A Vupth não garante horários e não se responsabiliza por atrasos ou cancelamentos.",
-  },
-  {
-    titulo: "5. Cancelamento",
-    // A multa entrou em 25/09 (exigencia do CDC: a regra dita antes). O texto
-    // vem de `regraDaMulta`, o mesmo do resumo antes de entrar na fila.
-    // ⚠️ Como o resto desta tela, precisa da revisao juridica antes das lojas.
-    corpo: `Você pode sair da fila ou excluir sua conta a qualquer momento pelo aplicativo. ${regraDaMulta()}`,
+    grupo: "Cliente (app Vupth)",
+    secoes: [
+      {
+        titulo: "1. Aceitação",
+        corpo:
+          "Ao usar a Vupth você concorda com estes termos. Se não concordar, não utilize o aplicativo.",
+      },
+      {
+        titulo: "2. O serviço",
+        corpo:
+          "A Vupth conecta clientes a barbearias, salões e estúdios de beleza, permitindo entrar em filas de atendimento de forma remota.",
+      },
+      {
+        titulo: "3. Sua conta",
+        corpo:
+          "Você é responsável por manter seus dados corretos e pela segurança da sua senha.",
+      },
+      {
+        titulo: "4. Uso da fila",
+        corpo:
+          "A posição na fila é gerenciada pelo estabelecimento. A Vupth não garante horários e não se responsabiliza por atrasos ou cancelamentos.",
+      },
+      {
+        titulo: "5. Cancelamento",
+        corpo:
+          "Você pode sair da fila ou excluir sua conta a qualquer momento pelo aplicativo. Sair da fila quando falta 1 hora ou menos para o início do serviço gera multa de R$ 3,00; quando faltam 30 minutos ou menos, a multa é de R$ 5,00. Também há multa por atraso: no 1º e no 2º atraso você só troca de lugar, e o 3º atraso gera multa de R$ 5,00. A multa é cobrada no seu próximo atendimento, junto com o serviço. Trocar de lugar com outro cliente não tem custo. Veja Multas. Ao excluir a conta, seus dados pessoais são apagados, exceto o que a lei manda guardar; o atendimento continua para as outras partes, sem identificar você. Veja a Política de privacidade.",
+      },
+    ],
   },
 ];
 
-// paginas-legais (Evolucao, Degrau 1, 08/10): a mesma politica e publicada na
-// web em /privacidade, a URL que a Play Store pede. Vale para os dois apps.
-// Respostas do Andre (08/10): pessoa fisica responde; ninguem recebe pedido por
-// e-mail — o titular resolve no app ou no /excluir-conta; retencao pelas boas
-// praticas (backup 35 dias; registros de acesso "pelo tempo exigido em lei" ate
-// o registro-de-acesso existir). RASCUNHO: falta a revisao do Andre.
-//
-// empresa-nas-paginas-legais (CLI-13, Andre 09/10): o responsavel e a empresa Os
-// Paulo's, nao o nome do Andre. Ainda nao ha CNPJ: sai sem numero.
-export const CONTROLADOR = "a empresa Os Paulo's";
-export const CONTATO_LEGAL = "andrericao49@gmail.com";
-
-const PRIVACIDADE: Secao[] = [
+export const PRIVACIDADE: Grupo[] = [
   {
-    titulo: "1. Quem somos",
-    corpo: `A Vupth é mantida por ${CONTROLADOR}, responsável pelos seus dados. Esta política vale para o app do cliente e para o app do profissional (VUPTH Parceiros). Contato: ${CONTATO_LEGAL}.`,
-  },
-  {
-    titulo: "2. O que coletamos",
-    corpo:
-      "E-mail e senha para a sua conta; nome, telefone e endereço quando você preenche; e sua localização, se autorizar, para mostrar os lugares mais perto. Do profissional, também a foto, os serviços e os horários que ele cadastra.",
-  },
-  {
-    titulo: "3. Para que usamos",
-    corpo:
-      "Para colocar você na fila, avisar quando for sua vez e mostrar seu histórico de atendimentos. Não vendemos seus dados.",
-  },
-  {
-    titulo: "4. O que o estabelecimento vê",
-    corpo:
-      "O profissional que vai te atender vê seu nome e os serviços escolhidos — é o que ele precisa para te atender.",
-  },
-  {
-    titulo: "5. Com quem compartilhamos",
-    corpo:
-      "Só com os serviços que fazem o app funcionar: a hospedagem do servidor e do banco de dados, o envio de notificações (Google Firebase e Expo) e o envio de e-mails, como o código de recuperação de senha.",
-  },
-  {
-    titulo: "6. Notificações",
-    corpo:
-      "Se você autorizar, enviamos avisos sobre a sua vez na fila. Você pode desligar a qualquer momento nas configurações do celular.",
-  },
-  {
-    titulo: "7. Por quanto tempo guardamos",
-    corpo:
-      "Enquanto a sua conta existir. Ao excluir a conta, seus dados pessoais são apagados; os atendimentos que você já fez continuam no histórico do profissional, como \"usuário removido\". As cópias de segurança são apagadas em até 35 dias, e uma restauração não traz de volta quem excluiu a conta. Os registros de acesso (data, hora e IP) ficam pelo tempo exigido em lei (Marco Civil da Internet, art. 15). Dados de pagamento, quando houver, ficam pelo prazo fiscal de 5 anos, só o necessário.",
-  },
-  {
-    titulo: "8. Seus direitos",
-    corpo:
-      "Pela LGPD, você pode ver, corrigir e apagar seus dados, sem pedir a ninguém: corrija no app (Perfil) e exclua a conta quando quiser, pelo app ou pela web (vupth.pages.dev/excluir-conta). Quem confirma é você, com o e-mail cadastrado na conta e a sua senha.",
+    grupo: "Cliente (app Vupth)",
+    secoes: [
+      {
+        titulo: "1. Quem somos",
+        corpo:
+          "A Vupth é mantida pela empresa Os Paulo's, responsável pelos seus dados. Esta política vale para o app do cliente e para o app do profissional (Vupth Parceiros). Contato: contato@vupth.com.",
+      },
+      {
+        titulo: "2. Com quem compartilhamos",
+        corpo:
+          "Só com os serviços que fazem o app funcionar: a hospedagem do servidor e do banco de dados, o envio de notificações (Google Firebase e Expo) e o envio de e-mails, como o código de recuperação de senha. Não vendemos seus dados.",
+      },
+      {
+        titulo: "3. Notificações",
+        corpo:
+          "Se você autorizar, enviamos avisos sobre a fila. Você pode desligar a qualquer momento nas configurações do celular.",
+      },
+      {
+        titulo: "4. Por quanto tempo guardamos",
+        corpo:
+          "Prazos provisórios, até a revisão de um advogado.\n• Conta, cadastro e aparelho: enquanto a sua conta existir.\n• Atendimentos, pagamentos, multas, localização e comunicações: o que ocorrer primeiro, a vida útil da conta ou 7 anos da coleta, para impostos, exigências legais e defesa em processo. Passado o prazo, o registro é eliminado ou anonimizado.\n• Registros de acesso (data, hora e IP): 6 meses, como manda o Marco Civil da Internet (art. 15).\n• Ao excluir a conta: apagamos os seus dados pessoais em até 30 dias, exceto o necessário para segurança, prevenção de fraude, exigência legal, pendências (multa, pagamento ou contestação não resolvidos) e litígio.\n• O atendimento fica para as outras partes (a loja, o profissional e o cliente), sem identificar quem saiu: aparece como \"usuário removido\".\n• Cópias de segurança: apagadas em até 30 dias, e uma restauração não traz de volta quem excluiu a conta.",
+      },
+      {
+        titulo: "5. Seus direitos",
+        corpo:
+          "Pela LGPD, você pode:\n• ter acesso aos seus dados e corrigi-los;\n• pedir a eliminação ou a anonimização dos dados, e o bloqueio dos que forem desnecessários;\n• se opor a um uso dos seus dados;\n• saber com quem compartilhamos os seus dados;\n• pedir a revisão de uma decisão tomada só por sistema automático;\n• recorrer à ANPD (Autoridade Nacional de Proteção de Dados).\n\nCorrija os dados no app (Perfil) e exclua a conta quando quiser, pelo app ou pela web; quem confirma é você, com o e-mail cadastrado na conta e a sua senha. Para os outros pedidos, escreva para contato@vupth.com. Veja Excluir a conta.",
+      },
+      {
+        titulo: "6. O que coletamos, para que e com quem compartilhamos",
+        corpo:
+          "Cada dado tem uma finalidade. A base legal é a da LGPD, art. 7.\n• E-mail e senha (obrigatórios): entrar, recuperar a senha e confirmar a exclusão da conta. Só a Vupth vê o e-mail; a senha é guardada de forma que ninguém a lê. Base: execução de contrato.\n• Nome: personalizar o app e o profissional saber quem é o próximo e quem pagou. O profissional que atende vê o seu nome. Base: execução de contrato.\n• Telefone, data de nascimento e gênero (opcionais): guardamos só se você preencher, para estudos estatísticos. Só a Vupth vê. Base: consentimento.\n• Endereço (opcional): mostrar as lojas mais perto quando o GPS está desligado. Só a Vupth vê. Base: consentimento.\n• Localização do aparelho (opcional, só enquanto você usa o app): ordenar as lojas por distância. Ela vai só na busca; não é guardada nem mostrada ao profissional. Base: consentimento.\n• Código de notificação do aparelho (opcional): avisar a sua vez na fila, atrasos e a avaliação. Só a Vupth o vê; o Google Firebase e o Expo entregam o aviso. Base: consentimento.\n• Serviços escolhidos, fila, histórico, multas e avaliações: atender, cobrar a multa combinada e mostrar o seu histórico. A loja vê a nota e o comentário que você dá. Base: execução de contrato.\n• Código de indicação: pagar a campanha a quem indicou. Base: execução de contrato.\n• Relato de erro (Sentry), sem IP nem dado pessoal: corrigir defeitos do app. Base: legítimo interesse.\n\nEstudos estatísticos. Além da finalidade de cada dado, usamos os dados que o app pede para estudos estatísticos sobre o uso do serviço. Nesses estudos, não divulgamos dados que identifiquem você.\n\nO app não pede o seu CPF. A chave Pix que você vê para pagar é a do profissional.",
+      },
+      {
+        titulo: "7. O que o estabelecimento vê",
+        corpo:
+          "O profissional que vai te atender vê seu nome e os serviços escolhidos: é o que ele precisa para te atender. Ele não vê o seu e-mail, telefone, endereço nem a sua localização.",
+      },
+      {
+        titulo: "8. Quem da Vupth acessa os seus dados",
+        corpo:
+          "A equipe Vupth acessa os dados só pelo painel interno, com login, segundo fator de segurança, permissão por tela e registro de cada ação.",
+      },
+      {
+        titulo: "9. Fale com o encarregado",
+        corpo:
+          "Para exercer um direito ou tirar uma dúvida sobre os seus dados, escreva para contato@vupth.com.",
+      },
+    ],
   },
 ];
 
-export function Terms({ abaInicial = "uso" }: { abaInicial?: Aba }) {
+/** A tela com as duas abas. `onBack` troca o voltar (no modal do rodape, fecha o modal). */
+export function TermosEPrivacidade({ abaInicial = "uso", onBack }: { abaInicial?: Aba; onBack?: () => void }) {
   const [aba, setAba] = useState<Aba>(abaInicial);
-  const secoes = aba === "uso" ? TERMOS : PRIVACIDADE;
+  const grupos = aba === "uso" ? TERMOS : PRIVACIDADE;
 
   return (
     <ScrollView
@@ -117,7 +118,7 @@ export function Terms({ abaInicial = "uso" }: { abaInicial?: Aba }) {
       showsVerticalScrollIndicator={false}
     >
       <Box px={16}>
-        <ScreenHeader title="Termos e Privacidade" />
+        <ScreenHeader title="Termos e Privacidade" onBack={onBack} />
       </Box>
 
       <HStack px={16} gap="$2">
@@ -129,18 +130,8 @@ export function Terms({ abaInicial = "uso" }: { abaInicial?: Aba }) {
         ).map(([key, label]) => {
           const ativa = aba === key;
           return (
-            <TouchableOpacity
-              key={key}
-              onPress={() => setAba(key)}
-              style={{ flex: 1 }}
-              testID={`tab-${key}`}
-            >
-              <Center
-                bg={ativa ? "$forest" : "$brandSurface"}
-                borderRadius="$full"
-                py={11}
-                px={16}
-              >
+            <TouchableOpacity key={key} onPress={() => setAba(key)} style={{ flex: 1 }} testID={`tab-${key}`}>
+              <Center bg={ativa ? "$forest" : "$brandSurface"} borderRadius="$full" py={11} px={16}>
                 <Text
                   fontFamily="$heading"
                   fontSize={fs(14)}
@@ -155,25 +146,37 @@ export function Terms({ abaInicial = "uso" }: { abaInicial?: Aba }) {
       </HStack>
 
       <VStack px={16} pt={24} gap="$4.5">
-        {secoes.map((s) => (
-          <VStack key={s.titulo} gap="$1.5">
-            <Text fontFamily="$heading" fontSize={fs(15)} color="$brandTextPrimary">
-              {s.titulo}
+        {grupos.map((g) => (
+          <VStack key={g.grupo} gap="$4.5">
+            <Text fontFamily="$heading" fontSize={fs(13)} color="$brandTextSecondary">
+              {g.grupo}
             </Text>
-            <Text size="xs" color="$brandTextSecondary" lineHeight={fs(20)}>
-              {s.corpo}
-            </Text>
+            {g.secoes.map((s) => (
+              <VStack key={s.titulo} gap="$1.5">
+                <Text fontFamily="$heading" fontSize={fs(15)} color="$brandTextPrimary">
+                  {s.titulo}
+                </Text>
+                <Text size="xs" color="$brandTextSecondary" lineHeight={fs(20)}>
+                  {s.corpo}
+                </Text>
+              </VStack>
+            ))}
           </VStack>
         ))}
         <Text fontFamily="$mono" fontSize={fs(11)} color="$brandTextSecondary" mt="$2">
-          Rascunho de 8 de outubro de 2026
+          {VERSAO_DO_TEXTO}
         </Text>
       </VStack>
     </ScrollView>
   );
 }
 
-/** /privacidade na web (paginas-legais): a mesma tela, ja na aba Privacidade. */
+/** /termos (web, deep link) e o Perfil: a tela nos Termos de Uso. */
+export function Terms() {
+  return <TermosEPrivacidade abaInicial="uso" />;
+}
+
+/** /privacidade na web (a URL da Play Store): a mesma tela, ja na aba Privacidade. */
 export function Privacy() {
-  return <Terms abaInicial="privacidade" />;
+  return <TermosEPrivacidade abaInicial="privacidade" />;
 }

@@ -110,6 +110,17 @@ describe("Maestro 16 — Enviar feedback (feedback-no-app)", () => {
     expect(toque).toBeGreaterThan(-1);
     expect(etapa.indexOf("16.00e · a caixa fechou")).toBeGreaterThan(toque);
     // o teclado so fecha depois do toque: antes, o toque provava pouco
-    expect(etapa.indexOf("hideKeyboard")).toBeGreaterThan(toque);
+    // (maestro-16-dividida: o resto da etapa foi para a 16b e a 16c; aqui o teclado nunca fecha ANTES do toque)
+    expect(etapa.slice(0, toque)).not.toContain("hideKeyboard");
+  });
+
+  it("cola o texto longo, sem digitar tecla a tecla (bateria 152840, 16.00c3: DEADLINE_EXCEEDED)", () => {
+    const etapa = ler(".maestro/etapas/16_conta.yaml");
+    const caixa = etapa.indexOf("16.00c3 · toca na caixa");
+    const toque = etapa.indexOf("16.00d · cancela com o teclado aberto");
+    const trecho = etapa.slice(caixa, toque);
+    expect(trecho).toContain("setClipboard:");
+    expect(trecho).toContain("pasteText");
+    expect(trecho).not.toMatch(/^- inputText/m);
   });
 });

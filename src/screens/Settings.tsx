@@ -72,6 +72,10 @@ export function Settings() {
       bg="$brandBackground"
       contentContainerStyle={{ flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
+      // cancelar-do-feedback-dois-toques (bateria 2026-11-13_090946, 16.00e, celular): os modais (Enviar feedback,
+      // Reportar problema) sao filhos desta rolagem na arvore do React. Com o teclado aberto, a rolagem com o
+      // padrao "never" capturava o 1o toque para fechar o teclado: Enviar e Cancelar so respondiam no 2o toque.
+      keyboardShouldPersistTaps="handled"
     >
       {/* Cabecalho forest com a identidade (Pencil CLIENT · 14 Perfil): o
           avatar em brand-green e o unico ponto de verde-limao da tela, e ele
@@ -188,7 +192,9 @@ export function Settings() {
 
         {/* Suporte (botao-suporte): abre o site de suporte no navegador, fora
             do app. So de quem tem conta, como Aparencia e Sistema (o visitante
-            ve so o convite, os Termos e a versao — Andre, 02/10). */}
+            ve so o convite, os Termos e a versao — Andre, 02/10).
+            termos-no-app-igual-ao-partner (DEC-213): Termos e Privacidade tem um so acesso por tela, os links do
+            rodape (sem item na lista). O visitante segue sem grupo de menu (02/10). */}
         {isAuthenticated && (
         <VStack mt="$6">
           <Grupo label="Ajuda">
@@ -254,14 +260,12 @@ export function Settings() {
               </Text>
             </TouchableOpacity>
           )}
-          {/* Os mesmos dois links das telas de entrada (termos-no-rodape), mas
-              aqui levam as telas de Termos e Privacidade do proprio app: ja
-              existem, e abrir o site tiraria a pessoa do app para ler o mesmo
-              texto. Um unico "Termos e Privacidade" nao dizia que eram dois. */}
-          <LinksLegais aoAbrir={(pagina) => navigation.navigate(pagina === "termos" ? "terms" : "privacy")} />
+          {/* termos-telas-no-app (CLI-2, DEC-205): os mesmos links das telas de entrada; abrem a tela do app (Termos e Privacidade). */}
+          {/* termos-sempre-no-rodape (André, 14/11): a versão do visitante vem antes; os links são o último elemento. */}
           {!isAuthenticated && (
             <VersaoDoApp testID="versao-visitante" />
           )}
+          <LinksLegais />
         </VStack>
       </VStack>
       <ReportarProblema visivel={reportando} onFechar={() => setReportando(false)} />

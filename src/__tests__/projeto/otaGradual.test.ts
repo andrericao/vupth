@@ -30,7 +30,7 @@ function rodar(acao: string, resposta: string) {
 describe("OTA gradual da produção", () => {
   it("o CI publica a produção a 10% e o preview inteiro, depois do guarda", () => {
     const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
-    expect(ci).toMatch(/eas update --branch production --rollout-percentage 10 /);
+    expect(ci).toMatch(/eas update --branch production --environment production --rollout-percentage 10 /);
     expect(ci).not.toMatch(/eas update --branch preview[^\n]*rollout/);
   });
 

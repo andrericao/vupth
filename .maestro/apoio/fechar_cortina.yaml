@@ -25,3 +25,45 @@ appId: ${APP_ID}
       - pressKey: Back
       - waitForAnimationToEnd:
           timeout: 2000
+# maestro-cortina-nao-fecha (André, 15/11): o Voltar NAO fechou a cortina na bateria 2026-11-15_094328 (13 e 14 pararam
+# no P0, ~10 min cada, e o celular ficou travado nela até o André sair à mão). Se ela segue à vista depois dos Voltar:
+# (1) arrasta de baixo para cima, que a recolhe sem tocar no app; (2) se ainda assim ficar, o Início (Home) a fecha. As
+# etapas seguintes abrem o app de novo (launchApp do preparo), então sair para o Início não atrapalha.
+- runFlow:
+    when:
+      visible:
+        text: "(Clear all|Manage|No notifications|Limpar tudo|Gerenciar|Nenhuma notificação|Sem notificações)"
+    commands:
+      - swipe:
+          start: 50%, 94%
+          end: 50%, 6%
+          duration: 400
+      - waitForAnimationToEnd:
+          timeout: 2000
+- runFlow:
+    when:
+      visible:
+        id: "com.android.systemui:id/(notification_stack_scroller|quick_settings_panel|qs_frame|expanded_qs_scroll_view)"
+    commands:
+      - swipe:
+          start: 50%, 94%
+          end: 50%, 6%
+          duration: 400
+      - waitForAnimationToEnd:
+          timeout: 2000
+- runFlow:
+    when:
+      visible:
+        text: "(Clear all|Manage|No notifications|Limpar tudo|Gerenciar|Nenhuma notificação|Sem notificações)"
+    commands:
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 2000
+- runFlow:
+    when:
+      visible:
+        id: "com.android.systemui:id/(notification_stack_scroller|quick_settings_panel|qs_frame|expanded_qs_scroll_view)"
+    commands:
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 2000

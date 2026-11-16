@@ -68,6 +68,11 @@ appId: ${APP_ID}
       - tapOn:
           id: "dialogo-botao-0"
           label: "25.17 · fecha o Saiba mais"
+      # campanhas-abas-no-topo (CLI-20, André 14/11): as seções são abas no topo; a Ativas abre sozinha
+      # depois de ativar ou participar, e o toque garante.
+      - tapOn:
+          id: "aba-promocoes-ativas"
+          label: "25.17a0 · toca na aba Ativas"
       # promocoes-em-secoes (André, 05/11): o cupom ativado mora em Ativas e sai de Disponíveis.
       - extendedWaitUntil:
           visible:

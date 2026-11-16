@@ -23,6 +23,14 @@ describe("Maestro 05 — a espera da tolerância", () => {
     expect(daFaixa[0]).toMatch(/visible:\s*\n\s+text: "\.\*\(sem\|em\)\.\*custo\.\*"/);
   });
 
+  // bateria 094047 (05.13): a faixa da vez (909848c6, Backend 85730dc) abre quando a vez chega; o 2o laço tem de
+  // esperar a vez antes, senão a caixa de saída vem sem a linha da multa.
+  it("antes do segundo laço, espera a vez chegar", () => {
+    const vez = yaml.indexOf('visible: "Sua vez chegou!"');
+    expect(vez).toBeGreaterThan(yaml.indexOf('label: "05.1B ·'));
+    expect(vez).toBeLessThan(yaml.indexOf('label: "05.1C ·'));
+  });
+
   it("depois dos laços, a etapa confere que a faixa saiu", () => {
     expect(yaml).toMatch(/- assertNotVisible:\n\s+text: "\.\*\(sem\|em\)\.\*custo\.\*"\n\s+label: "05\.1D/);
   });

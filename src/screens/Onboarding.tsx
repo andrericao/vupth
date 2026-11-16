@@ -99,8 +99,8 @@ export function Onboarding() {
           dela, o rodape descia ate a barra quando a inset chegava depois da
           primeira pintura. A inset ja vem pronta (initialMetrics no
           SafeAreaProvider) e o rodape nao depende do tamanho do conteudo.
-          Os Termos e a Privacidade abrem as paginas da web (termos-no-rodape):
-          a tela esta fora do navegador, nao ha tela de Termos para onde ir. */}
+          Os Termos e a Privacidade abrem a tela do app por cima, num modal
+          (termos-telas-no-app, DEC-205): esta tela esta fora das abas. */}
       <VStack px={16} pt="$3" gap="$3" alignItems="center" style={{ paddingBottom: bottom + 32 }} testID="onboarding-rodape">
         <Button title="Ver filas" onPress={() => go("home")} testID="onboarding-start" />
         {/* O par de botoes e o mesmo do Partner (design-entrada, 17/10): duas
@@ -116,8 +116,10 @@ export function Onboarding() {
           onPress={() => go("login")}
           testID="onboarding-login"
         />
-        <LinksLegais />
+        {/* termos-no-app-igual-ao-partner (DEC-213): um só acesso por tela, a linha do rodapé (sem o botão repetido). */}
+        {/* termos-sempre-no-rodape (André, 14/11): os links são o último elemento da tela, em todos os fronts. */}
         <VersaoDoApp testID="versao-entrada" />
+        <LinksLegais />
       </VStack>
     </VStack>
   );

@@ -1,4 +1,5 @@
 import { api } from './api';
+import { PaginaDoHistorico } from '@domain/attendance/paginacaoDoHistorico';
 
 export interface CreateAttendanceRequest {
   professionalId: string;
@@ -102,6 +103,17 @@ export const attendanceService = {
     return api.get<ClientAttendance[]>('/attendances/client/me', {
       headers: { Authorization: `Bearer ${accessToken}` },
       params: filters,
+    });
+  },
+
+  /**
+   * Uma pagina do historico (teto-de-busca-12-meses, CLI-18). Devolve o envelope — ou o array, se o servidor
+   * ainda nao tiver o contrato (`comoPaginaDoHistorico` trata os dois).
+   */
+  listClientHistoryPage(accessToken: string, page: number, size: number, filters?: ClientAttendanceFilters) {
+    return api.get<PaginaDoHistorico<ClientAttendance> | ClientAttendance[]>('/attendances/client/me', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      params: { ...filters, page, size },
     });
   },
 

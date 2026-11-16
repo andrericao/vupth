@@ -414,7 +414,7 @@ describe.each(TEMAS)('caixas no tema %s', (tema) => {
     const tela = montar(tema, <DeleteAccountModal visible error="Senha incorreta." onConfirm={jest.fn()} onClose={jest.fn()} />);
     conferirPainelEVeu(tela, tema);
     conferir(tela, tema, [
-      ['Seus dados são apagados. Para confirmar, digite a senha.', 'textSecondary', 'painel'],
+      ['Dados pessoais apagados em até 30 dias, salvo exigência legal.', 'textSecondary', 'painel'],
       ['Senha incorreta.', 'danger', 'painel'],
     ]);
   });

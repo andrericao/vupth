@@ -59,9 +59,24 @@ describe('os tres apps convivem no aparelho', () => {
     const nomes = ['development', 'preview', 'prod-apk'].map((p) => identidade(p).nome);
     expect(nomes).toEqual(['VUPTH dev', 'VUPTH preview', appJson.name]);
   });
+
+  it('a producao se chama "Vupth", igual a Play Store (DEC-199); slug e package nao mudam', () => {
+    expect(identidade('production').nome).toBe('Vupth');
+    expect(appJson.slug).toBe('vupth-client');
+    expect(identidade('production').android).toBe('com.vupth.client');
+  });
 });
 
 describe('os perfis do eas.json casam com as variantes', () => {
+  // sentry-no-build (DEC-198, liberado pela DEC-201): o DSN vem das variaveis do ambiente "production" do EAS.
+  // O prod-apk e de distribuicao interna e, sem o campo, cairia no ambiente "preview" (sem o DSN).
+  it('production e prod-apk pedem o ambiente production do EAS; o DSN do Sentry nao mora no arquivo', () => {
+    expect(easJson.build.production.environment).toBe('production');
+    expect(easJson.build['prod-apk'].environment).toBe('production');
+    expect(easJson.build.preview.environment).toBeUndefined();
+    expect(JSON.stringify(easJson)).not.toContain('SENTRY_DSN');
+  });
+
   it('todo perfil que instala em aparelho gera APK — app-bundle nao instala', () => {
     for (const perfil of ['development', 'preview', 'prod-apk']) {
       expect(easJson.build[perfil].android.buildType).toBe('apk');

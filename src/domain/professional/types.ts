@@ -36,7 +36,8 @@ export interface ProfessionalWithQueue extends Professional {
   rating_count?: number;
   // Servicos com o tempo configurado (Backend: o snapshot do WS chega quando o
   // profissional edita um servico, 0f314f5).
-  service_items?: { id: string; estimatedMinutes?: number | null }[];
+  // O preco vem junto (o cliente com a escolha do servico aberta ve o valor novo).
+  service_items?: { id: string; estimatedMinutes?: number | null; price?: number | null }[];
 }
 
 export interface AttendanceInQueue {

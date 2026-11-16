@@ -19,6 +19,10 @@ appId: ${APP_ID}
 - tapOn:
     id: "delete-account"
     label: "28.05 · toca em Excluir conta"
+# apagar-meus-dados-no-app (CLI-21, DEC-197): o aviso diz o prazo de ate 30 dias e a ressalva legal (DEC-215).
+- assertVisible:
+    text: ".*apagados em até 30 dias, salvo exigência legal.*"
+    label: "28.05b · o aviso diz que os dados pessoais são apagados em até 30 dias, salvo exigência legal"
 - tapOn:
     id: "delete-account-password"
     label: "28.06 · toca na senha"
@@ -46,6 +50,18 @@ appId: ${APP_ID}
 - tapOn:
     text: "Perfil"
     label: "28.13 · toca em Perfil"
+# Bateria 09/11 23:26 (28.14): a aba Perfil guardou a tela "Dados cadastrais"
+# aberta antes; o toque volta a ela. Um segundo toque na aba volta ao topo.
+- runFlow:
+    when:
+      visible: "Dados cadastrais"
+      notVisible: "Criar conta grátis"
+    commands:
+      - tapOn:
+          text: "Perfil"
+      - waitForAnimationToEnd:
+          timeout: 3000
+    label: "28.13b · volta ao topo do Perfil, se ficou em Dados cadastrais"
 - extendedWaitUntil:
     visible: "Criar conta grátis"
     timeout: ${15000 * LENTO}

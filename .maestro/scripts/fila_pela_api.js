@@ -6,6 +6,12 @@
 //   sair:   ATENDIMENTO_ID (dentro da tolerancia, sem multa)
 //   sair-da-ativa: cancela a entrada em aberto do cliente (feita pelo app)
 //   final:  ATENDIMENTO_ID vai para o final da fila (faixa-de-tolerancia-para-quem-vira-a-vez)
+//   concluir: EMAIL_PROF, PROF_ID, LOJA_ID, SERVICO_ID — o cliente entra e o profissional inicia e
+//     finaliza: a conta ganha um atendimento FINISHED e deixa de ser isenta da multa (DEC-104; bateria
+//     09/11 23:26, 05.13: a conta nova da 05 saia sem multa)
+//   pode-marcar-falta: EMAIL_PROF, ATENDIMENTO_ID — pergunta ao servidor se o "Não chegou" ja vale
+//     (GET /attendances/{id}/no-show-status). Saida: output.PODE_MARCAR ("sim"|"nao"). Nao entra com o
+//     cliente; o token do profissional fica em output.TOKEN_PROF (um login so, por causa do 429).
 
 // PATCH/PUT sem corpo: o http do Maestro (OkHttp) recusa ("method PATCH must
 // have a request body", bateria 09/10 20:30, 10.07) — vai um "{}".
@@ -26,8 +32,15 @@ function pedir(metodo, url, corpo, token) {
   return r.body ? json(r.body) : null;
 }
 
-var token = pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
-if (ACAO === "entrar") {
+var token = ACAO === "pode-marcar-falta" ? null : pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
+if (ACAO === "pode-marcar-falta") {
+  // bateria 2026-11-13_090946 (PJ2.05): 11 min de relogio nao bastaram. A tolerancia conta do horario
+  // COMUNICADO ao cliente (LateArrivalService.noShowAvailableAt), nao da entrada: quem sabe e o servidor.
+  if (!output.TOKEN_PROF) output.TOKEN_PROF = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
+  var falta = pedir("GET", "/attendances/" + ATENDIMENTO_ID + "/no-show-status", null, output.TOKEN_PROF);
+  output.PODE_MARCAR = falta && falta.can_mark_no_show ? "sim" : "nao";
+  console.log("no-show-status: pode=" + output.PODE_MARCAR + " motivo=" + (falta && falta.reason) + " faltam=" + (falta && falta.seconds_left) + "s");
+} else if (ACAO === "entrar") {
   var at = pedir("POST", "/attendances", {
     professionalId: PROF_ID,
     establishmentId: LOJA_ID,
@@ -47,6 +60,21 @@ if (ACAO === "entrar") {
 } else if (ACAO === "final") {
   // O da frente vai para o final: quem estava atras sobe (queda brusca, DEC-128; Backend 85730dc).
   pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/move-to-end", null, token);
+} else if (ACAO === "concluir") {
+  var feito = pedir("POST", "/attendances", {
+    professionalId: PROF_ID,
+    establishmentId: LOJA_ID,
+    serviceItemIds: [SERVICO_ID]
+  }, token);
+  var tokenProf = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
+  pedir("PATCH", "/attendances/" + feito.id + "/start", null, tokenProf);
+  // bateria 12/11 15:28 (05.10): finalizado sem receber, o corte ficava com "Pagamento pendente" e a conta
+  // nao entra em fila com pendencia (lembrete-de-pendencia, DEC-78): o "Agora não" que cobria o "Entrar na
+  // fila" era dessa caixa. O profissional finaliza dizendo que recebeu (payment_received: fica PAID).
+  pedir("PATCH", "/attendances/" + feito.id + "/finish", { payment_received: true }, tokenProf);
+  // O corte sem nota deixa a faixa "Como foi com …?" na tela: o cliente avalia aqui
+  // (POST /attendances/{id}/rating); se a nota falhar, o fluxo segue.
+  try { pedir("POST", "/attendances/" + feito.id + "/rating", { score: 5 }, token); } catch (e) { console.log("nota nao enviada: " + e); }
 } else {
-  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa ou final, veio: " + ACAO);
+  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir ou pode-marcar-falta, veio: " + ACAO);
 }

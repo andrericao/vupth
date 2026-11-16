@@ -31,6 +31,14 @@ export function paraBusca(texto: string): string {
 }
 
 /**
+ * A loja OFERECE a categoria: a mesma regra do servidor (`serviceType MEMBER OF services`), para a pagina que
+ * ele manda nao ser cortada aqui (CLI-18). Sem `services` (legado, mocks), vale a categoria principal.
+ */
+export function daCategoria(e: Establishment, categoria: ServiceType): boolean {
+  return e.services?.length ? e.services.includes(categoria) : e.serviceType === categoria;
+}
+
+/**
  * Filtra a lista de estabelecimentos da Home.
  * - busca por nome (sem maiuscula e sem acento — `paraBusca`)
  * - filtro por categoria (serviceType)
@@ -50,7 +58,7 @@ export function filterEstablishments(
 ): Establishment[] {
   return establishments.filter((e) => {
     const matchesSearch = paraBusca(e.name).includes(paraBusca(search));
-    const matchesFilter = selectedFilter === 'ALL' || e.serviceType === selectedFilter;
+    const matchesFilter = selectedFilter === 'ALL' || daCategoria(e, selectedFilter);
     const visibleByAvailability = isEffectivelyOpen(e)
       ? e.estimated_wait_minutes !== null
       : (e.available_professionals ?? 0) > 0;

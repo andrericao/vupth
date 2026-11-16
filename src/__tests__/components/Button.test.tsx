@@ -1,4 +1,5 @@
 import { fireEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { Button } from '@components/Button';
@@ -45,5 +46,15 @@ describe('Button', () => {
     fireEvent.press(getByTestId('btn'));
 
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  // cancelar-do-feedback-ainda-cortado (bateria 10/11, 16.00e): com a altura cravada do Gluestack (h=40) e o
+  // minHeight de 54, o pai reservava 40 e o botão passava da borda da caixa.
+  it('não tem altura cravada: só a mínima de 54', () => {
+    const { getByTestId } = renderWithProviders(<Button title="Cancelar" testID="btn" />);
+    const estilo = StyleSheet.flatten(getByTestId('btn').props.style);
+
+    expect(estilo.minHeight).toBe(54);
+    expect(estilo.height).toBe('auto');
   });
 });

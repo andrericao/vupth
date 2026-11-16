@@ -25,7 +25,7 @@ import { ServiceItemResponse } from "@domain/professional/types";
 import { outOfQueueOfferErrorMessage } from "@domain/queue/swap";
 import { mostraPosicao } from "@domain/queue/posicao";
 import { establishmentService } from "@services/establishmentService";
-import { comTempoAtual, duracaoDoServico } from "@domain/professional/duracaoDoServico";
+import { comTempoAtual, duracaoDoServico, precosMudados } from "@domain/professional/duracaoDoServico";
 import { formatarReais } from "@utils/formatarReais";
 import { useTabBarInset } from "@hooks/useTabBarInset";
 import { avisoDeChegada } from "@domain/queue/avisoDeChegada";
@@ -135,10 +135,10 @@ export function ServiceSelection() {
   // O profissional editou o tempo com a tela aberta: o snapshot da loja (WS)
   // traz o novo e ele vale por cima do que foi lido ao abrir.
   const snapshot = useSnapshotDaLoja(establishmentId);
-  const services = comTempoAtual(
-    servicosLidos,
-    snapshot?.find((p) => p.id === professionalId)?.service_items,
-  );
+  const doSnapshot = snapshot?.find((p) => p.id === professionalId)?.service_items;
+  const services = comTempoAtual(servicosLidos, doSnapshot);
+  // O preco mudou com a tela aberta: rele os servicos (preco, taxas e o que o profissional recebe vem juntos).
+  const precosNovos = precosMudados(servicosLidos, doSnapshot);
   const [selectedIds, setSelectedIds] = useState<string[]>(serviceItemIds ?? []);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -165,6 +165,15 @@ export function ServiceSelection() {
         setIsLoading(false);
       });
   }, [professionalId]);
+
+  useEffect(() => {
+    if (!precosNovos) return;
+    // Falhou? Fica o que estava na tela; a proxima mudanca do snapshot tenta de novo.
+    establishmentService
+      .getServiceItemsByProfessional(professionalId)
+      .then(({ data }) => setServices(data))
+      .catch(() => {});
+  }, [precosNovos, professionalId]);
 
   function toggleService(id: string) {
     setSelectedIds((prev) =>

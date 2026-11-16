@@ -88,7 +88,19 @@ describe('AttendanceService', () => {
     expect(response.data).toEqual([]);
   });
 
-  // Item 16 — remanejar cliente com espera longa
+  it('listClientHistoryPage manda page e size junto dos filtros (teto-de-busca-12-meses)', async () => {
+    const envelope = { items: [], page: 1, size: 25, totalItems: 0, totalPages: 0, hasNext: false };
+    mock.onGet('/attendances/client/me').reply((config) => {
+      expect(config.headers?.Authorization).toBe('Bearer my-token');
+      expect(config.params).toEqual({ status: 'FINISHED', page: 1, size: 25 });
+      return [200, envelope];
+    });
+
+    const response = await attendanceService.listClientHistoryPage('my-token', 1, 25, { status: 'FINISHED' });
+
+    expect(response.data).toEqual(envelope);
+  });
+
   it('reschedule deve enviar PATCH com targetTime no query + Bearer token', async () => {
     mock.onPatch('/attendances/att-1/reschedule').reply((config) => {
       expect(config.headers?.Authorization).toBe('Bearer my-token');

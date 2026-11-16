@@ -76,3 +76,15 @@ describe('guardaOta — ligacao no projeto', () => {
     expect(guarda).toBeLessThan(sh.indexOf('"$EAS" update --branch preview'));
   });
 });
+
+// ota-do-client-nao-chega (15/11): o .gitignore entra no fingerprint; uma linha a mais (o cache do jest) tirou o OTA do
+// build instalado. O cache do CI mora em /tmp, fora do repositorio.
+describe('guardaOta — o .gitignore fica como o do build instalado', () => {
+  it('sem .jest-cache no .gitignore; o CI usa /tmp/jest-cache', () => {
+    const gi = fs.readFileSync(path.join(RAIZ, '.gitignore'), 'utf8');
+    const ci = fs.readFileSync(path.join(RAIZ, '.github/workflows/ci.yml'), 'utf8');
+    expect(gi).not.toContain('.jest-cache');
+    expect(ci).toContain('--cacheDirectory /tmp/jest-cache');
+    expect(ci).toContain('path: /tmp/jest-cache');
+  });
+});

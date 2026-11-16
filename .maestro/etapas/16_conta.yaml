@@ -1,6 +1,8 @@
-# Perfil -> Conta: Enderecos (novo, digitado), Senha e E-mail (maestro-maximo —
+# Perfil -> Enviar feedback (abre a caixa e cancela); Enderecos moram na 16c e Senha e E-mail na 16b (maestro-maximo —
 # telas de configuracao que so tinham o unitario, DEC-7). Conta propria da
 # etapa: trocar a senha e o e-mail nao afeta as outras.
+# maestro-16-dividida (15/11, DEC-209): a 16 durava 12 a 25 min e o emulador sobrecarregado (qemu a 136% de CPU, load 5,7
+# em 2 nucleos) derrubava o driver ou o adb no meio (4 rodadas, 4 passos diferentes). Senha e E-mail foram para a 16b.
 # env: TAG
 appId: ${APP_ID}
 ---
@@ -33,7 +35,23 @@ appId: ${APP_ID}
 # cancelar-do-feedback-ainda-cortado (André, 08/11): o assertVisible passava com o Cancelar POR BAIXO do teclado
 # (ele segue na arvore). Agora: texto longo (a caixa cresce ate o teto) e o toque no Cancelar COM o teclado
 # aberto. Se o botao estiver sob o teclado, o toque cai numa tecla e a caixa nao fecha: a 16.00e reprova.
-- inputText: "Teste do Maestro. Uma linha longa para a caixa crescer ate o teto e o texto rolar dentro dela, sem empurrar os botoes para baixo do teclado. Mais uma frase. E outra. E mais outra para garantir."
+# bateria 2026-11-12_152840 (16.00c3, duas tentativas): o inputText digita tecla a tecla e estourou os 120 s do
+# Maestro no meio da frase (DEADLINE_EXCEEDED). Cola pela area de transferencia, como o entrar.yaml.
+# bateria 2026-11-15_123054 (emulador, 16.00c3b, duas tentativas): o pasteText tambem digita tecla a tecla e os ~190
+# caracteres de uma vez estouraram os 120 s (DEADLINE_EXCEEDED). Em 4 colagens de ~50 caracteres, cada uma com o
+# seu prazo; o texto total e o mesmo e a caixa cresce igual.
+- setClipboard: "Teste do Maestro. Uma linha longa para a caixa "
+- pasteText:
+    label: "16.00c3b · cola o texto longo, parte 1 de 4"
+- setClipboard: "crescer ate o teto e o texto rolar dentro dela, "
+- pasteText:
+    label: "16.00c3c · cola o texto longo, parte 2 de 4"
+- setClipboard: "sem empurrar os botoes para baixo do teclado. Mais "
+- pasteText:
+    label: "16.00c3d · cola o texto longo, parte 3 de 4"
+- setClipboard: "uma frase. E outra. E mais outra para garantir."
+- pasteText:
+    label: "16.00c3e · cola o texto longo, parte 4 de 4 (a caixa cresce ate o teto)"
 - assertVisible:
     id: "feedback-enviar"
     label: "16.00c4 · com teclado, o Enviar aparece"
@@ -49,166 +67,3 @@ appId: ${APP_ID}
       id: "feedback-texto"
     timeout: 5000
     label: "16.00e · a caixa fechou: o toque pegou o Cancelar, não o teclado"
-- hideKeyboard:
-    optional: true
-    label: "16.00f · fecha o teclado, se ficou aberto"
-- tapOn:
-    text: "Dados cadastrais"
-    label: "16.01a · toca em Dados cadastrais (o submenu do Perfil)"
-- tapOn:
-    text: "Endereços"
-    label: "16.02 · toca em Endereços"
-- tapOn:
-    text: "Adicionar endereço"
-    label: "16.03 · toca em Adicionar endereço"
-# No emulador o 1o toque as vezes nao pega e a tela fica na lista (bateria
-# 11/10 18:44, 16.04): toca de novo enquanto o "Prefiro digitar" nao vem.
-- repeat:
-    times: 2
-    while:
-      notVisible: "Prefiro digitar"
-    commands:
-      - extendedWaitUntil:
-          visible: "Prefiro digitar"
-          timeout: ${5000 * LENTO}
-          optional: true
-      - runFlow:
-          when:
-            visible: "Adicionar endereço"
-          commands:
-            - tapOn:
-                text: "Adicionar endereço"
-    label: "16.03b · toca de novo se a tela não abriu"
-- tapOn:
-    text: "Prefiro digitar"
-    label: "16.04 · recusa o GPS"
-- tapOn:
-    text: "Rua das Flores"
-    label: "16.05 · toca na rua"
-- inputText:
-    text: "Rua da Bateria"
-    label: "16.06 · digita a rua"
-- tapOn:
-    text: "123"
-    label: "16.07 · toca no número"
-- inputText:
-    text: "10"
-    label: "16.08 · digita o número"
-- tapOn:
-    text: "Centro"
-    label: "16.09 · toca no bairro"
-- inputText:
-    text: "Centro"
-    label: "16.0A · digita o bairro"
-- tapOn:
-    text: "São Paulo"
-    label: "16.0B · toca na cidade"
-# Sem acento: o inputText do Maestro so digita ASCII (bateria 09/10 20:30,
-# 16.0C — "Unicode character input is not supported").
-- inputText:
-    text: "Sao Paulo"
-    label: "16.0C · digita a cidade"
-- tapOn:
-    text: "SP"
-    label: "16.0D · toca na UF"
-- inputText:
-    text: "SP"
-    label: "16.0E · digita a UF"
-- hideKeyboard:
-    label: "16.0F · fecha o teclado"
-- scrollUntilVisible:
-    element:
-      text: "01310-100"
-    label: "16.0G · rola até o CEP"
-- tapOn:
-    text: "01310-100"
-    label: "16.0H · toca no CEP"
-- inputText:
-    text: "01310100"
-    label: "16.0I · digita o CEP"
-- hideKeyboard:
-    label: "16.0J · fecha o teclado"
-- scrollUntilVisible:
-    element:
-      text: "Salvar"
-    label: "16.0K · rola até Salvar"
-- tapOn:
-    text: "Salvar"
-    label: "16.0L · toca em Salvar"
-# O CEP digitado por ultimo faz o ViaCEP trocar a rua pela dele (01310-100 =
-# Avenida Paulista; o numero fica). Bateria 10/10 08:06: a lista mostrou
-# "Avenida Paulista, 10" — o endereco salvou certo.
-- extendedWaitUntil:
-    visible: "(Rua da Bateria|Avenida Paulista), 10.*"
-    timeout: ${30000 * LENTO}
-    label: "16.0M · o endereço aparece na lista"
-- tapOn:
-    id: "back-button"
-    label: "16.0N · volta ao Perfil"
-
-- tapOn:
-    text: "Senha"
-    label: "16.0O · toca em Senha"
-- tapOn:
-    text: "Senha atual"
-    label: "16.0P · toca em Senha atual"
-- inputText:
-    text: ${SENHA}
-    label: "16.0Q · digita a senha atual"
-- tapOn:
-    text: "Nova senha"
-    label: "16.0R · toca em Nova senha"
-- inputText:
-    text: "Teste@1234"
-    label: "16.0S · digita a nova senha"
-- tapOn:
-    text: "Confirmar nova senha"
-    label: "16.0T · toca em Confirmar nova senha"
-- inputText:
-    text: "Teste@1234"
-    label: "16.0U · confirma a nova senha"
-- hideKeyboard:
-    label: "16.0V · fecha o teclado"
-- tapOn:
-    text: "Salvar"
-    label: "16.0W · toca em Salvar"
-- extendedWaitUntil:
-    visible: "Senha atualizada!"
-    timeout: ${30000 * LENTO}
-    label: "16.0X · espera Senha atualizada!"
-- runFlow:
-    file: ../apoio/fechar_aviso.yaml
-    label: "16.0Y · fecha o aviso"
-
-- tapOn:
-    text: "Perfil"
-    label: "16.0Z · volta ao Perfil"
-- tapOn:
-    text: "Dados cadastrais"
-    label: "16.0Za · toca em Dados cadastrais"
-- tapOn:
-    text: "E-mail"
-    label: "16.10 · toca em E-mail"
-- tapOn:
-    text: "novo@email.com"
-    label: "16.11 · toca no novo e-mail"
-# O campo nasce com o e-mail atual (bateria 10/10 15:32, 16.15: o novo foi
-# digitado no fim dele e o backend devolveu "Field validation error").
-- eraseText:
-    charactersToErase: 80
-    label: "16.11b · apaga o e-mail atual do campo"
-- inputText:
-    text: "client_c${TAG}novo@teste.com"
-    label: "16.12 · digita o novo e-mail"
-- hideKeyboard:
-    label: "16.13 · fecha o teclado"
-- tapOn:
-    text: "Salvar"
-    label: "16.14 · toca em Salvar"
-- extendedWaitUntil:
-    visible: "E-mail atualizado!"
-    timeout: ${30000 * LENTO}
-    label: "16.15 · espera E-mail atualizado!"
-- runFlow:
-    file: ../apoio/fechar_aviso.yaml
-    label: "16.16 · fecha o aviso"

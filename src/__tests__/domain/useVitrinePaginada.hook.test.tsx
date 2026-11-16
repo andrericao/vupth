@@ -55,6 +55,14 @@ describe('useVitrinePaginada', () => {
     expect(result.current.hasNextPage).toBe(false);
   });
 
+  it('com categoria, a página vai com o serviceType e tem a sua própria lista (CLI-18)', async () => {
+    mockGetPage.mockResolvedValue(pagina(0, ['u'], false));
+    const { result } = renderHook(() => useVitrinePaginada(true, 'NAIL_SALON'), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.map((e) => e.id)).toEqual(['u']));
+    expect(mockGetPage).toHaveBeenCalledWith(0, null, 20, 'NAIL_SALON');
+  });
+
   it('o servidor sem paginação devolve o array: uma página, sem próxima', async () => {
     mockGetPage.mockResolvedValue({ data: [{ id: 'a' }] });
     const { result } = renderHook(() => useVitrinePaginada(true), { wrapper });

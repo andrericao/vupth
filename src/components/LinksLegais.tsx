@@ -1,55 +1,58 @@
-import { Linking, TouchableOpacity } from "react-native";
-import { HStack, Text } from "@gluestack-ui/themed";
+import { useState } from "react";
+import { Modal, TouchableOpacity } from "react-native";
+import { Box, HStack, Text } from "@gluestack-ui/themed";
 
-import { raizDoSite } from "@routes/linking";
-import { API_ENV } from "@services/api";
+import { TermosEPrivacidade, type Aba } from "@screens/Terms";
 
-// termos-no-rodape (CLI-5, Andre 15/10): "falta o link de Termos de uso e
-// Politica de privacidade no rodape (tela de entrada e Perfil)". As paginas
-// legais ja estao no ar no web do Client (/termos e /privacidade) e valem para
-// os dois apps — o mesmo par de links do Partner.
-//
-// Fora do navegador (a entrada, o Entrar, o Criar conta) o link abre a pagina da
-// web no navegador do sistema. Dentro dele (o Perfil) ja ha as duas telas
-// (`terms` e `privacy`), e abrir o site tiraria a pessoa do app para ler o
-// mesmo texto: ali quem chama passa `aoAbrir` e navega.
+// termos-no-rodape (CLI-5, Andre 15/10): o par de links no rodape das telas de entrada e do Perfil.
+// termos-telas-no-app (CLI-2, DEC-205, André 14/11): os links abrem a tela PROPRIA do app (abas Termos de Uso
+// e Privacidade, com o texto de suporte.vupth.com), por cima da tela, sem sair do app nem da web. Em modal, e
+// nao numa rota: assim vale igual na entrada (fora das abas), no Entrar, no Criar conta e no Perfil.
 
-type Pagina = "termos" | "privacidade";
-
-export function linkLegal(pagina: Pagina, env: string = API_ENV): string {
-  return `${raizDoSite(env)}/${pagina}`;
-}
-
-async function abrir(url: string) {
-  try {
-    await Linking.openURL(url);
-  } catch {
-    // sem navegador: nada a fazer na tela
-  }
-}
-
-export function LinksLegais({ aoAbrir }: { aoAbrir?: (pagina: Pagina) => void } = {}) {
-  const ir = (pagina: Pagina) => (aoAbrir ? aoAbrir(pagina) : abrir(linkLegal(pagina)));
+/** A tela de Termos e Privacidade por cima da tela atual (fora das rotas: vale tambem na entrada). */
+export function ModalDosTermos({ aba, onFechar }: { aba: Aba | null; onFechar: () => void }) {
   return (
-    <HStack justifyContent="center" alignItems="center" gap="$2" testID="links-legais">
-      <TouchableOpacity onPress={() => ir("termos")} hitSlop={8} accessibilityRole="link" testID="link-termos">
-        <Text size="xs" color="$brandTextSecondary" underline>
-          Termos de uso
+    <Modal visible={aba !== null} animationType="slide" onRequestClose={onFechar}>
+      {aba && (
+        <Box flex={1} bg="$brandBackground" testID="termos-no-app">
+          <TermosEPrivacidade abaInicial={aba} onBack={onFechar} />
+        </Box>
+      )}
+    </Modal>
+  );
+}
+
+export function LinksLegais() {
+  const [aberta, setAberta] = useState<Aba | null>(null);
+  const fechar = () => setAberta(null);
+  return (
+    <>
+      <HStack justifyContent="center" alignItems="center" gap="$2" testID="links-legais">
+        <TouchableOpacity
+          onPress={() => setAberta("uso")}
+          hitSlop={8}
+          accessibilityRole="link"
+          testID="link-termos"
+        >
+          <Text size="xs" color="$brandTextSecondary" underline>
+            Termos de uso
+          </Text>
+        </TouchableOpacity>
+        <Text size="xs" color="$brandTextSecondary">
+          ·
         </Text>
-      </TouchableOpacity>
-      <Text size="xs" color="$brandTextSecondary">
-        ·
-      </Text>
-      <TouchableOpacity
-        onPress={() => ir("privacidade")}
-        hitSlop={8}
-        accessibilityRole="link"
-        testID="link-privacidade"
-      >
-        <Text size="xs" color="$brandTextSecondary" underline>
-          Política de privacidade
-        </Text>
-      </TouchableOpacity>
-    </HStack>
+        <TouchableOpacity
+          onPress={() => setAberta("privacidade")}
+          hitSlop={8}
+          accessibilityRole="link"
+          testID="link-privacidade"
+        >
+          <Text size="xs" color="$brandTextSecondary" underline>
+            Política de privacidade
+          </Text>
+        </TouchableOpacity>
+      </HStack>
+      <ModalDosTermos aba={aberta} onFechar={fechar} />
+    </>
   );
 }

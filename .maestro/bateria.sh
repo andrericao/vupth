@@ -132,6 +132,24 @@ git -C "$REPO" fetch -q origin "$BRANCH" 2>/dev/null
 COMMIT=$(git -C "$REPO" log -1 --format=%H --invert-grep --grep='^chore(logs)' "origin/$BRANCH" | cut -c1-8)
 [ -n "$COMMIT" ] || COMMIT=$(git -C "$REPO" rev-parse --short=8 "origin/$BRANCH")
 echo "Commit esperado no app: $COMMIT (origin/$BRANCH, sem chore(logs))"
+# maestro-emergencia (DEC-203, 14/11): com o guarda do OTA bloqueando (o nativo mudou, falta build novo; DEC-152), o
+# CI nao publica e o aparelho nunca chega a dev. A 00 esperava a dev e estourava os 600 s sem dizer por que (bateria
+# 2026-11-14_064741: eas.json e expoConfig mudaram em 0c4e340a e 4d6c7d7e; o ultimo OTA era o 1f50e1d7). Agora: guarda
+# bloqueado -> o esperado e o ULTIMO OTA PUBLICADO (ultimo-ota.sh, pelo EAS), e o relatorio avisa que o codigo desde
+# entao nao esta no aparelho. Sem dar para saber o ultimo OTA, para na hora (nao gasta os 600 s).
+AVISO_OTA=""
+NODE_BIN="$(command -v node)"; [ -n "$NODE_BIN" ] || NODE_BIN="$(ls -1 "$HOME"/.nvm/versions/node/*/bin/node 2>/dev/null | tail -1)"
+if [ "$BRANCH" = dev ] && [ -n "$NODE_BIN" ] && ! (cd "$REPO" && "$NODE_BIN" tools/guardaOta.js >/dev/null 2>&1); then
+  OTA=$(bash "$DIR/ultimo-ota.sh" preview)
+  if [ -z "$OTA" ]; then
+    echo "⛔ O guarda do OTA bloqueia (falta build novo) e nao consegui ler o ultimo OTA no EAS (eas login?). A 00 nao tem o que conferir."
+    exit 4
+  fi
+  FORA=$(git -C "$REPO" log --oneline --invert-grep --grep='^chore(logs)' "$OTA..origin/$BRANCH" 2>/dev/null | wc -l)
+  AVISO_OTA="⚠️ OTA bloqueado pelo guarda (falta build novo): o aparelho roda o ultimo OTA, $OTA; $FORA commit(s) da $BRANCH ficam fora desta bateria."
+  echo "$AVISO_OTA"
+  COMMIT="$OTA"
+fi
 # A 00 aceita o commit esperado OU um chore(logs) filho dele (o OTA publicado do HEAD
 # carrega o hash do commit de log, e reprovava a versao certa: 77024f82, 31/10). Os
 # fluxos recebem a lista como regex "a|b" em COMMIT_ACEITOS.
@@ -181,7 +199,7 @@ echo ""
 # commit errado no aparelho, nenhuma etapa diz nada.
 #
 # Uma etapa so: ETAPAS="05 06" bash .maestro/bateria.sh
-ETAPAS_PADRAO="00b 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21a 21b 22 23 24 25 26 27 28 29 30 31 32 33"
+ETAPAS_PADRAO="00b 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 16b 16c 17 18 19 20 21a 21b 22 23 24 25 26 27 28 29 30 31 32 33"
 # Fases (André, 01/11): 1) a versao (00) so confere a atualizacao; 2) a fumaca (00b) tem teto de 10 min contados do
 # inicio dela; 3) passou, a vez vai para as outras equipes; 4) so depois a regressao completa. A regressao nao
 # repete a fumaca, mas recusa rodar se a fumaca nao passou NESTE commit (aprovados.txt).
@@ -248,13 +266,47 @@ aprovar() { grep -vE "^$1 " "$APROVADOS" > "$APROVADOS.tmp"; echo "$1 $COMMIT" >
 
 # Os prints "para o Andre" (apoio/para_o_andre.yaml) e a linha do que olhar.
 PARA_O_ANDRE="$RODADA/para-o-andre"
+# bateria 10/11 09:27: o console do Maestro nao traz a saida do console.log, so o eco do comando
+# ("...com o nome ' + NOME_CAMPANHA)}... COMPLETED"), e era isso que ia ao relatorio. Limpa o eco: troca a
+# variavel pelo nome da campanha ($1), tira o resto do script e o estado, e descarta a linha que ainda
+# tiver codigo. So para o PULADO-CAMPANHA; o para-o-andre.txt le o yaml (abaixo).
+limpar_marcador() {
+  local nome="${1//|/ }"
+  sed -E "s|' \+ NOME_CAMPANHA|${nome//&/\\&}|; s/'?\)\}\.\.\.( [A-Z]+)?\$//; s/\.\.\.( [A-Z]+)?\$//" \
+    | grep -vF -e "' +" -e '${' | awk 'NF && !visto[$0]++'
+}
+# Mesmo conserto do Partner (3884b47, DEC-68): o console do Maestro traz o evalScript sem avaliar, entao o
+# O_QUE de cada print vem do proprio yaml: a linha O_QUE logo abaixo do NOME do print.
+o_que_do_print() { # $1 = NOME do print
+  # NOME e O_QUE com ou sem aspas; NOME com ${VAR} casa com qualquer valor.
+  cat "$DIR"/{etapas,avulsas,apoio,partes}/*.yaml 2>/dev/null | awk -v alvo="$1" '
+    function limpa(v) { sub(/^[ \t]*[A-Z_]+:[ \t]*/, "", v); sub(/[ \t]+$/, "", v); gsub(/^"|"$/, "", v); return v }
+    /^[ \t]*NOME:/ {
+      n = limpa($0); achou = 0
+      if (n == alvo) achou = 1
+      else if (index(n, "${")) {
+        pre = n; sub(/\$\{.*/, "", pre); pos = n; sub(/.*\}/, "", pos)
+        if (length(alvo) >= length(pre) + length(pos) && substr(alvo, 1, length(pre)) == pre &&
+            substr(alvo, length(alvo) - length(pos) + 1) == pos) achou = 1
+      }
+      next
+    }
+    achou && /^[ \t]*O_QUE:/ { print limpa($0); exit }
+    { achou = 0 }'
+}
 juntar_para_o_andre() {
   local pasta="$1" achados
   achados=$(find "$pasta" "$PWD" -maxdepth 2 -name 'para-o-andre_*.png' 2>/dev/null)
-  grep -q 'PARA-O-ANDRE:' "$pasta/console.txt" 2>/dev/null || [ -n "$achados" ] || return 0
+  [ -n "$achados" ] || return 0
   mkdir -p "$PARA_O_ANDRE"
-  grep -oP 'PARA-O-ANDRE: \K.*' "$pasta/console.txt" >> "$PARA_O_ANDRE/para-o-andre.txt" 2>/dev/null
-  [ -n "$achados" ] && echo "$achados" | while IFS= read -r f; do mv "$f" "$PARA_O_ANDRE/"; done
+  echo "$achados" | while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    local nome o_que
+    nome=$(basename "$f" .png); nome=${nome#para-o-andre_}
+    o_que=$(o_que_do_print "$nome")
+    echo "$nome — ${o_que:-(sem descricao no yaml)}" >> "$PARA_O_ANDRE/para-o-andre.txt"
+    mv "$f" "$PARA_O_ANDRE/"
+  done
   return 0
 }
 
@@ -377,6 +429,7 @@ fi
 
 STATUS=0
 : > "$RODADA/relatorio.txt"
+[ -n "$AVISO_OTA" ] && echo "$AVISO_OTA" >> "$RODADA/relatorio.txt"
 VOLTA_00=0
 [ "$VERSAO_OK" = 0 ] && { rodar 00_atualizacao; VOLTA_00=$?; }
 if [ "$VOLTA_00" -ne 0 ]; then
@@ -450,7 +503,8 @@ else
     DURA=$(( $(date +%s) - INICIO )); DURA="$((DURA / 60))min$(printf '%02d' $((DURA % 60)))s"
     if [ "$VOLTA" -eq 0 ] && grep -q 'PULADO-CAMPANHA:' "$RODADA/$arquivo/console.txt" 2>/dev/null; then
       # maestro-campanha-cupom-e-link: sem a campanha no ar a etapa pula (nao e falha nem aprovacao).
-      echo "⏭  $arquivo ($(grep -oP 'PULADO-CAMPANHA: \K.*' "$RODADA/$arquivo/console.txt" | head -1))" >> "$RODADA/relatorio.txt"
+      CAMPANHA=$(grep -oP 'NOME_CAMPANHA: "\K[^"]+' "$DIR/avulsas/$arquivo.yaml" 2>/dev/null | head -1)
+      echo "⏭  $arquivo ($(grep -oP 'PULADO-CAMPANHA: \K.*' "$RODADA/$arquivo/console.txt" | limpar_marcador "$CAMPANHA" | head -1))" >> "$RODADA/relatorio.txt"
       rm -rf "${RODADA:?}/$arquivo"
     elif [ "$VOLTA" -eq 0 ]; then
       echo "✅ $arquivo ($DURA)" >> "$RODADA/relatorio.txt"

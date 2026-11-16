@@ -1,57 +1,44 @@
-import { Linking } from 'react-native';
 import { act, fireEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
-import { LinksLegais, linkLegal } from '@components/LinksLegais';
+import { LinksLegais } from '@components/LinksLegais';
 
-// termos-no-rodape (CLI-5, 15/10): os dois links no rodape das telas de entrada.
+// termos-no-rodape (CLI-5, 15/10): os dois links no rodape das telas de entrada e do Perfil.
+// termos-telas-no-app (CLI-2, DEC-205, 14/11): cada link abre a tela do app, na aba certa, e o voltar fecha.
 
 jest.mock('expo-secure-store');
+jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), canGoBack: () => true }),
+}));
 
 describe('LinksLegais', () => {
-  it('as páginas legais do web do Client: produção e staging', () => {
-    expect(linkLegal('termos', 'prod')).toBe('https://app.vupth.com/termos');
-    expect(linkLegal('privacidade', 'prod')).toBe('https://app.vupth.com/privacidade');
-    expect(linkLegal('termos', 'dev')).toBe('https://dev.vupth.pages.dev/termos');
-  });
-
-  it('mostra os dois links e cada um abre a sua página', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    const { getByText, getByTestId } = renderWithProviders(<LinksLegais />);
+  it('mostra os dois links, sem a tela aberta', () => {
+    const { getByText, queryByTestId } = renderWithProviders(<LinksLegais />);
     expect(getByText('Termos de uso')).toBeTruthy();
     expect(getByText('Política de privacidade')).toBeTruthy();
+    expect(queryByTestId('termos-no-app')).toBeNull();
+  });
+
+  it('Termos de uso abre a tela do app nos Termos', async () => {
+    const { getByTestId, getByText, queryByText } = renderWithProviders(<LinksLegais />);
     await act(async () => {
       fireEvent.press(getByTestId('link-termos'));
     });
-    expect(abrir).toHaveBeenLastCalledWith(linkLegal('termos'));
+    expect(getByTestId('termos-no-app')).toBeTruthy();
+    expect(getByText('1. Aceitação')).toBeTruthy();
+    expect(queryByText('1. Quem somos')).toBeNull();
+  });
+
+  it('Política de privacidade abre na Privacidade, e o voltar fecha', async () => {
+    const { getByTestId, getByText, queryByTestId } = renderWithProviders(<LinksLegais />);
     await act(async () => {
       fireEvent.press(getByTestId('link-privacidade'));
     });
-    expect(abrir).toHaveBeenLastCalledWith(linkLegal('privacidade'));
-    abrir.mockRestore();
-  });
-
-  it('sem navegador, o toque não derruba a tela', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('sem navegador'));
-    const { getByTestId } = renderWithProviders(<LinksLegais />);
+    expect(getByText('1. Quem somos')).toBeTruthy();
     await act(async () => {
-      fireEvent.press(getByTestId('link-termos'));
+      fireEvent.press(getByTestId('back-button'));
     });
-    expect(abrir).toHaveBeenCalled();
-    abrir.mockRestore();
-  });
-
-  // Dentro do navegador (o Perfil) as telas de Termos e Privacidade ja existem:
-  // abrir o site tiraria a pessoa do app para ler o mesmo texto.
-  it('com aoAbrir, o toque navega no app e não abre o navegador', async () => {
-    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-    const aoAbrir = jest.fn();
-    const { getByTestId } = renderWithProviders(<LinksLegais aoAbrir={aoAbrir} />);
-    fireEvent.press(getByTestId('link-termos'));
-    expect(aoAbrir).toHaveBeenLastCalledWith('termos');
-    fireEvent.press(getByTestId('link-privacidade'));
-    expect(aoAbrir).toHaveBeenLastCalledWith('privacidade');
-    expect(abrir).not.toHaveBeenCalled();
-    abrir.mockRestore();
+    expect(queryByTestId('termos-no-app')).toBeNull();
   });
 });
