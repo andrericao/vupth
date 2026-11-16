@@ -79,7 +79,7 @@ export const PRIVACIDADE: Grupo[] = [
       {
         titulo: "5. Seus direitos",
         corpo:
-          "Pela LGPD, você pode:\n• ter acesso aos seus dados e corrigi-los;\n• pedir a eliminação ou a anonimização dos dados, e o bloqueio dos que forem desnecessários;\n• se opor a um uso dos seus dados;\n• saber com quem compartilhamos os seus dados;\n• pedir a revisão de uma decisão tomada só por sistema automático;\n• recorrer à ANPD (Autoridade Nacional de Proteção de Dados).\n\nCorrija os dados no app (Perfil) e exclua a conta quando quiser, pelo app ou pela web; quem confirma é você, com o e-mail cadastrado na conta e a sua senha. Para os outros pedidos, escreva para contato@vupth.com. Veja Excluir a conta.",
+          "Pela LGPD, você pode:\n• ter acesso aos seus dados e corrigi-los;\n• pedir a eliminação ou a anonimização dos dados, e o bloqueio dos que forem desnecessários;\n• se opor a um uso dos seus dados;\n• saber com quem compartilhamos os seus dados;\n• pedir a revisão de uma decisão tomada só por sistema automático;\n• recorrer à ANPD (Autoridade Nacional de Proteção de Dados).\n\nCorrija os dados no app (Perfil) e exclua a conta quando quiser, pelo app ou pela web; quem confirma é você, com o e-mail cadastrado na conta e a sua senha. Para os outros pedidos, escreva para contato@vupth.com; respondemos em até 15 dias. Veja Excluir a conta.",
       },
       {
         titulo: "6. O que coletamos, para que e com quem compartilhamos",
