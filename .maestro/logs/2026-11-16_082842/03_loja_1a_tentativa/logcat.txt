@@ -1,0 +1,187 @@
+--------- beginning of main
+--------- beginning of system
+11-16 08:51:26.201 W/ActivityManager(  461): Crash of app dev.mobile.maestro running instrumentation ComponentInfo{dev.mobile.maestro.test/androidx.test.runner.AndroidJUnitRunner}
+11-16 08:51:26.208 W/Binder  ( 7415): Caught a RuntimeException from the binder stub implementation.
+11-16 08:51:26.208 W/Binder  ( 7415): java.lang.SecurityException: Calling from not trusted UID!
+11-16 08:51:26.208 W/Binder  ( 7415): 	at android.app.UiAutomationConnection.throwIfCalledByNotTrustedUidLocked(UiAutomationConnection.java:525)
+11-16 08:51:26.208 W/Binder  ( 7415): 	at android.app.UiAutomationConnection.shutdown(UiAutomationConnection.java:429)
+11-16 08:51:26.208 W/Binder  ( 7415): 	at android.app.IUiAutomationConnection$Stub.onTransact(IUiAutomationConnection.java:390)
+11-16 08:51:26.208 W/Binder  ( 7415): 	at android.os.Binder.execTransactInternal(Binder.java:1159)
+11-16 08:51:26.208 W/Binder  ( 7415): 	at android.os.Binder.execTransact(Binder.java:1123)
+11-16 08:51:26.232 W/WindowManager(  461): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@7cb0a80
+--------- beginning of kernel
+11-16 08:51:26.385 E/PermissionMonitor(  461): unknown permission type: -1for uid: 10178
+11-16 08:51:26.387 E/TaskPersister(  461): File error accessing recents directory (directory doesn't exist?).
+11-16 08:51:26.613 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+11-16 08:51:26.645 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.apps.maps/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+11-16 08:51:26.645 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.apps.photos/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+11-16 08:51:26.645 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+11-16 08:51:26.645 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+11-16 08:51:26.646 W/Looper  (  461): Slow dispatch took 130ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+11-16 08:51:26.712 W/WifiService(  461): Couldn't get PackageInfo for package:dev.mobile.maestro
+11-16 08:51:26.730 W/Looper  (  461): Slow dispatch took 112ms android.fg h=android.os.Handler c=com.android.server.role.-$$Lambda$RoleManagerService$p0uu3WH3gz96-kAWnyu6IUHMtCg@589b92b m=0
+11-16 08:51:26.755 E/CarrierServices( 1773): [2] ecr.a: Invalid signature found for com.android.contacts: E39B7BFBE0A67D78292F6CC62E06CA27A2EBF255
+11-16 08:51:26.761 E/PackageManager(  461): failed to find package dev.mobile.maestro
+11-16 08:51:26.761 E/OverlayManager(  461): Failed to change enabled overlays for dev.mobile.maestro user 0
+11-16 08:51:26.777 E/CarrierServices( 1773): [2] ecr.a: Invalid signature found for com.android.contacts: E39B7BFBE0A67D78292F6CC62E06CA27A2EBF255
+11-16 08:51:26.975 W/Looper  (  461): Slow delivery took 231ms android.fg h=android.os.Handler c=<recycled PooledLambda@233b566> m=0
+11-16 08:51:26.980 W/Looper  (  461): Slow dispatch took 265ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@cbcd954 m=0
+11-16 08:51:26.988 W/Looper  (  461): Slow delivery took 375ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@19850fd m=0
+11-16 08:51:26.998 W/WifiService(  461): Couldn't get PackageInfo for package:dev.mobile.maestro
+11-16 08:51:27.015 W/SQLiteLog( 1387): (28) double-quoted string literal: "dev.mobile.maestro"
+11-16 08:51:27.038 W/Looper  (  461): Drained
+11-16 08:51:27.102 W/Looper  (  461): Slow dispatch took 106ms android.fg h=android.os.Handler c=<recycled PooledLambda@d733f84> m=0
+11-16 08:51:27.186 W/Looper  (  461): Drained
+11-16 08:51:27.212 E/PermissionMonitor(  461): unknown permission type: -1for uid: 10179
+11-16 08:51:27.229 E/TaskPersister(  461): File error accessing recents directory (directory doesn't exist?).
+11-16 08:51:27.329 E/RoleControllerServiceImpl( 2847): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.googlequicksearchbox, role: android.app.role.ASSISTANT
+11-16 08:51:27.409 W/Icing   ( 1387): No valid account for uploading user actions [CONTEXT service_id=21 ]
+11-16 08:51:27.438 W/Searchables(  461): No global search activity found
+11-16 08:51:27.623 W/Icing   ( 1387): No valid account for uploading user actions [CONTEXT service_id=21 ]
+11-16 08:51:27.939 W/WifiService(  461): Couldn't get PackageInfo for package:dev.mobile.maestro.test
+11-16 08:51:28.021 W/Looper  (  461): Slow dispatch took 140ms android.fg h=android.os.Handler c=com.android.server.role.-$$Lambda$RoleManagerService$p0uu3WH3gz96-kAWnyu6IUHMtCg@589b92b m=0
+11-16 08:51:28.022 E/PackageManager(  461): failed to find package dev.mobile.maestro.test
+11-16 08:51:28.022 E/OverlayManager(  461): Failed to change enabled overlays for dev.mobile.maestro.test user 0
+11-16 08:51:28.112 E/CarrierServices( 1773): [2] ecr.a: Invalid signature found for com.android.contacts: E39B7BFBE0A67D78292F6CC62E06CA27A2EBF255
+11-16 08:51:28.136 W/Looper  (  461): Slow dispatch took 194ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@e943640 m=0
+11-16 08:51:28.138 W/Looper  (  461): Slow delivery took 258ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@322c979 m=0
+11-16 08:51:28.116 E/CarrierServices( 1773): [2] ecr.a: Invalid signature found for com.android.contacts: E39B7BFBE0A67D78292F6CC62E06CA27A2EBF255
+11-16 08:51:28.151 W/WifiService(  461): Couldn't get PackageInfo for package:dev.mobile.maestro.test
+11-16 08:51:28.153 W/Looper  (  461): Drained
+11-16 08:51:28.211 W/SQLiteLog( 1387): (28) double-quoted string literal: "dev.mobile.maestro.test"
+11-16 08:51:28.272 W/Looper  (  461): Slow delivery took 256ms android.fg h=android.os.Handler c=<recycled PooledLambda@68f2eb1> m=0
+11-16 08:51:28.383 E/RoleControllerServiceImpl( 2847): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.googlequicksearchbox, role: android.app.role.ASSISTANT
+11-16 08:51:28.386 W/Looper  (  461): Drained
+11-16 08:51:28.390 W/Searchables(  461): No global search activity found
+11-16 08:51:29.947 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+11-16 08:51:29.951 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.apps.maps/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+11-16 08:51:29.951 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.apps.photos/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+11-16 08:51:29.952 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+11-16 08:51:29.952 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+11-16 08:51:36.997 W/RuleEvaluation(  461): Integrity rule files are not available.
+11-16 08:51:37.061 E/installd(  386): Couldn't opendir /data/app/vmdl2140922716.tmp: No such file or directory
+11-16 08:51:37.061 E/installd(  386): Failed to delete /data/app/vmdl2140922716.tmp: No such file or directory
+11-16 08:51:37.095 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+11-16 08:51:37.095 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+11-16 08:51:37.095 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+11-16 08:51:37.095 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+11-16 08:51:37.095 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+11-16 08:51:37.269 W/ActivityManager(  461): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+11-16 08:51:37.271 W/ActivityManager(  461): Unbind failed: could not find connection for android.os.BinderProxy@f0d7ca2
+11-16 08:51:37.271 E/GmsClient( 1387): unable to connect to service: com.google.android.gms.auth.key.retrieval.service.START on com.google.android.gms
+11-16 08:51:37.283 W/GCM     ( 1026): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+11-16 08:51:37.291 W/GCM     ( 1026): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+11-16 08:51:37.336 W/Looper  (  461): Slow dispatch took 132ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@32566dd m=0
+11-16 08:51:37.336 W/Looper  (  461): Slow delivery took 238ms main h=com.android.server.notification.NotificationManagerService$WorkerHandler c=com.android.server.notification.NotificationManagerService$15@8325252 m=0
+11-16 08:51:37.338 W/Looper  (  461): Drained
+11-16 08:51:37.380 W/Looper  (  461): Slow dispatch took 138ms android.fg h=android.os.Handler c=<recycled PooledLambda@cfaa138> m=0
+11-16 08:51:37.382 W/Looper  (  461): Slow delivery took 212ms android.fg h=android.os.Handler c=<recycled PooledLambda@d25e511> m=0
+11-16 08:51:37.551 W/Looper  (  461): Slow delivery took 204ms main h=com.android.server.media.MediaRouter2ServiceImpl$UserHandler c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@7f94d8d m=0
+11-16 08:51:37.551 W/Looper  (  461): Drained
+11-16 08:51:37.772 E/RoleControllerServiceImpl( 2847): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.googlequicksearchbox, role: android.app.role.ASSISTANT
+11-16 08:51:37.782 W/Looper  (  461): Drained
+11-16 08:51:37.799 W/Searchables(  461): No global search activity found
+11-16 08:51:37.892 W/VoiceInteractionManager(  461): no available voice recognition services found for user 0
+11-16 08:51:38.113 W/PackageParsing(  461): No actions in intent-filter at /data/app/vmdl1987611923.tmp/base.apk Binary XML file line #42
+11-16 08:51:38.113 W/PackageParsing(  461): No actions in intent-filter at /data/app/vmdl1987611923.tmp/base.apk Binary XML file line #50
+11-16 08:51:38.113 W/PackageParsing(  461): No actions in intent-filter at /data/app/vmdl1987611923.tmp/base.apk Binary XML file line #58
+11-16 08:51:38.119 W/RuleEvaluation(  461): Integrity rule files are not available.
+11-16 08:51:38.129 W/Searchables(  461): No global search activity found
+11-16 08:51:38.146 W/PackageParsing(  461): No actions in intent-filter at /data/app/vmdl1987611923.tmp/base.apk Binary XML file line #42
+11-16 08:51:38.146 W/PackageParsing(  461): No actions in intent-filter at /data/app/vmdl1987611923.tmp/base.apk Binary XML file line #50
+11-16 08:51:38.146 W/PackageParsing(  461): No actions in intent-filter at /data/app/vmdl1987611923.tmp/base.apk Binary XML file line #58
+11-16 08:51:38.160 W/Searchables(  461): No global search activity found
+11-16 08:51:38.208 W/VoiceInteractionManager(  461): no available voice interaction services found for user 0
+11-16 08:51:38.241 E/installd(  386): Couldn't opendir /data/app/vmdl1987611923.tmp: No such file or directory
+11-16 08:51:38.241 E/installd(  386): Failed to delete /data/app/vmdl1987611923.tmp: No such file or directory
+11-16 08:51:38.303 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+11-16 08:51:38.303 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+11-16 08:51:38.303 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+11-16 08:51:38.303 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+11-16 08:51:38.303 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro.test flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+11-16 08:51:38.396 W/GCM     ( 1026): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro.test flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+11-16 08:51:38.399 W/GCM     ( 1026): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:dev.mobile.maestro.test flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+11-16 08:51:38.543 W/Looper  (  461): Slow delivery took 241ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@a62ccc4 m=0
+11-16 08:51:38.583 W/Looper  (  461): Drained
+11-16 08:51:38.675 W/Looper  (  461): Slow delivery took 248ms android.fg h=android.os.Handler c=<recycled PooledLambda@f904bd9> m=0
+11-16 08:51:38.787 W/Looper  (  461): Slow dispatch took 112ms android.fg h=android.os.Handler c=<recycled PooledLambda@1b64ac2> m=0
+11-16 08:51:38.933 W/Searchables(  461): No global search activity found
+11-16 08:51:38.954 W/VoiceInteractionManager(  461): no available voice recognition services found for user 0
+11-16 08:51:39.102 W/Looper  (  461): Drained
+11-16 08:51:39.172 E/libc    ( 7870): Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+11-16 08:51:39.173 E/libc    ( 7870): Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+11-16 08:51:39.174 E/libc    ( 7870): Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+11-16 08:51:39.176 E/libc    ( 7870): Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+11-16 08:51:39.286 E/RoleControllerServiceImpl( 2847): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.googlequicksearchbox, role: android.app.role.ASSISTANT
+11-16 08:51:39.160 W/app_process( 7870): type=1400 audit(0.0:108): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7623 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+11-16 08:51:39.378 W/app_process( 7870): Unexpected CPU variant for X86 using defaults: x86_64
+11-16 08:51:39.396 W/app_process( 7870): JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+11-16 08:51:39.468 W/.mobile.maestr( 7880): Unexpected CPU variant for X86 using defaults: x86_64
+11-16 08:51:39.172 W/app_process( 7870): type=1400 audit(0.0:109): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7623 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+11-16 08:51:39.626 W/Searchables(  461): No global search activity found
+11-16 08:51:39.172 W/app_process( 7870): type=1400 audit(0.0:110): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7623 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+11-16 08:51:39.660 W/Searchables(  461): No global search activity found
+11-16 08:51:39.717 W/VoiceInteractionManager(  461): no available voice interaction services found for user 0
+11-16 08:51:39.172 W/app_process( 7870): type=1400 audit(0.0:111): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=7623 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+11-16 08:51:41.040 W/.mobile.maestr( 7880): Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Landroid/app/Activity;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (greylist, linking, allowed)
+11-16 08:51:41.042 W/.mobile.maestr( 7880): Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Ljava/lang/String;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (greylist, linking, allowed)
+11-16 08:51:41.164 E/adbd    (  340): failed to connect to socket 'tcp:7001': Connection refused
+11-16 08:51:41.214 W/System.err( 7880): SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+11-16 08:51:41.214 W/System.err( 7880): SLF4J: Defaulting to no-operation (NOP) logger implementation
+11-16 08:51:41.214 W/System.err( 7880): SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+11-16 08:51:41.271 E/adbd    (  340): failed to connect to socket 'tcp:7001': Connection refused
+11-16 08:51:41.297 W/.mobile.maestr( 7880): Accessing hidden method Lsun/misc/VM;->maxDirectMemory()J (greylist, reflection, allowed)
+11-16 08:51:41.323 E/.mobile.maestr( 7880): No implementation found for int io.grpc.netty.shaded.io.netty.channel.epoll.Native.offsetofEpollData() (tried Java_io_grpc_netty_shaded_io_netty_channel_epoll_Native_offsetofEpollData and Java_io_grpc_netty_shaded_io_netty_channel_epoll_Native_offsetofEpollData__)
+11-16 08:51:41.378 E/adbd    (  340): failed to connect to socket 'tcp:7001': Connection refused
+11-16 08:51:41.411 W/.mobile.maestr( 7880): Accessing hidden field Lsun/nio/ch/SelectorImpl;->selectedKeys:Ljava/util/Set; (greylist, reflection, allowed)
+11-16 08:51:41.411 W/.mobile.maestr( 7880): Accessing hidden field Lsun/nio/ch/SelectorImpl;->publicSelectedKeys:Ljava/util/Set; (greylist, reflection, allowed)
+11-16 08:51:41.482 E/adbd    (  340): failed to connect to socket 'tcp:7001': Connection refused
+11-16 08:51:41.509 W/MacAddressUtil( 7880): Failed to find a usable hardware address from the network interfaces; using random bytes: 38:9e:a3:77:50:c7:e9:89
+11-16 08:51:41.488 W/grpc-nio-boss-E( 7880): type=1400 audit(0.0:112): avc: denied { read } for name="somaxconn" dev="proc" ino=214469 scontext=u:r:untrusted_app:s0:c180,c256,c512,c768 tcontext=u:object_r:proc_net:s0 tclass=file permissive=0 app=dev.mobile.maestro
+11-16 08:52:03.666 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+11-16 08:52:29.458 W/ActivityManager(  461): Crash of app dev.mobile.maestro running instrumentation ComponentInfo{dev.mobile.maestro.test/androidx.test.runner.AndroidJUnitRunner}
+11-16 08:52:29.473 W/Binder  ( 7870): Caught a RuntimeException from the binder stub implementation.
+11-16 08:52:29.473 W/Binder  ( 7870): java.lang.SecurityException: Calling from not trusted UID!
+11-16 08:52:29.473 W/Binder  ( 7870): 	at android.app.UiAutomationConnection.throwIfCalledByNotTrustedUidLocked(UiAutomationConnection.java:525)
+11-16 08:52:29.473 W/Binder  ( 7870): 	at android.app.UiAutomationConnection.shutdown(UiAutomationConnection.java:429)
+11-16 08:52:29.473 W/Binder  ( 7870): 	at android.app.IUiAutomationConnection$Stub.onTransact(IUiAutomationConnection.java:390)
+11-16 08:52:29.473 W/Binder  ( 7870): 	at android.os.Binder.execTransactInternal(Binder.java:1159)
+11-16 08:52:29.473 W/Binder  ( 7870): 	at android.os.Binder.execTransact(Binder.java:1123)
+11-16 08:52:29.509 W/WindowManager(  461): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@f9c7e42
+11-16 08:52:29.679 E/PermissionMonitor(  461): unknown permission type: -1for uid: 10180
+11-16 08:52:29.683 E/TaskPersister(  461): File error accessing recents directory (directory doesn't exist?).
+11-16 08:52:29.949 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+11-16 08:52:29.949 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.apps.maps/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+11-16 08:52:29.949 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.apps.photos/com.google.android.libraries.social.peoplekit.thirdparty.viewcontrollers.ThirdPartyReceiver
+11-16 08:52:29.949 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+11-16 08:52:29.949 W/BroadcastQueue(  461): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:dev.mobile.maestro flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+11-16 08:52:29.972 E/libprocessgroup(  461): AddTidToCgroup failed to write '7926'; fd=127: Invalid argument
+11-16 08:52:29.972 E/libprocessgroup(  461): Failed to add task into cgroup
+11-16 08:52:29.972 W/libprocessgroup(  461): ExecuteForTask failed for aggregate profile: Invalid argument
+11-16 08:52:29.999 E/PackageManager(  461): failed to find package dev.mobile.maestro
+11-16 08:52:29.999 E/OverlayManager(  461): Failed to change enabled overlays for dev.mobile.maestro user 0
+11-16 08:52:30.019 W/WifiService(  461): Couldn't get PackageInfo for package:dev.mobile.maestro
+11-16 08:52:30.186 W/Looper  (  461): Slow dispatch took 103ms android.fg h=android.os.Handler c=<recycled PooledLambda@1a5e42f> m=0
+11-16 08:52:30.209 E/CarrierServices( 1773): [2] ecr.a: Invalid signature found for com.android.contacts: E39B7BFBE0A67D78292F6CC62E06CA27A2EBF255
+11-16 08:52:30.299 W/Looper  (  461): Slow dispatch took 112ms android.fg h=android.os.Handler c=<recycled PooledLambda@2365311> m=0
+11-16 08:52:30.321 E/CarrierServices( 1773): [2] ecr.a: Invalid signature found for com.android.contacts: E39B7BFBE0A67D78292F6CC62E06CA27A2EBF255
+11-16 08:52:30.343 W/Looper  (  461): Slow delivery took 297ms android.fg h=android.os.Handler c=<recycled PooledLambda@4cfe46> m=0
+11-16 08:52:30.366 W/Looper  (  461): Slow dispatch took 337ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@d1d0c59 m=0
+11-16 08:52:30.369 W/Looper  (  461): Slow delivery took 451ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@4f7901e m=0
+11-16 08:52:30.398 W/SQLiteLog( 1387): (28) double-quoted string literal: "dev.mobile.maestro"
+11-16 08:52:30.442 W/WifiService(  461): Couldn't get PackageInfo for package:dev.mobile.maestro
+11-16 08:52:30.479 W/Looper  (  461): Drained
+11-16 08:52:30.554 W/Looper  (  461): Slow dispatch took 133ms android.fg h=android.os.Handler c=<recycled PooledLambda@f72d7ef> m=0
+11-16 08:52:30.601 E/PermissionMonitor(  461): unknown permission type: -1for uid: 10181
+11-16 08:52:30.621 E/TaskPersister(  461): File error accessing recents directory (directory doesn't exist?).
+11-16 08:52:30.693 E/RoleControllerServiceImpl( 2847): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.googlequicksearchbox, role: android.app.role.ASSISTANT
+11-16 08:52:30.699 W/Looper  (  461): Drained
+11-16 08:52:30.775 W/Icing   ( 1387): No valid account for uploading user actions [CONTEXT service_id=21 ]
+11-16 08:52:30.863 W/Searchables(  461): No global search activity found
+11-16 08:52:30.876 W/Icing   ( 1387): No valid account for uploading user actions [CONTEXT service_id=21 ]
+11-16 08:52:31.328 W/WifiService(  461): Couldn't get PackageInfo for package:dev.mobile.maestro.test
+11-16 08:52:31.428 E/PackageManager(  461): failed to find package dev.mobile.maestro.test
+11-16 08:52:31.428 E/OverlayManager(  461): Failed to change enabled overlays for dev.mobile.maestro.test user 0
+11-16 08:52:31.448 E/CarrierServices( 1773): [2] ecr.a: Invalid signature found for com.android.contacts: E39B7BFBE0A67D78292F6CC62E06CA27A2EBF255
+11-16 08:52:31.509 W/Looper  (  461): Slow dispatch took 178ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@7dcda17 m=0
+11-16 08:52:31.512 W/Looper  (  461): Slow delivery took 240ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@8460e04 m=0

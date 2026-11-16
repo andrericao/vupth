@@ -1,0 +1,16 @@
+--------- beginning of system
+--------- beginning of main
+11-16 10:38:18.036 I/AndroidRuntime(16737): VM exiting with result code 0.
+--------- beginning of kernel
+11-16 10:38:31.778 D/AndroidRuntime(17312): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-16 10:38:31.828 I/AndroidRuntime(17312): Using default boot image
+11-16 10:38:31.831 I/AndroidRuntime(17312): Leaving lock profiling enabled
+11-16 10:38:32.074 D/AndroidRuntime(17312): Calling main entry com.android.commands.am.Am
+11-16 10:38:56.891 D/Sentry  (17453): io.sentry.auto-init read: false
+11-16 10:39:00.655 W/ReactNativeJS(17453): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-16 10:39:01.781 I/ReactNativeJS(17453): Running "main"
+11-16 10:39:01.934 E/ReactNativeJS(17453): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-16 10:39:10.280 W/ReactNativeJS(17453): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+11-16 10:39:10.944 I/ReactNativeJS(17453): Running "main"
+11-16 10:39:11.273 E/ReactNativeJS(17453): The 'navigation' object hasn't been initialized yet. This might happen if you don't have a navigator mounted, or if the navigator hasn't finished mounting. See https://reactnavigation.org/docs/navigating-without-navigation-prop#handling-initialization for more details.
+11-16 10:39:16.735 I/AndroidRuntime(17312): VM exiting with result code 0.

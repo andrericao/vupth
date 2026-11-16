@@ -1,3 +1,0 @@
-⚠️ OTA bloqueado pelo guarda (falta build novo): o aparelho roda o ultimo OTA, 9bc3d67f; 0 commit(s) da dev ficam fora desta bateria.
-✅ 00 · versão
-✅ 23_corte_com_profissional_fora (5min58s)
