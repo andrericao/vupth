@@ -21,6 +21,8 @@ type Props = {
   rotulo: string;
   /** O título da folha: "Foto de perfil". */
   titulo?: string;
+  /** Quem vê a foto (DEC-218): a linha de aviso embaixo do título da folha. */
+  aviso?: string;
   testID?: string;
 };
 
@@ -29,7 +31,7 @@ type Pendente = { foto: FotoEscolhida; responder: (r: { recorte?: Recorte } | nu
 // foto-de-perfil (CLI-2, André 15/11): a foto editável do Client, igual à do Partner: a foto tocável com o selo
 // de câmera, "Editar foto" escrito embaixo e uma folha de baixo com Tirar foto · Escolher da galeria · Remover foto.
 // O recorte é o "Ajuste a foto" (EnquadrarFoto); "Enviando…" até a foto subir.
-export function FotoEditavel({ nome, uri, onEscolher, tamanho = 96, rotulo, titulo = "Foto", testID = "foto-editavel" }: Props) {
+export function FotoEditavel({ nome, uri, onEscolher, tamanho = 96, rotulo, titulo = "Foto", aviso, testID = "foto-editavel" }: Props) {
   const { cores, veu } = useTema();
   const insets = useSafeAreaInsets();
   const [aberta, setAberta] = useState(false);
@@ -126,6 +128,11 @@ export function FotoEditavel({ nome, uri, onEscolher, tamanho = 96, rotulo, titu
             <Text fontFamily="$heading" size="xs" color="$brandTextSecondary" mb="$1">
               {titulo}
             </Text>
+            {aviso && (
+              <Text size="xs" color="$brandTextSecondary" mb="$2" testID={`${testID}-aviso`}>
+                {aviso}
+              </Text>
+            )}
             {opcoes.map(({ acao, texto, Icone, destrutiva }) => (
               <TouchableOpacity key={acao} testID={`${testID}-${acao}`} accessibilityRole="button" onPress={() => escolher(acao)}>
                 <HStack alignItems="center" gap="$3" py="$3.5" px="$3">

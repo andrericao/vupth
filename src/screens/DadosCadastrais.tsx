@@ -115,6 +115,7 @@ export function DadosCadastrais() {
             uri={user?.profile_image_url}
             rotulo={user?.profile_image_url ? "Trocar foto de perfil" : "Pôr foto de perfil"}
             titulo="Foto de perfil"
+            aviso="O profissional que atende você vê esta foto."
             onEscolher={mudarFoto}
             testID="foto-de-perfil"
           />

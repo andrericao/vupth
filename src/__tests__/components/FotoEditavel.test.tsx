@@ -29,6 +29,12 @@ describe('FotoEditavel', () => {
     expect(queryByTestId('foto-editavel-remover')).toBeNull();
   });
 
+  it('o aviso de quem vê a foto aparece na folha (DEC-218)', () => {
+    const { getByTestId, getByText } = setup({ aviso: 'O profissional que atende você vê esta foto.' });
+    fireEvent.press(getByTestId('foto-editavel'));
+    expect(getByText('O profissional que atende você vê esta foto.')).toBeTruthy();
+  });
+
   it('com foto: "Editar foto" e a folha ganha Remover foto', () => {
     const { getByText, getByTestId } = setup({ uri: 'https://r2/foto.jpg', rotulo: 'Trocar foto de perfil' });
     expect(getByText('Editar foto')).toBeTruthy();
