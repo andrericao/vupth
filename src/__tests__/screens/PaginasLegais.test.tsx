@@ -42,10 +42,14 @@ describe('páginas legais', () => {
     expect(getByText('1. Quem somos')).toBeTruthy();
     expect(getByText('4. Por quanto tempo guardamos')).toBeTruthy();
     expect(getByText(/apagamos os seus dados pessoais em até 30 dias, exceto/)).toBeTruthy();
-    // DEC-215/217: guarda por categoria (7 anos, provisório até o advogado); o atendimento fica como "usuário removido".
+    // DEC-215/217: guarda por categoria (7 anos, provisório até o advogado); o atendimento fica sem identificar quem saiu.
     expect(getByText(/7 anos da coleta/)).toBeTruthy();
     expect(getByText(/Prazos provisórios, até a revisão de um advogado/)).toBeTruthy();
-    expect(getByText(/aparece como "usuário removido"/)).toBeTruthy();
+    // DEC-219 (Suporte c705b5b): os dados pessoais viram um texto aleatório, parecido com um código, e a foto é apagada.
+    expect(getByText(/trocados por um texto aleatório, parecido com um código/)).toBeTruthy();
+    expect(getByText(/A foto é apagada/)).toBeTruthy();
+    // DEC-221 (Suporte af18ca6): os pedidos por e-mail são respondidos em até 15 dias.
+    expect(getByText(/respondemos em até 15 dias/)).toBeTruthy();
     expect(getByText(/Os Paulo's/)).toBeTruthy();
     expect(getAllByText(/contato@vupth.com/).length).toBeGreaterThan(0);
     expect(getByText('7. O que o estabelecimento vê')).toBeTruthy();

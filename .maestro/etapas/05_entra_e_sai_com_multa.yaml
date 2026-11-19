@@ -281,15 +281,22 @@ appId: ${APP_ID}
     text: ".*de multa no próximo atendimento.*"
     label: "05.1J · um toque, pausa e outro toque não abrem a caixa de saída"
 
-- doubleTapOn:
-    id: "more-option-leave-queue"
-    label: "05.12 · toque duplo em Sair da fila"
-# textos-curtos (guia 4.1): o titulo da caixa e "Sair da fila", igual ao botao da
-# tela; por isso espera a LINHA da multa, que so a caixa tem.
-- extendedWaitUntil:
-    visible: ".*de multa no próximo atendimento.*"
-    timeout: ${10000 * LENTO}
-    label: "05.13 · espera a caixa Sair da fila (a linha da multa)"
+# bateria 2026-11-16_082842 (emulador, 06 -> 05.13): o app so aceita o 2o toque ate 500 ms depois do 1o
+# (JANELA_DO_TOQUE_DUPLO_MS) e, no emulador sobrecarregado, os dois toques do Maestro (cada um uma chamada gRPC) as vezes
+# passam disso: o menu seguia aberto, "Toque duas vezes seguidas para sair.". Repete o toque duplo (ate 3 vezes) ate a
+# caixa abrir; o 1o toque que fica sozinho so arma a janela, o toque duplo seguinte a cobre.
+- retry:
+    maxRetries: 3
+    commands:
+      - doubleTapOn:
+          id: "more-option-leave-queue"
+          label: "05.12 · toque duplo em Sair da fila"
+      # textos-curtos (guia 4.1): o titulo da caixa e "Sair da fila", igual ao botao da
+      # tela; por isso espera a LINHA da multa, que so a caixa tem.
+      - extendedWaitUntil:
+          visible: ".*de multa no próximo atendimento.*"
+          timeout: ${5000 * LENTO}
+          label: "05.13 · espera a caixa Sair da fila (a linha da multa)"
 - assertVisible:
     text: "Cancelar"
     label: "05.13b · a caixa oferece Cancelar"

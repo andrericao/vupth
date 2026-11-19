@@ -43,7 +43,7 @@ export const COMO_EXCLUIR: Secao[] = [
   {
     titulo: "O que é apagado",
     corpo:
-      "Seus dados pessoais: nome, e-mail, telefone, endereço e foto. Os atendimentos que você já fez continuam no histórico do profissional, como \"usuário removido\", porque são também dele e do estabelecimento.",
+      "Seus dados pessoais: nome, e-mail, telefone, endereço e foto. Os atendimentos que você já fez continuam no histórico do profissional, sem identificar você (no lugar do seu nome fica um texto aleatório, parecido com um código), porque são também dele e do estabelecimento.",
   },
 ];
 
