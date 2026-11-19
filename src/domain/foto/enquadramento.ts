@@ -47,6 +47,43 @@ export function reposicionar(partida: Enquadre, escala: number, dx: number, dy: 
   };
 }
 
+/**
+ * A partida do gesto nativo (gesture-handler): a posição em que a foto estava quando o primeiro dedo (pinça ou
+ * arraste) encostou, mais a escala e o arraste de agora. Fora do React: só é lida e escrita pelos callbacks.
+ */
+export function criarPartida() {
+  let atual: Enquadre = { x: 0, y: 0, z: 1 };
+  let inicio: Enquadre = atual;
+  let ativos = 0;
+  let escala = 1;
+  let dx = 0;
+  let dy = 0;
+  return {
+    sincronizar: (p: Enquadre) => {
+      atual = { x: p.x, y: p.y, z: p.z };
+    },
+    comecar: () => {
+      if (ativos++ === 0) {
+        inicio = atual;
+        escala = 1;
+        dx = 0;
+        dy = 0;
+      }
+    },
+    terminar: () => {
+      ativos = Math.max(0, ativos - 1);
+    },
+    pinca: (e: number) => {
+      escala = e;
+    },
+    arrastar: (x: number, y: number) => {
+      dx = x;
+      dy = y;
+    },
+    reposicionar: (tamanho: Tamanho, visor: number) => reposicionar(inicio, escala, dx, dy, tamanho, visor),
+  };
+}
+
 type Toque = { pageX: number; pageY: number };
 
 export const distancia = (t: Toque[]) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);

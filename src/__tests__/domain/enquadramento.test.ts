@@ -1,4 +1,4 @@
-import { distancia, limitar, posicaoCentral, recorteDaPosicao, reposicionar, tamanhoCobrindo, toquesAtivos, ZOOM_MAX } from '@domain/foto/enquadramento';
+import { criarPartida, distancia, limitar, posicaoCentral, recorteDaPosicao, reposicionar, tamanhoCobrindo, toquesAtivos, ZOOM_MAX } from '@domain/foto/enquadramento';
 
 // foto-de-perfil (CLI-2): a conta do "Ajuste a foto" — a foto cobre o visor, a pessoa arrasta, o recorte sai em pixels da original.
 describe('enquadramento da foto', () => {
@@ -92,6 +92,34 @@ describe('enquadramento da foto', () => {
       ]);
       expect(toquesAtivos({ nativeEvent: { touches: um } })).toEqual(um);
       expect(toquesAtivos({})).toEqual([]);
+    });
+  });
+  describe('criarPartida (gesture-handler)', () => {
+    const tamanho = { largura: 200, altura: 100 };
+    it('a partida é a posição de quando o 1º dedo encosta; pinça e arraste recalculam a partir dela', () => {
+      const p = criarPartida();
+      p.sincronizar({ x: -50, y: 0, z: 1 });
+      p.comecar();
+      p.pinca(2);
+      expect(p.reposicionar(tamanho, 100)).toEqual({ x: -150, y: -50, z: 2 });
+      p.sincronizar({ x: -150, y: -50, z: 2 }); // a tela já mostra o 2x; a partida não muda no meio do gesto
+      p.arrastar(20, 10);
+      expect(p.reposicionar(tamanho, 100)).toEqual({ x: -130, y: -40, z: 2 });
+    });
+    it('o 2º dedo não reinicia a partida; só o 1º gesto de novo, depois que todos terminam', () => {
+      const p = criarPartida();
+      p.sincronizar({ x: -50, y: 0, z: 1 });
+      p.comecar();
+      p.comecar();
+      p.terminar();
+      p.sincronizar({ x: 0, y: 0, z: 1 });
+      p.comecar(); // ainda há 1 gesto ativo: a partida segue a de antes
+      expect(p.reposicionar(tamanho, 100)).toEqual({ x: -50, y: 0, z: 1 });
+      p.terminar();
+      p.terminar();
+      p.terminar();
+      p.comecar(); // tudo terminou: nova partida
+      expect(p.reposicionar(tamanho, 100)).toEqual({ x: 0, y: 0, z: 1 });
     });
   });
 });
