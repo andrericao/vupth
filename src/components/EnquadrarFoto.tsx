@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image, Modal, NativeModules, PanResponder, TouchableOpacity, TurboModuleRegistry, useWindowDimensions, View } from "react-native";
 import { Box, Center, HStack, Text } from "@gluestack-ui/themed";
 
@@ -56,6 +57,8 @@ export function EnquadrarFoto({ foto, onUsar, onCancelar, testID = "foto", gh }:
 function Ajuste({ foto, onUsar, onCancelar, testID, gh: ghInjetado }: { foto: FotoEscolhida; onUsar: Props["onUsar"]; onCancelar: () => void; testID: string; gh?: GestosNativos | null }) {
   const [gh] = useState(() => (ghInjetado === undefined ? carregarGestosNativos() : ghInjetado));
   const { width } = useWindowDimensions();
+  // Os botões ficam acima da barra do sistema (navegação) e o título abaixo da barra de status.
+  const insets = useSafeAreaInsets();
   const visor = Math.min(width - 32, 360);
   const conhecida = !!foto.width && !!foto.height;
   const tamanho = conhecida ? tamanhoCobrindo(foto.width!, foto.height!, visor) : { largura: visor, altura: visor };
@@ -146,7 +149,7 @@ function Ajuste({ foto, onUsar, onCancelar, testID, gh: ghInjetado }: { foto: Fo
   return (
     <Modal visible transparent={false} animationType="fade" onRequestClose={onCancelar}>
       {/* tema-fixo: a tela do ajuste é um visor de foto, forest com texto branco nos dois temas (como no Partner) */}
-      <Box flex={1} bg="$forest" alignItems="center" justifyContent="space-between" p="$4">
+      <Box flex={1} bg="$forest" alignItems="center" justifyContent="space-between" px="$4" style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
         <Center mt="$10" gap="$1">
           {/* tema-fixo: titulo branco sobre o forest */}
           <Text fontFamily="$heading" fontSize="$lg" color="$white">
@@ -167,7 +170,7 @@ function Ajuste({ foto, onUsar, onCancelar, testID, gh: ghInjetado }: { foto: Fo
           visorDaFoto(true)
         )}
 
-        <HStack gap="$3" alignSelf="stretch" mb="$6">
+        <HStack gap="$3" alignSelf="stretch" mb="$2">
           <TouchableOpacity
             onPress={onCancelar}
             accessibilityRole="button"
