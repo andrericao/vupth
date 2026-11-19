@@ -14,7 +14,7 @@ appId: ${APP_ID}
     text: "Dados cadastrais"
     label: "34.03 · toca em Dados cadastrais"
 - tapOn:
-    id: "foto-editavel"
+    id: "foto-de-perfil"
     label: "34.04 · toca na foto"
 - assertVisible:
     text: "Tirar foto"
@@ -26,7 +26,7 @@ appId: ${APP_ID}
     text: ".*profissional que atende você vê esta foto.*"
     label: "34.07 · o aviso diz que o profissional que atende vê a foto (DEC-218)"
 - tapOn:
-    id: "foto-editavel-cancelar"
+    id: "foto-de-perfil-cancelar"
     label: "34.08 · cancela, sem escolher foto"
 - assertNotVisible:
     text: "Escolher da galeria"
