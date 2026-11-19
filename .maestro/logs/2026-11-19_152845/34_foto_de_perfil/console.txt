@@ -10,7 +10,7 @@ Running on ZF524LC5HC
   ${ETAPA}.P4b · põe o profissional em Fora pela API...
   34.P4b · põe o profissional em Fora pela API... SKIPPED
   ${ETAPA}.P5 · cria o cliente pela API...
-    Run /home/andre/Documentos/programacao/vupth-project/vupth-wt-termos/.maestro/scripts/cliente.js... COMPLETED
+    Run /home/andre/Documentos/programacao/vupth-project/vupth/.maestro/scripts/cliente.js... COMPLETED
   34.P5 · cria o cliente pela API... COMPLETED
   ${ETAPA}.P5c · confere que a cortina de notificações está fechada...
     Repeat while "(Clear all|Manage|No notifications|Limpar tudo|Gerenciar|Nenhuma notificação|Sem notificações)" is visible (up to 3 times)...
@@ -159,4 +159,4 @@ Possible causes:
 
 ==== Debug output (logs & screenshots) ====
 
-/home/andre/Documentos/programacao/vupth-project/vupth-wt-termos/.maestro/logs/2026-11-19_121653/34_foto_de_perfil
+/home/andre/Documentos/programacao/vupth-project/vupth/.maestro/logs/2026-11-19_152845/34_foto_de_perfil
