@@ -60,6 +60,7 @@ function Ajuste({ foto, onUsar, onCancelar, testID }: { foto: FotoEscolhida; onU
       {/* tema-fixo: a tela do ajuste é um visor de foto, forest com texto branco nos dois temas (como no Partner) */}
       <Box flex={1} bg="$forest" alignItems="center" justifyContent="space-between" p="$4">
         <Center mt="$10" gap="$1">
+          {/* tema-fixo: titulo branco sobre o forest */}
           <Text fontFamily="$heading" fontSize="$lg" color="$white">
             Ajuste a foto
           </Text>
@@ -89,6 +90,7 @@ function Ajuste({ foto, onUsar, onCancelar, testID }: { foto: FotoEscolhida; onU
           >
             {/* tema-fixo: contorno branco sobre o forest */}
             <Center py="$4" borderRadius="$xl" borderWidth="$2" borderColor="$white">
+              {/* tema-fixo: texto branco sobre o forest */}
               <Text fontFamily="$heading" color="$white">
                 Cancelar
               </Text>
