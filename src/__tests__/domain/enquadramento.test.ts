@@ -1,4 +1,4 @@
-import { limitar, posicaoCentral, recorteDaPosicao, tamanhoCobrindo } from '@domain/foto/enquadramento';
+import { distancia, limitar, posicaoCentral, recorteDaPosicao, reposicionar, tamanhoCobrindo, toquesAtivos, ZOOM_MAX } from '@domain/foto/enquadramento';
 
 // foto-de-perfil (CLI-2): a conta do "Ajuste a foto" — a foto cobre o visor, a pessoa arrasta, o recorte sai em pixels da original.
 describe('enquadramento da foto', () => {
@@ -32,5 +32,66 @@ describe('enquadramento da foto', () => {
     const r = recorteDaPosicao({ x: -999, y: 50 }, 400, 200, 100);
     expect(r.originX + r.width).toBeLessThanOrEqual(400);
     expect(r.originY).toBeGreaterThanOrEqual(0);
+  });
+  describe('zoom por pinça', () => {
+    const tamanho = { largura: 200, altura: 100 }; // foto 400x200 num visor de 100
+    const meio = { x: -50, y: 0, z: 1 };
+
+    it('sem pinça nem arraste, a foto fica onde estava', () => {
+      expect(reposicionar(meio, 1, 0, 0, tamanho, 100)).toEqual(meio);
+    });
+
+    it('ampliar 2x mantém o ponto do centro do visor no lugar', () => {
+      const r = reposicionar(meio, 2, 0, 0, tamanho, 100);
+      expect(r.z).toBe(2);
+      // o centro do visor (50) apontava a x = 100 da foto a 1x; a 2x aponta a x = 200
+      expect(r.x).toBe(-150);
+      expect(r.y).toBe(-50);
+    });
+
+    it('o zoom vai de 1x a ZOOM_MAX', () => {
+      expect(reposicionar(meio, 0.1, 0, 0, tamanho, 100).z).toBe(1);
+      expect(reposicionar(meio, 99, 0, 0, tamanho, 100).z).toBe(ZOOM_MAX);
+    });
+
+    it('o visor segue coberto (arraste e zoom nunca deixam vão)', () => {
+      const r = reposicionar({ x: 0, y: 0, z: 2 }, 1, 500, 500, tamanho, 100);
+      expect(r.x).toBe(0);
+      expect(r.y).toBe(0);
+      const s = reposicionar({ x: 0, y: 0, z: 2 }, 1, -9999, -9999, tamanho, 100);
+      expect(s.x).toBe(100 - 200 * 2);
+      expect(s.y).toBe(100 - 100 * 2);
+    });
+
+    it('recorteDaPosicao com zoom: o quadrado encolhe e fica dentro da foto', () => {
+      // foto 400x200, visor 100, zoom 2: o quadrado é de 100 px, no meio (x = -150, y = -50 em tela)
+      expect(recorteDaPosicao({ x: -150, y: -50 }, 400, 200, 100, 2)).toEqual({ originX: 150, originY: 50, width: 100, height: 100 });
+      const r = recorteDaPosicao({ x: -9999, y: -9999 }, 400, 200, 100, 4);
+      expect(r.originX + r.width).toBeLessThanOrEqual(400);
+      expect(r.originY + r.height).toBeLessThanOrEqual(200);
+    });
+
+    it('distancia: entre os dois dedos', () => {
+      expect(distancia([{ pageX: 0, pageY: 0 }, { pageX: 3, pageY: 4 }])).toBe(5);
+    });
+
+    it('toquesAtivos: usa os toques do evento; com um só, lê o histórico do PanResponder', () => {
+      const dois = [{ pageX: 1, pageY: 1 }, { pageX: 5, pageY: 5 }];
+      expect(toquesAtivos({ nativeEvent: { touches: dois } })).toEqual(dois);
+      const um = [{ pageX: 1, pageY: 1 }];
+      const historico = {
+        touchBank: [
+          { touchActive: true, currentPageX: 1, currentPageY: 1 },
+          { touchActive: true, currentPageX: 9, currentPageY: 9 },
+          { touchActive: false, currentPageX: 0, currentPageY: 0 },
+        ],
+      };
+      expect(toquesAtivos({ nativeEvent: { touches: um }, touchHistory: historico })).toEqual([
+        { pageX: 1, pageY: 1 },
+        { pageX: 9, pageY: 9 },
+      ]);
+      expect(toquesAtivos({ nativeEvent: { touches: um } })).toEqual(um);
+      expect(toquesAtivos({})).toEqual([]);
+    });
   });
 });

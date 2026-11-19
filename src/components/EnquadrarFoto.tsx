@@ -3,8 +3,8 @@ import { Image, Modal, PanResponder, TouchableOpacity, useWindowDimensions, View
 import { Box, Center, HStack, Text } from "@gluestack-ui/themed";
 
 import type { FotoEscolhida, Recorte } from "@services/fotoDePerfil";
-import { limitar, posicaoCentral, recorteDaPosicao, tamanhoCobrindo } from "@domain/foto/enquadramento";
-import type { Posicao } from "@domain/foto/enquadramento";
+import { distancia, posicaoCentral, recorteDaPosicao, reposicionar, tamanhoCobrindo, toquesAtivos } from "@domain/foto/enquadramento";
+import type { Enquadre } from "@domain/foto/enquadramento";
 
 type Props = {
   foto: FotoEscolhida | null;
@@ -27,33 +27,45 @@ function Ajuste({ foto, onUsar, onCancelar, testID }: { foto: FotoEscolhida; onU
   const visor = Math.min(width - 32, 360);
   const conhecida = !!foto.width && !!foto.height;
   const tamanho = conhecida ? tamanhoCobrindo(foto.width!, foto.height!, visor) : { largura: visor, altura: visor };
-  const [posicao, setPosicao] = useState<Posicao>(() => posicaoCentral(tamanho, visor));
+  const [enquadre, setEnquadre] = useState<Enquadre>(() => ({ ...posicaoCentral(tamanho, visor), z: 1 }));
 
   // O que o gesto lê: sempre o estado mais novo (escrito em efeito, lido nos callbacks do gesto).
-  const vivo = useRef({ posicao, tamanho, visor, partida: posicao });
+  // g: dedos do gesto, distância de partida, e a partida (x, y, z) e o arraste no momento em que ele (re)começou.
+  const vivo = useRef({ enquadre, tamanho, visor, g: { dedos: 1, d0: 0, bx: 0, by: 0, partida: enquadre } });
   useEffect(() => {
-    vivo.current = { ...vivo.current, posicao, tamanho, visor };
+    vivo.current = { ...vivo.current, enquadre, tamanho, visor };
   });
 
   // Os callbacks do PanResponder só rodam durante o gesto (nunca na renderização); a regra de refs não os distingue.
+  // Um dedo arrasta; dois ampliam em torno do centro do visor. Ao mudar o número de dedos o gesto recomeça
+  // (nova base), senão a foto pularia.
   // eslint-disable-next-line react-hooks/refs
   const [pan] = useState(() =>
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
+      // Ninguém leva o gesto no meio da pinça (o Modal do Android pode pedir o responder e a 2ª ponta se perde).
+      onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: () => {
-        vivo.current.partida = vivo.current.posicao;
+        vivo.current.g = { dedos: 1, d0: 0, bx: 0, by: 0, partida: vivo.current.enquadre };
       },
-      onPanResponderMove: (_e, g) => {
-        const { partida, tamanho: t, visor: v } = vivo.current;
-        const nova = limitar({ x: partida.x + g.dx, y: partida.y + g.dy }, t, v);
-        vivo.current.posicao = nova;
-        setPosicao(nova);
+      onPanResponderMove: (e, gs) => {
+        const v = vivo.current;
+        const toques = toquesAtivos(e as unknown as Parameters<typeof toquesAtivos>[0]);
+        const dedos = toques.length >= 2 ? 2 : 1;
+        const dist = dedos === 2 ? distancia(toques) || 1 : 0;
+        if (dedos !== v.g.dedos) {
+          v.g = { dedos, d0: dist, bx: gs.dx, by: gs.dy, partida: v.enquadre };
+          return;
+        }
+        const nova = reposicionar(v.g.partida, dedos === 2 ? dist / v.g.d0 : 1, gs.dx - v.g.bx, gs.dy - v.g.by, v.tamanho, v.visor);
+        v.enquadre = nova;
+        setEnquadre(nova);
       },
     })
   );
 
-  const usar = () => onUsar(conhecida ? recorteDaPosicao(vivo.current.posicao, foto.width!, foto.height!, visor) : undefined);
+  const usar = () => onUsar(conhecida ? recorteDaPosicao(vivo.current.enquadre, foto.width!, foto.height!, visor, vivo.current.enquadre.z) : undefined);
 
   return (
     <Modal visible transparent={false} animationType="fade" onRequestClose={onCancelar}>
@@ -65,7 +77,7 @@ function Ajuste({ foto, onUsar, onCancelar, testID }: { foto: FotoEscolhida; onU
             Ajuste a foto
           </Text>
           <Text size="sm" color="$greenTint">
-            Arraste para enquadrar no círculo
+            Arraste e use dois dedos para ampliar
           </Text>
         </Center>
 
@@ -77,7 +89,7 @@ function Ajuste({ foto, onUsar, onCancelar, testID }: { foto: FotoEscolhida; onU
           <Image
             source={{ uri: foto.uri }}
             testID={`${testID}-imagem`}
-            style={{ position: "absolute", left: posicao.x, top: posicao.y, width: tamanho.largura, height: tamanho.altura }}
+            style={{ position: "absolute", left: enquadre.x, top: enquadre.y, width: tamanho.largura * enquadre.z, height: tamanho.altura * enquadre.z }}
           />
         </View>
 
