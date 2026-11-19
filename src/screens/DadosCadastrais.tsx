@@ -148,14 +148,20 @@ export function DadosCadastrais() {
               last
             />
           </Grupo>
-          <VStack mt="$8" alignItems="center" gap="$4">
-            <TouchableOpacity onPress={() => abrirEncerrar("desativar")} testID="deactivate-account" accessibilityRole="button">
-              <Text size="sm" fontWeight="$semibold" color="$brandDanger">Desativar conta</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => abrirEncerrar("excluir")} testID="delete-account" accessibilityRole="button">
-              <Text size="sm" fontWeight="$semibold" color="$brandDanger">Excluir conta</Text>
-            </TouchableOpacity>
-          </VStack>
+        </VStack>
+        {/* acoes-da-conta-no-rodape-padrao (CLI-2, André 19/11): Desativar e Excluir conta no FIM da tela, como o
+            "Sair da conta" do Perfil: texto vermelho, solto, centralizado, sem caixa nem ícone. */}
+        <VStack flex={1} justifyContent="flex-end" mt="$10" alignItems="center" gap="$3">
+          <TouchableOpacity onPress={() => abrirEncerrar("desativar")} testID="deactivate-account" accessibilityRole="button" style={{ paddingVertical: 4 }}>
+            <Text size="sm" fontWeight="$semibold" color="$brandDanger" textAlign="center">
+              Desativar conta
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => abrirEncerrar("excluir")} testID="delete-account" accessibilityRole="button" style={{ paddingVertical: 4 }}>
+            <Text size="sm" fontWeight="$semibold" color="$brandDanger" textAlign="center">
+              Excluir conta
+            </Text>
+          </TouchableOpacity>
         </VStack>
       </VStack>
 
