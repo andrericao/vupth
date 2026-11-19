@@ -12,7 +12,7 @@ const SCRIPT = path.join(ROOT, ".maestro/publicar-ota.sh");
 
 // Sem as GIT_* do ambiente: dentro do pre-push (principalmente num worktree) elas apontam para o repositorio
 // de verdade e o `git init`/`remote add` do repositorio de mentira caia nele ("remote origin already exists").
-const envSemGit = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+const envSemGit = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_"))) as NodeJS.ProcessEnv;
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd, stdio: "pipe", env: envSemGit }).toString().trim();
 
