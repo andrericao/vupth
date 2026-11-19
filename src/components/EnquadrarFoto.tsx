@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Image, Modal, PanResponder, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Image, Modal, NativeModules, PanResponder, TouchableOpacity, TurboModuleRegistry, useWindowDimensions, View } from "react-native";
 import { Box, Center, HStack, Text } from "@gluestack-ui/themed";
 
 import type { FotoEscolhida, Recorte } from "@services/fotoDePerfil";
-import { distancia, posicaoCentral, recorteDaPosicao, reposicionar, tamanhoCobrindo, toquesAtivos } from "@domain/foto/enquadramento";
+import { criarPartida, distancia, posicaoCentral, recorteDaPosicao, reposicionar, tamanhoCobrindo, toquesAtivos } from "@domain/foto/enquadramento";
 import type { Enquadre } from "@domain/foto/enquadramento";
 
 type Props = {
@@ -12,17 +12,49 @@ type Props = {
   onUsar: (recorte: Recorte | undefined) => void;
   onCancelar: () => void;
   testID?: string;
+  /** Injetável nos testes. Sem a prop: o gesture-handler real, se o build o tiver (senão, null: fica o PanResponder). */
+  gh?: GestosNativos | null;
 };
+
+/** O que usamos do react-native-gesture-handler (zoom da foto, como no Partner). */
+export type GestosNativos = {
+  Gesture: { Pinch: () => Gesto; Pan: () => Gesto; Simultaneous: (...g: Gesto[]) => unknown };
+  GestureDetector: React.ComponentType<{ gesture: never; children?: React.ReactNode }>;
+  GestureHandlerRootView: React.ComponentType<{ style?: object; children?: React.ReactNode }>;
+};
+type Gesto = {
+  runOnJS: (v: boolean) => Gesto;
+  onBegin: (f: () => void) => Gesto;
+  onUpdate: (f: (e: { scale: number; translationX: number; translationY: number }) => void) => Gesto;
+  onFinalize: (f: () => void) => Gesto;
+};
+
+/**
+ * O gesture-handler só serve se o build nativo o tiver: o APK anterior não tem o módulo e o app quebraria.
+ * Sem ele, fica o PanResponder (arrasta e amplia, menos firme na pinça).
+ */
+export function carregarGestosNativos(
+  nativo: unknown = TurboModuleRegistry.get("RNGestureHandlerModule") ?? NativeModules.RNGestureHandlerModule
+): GestosNativos | null {
+  try {
+    if (!nativo) return null;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require("react-native-gesture-handler") as GestosNativos;
+  } catch {
+    return null;
+  }
+}
 
 // foto-de-perfil (CLI-2): o "Ajuste a foto", como no Partner: tela escura, a foto num círculo, "Arraste para
 // enquadrar no círculo", Cancelar e Usar foto. Só arrastar (a pinça pede o gesture-handler, que o Client não tem).
-export function EnquadrarFoto({ foto, onUsar, onCancelar, testID = "foto" }: Props) {
+export function EnquadrarFoto({ foto, onUsar, onCancelar, testID = "foto", gh }: Props) {
   if (!foto) return null;
   // A chave troca o estado a cada foto nova (a posição volta ao meio, sem setState em efeito).
-  return <Ajuste key={foto.uri} foto={foto} onUsar={onUsar} onCancelar={onCancelar} testID={testID} />;
+  return <Ajuste key={foto.uri} foto={foto} onUsar={onUsar} onCancelar={onCancelar} testID={testID} gh={gh} />;
 }
 
-function Ajuste({ foto, onUsar, onCancelar, testID }: { foto: FotoEscolhida; onUsar: Props["onUsar"]; onCancelar: () => void; testID: string }) {
+function Ajuste({ foto, onUsar, onCancelar, testID, gh: ghInjetado }: { foto: FotoEscolhida; onUsar: Props["onUsar"]; onCancelar: () => void; testID: string; gh?: GestosNativos | null }) {
+  const [gh] = useState(() => (ghInjetado === undefined ? carregarGestosNativos() : ghInjetado));
   const { width } = useWindowDimensions();
   const visor = Math.min(width - 32, 360);
   const conhecida = !!foto.width && !!foto.height;
@@ -65,6 +97,50 @@ function Ajuste({ foto, onUsar, onCancelar, testID }: { foto: FotoEscolhida; onU
     })
   );
 
+  // Com o gesture-handler: pinça e arraste ao mesmo tempo. A partida (x, y, z) é tirada quando o primeiro gesto
+  // começa, e cada quadro recalcula a partir dela.
+  const [partida] = useState(criarPartida);
+  useEffect(() => {
+    partida.sincronizar(enquadre);
+  }, [partida, enquadre]);
+  const nativo = useMemo(() => {
+    if (!gh) return null;
+    // O estado novo chega a `vivo` pelo efeito acima (a cada renderização); aqui só se calcula e se grava.
+    const aplicar = () => setEnquadre(partida.reposicionar(tamanho, visor));
+    const pinca = gh.Gesture.Pinch()
+      .runOnJS(true)
+      .onBegin(partida.comecar)
+      .onUpdate((e) => {
+        partida.pinca(e.scale);
+        aplicar();
+      })
+      .onFinalize(partida.terminar);
+    const arraste = gh.Gesture.Pan()
+      .runOnJS(true)
+      .onBegin(partida.comecar)
+      .onUpdate((e) => {
+        partida.arrastar(e.translationX, e.translationY);
+        aplicar();
+      })
+      .onFinalize(partida.terminar);
+    return gh.Gesture.Simultaneous(pinca, arraste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gh, partida, tamanho.largura, tamanho.altura, visor]);
+
+  const visorDaFoto = (comPan: boolean) => (
+    <View
+      testID={`${testID}-visor`}
+      {...(comPan ? pan.panHandlers : {})}
+      style={{ width: visor, height: visor, overflow: "hidden", borderRadius: visor / 2 }}
+    >
+      <Image
+        source={{ uri: foto.uri }}
+        testID={`${testID}-imagem`}
+        style={{ position: "absolute", left: enquadre.x, top: enquadre.y, width: tamanho.largura * enquadre.z, height: tamanho.altura * enquadre.z }}
+      />
+    </View>
+  );
+
   const usar = () => onUsar(conhecida ? recorteDaPosicao(vivo.current.enquadre, foto.width!, foto.height!, visor, vivo.current.enquadre.z) : undefined);
 
   return (
@@ -81,17 +157,15 @@ function Ajuste({ foto, onUsar, onCancelar, testID }: { foto: FotoEscolhida; onU
           </Text>
         </Center>
 
-        <View
-          testID={`${testID}-visor`}
-          {...pan.panHandlers}
-          style={{ width: visor, height: visor, overflow: "hidden", borderRadius: visor / 2 }}
-        >
-          <Image
-            source={{ uri: foto.uri }}
-            testID={`${testID}-imagem`}
-            style={{ position: "absolute", left: enquadre.x, top: enquadre.y, width: tamanho.largura * enquadre.z, height: tamanho.altura * enquadre.z }}
-          />
-        </View>
+        {nativo && gh ? (
+          <gh.GestureHandlerRootView style={{ width: visor, height: visor }}>
+            <gh.GestureDetector gesture={nativo as never}>
+              {visorDaFoto(false)}
+            </gh.GestureDetector>
+          </gh.GestureHandlerRootView>
+        ) : (
+          visorDaFoto(true)
+        )}
 
         <HStack gap="$3" alignSelf="stretch" mb="$6">
           <TouchableOpacity
