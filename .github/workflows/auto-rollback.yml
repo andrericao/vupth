@@ -59,6 +59,13 @@ jobs:
             exit 0
           fi
 
+          # Commit de merge (2+ pais) nao se reverte sozinho: o `git revert` pede -m e a escolha do pai e de gente
+          # (ci-main-ota-rollout-e-rollback, CLI-1). Avisa e para; o conserto e manual.
+          if [ "$(git rev-list --parents -n1 "$BAD_SHA" | wc -w)" -gt 2 ]; then
+            echo "::warning title=Rollback nao feito::$BAD_SHA e um merge; o revert automatico foi pulado. Conserte a $BRANCH a mao."
+            exit 0
+          fi
+
           git checkout "$BRANCH"
           git revert --no-edit "$BAD_SHA"
           git push origin "$BRANCH"
