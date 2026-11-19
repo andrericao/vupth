@@ -52,6 +52,14 @@
           "locationWhenInUsePermission": "O VUPTH usa sua localização para mostrar primeiro os estabelecimentos perto de você.",
           "isAndroidBackgroundLocationEnabled": false
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Vupth usa suas fotos para você escolher a sua foto de perfil.",
+          "cameraPermission": "O Vupth usa a câmera para você tirar a sua foto de perfil.",
+          "microphonePermission": false
+        }
       ]
     ],
     "runtimeVersion": {
