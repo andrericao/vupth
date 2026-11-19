@@ -1,7 +1,7 @@
 {
-  "hash": "e4958cbb365c20024f3a91eb6acce9ea0247c01d",
-  "buildId": "8d33b31a-917d-43d6-a6f1-ada8b353cc98",
-  "geradoEm": "2026-11-19T18:27:24.630Z",
+  "hash": "27e8cd2e96af1012bc13c2051bc14109b8f95c8a",
+  "buildId": "36b87018-509b-4e60-af5a-266cd6a2165d",
+  "geradoEm": "2026-11-19T21:05:14.122Z",
   "fontes": {
     "file:eas.json": "359ffb9b2f66b2ea849e65e9049e3e4eea22b4bc",
     "file:assets/icon.png": "c86cd3c564d7fb61624e48e3b365420ced3c9b36",
@@ -162,6 +162,7 @@
     "dir:node_modules/expo-updates-interface/android": "bd458bdcc52efe48f411727da54ecd95f2659ef3",
     "dir:node_modules/expo-updates/android": "dd7f4b20119baed194ae7b3187e0d641587b325e",
     "dir:node_modules/expo-updates/expo-updates-gradle-plugin": "12d9f1ac8b103ea0330b45c6e13655e507db2d24",
+    "dir:node_modules/react-native-gesture-handler": "73736b65cfe9a670e7a270afd735503f67d93bb3",
     "dir:node_modules/react-native-reanimated": "1c206aeaa92632b4256de4471ec60ca150fa94bc",
     "dir:node_modules/react-native-safe-area-context": "0a6f8823f1c7e24c01446a09a58be304a46f175d",
     "dir:node_modules/react-native-screens": "d5e42f938bb30994a3a1b4fb08f27916394d8423",
@@ -172,6 +173,6 @@
     "contents:expoConfig": "e1aeb6c6c1c900f9338c7a25531d4f97d0d80489",
     "contents:package:react-native": "fcc2670b7c65db3cc66b7c9517b05e7c4804506d",
     "contents:packageJson:scripts": "fae407501cf4bfca4160f1e289963487a59f17d3",
-    "contents:rncoreAutolinkingConfig:android": "9371ece7d31b13e7c39c5b43b4a03ac84fa69b9d"
+    "contents:rncoreAutolinkingConfig:android": "5065442d3e285c24fd63472c79f3d3785665862d"
   }
 }
