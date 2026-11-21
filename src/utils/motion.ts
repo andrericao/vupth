@@ -23,8 +23,6 @@ export const MS = {
   saida: 450,
   /** Meia volta do pulso da abertura; o ciclo inteiro dura o dobro. */
   pulso: 1200,
-  /** Meia volta da respiracao B da dica da abertura (DEC-232): ciclo de 3,6 s. */
-  respiracao: 1800,
   /** Tempo minimo da abertura na tela (DEC-232), mesmo com tudo carregado. */
   aberturaMinima: 4000,
 };

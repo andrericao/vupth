@@ -20,8 +20,24 @@ import { EASE, MS, movimentoReduzido } from "@utils/motion";
 // começa a sair passados 4 s; vale o maior dos dois tempos.
 const LOGO_V = require("../../assets/logo-v-branco.png");
 const PROPORCAO_DO_LOGO = 256 / 306;
-const ESCALA_B = 1.025;
-const OPACIDADE_B = 0.9;
+// DEC-238: ninguem via a respiracao com 1 a 1,025 e 90% (mexia ~0,6 px no texto e 10% de opacidade, e o
+// fade-in da dica, de 1,8 s, escondia a primeira meia volta; agora ele dura 450 ms). Subiu um degrau: escala 1 a 1,04 e opacidade ate 80%.
+export const RESPIRACAO = { cicloMs: 3600, escalaMaxima: 1.04, opacidadeMinima: 0.8 };
+
+// O LAYOUT da abertura, em um lugar so: o Partner copia estes numeros (DEC-238), so trocando as cores.
+export const LAYOUT_DA_ABERTURA = {
+  /** Centro do V, como fracao da altura da tela (o V tem o tamanho do V do splash: 35,8% da largura). */
+  centroDoV: 0.22,
+  /** Topo do bloco da dica, como fracao da altura da tela. */
+  topoDaDica: 0.5,
+  /** Margem lateral do bloco da dica. */
+  margemLateral: 28,
+  fonteDoTitulo: "Archivo_800ExtraBold",
+  tamanhoDoTitulo: 25,
+  alturaDaLinhaDoTitulo: 38,
+  tamanhoDoCorpo: 14,
+  espacoTituloCorpo: 10,
+};
 
 // O splash nativo é o `splash.png` de 1284x2778 com `resizeMode: contain`, e o V
 // nele mede 460 px de largura (medido no PNG). A escala do `contain` é a menor
@@ -72,7 +88,7 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
     sortearDicaDaAbertura().then((d) => {
       if (!ativo) return;
       setDica(d);
-      Animated.timing(aparecer, { toValue: 1, duration: MS.respiracao, easing: Easing.out(Easing.ease), useNativeDriver: true }).start();
+      Animated.timing(aparecer, { toValue: 1, duration: MS.entrada, easing: Easing.out(Easing.ease), useNativeDriver: true }).start();
     });
     return () => {
       ativo = false;
@@ -84,7 +100,7 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
     vivo.current = true;
     movimentoReduzido().then((reduzido) => {
       if (!vivo.current || reduzido) return;
-      const meia = { duration: MS.respiracao, easing: Easing.inOut(Easing.ease), useNativeDriver: true };
+      const meia = { duration: RESPIRACAO.cicloMs / 2, easing: Easing.inOut(Easing.ease), useNativeDriver: true };
       laco.current = Animated.loop(
         Animated.sequence([
           Animated.timing(respiracao, { ...meia, toValue: 1 }),
@@ -140,31 +156,31 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
         testID="abertura-v"
         source={LOGO_V}
         resizeMode="contain"
-        style={[v, { position: "absolute", top: Math.round(height * 0.22 - v.height / 2), tintColor: cores.background }]}
+        style={[v, { position: "absolute", top: Math.round(height * LAYOUT_DA_ABERTURA.centroDoV - v.height / 2), tintColor: cores.background }]}
       />
       {dica ? (
         <Animated.View
           testID="abertura-dica"
           style={{
             position: "absolute",
-            left: 28,
-            right: 28,
-            top: Math.round(height * 0.5),
+            left: LAYOUT_DA_ABERTURA.margemLateral,
+            right: LAYOUT_DA_ABERTURA.margemLateral,
+            top: Math.round(height * LAYOUT_DA_ABERTURA.topoDaDica),
             opacity: Animated.multiply(
               aparecer,
-              respiracao.interpolate({ inputRange: [0, 1], outputRange: [1, OPACIDADE_B] })
+              respiracao.interpolate({ inputRange: [0, 1], outputRange: [1, RESPIRACAO.opacidadeMinima] })
             ),
-            transform: [{ scale: respiracao.interpolate({ inputRange: [0, 1], outputRange: [1, ESCALA_B] }) }],
+            transform: [{ scale: respiracao.interpolate({ inputRange: [0, 1], outputRange: [1, RESPIRACAO.escalaMaxima] }) }],
           }}
         >
           {/* lineHeight folgado: a caixa do marca-texto cobre a linha inteira e a palavra sozinha na 2ª linha, com acento, não corta. */}
-          <Text testID="abertura-titulo" style={{ fontFamily: "Archivo_800ExtraBold", fontSize: 25, lineHeight: 38, color: cores.background }}>
+          <Text testID="abertura-titulo" style={{ fontFamily: LAYOUT_DA_ABERTURA.fonteDoTitulo, fontSize: LAYOUT_DA_ABERTURA.tamanhoDoTitulo, lineHeight: LAYOUT_DA_ABERTURA.alturaDaLinhaDoTitulo, color: cores.background }}>
             {inicio}
             <Text testID="abertura-marca" style={{ backgroundColor: cores.background, color: cores.forest }}>
               {` ${ultima} `}
             </Text>
           </Text>
-          <Text style={{ fontSize: 14, marginTop: 10, color: cores.greenTint }}>{dica.corpo}</Text>
+          <Text style={{ fontSize: LAYOUT_DA_ABERTURA.tamanhoDoCorpo, marginTop: LAYOUT_DA_ABERTURA.espacoTituloCorpo, color: cores.greenTint }}>{dica.corpo}</Text>
         </Animated.View>
       ) : null}
     </Animated.View>

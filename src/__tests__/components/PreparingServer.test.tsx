@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
-import { PreparingServer, tamanhoDoV } from '@components/PreparingServer';
+import { PreparingServer, RESPIRACAO, tamanhoDoV } from '@components/PreparingServer';
 
 // abertura-dicas (21/11, DEC-232): V parado em cima, dica no meio com marca-texto, respiração B,
 // mínimo de 4 s e sem animação com reduzir movimento.
@@ -71,6 +71,43 @@ describe('PreparingServer', () => {
     await esvaziarPromessas();
     const titulo = StyleSheet.flatten(getByTestId('abertura-titulo').props.style);
     expect(titulo.lineHeight).toBeGreaterThanOrEqual(titulo.fontSize * 1.4);
+    unmount();
+  });
+
+  it('a respiração ANIMA com o movimento reduzido desligado: o laço começa, em ciclo de 3,6 s, e a dica vai a 1,04 e 80% (DEC-238)', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    const laco = jest.spyOn(Animated, 'loop');
+    const timing = jest.spyOn(Animated, 'timing');
+    const { getByTestId, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    expect(laco).toHaveBeenCalledTimes(1);
+    // Meia volta = metade do ciclo, indo e voltando (ease in-out), com driver nativo.
+    const meias = timing.mock.calls.map((c) => c[1]).filter((c) => c.duration === RESPIRACAO.cicloMs / 2);
+    expect(meias.map((c) => c.toValue)).toEqual([1, 0]);
+    meias.forEach((c) => expect(c.useNativeDriver).toBe(true));
+    // Os valores do pico são os da respiração (e não 1,025 / 90%, que ninguém via).
+    expect(RESPIRACAO).toEqual({ cicloMs: 3600, escalaMaxima: 1.04, opacidadeMinima: 0.8 });
+    expect(getByTestId('abertura-dica')).toBeTruthy();
+    unmount();
+  });
+
+  it('com o movimento reduzido ligado a dica não respira: o laço nem começa', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const laco = jest.spyOn(Animated, 'loop');
+    const { unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    expect(laco).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it('a respiração não reinicia a cada troca de dica: o laço é um só por abertura', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    const laco = jest.spyOn(Animated, 'loop');
+    const { rerender, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    rerender(<PreparingServer pronto />);
+    await esvaziarPromessas();
+    expect(laco).toHaveBeenCalledTimes(1);
     unmount();
   });
 
