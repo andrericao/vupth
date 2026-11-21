@@ -1,4 +1,4 @@
-# Perfil -> Aparencia (Andre, 26/09): o tema avisa que o escuro chega em breve;
+# Perfil -> Aparencia (Andre, 26/09): a linha Tema não aparece (DEC-229);
 # o tamanho da fonte abre a demonstracao e so vale no Salvar — o app se
 # redesenha e continua na mesma tela. Volta ao Normal no fim.
 appId: ${APP_ID}
@@ -8,21 +8,14 @@ appId: ${APP_ID}
     label: "12.01 · toca em Perfil"
 - scrollUntilVisible:
     element:
-      text: "Tema e tamanho da fonte"
-    label: "12.02 · rola até Tema e tamanho da fonte"
+      text: "Tamanho da fonte"
+    label: "12.02 · rola até Tamanho da fonte"
 - tapOn:
-    text: "Tema e tamanho da fonte"
-    label: "12.03 · toca em Tema e tamanho da fonte"
-- tapOn:
+    text: "Tamanho da fonte"
+    label: "12.03 · toca em Tamanho da fonte"
+- assertNotVisible:
     id: "aparencia-tema"
-    label: "12.04 · toca em aparencia-tema"
-- extendedWaitUntil:
-    visible: "Tema escuro"
-    timeout: ${10000 * LENTO}
-    label: "12.05 · espera Tema escuro"
-- runFlow:
-    file: ../apoio/fechar_aviso.yaml
-    label: "12.06 · roda fechar_aviso"
+    label: "12.04 · não vê a linha Tema (DEC-229, modo escuro oculto)"
 - tapOn:
     id: "aparencia-fonte"
     label: "12.07 · toca em aparencia-fonte"

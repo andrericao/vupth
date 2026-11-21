@@ -28,6 +28,7 @@ import { useAuthStore } from "@stores/authStore";
 import { fs } from "@stores/fonteStore";
 import { SUPORTE_URL } from "@utils/suporte";
 import { CUPOM_LIGADO } from "@domain/campanhas";
+import { ESCURO_LIBERADO } from "@theme/liberacao";
 
 export function Settings() {
   const insets = useSafeAreaInsets();
@@ -168,7 +169,7 @@ export function Settings() {
           <Grupo label="Aparência">
             <MenuItem
               icon={<Palette size={20} color="#163300" />}
-              label="Tema e tamanho da fonte"
+              label={ESCURO_LIBERADO ? "Tema e tamanho da fonte" : "Tamanho da fonte"}
               onPress={() => navigation.navigate("aparencia")}
               last
             />

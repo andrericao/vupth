@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Modal, Pressable, Text as TextoNativo, TouchableOpacity, View } from "react-native";
+import { Modal, Pressable, Text as TextoNativo, TouchableOpacity, View } from "react-native";
 import { VStack, HStack, Box, Text, ScrollView } from "@gluestack-ui/themed";
 import { ChevronRight, Moon, Type } from "lucide-react-native";
 
@@ -135,10 +135,6 @@ export function Aparencia() {
   }
 
   function abrirTema() {
-    if (!ESCURO_LIBERADO) {
-      Alert.alert("Tema escuro", "O tema escuro chega em breve. Por enquanto o app usa o tema claro.");
-      return;
-    }
     setRascunhoDoTema(preferencia);
     setJanela("tema");
   }
@@ -158,15 +154,18 @@ export function Aparencia() {
   return (
     <ScrollView flex={1} bg="$brandBackground" contentContainerStyle={{ flexGrow: 1 }}>
       <VStack px={16} pb={30}>
-        <ScreenHeader title="Aparência" subtitle="Tema e tamanho da fonte." />
+        <ScreenHeader title="Aparência" subtitle={ESCURO_LIBERADO ? "Tema e tamanho da fonte." : "Tamanho da fonte."} />
         <Box mt="$6" borderRadius="$card" overflow="hidden" bg="$brandSurface">
-          <Linha
-            icone={<Moon size={20} color={cores.textPrimary} />}
-            rotulo="Tema"
-            valor={ROTULO_DA_PREFERENCIA[preferencia]}
-            testID="aparencia-tema"
-            onPress={abrirTema}
-          />
+          {/* modo-escuro-oculto (DEC-229): sem o escuro liberado a linha Tema nao aparece. */}
+          {ESCURO_LIBERADO && (
+            <Linha
+              icone={<Moon size={20} color={cores.textPrimary} />}
+              rotulo="Tema"
+              valor={ROTULO_DA_PREFERENCIA[preferencia]}
+              testID="aparencia-tema"
+              onPress={abrirTema}
+            />
+          )}
           <Linha
             icone={<Type size={20} color={cores.textPrimary} />}
             rotulo="Tamanho da fonte"
