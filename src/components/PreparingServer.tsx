@@ -24,6 +24,19 @@ const PROPORCAO_DO_LOGO = 256 / 306;
 // fade-in da dica, de 1,8 s, escondia a primeira meia volta; agora ele dura 450 ms). Subiu um degrau: escala 1 a 1,04 e opacidade ate 80%.
 export const RESPIRACAO = { cicloMs: 3600, escalaMaxima: 1.04, opacidadeMinima: 0.8 };
 
+// DEC-239: o marca-texto se DESENHA da esquerda para a direita, como uma caneta sobre a palavra: 0 a 100% da
+// largura em 600 ms (ease-out), comecando 300 ms depois de a dica aparecer, uma vez por dica. O Partner copia.
+export const MARCA_TEXTO = { duracaoMs: 600, atrasoMs: 300 };
+
+/**
+ * Em que instante (ms, desde o fim do atraso) cada uma das `n` pecas da palavra passa a ter o fundo: a largura
+ * cresce em ease-out quadratico, f(t) = 1 - (1 - t/T)^2, e a peca `i` entra quando f chega a (i+1)/n. A ultima
+ * entra exatamente em `duracaoMs`.
+ */
+export function temposDoMarcaTexto(n: number, duracaoMs = MARCA_TEXTO.duracaoMs): number[] {
+  return Array.from({ length: n }, (_, i) => Math.round(duracaoMs * (1 - Math.sqrt(1 - (i + 1) / n))));
+}
+
 // O LAYOUT da abertura, em um lugar so: o Partner copia estes numeros (DEC-238), so trocando as cores.
 export const LAYOUT_DA_ABERTURA = {
   /** Centro do V, como fracao da altura da tela (o V tem o tamanho do V do splash: 35,8% da largura). */
@@ -69,6 +82,8 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
   const [dica, setDica] = useState<DicaDaAbertura | null>(null);
   const [aparecer] = useState(() => new Animated.Value(0));
   const [minimoCumprido, setMinimoCumprido] = useState(false);
+  // Quantas pecas do marca-texto ja tem fundo (a palavra, com um espaco de folga de cada lado).
+  const [marcadas, setMarcadas] = useState(0);
 
   // O callback é lido na hora de sair, não na de montar: quem passa uma função
   // nova a cada render não pode fazer a saída avisar a antiga.
@@ -94,6 +109,29 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
       ativo = false;
     };
   }, [aparecer]);
+
+  // O marca-texto se desenha uma vez por dica. A palavra segue legivel o tempo todo: a peca sem fundo e branca
+  // sobre o forest, e a que ganha o fundo vira forest sobre branco. Com movimento reduzido ja vem inteiro.
+  useEffect(() => {
+    if (!dica) return;
+    const pecas = partesDoTitulo(dica.titulo)[1].length + 2;
+    let ativo = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    movimentoReduzido().then((reduzido) => {
+      if (!ativo) return;
+      if (reduzido) {
+        setMarcadas(pecas);
+        return;
+      }
+      temposDoMarcaTexto(pecas).forEach((t, i) => {
+        timers.push(setTimeout(() => ativo && setMarcadas(i + 1), MARCA_TEXTO.atrasoMs + t));
+      });
+    });
+    return () => {
+      ativo = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [dica]);
 
   // A respiração só começa depois de saber se a pessoa pediu para reduzir o movimento.
   useEffect(() => {
@@ -176,8 +214,16 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
           {/* lineHeight folgado: a caixa do marca-texto cobre a linha inteira e a palavra sozinha na 2ª linha, com acento, não corta. */}
           <Text testID="abertura-titulo" style={{ fontFamily: LAYOUT_DA_ABERTURA.fonteDoTitulo, fontSize: LAYOUT_DA_ABERTURA.tamanhoDoTitulo, lineHeight: LAYOUT_DA_ABERTURA.alturaDaLinhaDoTitulo, color: cores.background }}>
             {inicio}
-            <Text testID="abertura-marca" style={{ backgroundColor: cores.background, color: cores.forest }}>
-              {` ${ultima} `}
+            <Text testID="abertura-marca">
+              {[" ", ...ultima.split(""), " "].map((peca, i) => (
+                <Text
+                  key={i}
+                  testID={`abertura-marca-${i}`}
+                  style={i < marcadas ? { backgroundColor: cores.background, color: cores.forest } : undefined}
+                >
+                  {peca}
+                </Text>
+              ))}
             </Text>
           </Text>
           <Text style={{ fontSize: LAYOUT_DA_ABERTURA.tamanhoDoCorpo, marginTop: LAYOUT_DA_ABERTURA.espacoTituloCorpo, color: cores.greenTint }}>{dica.corpo}</Text>

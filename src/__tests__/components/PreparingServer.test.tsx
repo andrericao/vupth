@@ -3,7 +3,7 @@ import { act, render } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
-import { PreparingServer, RESPIRACAO, tamanhoDoV } from '@components/PreparingServer';
+import { MARCA_TEXTO, PreparingServer, RESPIRACAO, tamanhoDoV, temposDoMarcaTexto } from '@components/PreparingServer';
 
 // abertura-dicas (21/11, DEC-232): V parado em cima, dica no meio com marca-texto, respiração B,
 // mínimo de 4 s e sem animação com reduzir movimento.
@@ -45,16 +45,60 @@ describe('PreparingServer', () => {
     expect(tamanhoDoV(1000, 800).width).toBe(Math.round(460 * (800 / 2778)));
   });
 
-  it('a dica fica no meio da tela, com o marca-texto branco e a palavra em forest na última palavra, e a primeira abertura mostra a primeira dica', async () => {
-    const { getByTestId, getByText, unmount } = render(<PreparingServer />);
+  it('a dica fica no meio da tela, com o corpo em greenTint, e a primeira abertura mostra a primeira dica', async () => {
+    const { getByText, unmount } = render(<PreparingServer />);
     await esvaziarPromessas();
-    const marca = getByTestId('abertura-marca');
-    expect(StyleSheet.flatten(marca.props.style).backgroundColor).toBe('#FFFFFF');
-    expect(StyleSheet.flatten(marca.props.style).color).toBe('#163300');
     expect(getByText(/casa/)).toBeTruthy();
     const corpo = getByText('e chegue só na sua vez.');
     expect(StyleSheet.flatten(corpo.props.style).color).toBe('#E2F6D5');
     unmount();
+  });
+
+  it('o marca-texto se desenha da esquerda para a direita (DEC-239): sem fundo no começo, peça a peça, inteiro aos 900 ms', async () => {
+    jest.useFakeTimers();
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    const { getByTestId, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    const fundo = (i: number) => StyleSheet.flatten(getByTestId(`abertura-marca-${i}`).props.style)?.backgroundColor;
+    // "casa": espaço + c + a + s + a + espaço = 6 peças. Antes dos 300 ms de atraso, nenhuma tem fundo.
+    expect(fundo(0)).toBeUndefined();
+    expect(fundo(5)).toBeUndefined();
+    await act(async () => {
+      jest.advanceTimersByTime(MARCA_TEXTO.atrasoMs + MARCA_TEXTO.duracaoMs / 2);
+    });
+    // No meio, só as primeiras têm fundo (a esquerda) e as últimas ainda não.
+    expect(fundo(0)).toBe('#FFFFFF');
+    expect(fundo(5)).toBeUndefined();
+    await act(async () => {
+      jest.advanceTimersByTime(MARCA_TEXTO.duracaoMs);
+    });
+    for (let i = 0; i < 6; i++) {
+      expect(fundo(i)).toBe('#FFFFFF');
+      expect(StyleSheet.flatten(getByTestId(`abertura-marca-${i}`).props.style).color).toBe('#163300');
+    }
+    unmount();
+  });
+
+  it('com o movimento reduzido o marca-texto já vem inteiro', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const { getByTestId, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    await esvaziarPromessas();
+    for (let i = 0; i < 6; i++) {
+      expect(StyleSheet.flatten(getByTestId(`abertura-marca-${i}`).props.style).backgroundColor).toBe('#FFFFFF');
+    }
+    unmount();
+  });
+
+  it('as constantes do marca-texto: 600 ms de desenho e 300 ms de atraso; os tempos crescem em ease-out e a última peça fecha em 600', () => {
+    expect(MARCA_TEXTO).toEqual({ duracaoMs: 600, atrasoMs: 300 });
+    const t = temposDoMarcaTexto(6);
+    expect(t).toHaveLength(6);
+    expect(t[5]).toBe(600);
+    expect([...t].sort((x, y) => x - y)).toEqual(t);
+    // ease-out: as primeiras peças entram mais rápido que as últimas (passo cada vez maior entre elas).
+    expect(t[1] - t[0]).toBeLessThan(t[5] - t[4]);
+    expect(temposDoMarcaTexto(1)).toEqual([600]);
   });
 
   it('não há barra de carregamento (DEC-237): só o V, a dica e o 4 s mínimo', async () => {
