@@ -1,30 +1,53 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// abertura-dicas (CLI-23, DEC-230/232): dicas da abertura, as do mockup aprovado pelo Andre (fontes/client/mockups-abertura-3).
-// Lista em arquivo unico: so entra dica nova com o Andre. O titulo ganha o marca-texto na ULTIMA palavra.
-export type DicaDaAbertura = { titulo: string; corpo: string };
+// abertura-frases-esboco (CLI-23, DEC-240): as frases da abertura sao as do Andre, nesta ordem. Lista em arquivo
+// unico: so entra frase nova com o Andre. Cada frase diz qual palavra leva o marca-texto (`marca`).
+export type DicaDaAbertura = { texto: string; marca: string };
 
 // abertura-sem-punicao (DEC-235): durante o teste, nenhuma dica sobre multa, bloqueio, cobranca ou punicao.
 // Para religar depois do teste: mover a dica de DICAS_ADIADAS para DICAS_DA_ABERTURA (o teste de dominio
 // confere que a lista ativa nao fala disso).
 export const DICAS_DA_ABERTURA: readonly DicaDaAbertura[] = [
-  { titulo: "Entre na fila de casa", corpo: "e chegue só na sua vez." },
-  { titulo: "Avise e troque o turno", corpo: "se o horário apertar, sem perder o lugar." },
-  { titulo: "Peça a vez no balcão", corpo: "sem formulário: é só tocar em Entrar na fila." },
+  { texto: "Troque de lugar caso não consiga chegar a tempo", marca: "lugar" },
+  { texto: "Fique atento à disponibilidade de vagas caso algum cliente na fila desista", marca: "vagas" },
+  { texto: "Seu feedback é importante, nos ajude a melhorar", marca: "feedback" },
+  { texto: "Consulte promoções em configurações", marca: "promoções" },
+  { texto: "Vupth, tempo de qualidade para aproveitar a vida, não para desperdiçar em filas", marca: "qualidade" },
 ];
 
 /** Dicas aprovadas que ficam fora da abertura durante o teste (DEC-235). Nao entram no sorteio. */
 export const DICAS_ADIADAS: readonly DicaDaAbertura[] = [
-  { titulo: "Pagou a multa?", corpo: "Seu acesso à fila volta na hora." },
+  { texto: "Pagou a multa? Seu acesso à fila volta na hora.", marca: "multa" },
 ];
 
 /** Tema proibido na abertura durante o teste: multa, bloqueio, cobranca, punicao. */
 export const TEMA_PROIBIDO_NA_ABERTURA = /multa|bloque|cobran|cobrar|puni|penalidade/i;
 
-/** O titulo separado em [inicio, ultima palavra]: a ultima leva o marca-texto. */
-export function partesDoTitulo(titulo: string): [string, string] {
-  const i = titulo.lastIndexOf(" ");
-  return i < 0 ? ["", titulo] : [titulo.slice(0, i + 1), titulo.slice(i + 1)];
+export type PartesDaDica = {
+  antes: string;
+  marca: string;
+  depois: string;
+  /** Ha um espaco de folga do marca-texto antes da palavra (ele toma o espaco que separava a palavra). */
+  folgaAntes: boolean;
+  /** Idem, depois da palavra. Palavra seguida de pontuacao ou no fim da frase nao tem folga depois. */
+  folgaDepois: boolean;
+};
+
+/** A frase separada em [antes, palavra marcada, depois]. Marca que nao esta na frase: a ultima palavra. */
+export function partesDaDica(dica: DicaDaAbertura): PartesDaDica {
+  let i = dica.texto.indexOf(dica.marca);
+  let marca = dica.marca;
+  if (i < 0 || !marca) {
+    i = dica.texto.lastIndexOf(" ") + 1;
+    marca = dica.texto.slice(i);
+  }
+  let antes = dica.texto.slice(0, i);
+  let depois = dica.texto.slice(i + marca.length);
+  const folgaAntes = antes.endsWith(" ");
+  const folgaDepois = depois.startsWith(" ");
+  if (folgaAntes) antes = antes.slice(0, -1);
+  if (folgaDepois) depois = depois.slice(1);
+  return { antes, marca, depois, folgaAntes, folgaDepois };
 }
 
 const CHAVE = "vupth:abertura:frase";

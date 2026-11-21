@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, Text, useWindowDimensions } from "react-native";
-import { partesDoTitulo, sortearDicaDaAbertura, type DicaDaAbertura } from "@domain/frasesDaAbertura";
+import { partesDaDica, sortearDicaDaAbertura, type DicaDaAbertura } from "@domain/frasesDaAbertura";
 import { useTema } from "@hooks/useTema";
 import { EASE, MS, movimentoReduzido } from "@utils/motion";
 
@@ -48,8 +48,6 @@ export const LAYOUT_DA_ABERTURA = {
   fonteDoTitulo: "Archivo_800ExtraBold",
   tamanhoDoTitulo: 25,
   alturaDaLinhaDoTitulo: 38,
-  tamanhoDoCorpo: 14,
-  espacoTituloCorpo: 10,
 };
 
 // O splash nativo é o `splash.png` de 1284x2778 com `resizeMode: contain`, e o V
@@ -82,7 +80,7 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
   const [dica, setDica] = useState<DicaDaAbertura | null>(null);
   const [aparecer] = useState(() => new Animated.Value(0));
   const [minimoCumprido, setMinimoCumprido] = useState(false);
-  // Quantas pecas do marca-texto ja tem fundo (a palavra, com um espaco de folga de cada lado).
+  // Quantas pecas do marca-texto ja tem fundo (a palavra, com um espaco de folga de cada lado quando ha).
   const [marcadas, setMarcadas] = useState(0);
 
   // O callback é lido na hora de sair, não na de montar: quem passa uma função
@@ -114,7 +112,8 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
   // sobre o forest, e a que ganha o fundo vira forest sobre branco. Com movimento reduzido ja vem inteiro.
   useEffect(() => {
     if (!dica) return;
-    const pecas = partesDoTitulo(dica.titulo)[1].length + 2;
+    const p = partesDaDica(dica);
+    const pecas = p.marca.length + (p.folgaAntes ? 1 : 0) + (p.folgaDepois ? 1 : 0);
     let ativo = true;
     const timers: ReturnType<typeof setTimeout>[] = [];
     movimentoReduzido().then((reduzido) => {
@@ -172,7 +171,8 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
     });
   }, [podeSair, saida]);
 
-  const [inicio, ultima] = dica ? partesDoTitulo(dica.titulo) : ["", ""];
+  const partes = dica ? partesDaDica(dica) : null;
+  const pecasDaMarca = partes ? [...(partes.folgaAntes ? [" "] : []), ...partes.marca.split(""), ...(partes.folgaDepois ? [" "] : [])] : [];
 
   return (
     <Animated.View
@@ -213,9 +213,9 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
         >
           {/* lineHeight folgado: a caixa do marca-texto cobre a linha inteira e a palavra sozinha na 2ª linha, com acento, não corta. */}
           <Text testID="abertura-titulo" style={{ fontFamily: LAYOUT_DA_ABERTURA.fonteDoTitulo, fontSize: LAYOUT_DA_ABERTURA.tamanhoDoTitulo, lineHeight: LAYOUT_DA_ABERTURA.alturaDaLinhaDoTitulo, color: cores.background }}>
-            {inicio}
+            {partes?.antes}
             <Text testID="abertura-marca">
-              {[" ", ...ultima.split(""), " "].map((peca, i) => (
+              {pecasDaMarca.map((peca, i) => (
                 <Text
                   key={i}
                   testID={`abertura-marca-${i}`}
@@ -225,8 +225,8 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
                 </Text>
               ))}
             </Text>
+            {partes?.depois}
           </Text>
-          <Text style={{ fontSize: LAYOUT_DA_ABERTURA.tamanhoDoCorpo, marginTop: LAYOUT_DA_ABERTURA.espacoTituloCorpo, color: cores.greenTint }}>{dica.corpo}</Text>
         </Animated.View>
       ) : null}
     </Animated.View>

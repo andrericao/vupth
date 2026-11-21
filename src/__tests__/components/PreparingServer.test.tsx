@@ -45,12 +45,11 @@ describe('PreparingServer', () => {
     expect(tamanhoDoV(1000, 800).width).toBe(Math.round(460 * (800 / 2778)));
   });
 
-  it('a dica fica no meio da tela, com o corpo em greenTint, e a primeira abertura mostra a primeira dica', async () => {
+  it('a frase fica no meio da tela e a primeira abertura mostra a primeira frase do André (DEC-240)', async () => {
     const { getByText, unmount } = render(<PreparingServer />);
     await esvaziarPromessas();
-    expect(getByText(/casa/)).toBeTruthy();
-    const corpo = getByText('e chegue só na sua vez.');
-    expect(StyleSheet.flatten(corpo.props.style).color).toBe('#E2F6D5');
+    expect(getByText(/lugar/)).toBeTruthy();
+    expect(getByText(/caso não consiga chegar a tempo/)).toBeTruthy();
     unmount();
   });
 
@@ -60,19 +59,19 @@ describe('PreparingServer', () => {
     const { getByTestId, unmount } = render(<PreparingServer />);
     await esvaziarPromessas();
     const fundo = (i: number) => StyleSheet.flatten(getByTestId(`abertura-marca-${i}`).props.style)?.backgroundColor;
-    // "casa": espaço + c + a + s + a + espaço = 6 peças. Antes dos 300 ms de atraso, nenhuma tem fundo.
+    // "lugar" no meio da frase: espaço + l + u + g + a + r + espaço = 7 peças. Antes dos 300 ms de atraso, nenhuma tem fundo.
     expect(fundo(0)).toBeUndefined();
-    expect(fundo(5)).toBeUndefined();
+    expect(fundo(6)).toBeUndefined();
     await act(async () => {
       jest.advanceTimersByTime(MARCA_TEXTO.atrasoMs + MARCA_TEXTO.duracaoMs / 2);
     });
     // No meio, só as primeiras têm fundo (a esquerda) e as últimas ainda não.
     expect(fundo(0)).toBe('#FFFFFF');
-    expect(fundo(5)).toBeUndefined();
+    expect(fundo(6)).toBeUndefined();
     await act(async () => {
       jest.advanceTimersByTime(MARCA_TEXTO.duracaoMs);
     });
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       expect(fundo(i)).toBe('#FFFFFF');
       expect(StyleSheet.flatten(getByTestId(`abertura-marca-${i}`).props.style).color).toBe('#163300');
     }
@@ -84,7 +83,7 @@ describe('PreparingServer', () => {
     const { getByTestId, unmount } = render(<PreparingServer />);
     await esvaziarPromessas();
     await esvaziarPromessas();
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       expect(StyleSheet.flatten(getByTestId(`abertura-marca-${i}`).props.style).backgroundColor).toBe('#FFFFFF');
     }
     unmount();
@@ -167,11 +166,11 @@ describe('PreparingServer', () => {
   it('a cada abertura a dica seguinte (a troca de dicas)', async () => {
     const a = render(<PreparingServer />);
     await esvaziarPromessas();
-    expect(a.getByText(/casa/)).toBeTruthy();
+    expect(a.getByText(/lugar/)).toBeTruthy();
     a.unmount();
     const b = render(<PreparingServer />);
     await esvaziarPromessas();
-    expect(b.getByText(/turno/)).toBeTruthy();
+    expect(b.getByText(/vagas/)).toBeTruthy();
     b.unmount();
   });
 
