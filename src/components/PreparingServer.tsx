@@ -11,10 +11,10 @@ import { EASE, MS, movimentoReduzido } from "@utils/motion";
 // aprovado, na versão VERDE (vupth-docs, fontes/client/mockups-abertura-verde).
 // Só tokens do tokens.json (tema claro): fundo forest (o do splash nativo), V e
 // título em `background` (branco), corpo em `greenTint`, marca-texto branco com a
-// palavra em forest na última palavra do título, barra de carregamento branca.
+// palavra em forest na última palavra do título (sem barra de carregamento, DEC-237).
 // O V fica PARADO na metade de cima; a dica fica no meio e RESPIRA (variação B):
 // ciclo de 3,6 s, escala 1 a 1,025 e opacidade até 90%, ease in-out, em laço.
-// Com "reduzir movimento" ligado, nada anima (a barra fica cheia).
+// Com "reduzir movimento" ligado, nada anima.
 //
 // MÍNIMO DE 4 s (DEC-232): mesmo com a fonte e o backend prontos, a tela só
 // começa a sair passados 4 s; vale o maior dos dois tempos.
@@ -22,7 +22,6 @@ const LOGO_V = require("../../assets/logo-v-branco.png");
 const PROPORCAO_DO_LOGO = 256 / 306;
 const ESCALA_B = 1.025;
 const OPACIDADE_B = 0.9;
-const LARGURA_DA_BARRA = 212;
 
 // O splash nativo é o `splash.png` de 1284x2778 com `resizeMode: contain`, e o V
 // nele mede 460 px de largura (medido no PNG). A escala do `contain` é a menor
@@ -54,7 +53,6 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
   const [dica, setDica] = useState<DicaDaAbertura | null>(null);
   const [aparecer] = useState(() => new Animated.Value(0));
   const [minimoCumprido, setMinimoCumprido] = useState(false);
-  const [barra] = useState(() => new Animated.Value(0));
 
   // O callback é lido na hora de sair, não na de montar: quem passa uma função
   // nova a cada render não pode fazer a saída avisar a antiga.
@@ -67,22 +65,6 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
     const t = setTimeout(() => setMinimoCumprido(true), MS.aberturaMinima);
     return () => clearTimeout(t);
   }, []);
-
-  // A barra branca enche em 4 s, o tempo mínimo (sem movimento: já cheia).
-  useEffect(() => {
-    let ativo = true;
-    movimentoReduzido().then((reduzido) => {
-      if (!ativo) return;
-      if (reduzido) {
-        barra.setValue(1);
-        return;
-      }
-      Animated.timing(barra, { toValue: 1, duration: MS.aberturaMinima, easing: Easing.linear, useNativeDriver: true }).start();
-    });
-    return () => {
-      ativo = false;
-    };
-  }, [barra]);
 
   // A dica chega quando o armazenamento responder e entra num fade: nunca atrasa o V nem a saída (DEC-145).
   useEffect(() => {
@@ -185,28 +167,6 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
           <Text style={{ fontSize: 14, marginTop: 10, color: cores.greenTint }}>{dica.corpo}</Text>
         </Animated.View>
       ) : null}
-      <Animated.View
-        testID="abertura-barra"
-        style={{
-          position: "absolute",
-          bottom: 56,
-          width: LARGURA_DA_BARRA,
-          height: 3,
-          borderRadius: 3,
-          overflow: "hidden",
-          backgroundColor: cores.forestSoft,
-        }}
-      >
-        <Animated.View
-          testID="abertura-barra-cheia"
-          style={{
-            width: LARGURA_DA_BARRA,
-            height: 3,
-            backgroundColor: cores.background,
-            transform: [{ translateX: barra.interpolate({ inputRange: [0, 1], outputRange: [-LARGURA_DA_BARRA, 0] }) }],
-          }}
-        />
-      </Animated.View>
     </Animated.View>
   );
 }

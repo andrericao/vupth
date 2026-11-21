@@ -57,19 +57,12 @@ describe('PreparingServer', () => {
     unmount();
   });
 
-  it('a barra de carregamento é branca e enche nos 4 s mínimos', async () => {
-    const { getByTestId, unmount } = render(<PreparingServer />);
+  it('não há barra de carregamento (DEC-237): só o V, a dica e o 4 s mínimo', async () => {
+    const { queryByTestId, getByTestId, unmount } = render(<PreparingServer />);
     await esvaziarPromessas();
-    expect(StyleSheet.flatten(getByTestId('abertura-barra-cheia').props.style).backgroundColor).toBe('#FFFFFF');
-    expect(StyleSheet.flatten(getByTestId('abertura-barra-cheia').props.style).transform).toHaveLength(1);
-    unmount();
-  });
-
-  it('com movimento reduzido a barra já fica cheia', async () => {
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
-    const { getByTestId, unmount } = render(<PreparingServer />);
-    await esvaziarPromessas();
-    expect(getByTestId('abertura-barra-cheia')).toBeTruthy();
+    expect(queryByTestId('abertura-barra')).toBeNull();
+    expect(queryByTestId('abertura-barra-cheia')).toBeNull();
+    expect(getByTestId('abertura-dica')).toBeTruthy();
     unmount();
   });
 

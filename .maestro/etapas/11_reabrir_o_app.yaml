@@ -16,9 +16,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: "abertura-v"
     label: "11.02b · vê o V parado da abertura"
-- assertVisible:
+- assertNotVisible:
     id: "abertura-barra"
-    label: "11.02c · vê a barra de carregamento branca (DEC-234)"
+    label: "11.02c · não há barra de carregamento na abertura (DEC-237)"
 - extendedWaitUntil:
     visible:
       id: "card-da-fila"
