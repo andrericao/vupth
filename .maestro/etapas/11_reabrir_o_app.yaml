@@ -7,6 +7,15 @@ appId: ${APP_ID}
     label: "11.01 · fecha o app"
 - launchApp:
     label: "11.02 · abre o app de novo (sem limpar)"
+# abertura-dicas (DEC-232): a abertura fica no minimo 4 s, mesmo com a Home pronta; a dica e o V estao na tela.
+- extendedWaitUntil:
+    visible:
+      id: "abertura-dica"
+    timeout: ${15000 * LENTO}
+    label: "11.02a · vê a dica da abertura"
+- assertVisible:
+    id: "abertura-v"
+    label: "11.02b · vê o V parado da abertura"
 - extendedWaitUntil:
     visible:
       id: "card-da-fila"

@@ -1,29 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, StyleSheet, useWindowDimensions } from "react-native";
-import { sortearFraseDaAbertura } from "@domain/frasesDaAbertura";
+import { Animated, Easing, StyleSheet, Text, useWindowDimensions } from "react-native";
+import { partesDoTitulo, sortearDicaDaAbertura, type DicaDaAbertura } from "@domain/frasesDaAbertura";
+import { useTema } from "@hooks/useTema";
 import { EASE, MS, movimentoReduzido } from "@utils/motion";
 
 // Abertura do app enquanto o portão de readiness (PRD_BACKEND 18c) espera o
-// backend. Tela da marca, sem citar servidor, API ou demora
-// (abertura-profissional, Andre 15/10: "temos que ser profissional").
+// backend. Tela da marca, sem citar servidor, API ou demora.
 //
-// abertura-v-pulsando (CLI-2, Andre 17/10): sem spinner nem pontos — o V sem
-// fundo pulsa de leve e devagar, igual ao do Partner, só com as cores
-// invertidas: fundo verde da marca (o do splash, `assets/splash.png`) e V
-// branco (`assets/logo-v-branco.png`).
+// abertura-dicas (CLI-23, André 21/11, DEC-229 a 232): a opção 3 do mockup
+// aprovado (vupth-docs, fontes/client/mockups-abertura-3). Fundo e cores vêm do
+// tokens.json (tema claro); o V fica PARADO na metade de cima; a dica fica no
+// meio, com o marca-texto (green) na última palavra do título; e a dica
+// RESPIRA (variação B): ciclo de 3,6 s, escala 1 a 1,025 e opacidade até 90%,
+// ease in-out, em laço. Com "reduzir movimento" ligado, nada anima.
 //
-// ⚠️ O fundo é o MESMO do splash nativo de propósito, e o V também tem o
-// MESMO tamanho: a passagem do splash para esta tela não pode piscar. Em
-// 18/10 ela piscava de dois jeitos: o V encolhia de 140 pt (o do splash) para
-// 96 pt de uma vez, e o pulso escurecia o V até 55% de opacidade a cada ciclo.
-// O pulso agora vai só de 1 a 0,92, e a saída tira o V inteiro de cena.
-
-// tema-fixo: o fundo e o do splash nativo (assets/splash.png), que nao conhece o tema; trocar aqui faria a abertura piscar na passagem do splash para esta tela
-const VERDE_DA_MARCA = "#2E432F";
-// tema-fixo: o texto da frase fica sobre o verde do splash, que nao muda com o tema; branco da 11:1 sobre ele
-const TEXTO_SOBRE_VERDE = "#FFFFFF";
+// MÍNIMO DE 4 s (DEC-232): mesmo com a fonte e o backend prontos, a tela só
+// começa a sair passados 4 s; vale o maior dos dois tempos.
 const LOGO_V = require("../../assets/logo-v-branco.png");
 const PROPORCAO_DO_LOGO = 256 / 306;
+const ESCALA_B = 1.025;
+const OPACIDADE_B = 0.9;
 
 // O splash nativo é o `splash.png` de 1284x2778 com `resizeMode: contain`, e o V
 // nele mede 460 px de largura (medido no PNG). A escala do `contain` é a menor
@@ -37,22 +33,24 @@ export function tamanhoDoV(larguraDaTela: number, alturaDaTela: number) {
 }
 
 type Props = {
-  /** Fonte carregada e backend de pé: o V sai e `onSaiu` avisa que a tela já pode ser tirada. */
+  /** Fonte carregada e backend de pé: passados os 4 s mínimos, a tela sai e `onSaiu` avisa que já pode ser tirada. */
   pronto?: boolean;
   onSaiu?: () => void;
 };
 
 export function PreparingServer({ pronto = false, onSaiu }: Props) {
   const { width, height } = useWindowDimensions();
+  const { cores } = useTema();
   const v = tamanhoDoV(width, height);
-  const [pulso] = useState(() => new Animated.Value(0));
+  const [respiracao] = useState(() => new Animated.Value(0));
   const [saida] = useState(() => new Animated.Value(0));
   const [saindo, setSaindo] = useState(false);
   const laco = useRef<Animated.CompositeAnimation | null>(null);
   const vivo = useRef(true);
   const aoSair = useRef(onSaiu);
-  const [frase, setFrase] = useState<string | null>(null);
+  const [dica, setDica] = useState<DicaDaAbertura | null>(null);
   const [aparecer] = useState(() => new Animated.Value(0));
+  const [minimoCumprido, setMinimoCumprido] = useState(false);
 
   // O callback é lido na hora de sair, não na de montar: quem passa uma função
   // nova a cada render não pode fazer a saída avisar a antiga.
@@ -60,30 +58,35 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
     aoSair.current = onSaiu;
   }, [onSaiu]);
 
-  // A frase chega quando o armazenamento responder e entra num fade: nunca atrasa o V nem a saida (DEC-145).
+  // Os 4 s mínimos contam da montagem da tela.
+  useEffect(() => {
+    const t = setTimeout(() => setMinimoCumprido(true), MS.aberturaMinima);
+    return () => clearTimeout(t);
+  }, []);
+
+  // A dica chega quando o armazenamento responder e entra num fade: nunca atrasa o V nem a saída (DEC-145).
   useEffect(() => {
     let ativo = true;
-    sortearFraseDaAbertura().then((f) => {
+    sortearDicaDaAbertura().then((d) => {
       if (!ativo) return;
-      setFrase(f);
-      Animated.timing(aparecer, { toValue: 1, duration: MS.saida, useNativeDriver: true }).start();
+      setDica(d);
+      Animated.timing(aparecer, { toValue: 1, duration: MS.respiracao, easing: Easing.out(Easing.ease), useNativeDriver: true }).start();
     });
     return () => {
       ativo = false;
     };
   }, [aparecer]);
 
+  // A respiração só começa depois de saber se a pessoa pediu para reduzir o movimento.
   useEffect(() => {
     vivo.current = true;
-    // O V já está na tela no primeiro quadro (é o do splash); o pulso só começa
-    // depois de saber se a pessoa pediu para reduzir o movimento.
     movimentoReduzido().then((reduzido) => {
       if (!vivo.current || reduzido) return;
-      const meia = { duration: MS.pulso, easing: Easing.inOut(Easing.ease), useNativeDriver: true };
+      const meia = { duration: MS.respiracao, easing: Easing.inOut(Easing.ease), useNativeDriver: true };
       laco.current = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulso, { ...meia, toValue: 1 }),
-          Animated.timing(pulso, { ...meia, toValue: 0 }),
+          Animated.timing(respiracao, { ...meia, toValue: 1 }),
+          Animated.timing(respiracao, { ...meia, toValue: 0 }),
         ])
       );
       laco.current.start();
@@ -92,12 +95,11 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
       vivo.current = false;
       laco.current?.stop();
     };
-  }, [pulso]);
+  }, [respiracao]);
 
+  const podeSair = pronto && minimoCumprido;
   useEffect(() => {
-    if (!pronto) return;
-    // O servidor pode responder antes de o pulso ter começado: a saída cancela
-    // o laço, em vez de esperar um ciclo que ninguém vai ver.
+    if (!podeSair) return;
     movimentoReduzido().then((reduzido) => {
       if (!vivo.current) return;
       laco.current?.stop();
@@ -112,7 +114,9 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
         }
       );
     });
-  }, [pronto, saida]);
+  }, [podeSair, saida]);
+
+  const [inicio, ultima] = dica ? partesDoTitulo(dica.titulo) : ["", ""];
 
   return (
     <Animated.View
@@ -124,47 +128,41 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
           // Enquanto sai, o toque atravessa: a Home já está montada embaixo.
           pointerEvents: saindo ? "none" : "auto",
           alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: VERDE_DA_MARCA,
+          backgroundColor: cores.background,
           opacity: saida.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
         },
       ]}
     >
-      <Animated.View
-        style={{
-          transform: [{ translateX: saida.interpolate({ inputRange: [0, 1], outputRange: [0, -(width / 2 + v.width)] }) }],
-          opacity: saida.interpolate({ inputRange: [0, 0.8], outputRange: [1, 0], extrapolate: "clamp" }),
-        }}
-      >
+      {/* O V, parado, na metade de cima (centro a 22% da altura). */}
+      <Animated.Image
+        testID="abertura-v"
+        source={LOGO_V}
+        resizeMode="contain"
+        style={[v, { position: "absolute", top: Math.round(height * 0.22 - v.height / 2), tintColor: cores.textPrimary }]}
+      />
+      {dica ? (
         <Animated.View
-          testID="abertura-v-pulsando"
-          style={[
-            v,
-            {
-              opacity: pulso.interpolate({ inputRange: [0, 1], outputRange: [1, 0.92] }),
-              transform: [{ scale: pulso.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }],
-            },
-          ]}
-        >
-          <Animated.Image source={LOGO_V} resizeMode="contain" style={v} />
-        </Animated.View>
-      </Animated.View>
-      {frase ? (
-        <Animated.Text
-          testID="abertura-frase"
+          testID="abertura-dica"
           style={{
             position: "absolute",
-            left: 32,
-            right: 32,
-            bottom: Math.round(height * 0.18),
-            textAlign: "center",
-            color: TEXTO_SOBRE_VERDE,
-            fontSize: 15,
-            opacity: Animated.multiply(aparecer, saida.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: "clamp" })),
+            left: 28,
+            right: 28,
+            top: Math.round(height * 0.5),
+            opacity: Animated.multiply(
+              aparecer,
+              respiracao.interpolate({ inputRange: [0, 1], outputRange: [1, OPACIDADE_B] })
+            ),
+            transform: [{ scale: respiracao.interpolate({ inputRange: [0, 1], outputRange: [1, ESCALA_B] }) }],
           }}
         >
-          {frase}
-        </Animated.Text>
+          <Text style={{ fontFamily: "Archivo_800ExtraBold", fontSize: 25, lineHeight: 31, color: cores.textPrimary }}>
+            {inicio}
+            <Text testID="abertura-marca" style={{ backgroundColor: cores.green, color: cores.onGreen }}>
+              {ultima}
+            </Text>
+          </Text>
+          <Text style={{ fontSize: 14, marginTop: 10, color: cores.textSecondary }}>{dica.corpo}</Text>
+        </Animated.View>
       ) : null}
     </Animated.View>
   );

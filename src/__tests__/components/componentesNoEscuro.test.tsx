@@ -341,9 +341,9 @@ describe.each(TEMAS)('cabecalho, links e abertura no tema %s', (tema) => {
     expect(estilo(tela.getByText('Saiba mais')).color).toBe(coresDoTema(tema).green);
   });
 
-  it('PreparingServer: a abertura tem o verde do splash nativo nos dois temas (tema-fixo)', () => {
+  it('PreparingServer: a abertura usa o fundo do tema (tokens.json), nos dois temas', () => {
     const tela = montar(tema, <PreparingServer />);
-    expect(estilo(tela.getByTestId('abertura')).backgroundColor).toBe('#2E432F');
+    expect(estilo(tela.getByTestId('abertura')).backgroundColor).toBe(coresDoTema(tema).background);
     tela.unmount();
   });
 

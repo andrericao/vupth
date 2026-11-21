@@ -4,9 +4,8 @@ import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { PreparingServer, tamanhoDoV } from '@components/PreparingServer';
 
-// abertura-v-pulsando (17/10): o V branco pulsando sobre o verde da marca, sem
-// spinner, sem pontos e sem citar o servidor. Abertura sem piscar (18/10): o V
-// continua o do splash, o pulso é de leve e a saída tira o V inteiro de cena.
+// abertura-dicas (21/11, DEC-232): V parado em cima, dica no meio com marca-texto, respiração B,
+// mínimo de 4 s e sem animação com reduzir movimento.
 // Os testes com `rerender` usam o `render` puro: o helper com providers troca a
 // árvore inteira e o `getByTestId` já obtido fica apontando para um nó morto.
 
@@ -23,24 +22,17 @@ describe('PreparingServer', () => {
     jest.restoreAllMocks();
   });
 
-  it('mostra o V pulsando no fundo verde, sem indicador e sem citar o servidor', () => {
+  it('mostra o V parado no fundo claro do tokens.json, sem indicador e sem citar o servidor', () => {
     const { getByTestId, queryByTestId, queryByText, unmount } = renderWithProviders(<PreparingServer />);
-    expect(getByTestId('abertura-v-pulsando')).toBeTruthy();
-    expect(StyleSheet.flatten(getByTestId('abertura').props.style).backgroundColor).toBe('#2E432F');
+    expect(getByTestId('abertura-v')).toBeTruthy();
+    expect(StyleSheet.flatten(getByTestId('abertura').props.style).backgroundColor).toBe('#FFFFFF');
+    expect(StyleSheet.flatten(getByTestId('abertura-v').props.style).tintColor).toBe('#163300');
     expect(queryByTestId('abertura-indicador')).toBeNull();
     expect(queryByText(/servidor/i)).toBeNull();
     unmount();
   });
 
-  it('o pulso anima a opacidade e a escala, e para ao sair', () => {
-    const { getByTestId, unmount } = renderWithProviders(<PreparingServer />);
-    const estilo = StyleSheet.flatten(getByTestId('abertura-v-pulsando').props.style);
-    expect(estilo.opacity).toBeDefined();
-    expect(estilo.transform).toHaveLength(1);
-    expect(() => unmount()).not.toThrow();
-  });
-
-  it('o V tem o tamanho do V do splash nativo: encolher na passagem era o piscar', () => {
+  it('o V tem o tamanho do V do splash nativo', () => {
     // 460 de 1284 px no splash.png, com resizeMode "contain": 35,8% da largura.
     expect(tamanhoDoV(390, 844)).toEqual({ width: 140, height: 117 });
     expect(tamanhoDoV(412, 915).width).toBe(148);
@@ -48,46 +40,99 @@ describe('PreparingServer', () => {
     expect(tamanhoDoV(1000, 800).width).toBe(Math.round(460 * (800 / 2778)));
   });
 
-  it('pronto: o V sai e a tela só avisa que pode ser tirada quando a saída termina', async () => {
+  it('a dica fica no meio da tela, com o marca-texto green na última palavra, e a primeira abertura mostra a primeira dica', async () => {
+    const { getByTestId, getByText, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    const marca = getByTestId('abertura-marca');
+    expect(StyleSheet.flatten(marca.props.style).backgroundColor).toBe('#9FE870');
+    expect(getByText('casa')).toBeTruthy();
+    expect(getByText('e chegue só na sua vez.')).toBeTruthy();
+    unmount();
+  });
+
+  it('a dica respira (variação B): escala e opacidade animadas', async () => {
+    const { getByTestId, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    const estilo = StyleSheet.flatten(getByTestId('abertura-dica').props.style);
+    expect(estilo.opacity).toBeDefined();
+    expect(estilo.transform).toHaveLength(1);
+    expect(() => unmount()).not.toThrow();
+  });
+
+  it('a cada abertura a dica seguinte (a troca de dicas)', async () => {
+    const a = render(<PreparingServer />);
+    await esvaziarPromessas();
+    expect(a.getByText('casa')).toBeTruthy();
+    a.unmount();
+    const b = render(<PreparingServer />);
+    await esvaziarPromessas();
+    expect(b.getByText('turno')).toBeTruthy();
+    b.unmount();
+  });
+
+  it('mínimo de 4 s: pronto antes disso não tira a tela; aos 4 s ela sai (vale o maior dos dois tempos)', async () => {
     jest.useFakeTimers();
     const onSaiu = jest.fn();
     const { getByTestId, rerender } = render(<PreparingServer onSaiu={onSaiu} />);
     rerender(<PreparingServer pronto onSaiu={onSaiu} />);
     await esvaziarPromessas();
-    expect(StyleSheet.flatten(getByTestId('abertura').props.style).pointerEvents).toBe('none');
+    await act(async () => {
+      jest.advanceTimersByTime(3900);
+    });
+    expect(StyleSheet.flatten(getByTestId('abertura').props.style).pointerEvents).toBe('auto');
     expect(onSaiu).not.toHaveBeenCalled();
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+    await esvaziarPromessas();
+    expect(StyleSheet.flatten(getByTestId('abertura').props.style).pointerEvents).toBe('none');
     await act(async () => {
       jest.advanceTimersByTime(600);
     });
     expect(onSaiu).toHaveBeenCalledTimes(1);
   });
 
-  it('com movimento reduzido: sem pulso e a saída é imediata', async () => {
+  it('passados os 4 s, o que falta é o pronto: a tela espera o servidor', async () => {
+    jest.useFakeTimers();
+    const onSaiu = jest.fn();
+    const { rerender } = render(<PreparingServer onSaiu={onSaiu} />);
+    await act(async () => {
+      jest.advanceTimersByTime(8000);
+    });
+    expect(onSaiu).not.toHaveBeenCalled();
+    rerender(<PreparingServer pronto onSaiu={onSaiu} />);
+    await esvaziarPromessas();
+    await act(async () => {
+      jest.advanceTimersByTime(600);
+    });
+    expect(onSaiu).toHaveBeenCalledTimes(1);
+  });
+
+  it('com movimento reduzido: sem respiração e a saída é imediata depois dos 4 s', async () => {
+    jest.useFakeTimers();
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
     const onSaiu = jest.fn();
     const { rerender } = render(<PreparingServer onSaiu={onSaiu} />);
     rerender(<PreparingServer pronto onSaiu={onSaiu} />);
     await esvaziarPromessas();
+    expect(onSaiu).not.toHaveBeenCalled();
+    await act(async () => {
+      jest.advanceTimersByTime(4000);
+    });
+    await esvaziarPromessas();
     expect(onSaiu).toHaveBeenCalledTimes(1);
   });
 
   it('sai da tela antes de pronto: não avisa ninguém', async () => {
+    jest.useFakeTimers();
     const onSaiu = jest.fn();
     const { unmount, rerender } = render(<PreparingServer onSaiu={onSaiu} />);
     unmount();
     rerender(<PreparingServer pronto onSaiu={onSaiu} />);
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
     await esvaziarPromessas();
     expect(onSaiu).not.toHaveBeenCalled();
-  });
-
-  it('mostra uma frase curta sob o V, sem atrasar a saída (frases-na-abertura)', async () => {
-    const onSaiu = jest.fn();
-    const { getByTestId, rerender, unmount } = render(<PreparingServer />);
-    await esvaziarPromessas();
-    expect(getByTestId('abertura-frase')).toBeTruthy();
-    expect(getByTestId('abertura-v-pulsando')).toBeTruthy();
-    rerender(<PreparingServer pronto onSaiu={onSaiu} />);
-    expect(getByTestId('abertura')).toBeTruthy();
-    unmount();
   });
 });
