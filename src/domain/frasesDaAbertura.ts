@@ -4,12 +4,22 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 // Lista em arquivo unico: so entra dica nova com o Andre. O titulo ganha o marca-texto na ULTIMA palavra.
 export type DicaDaAbertura = { titulo: string; corpo: string };
 
+// abertura-sem-punicao (DEC-235): durante o teste, nenhuma dica sobre multa, bloqueio, cobranca ou punicao.
+// Para religar depois do teste: mover a dica de DICAS_ADIADAS para DICAS_DA_ABERTURA (o teste de dominio
+// confere que a lista ativa nao fala disso).
 export const DICAS_DA_ABERTURA: readonly DicaDaAbertura[] = [
   { titulo: "Entre na fila de casa", corpo: "e chegue só na sua vez." },
   { titulo: "Avise e troque o turno", corpo: "se o horário apertar, sem perder o lugar." },
-  { titulo: "Pagou a multa?", corpo: "Seu acesso à fila volta na hora." },
   { titulo: "Peça a vez no balcão", corpo: "sem formulário: é só tocar em Entrar na fila." },
 ];
+
+/** Dicas aprovadas que ficam fora da abertura durante o teste (DEC-235). Nao entram no sorteio. */
+export const DICAS_ADIADAS: readonly DicaDaAbertura[] = [
+  { titulo: "Pagou a multa?", corpo: "Seu acesso à fila volta na hora." },
+];
+
+/** Tema proibido na abertura durante o teste: multa, bloqueio, cobranca, punicao. */
+export const TEMA_PROIBIDO_NA_ABERTURA = /multa|bloque|cobran|cobrar|puni|penalidade/i;
 
 /** O titulo separado em [inicio, ultima palavra]: a ultima leva o marca-texto. */
 export function partesDoTitulo(titulo: string): [string, string] {
