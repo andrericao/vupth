@@ -176,7 +176,7 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
           }}
         >
           {/* lineHeight folgado: a caixa do marca-texto cobre a linha inteira e a palavra sozinha na 2ª linha, com acento, não corta. */}
-          <Text style={{ fontFamily: "Archivo_800ExtraBold", fontSize: 25, lineHeight: 38, color: cores.background }}>
+          <Text testID="abertura-titulo" style={{ fontFamily: "Archivo_800ExtraBold", fontSize: 25, lineHeight: 38, color: cores.background }}>
             {inicio}
             <Text testID="abertura-marca" style={{ backgroundColor: cores.background, color: cores.forest }}>
               {` ${ultima} `}

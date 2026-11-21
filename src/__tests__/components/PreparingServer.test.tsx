@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
@@ -17,6 +18,10 @@ const esvaziarPromessas = async () => {
 };
 
 describe('PreparingServer', () => {
+  // O contador da dica (a que abertura é esta) fica no armazenamento: cada teste começa na primeira dica.
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
   afterEach(() => {
     jest.useRealTimers();
     jest.restoreAllMocks();
@@ -71,7 +76,7 @@ describe('PreparingServer', () => {
   it('a palavra marcada não corta: sozinha na 2ª linha e com acento, o line-height cobre a caixa do marca-texto', async () => {
     const { getByTestId, unmount } = render(<PreparingServer />);
     await esvaziarPromessas();
-    const titulo = StyleSheet.flatten(getByTestId('abertura-marca').parent!.props.style);
+    const titulo = StyleSheet.flatten(getByTestId('abertura-titulo').props.style);
     expect(titulo.lineHeight).toBeGreaterThanOrEqual(titulo.fontSize * 1.4);
     unmount();
   });
@@ -98,6 +103,7 @@ describe('PreparingServer', () => {
 
   it('mínimo de 4 s: pronto antes disso não tira a tela; aos 4 s ela sai (vale o maior dos dois tempos)', async () => {
     jest.useFakeTimers();
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
     const onSaiu = jest.fn();
     const { getByTestId, rerender } = render(<PreparingServer onSaiu={onSaiu} />);
     rerender(<PreparingServer pronto onSaiu={onSaiu} />);
@@ -110,7 +116,11 @@ describe('PreparingServer', () => {
     await act(async () => {
       jest.advanceTimersByTime(100);
     });
+    // O efeito da saída consulta o movimento reduzido (promessa do módulo mockado, que anda com o relógio falso).
     await esvaziarPromessas();
+    await act(async () => {
+      jest.advanceTimersByTime(10);
+    });
     expect(StyleSheet.flatten(getByTestId('abertura').props.style).pointerEvents).toBe('none');
     await act(async () => {
       jest.advanceTimersByTime(600);
