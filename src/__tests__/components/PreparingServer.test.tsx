@@ -22,11 +22,11 @@ describe('PreparingServer', () => {
     jest.restoreAllMocks();
   });
 
-  it('mostra o V parado no fundo claro do tokens.json, sem indicador e sem citar o servidor', () => {
+  it('mostra o V branco parado no fundo forest (o do splash, DEC-234), sem indicador e sem citar o servidor', () => {
     const { getByTestId, queryByTestId, queryByText, unmount } = renderWithProviders(<PreparingServer />);
     expect(getByTestId('abertura-v')).toBeTruthy();
-    expect(StyleSheet.flatten(getByTestId('abertura').props.style).backgroundColor).toBe('#FFFFFF');
-    expect(StyleSheet.flatten(getByTestId('abertura-v').props.style).tintColor).toBe('#163300');
+    expect(StyleSheet.flatten(getByTestId('abertura').props.style).backgroundColor).toBe('#163300');
+    expect(StyleSheet.flatten(getByTestId('abertura-v').props.style).tintColor).toBe('#FFFFFF');
     expect(queryByTestId('abertura-indicador')).toBeNull();
     expect(queryByText(/servidor/i)).toBeNull();
     unmount();
@@ -40,13 +40,39 @@ describe('PreparingServer', () => {
     expect(tamanhoDoV(1000, 800).width).toBe(Math.round(460 * (800 / 2778)));
   });
 
-  it('a dica fica no meio da tela, com o marca-texto green na última palavra, e a primeira abertura mostra a primeira dica', async () => {
+  it('a dica fica no meio da tela, com o marca-texto branco e a palavra em forest na última palavra, e a primeira abertura mostra a primeira dica', async () => {
     const { getByTestId, getByText, unmount } = render(<PreparingServer />);
     await esvaziarPromessas();
     const marca = getByTestId('abertura-marca');
-    expect(StyleSheet.flatten(marca.props.style).backgroundColor).toBe('#9FE870');
-    expect(getByText('casa')).toBeTruthy();
-    expect(getByText('e chegue só na sua vez.')).toBeTruthy();
+    expect(StyleSheet.flatten(marca.props.style).backgroundColor).toBe('#FFFFFF');
+    expect(StyleSheet.flatten(marca.props.style).color).toBe('#163300');
+    expect(getByText(/casa/)).toBeTruthy();
+    const corpo = getByText('e chegue só na sua vez.');
+    expect(StyleSheet.flatten(corpo.props.style).color).toBe('#E2F6D5');
+    unmount();
+  });
+
+  it('a barra de carregamento é branca e enche nos 4 s mínimos', async () => {
+    const { getByTestId, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    expect(StyleSheet.flatten(getByTestId('abertura-barra-cheia').props.style).backgroundColor).toBe('#FFFFFF');
+    expect(StyleSheet.flatten(getByTestId('abertura-barra-cheia').props.style).transform).toHaveLength(1);
+    unmount();
+  });
+
+  it('com movimento reduzido a barra já fica cheia', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const { getByTestId, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    expect(getByTestId('abertura-barra-cheia')).toBeTruthy();
+    unmount();
+  });
+
+  it('a palavra marcada não corta: sozinha na 2ª linha e com acento, o line-height cobre a caixa do marca-texto', async () => {
+    const { getByTestId, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    const titulo = StyleSheet.flatten(getByTestId('abertura-marca').parent!.props.style);
+    expect(titulo.lineHeight).toBeGreaterThanOrEqual(titulo.fontSize * 1.4);
     unmount();
   });
 
@@ -62,11 +88,11 @@ describe('PreparingServer', () => {
   it('a cada abertura a dica seguinte (a troca de dicas)', async () => {
     const a = render(<PreparingServer />);
     await esvaziarPromessas();
-    expect(a.getByText('casa')).toBeTruthy();
+    expect(a.getByText(/casa/)).toBeTruthy();
     a.unmount();
     const b = render(<PreparingServer />);
     await esvaziarPromessas();
-    expect(b.getByText('turno')).toBeTruthy();
+    expect(b.getByText(/turno/)).toBeTruthy();
     b.unmount();
   });
 
