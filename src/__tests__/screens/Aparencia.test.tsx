@@ -60,13 +60,10 @@ describe('Aparência', () => {
     expect(useFonteStore.getState().passo).toBe(2);
   });
 
-  it('o escuro ainda não está liberado: avisa que chega em breve e a linha mostra Claro', () => {
-    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    const { getByTestId, queryByTestId } = renderWithProviders(<Aparencia />);
-    fireEvent.press(getByTestId('aparencia-tema'));
-    expect(alerta).toHaveBeenCalledWith('Tema escuro', expect.stringMatching(/em breve/));
-    expect(queryByTestId('janela-do-tema')).toBeNull();
-    alerta.mockRestore();
+  it('o escuro não está liberado: a linha Tema não aparece (DEC-229) e só resta o tamanho da fonte', () => {
+    const { queryByTestId, getByTestId } = renderWithProviders(<Aparencia />);
+    expect(queryByTestId('aparencia-tema')).toBeNull();
+    expect(getByTestId('aparencia-fonte')).toBeTruthy();
   });
 
   describe('com o escuro liberado', () => {

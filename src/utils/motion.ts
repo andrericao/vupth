@@ -23,6 +23,8 @@ export const MS = {
   saida: 450,
   /** Meia volta do pulso da abertura; o ciclo inteiro dura o dobro. */
   pulso: 1200,
+  /** Tempo minimo da abertura na tela (DEC-232), mesmo com tudo carregado. */
+  aberturaMinima: 4000,
 };
 
 // "Remover animações" do Android e "Reduzir movimento" do iOS. Quem liga isso

@@ -90,7 +90,7 @@ describe('Perfil — a conta', () => {
     const { getByText } = renderWithProviders(<Settings />);
     for (const [linha, tela] of [
       ['Dados cadastrais', 'dadosCadastrais'],
-      ['Tema e tamanho da fonte', 'aparencia'],
+      ['Tamanho da fonte', 'aparencia'],
     ]) {
       fireEvent.press(getByText(linha));
       expect(mockNavigate).toHaveBeenLastCalledWith(tela);

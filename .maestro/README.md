@@ -87,7 +87,7 @@ dono e profissional na mesma conta, trabalhando, com um serviço, aberta das
 | 09 | `login` | Sai da conta e entra de novo com o e-mail e a senha do cadastro (DEC-7) |
 | 10 | `pedido_de_corte` | Com a fila fechada, pede o corte pelo "Mais opções"; o profissional aceita pela API e o app põe o cliente na fila (DEC-7) |
 | 11 | `reabrir_o_app` | Fecha e abre o app na fila: a caixa de notificação (do app e do sistema) não volta, e o aviso da política da multa não se repete |
-| 12 | `aparencia` | Perfil → Aparência: o tema avisa "Tema escuro", a fonte +2 salva e continua na tela; volta ao Normal |
+| 12 | `aparencia` | Perfil → Aparência: a linha Tema não aparece (DEC-229), a fonte +2 salva e continua na tela; volta ao Normal |
 
 `apoio/` tem os pedaços repetidos (abrir a loja, escolher o serviço, fechar
 um aviso, conferir a versão e o `esperar_negando`, que espera uma tela negando a

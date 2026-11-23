@@ -1,0 +1,33 @@
+# Etapa 34 (foto-de-perfil, CLI-2; DEC-218): o cliente abre Dados cadastrais, toca na foto e ve a folha com
+# Tirar foto e Escolher da galeria, e o aviso de que o profissional que atende ve a foto. Cancela sem escolher:
+# a camera e a galeria sao telas do sistema (fora do Maestro; cobertas pelo jest do FotoEditavel).
+# Precisa do build preview novo (as libs da foto sao nativas; os APKs de 14/11 nao as tem).
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Perfil"
+    label: "34.01 · toca em Perfil"
+- assertVisible:
+    text: "CONTA"
+    label: "34.02 · logado: vê CONTA"
+- tapOn:
+    text: "Dados cadastrais"
+    label: "34.03 · toca em Dados cadastrais"
+- tapOn:
+    id: "foto-de-perfil"
+    label: "34.04 · toca na foto"
+- assertVisible:
+    text: "Tirar foto"
+    label: "34.05 · a folha oferece Tirar foto"
+- assertVisible:
+    text: "Escolher da galeria"
+    label: "34.06 · a folha oferece Escolher da galeria"
+- assertVisible:
+    text: ".*profissional que atende você vê esta foto.*"
+    label: "34.07 · o aviso diz que o profissional que atende vê a foto (DEC-218)"
+- tapOn:
+    id: "foto-de-perfil-cancelar"
+    label: "34.08 · cancela, sem escolher foto"
+- assertNotVisible:
+    text: "Escolher da galeria"
+    label: "34.09 · a folha fechou"

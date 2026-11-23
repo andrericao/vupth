@@ -83,7 +83,7 @@ describe('Perfil — menu em grupos, como o do partner', () => {
     const { queryAllByTestId, queryByText, getByText, getByTestId } = renderWithProviders(<Settings />);
     expect(queryAllByTestId(/^grupo-/)).toHaveLength(0);
     expect(queryByText('APARÊNCIA')).toBeNull();
-    expect(queryByText('Tema e tamanho da fonte')).toBeNull();
+    expect(queryByText('Tamanho da fonte')).toBeNull();
     expect(getByText('Criar conta grátis')).toBeTruthy();
     expect(getByText('Já tenho conta')).toBeTruthy();
     expect(getByTestId('link-termos')).toBeTruthy();
@@ -164,7 +164,7 @@ describe('Perfil — Aparência (Andre, 26/09)', () => {
   it('o Perfil leva ao submenu Aparência', () => {
     const { getByText } = renderWithProviders(<Settings />);
     expect(getByText('APARÊNCIA')).toBeTruthy();
-    fireEvent.press(getByText('Tema e tamanho da fonte'));
+    fireEvent.press(getByText('Tamanho da fonte'));
     expect(mockNavigate).toHaveBeenCalledWith('aparencia');
   });
 });

@@ -1,7 +1,7 @@
 {
-  "hash": "14d15d66bda3a50efa16b91610ccefec598ccb16",
-  "buildId": "e944a39d-83b6-47ed-9e9a-898909fd7c2a",
-  "geradoEm": "2026-11-15T11:26:46.793Z",
+  "hash": "27e8cd2e96af1012bc13c2051bc14109b8f95c8a",
+  "buildId": "36b87018-509b-4e60-af5a-266cd6a2165d",
+  "geradoEm": "2026-11-19T21:05:14.122Z",
   "fontes": {
     "file:eas.json": "359ffb9b2f66b2ea849e65e9049e3e4eea22b4bc",
     "file:assets/icon.png": "c86cd3c564d7fb61624e48e3b365420ced3c9b36",
@@ -31,6 +31,9 @@
     "file:node_modules/expo-font/plugin/build/withFonts.js": "461e39525b3e22557a8a5c87de48a9987f43232e",
     "file:node_modules/expo-font/plugin/build/withFontsAndroid.js": "2a6100d4f16a1bd150a05741babb887cb6c872ee",
     "file:node_modules/expo-font/plugin/build/withFontsIos.js": "43eaf15d277e6c67010f933fb2fc1d74083cc349",
+    "file:node_modules/expo-image-picker/app.plugin.js": "c073fb427a043a1b45a74e07e25ce9d03f27a0de",
+    "file:node_modules/expo-image-picker/package.json": "69d9d1dec2f52687d712e339ea485358c79b089d",
+    "file:node_modules/expo-image-picker/plugin/build/withImagePicker.js": "ccba5692e3e4d0f1e187f251f43d321a6ee1cd8d",
     "file:node_modules/expo-location/app.plugin.js": "c34f5838d7198cfc6d3408e547aa9dbcea2537c8",
     "file:node_modules/expo-location/package.json": "8bf13bfa5b925440b3916d327e7a7cc8dc3fa893",
     "file:node_modules/expo-location/plugin/build/withLocation.js": "77a4dcd4aa58c845f61bd217cfd9d21a0459bb4b",
@@ -141,6 +144,9 @@
     "dir:node_modules/expo-eas-client/android": "99b0bc0812fddb0723bbd0d45b94189148ee6835",
     "dir:node_modules/expo-file-system/android": "b2f143fdd63cc95e84700438bdafb64cf173f9c3",
     "dir:node_modules/expo-font/android": "b1dabd455bac1c1b75e3d5afea0c9bc92df96788",
+    "dir:node_modules/expo-image-loader/android": "9b1166504d32fcc78fae32613598a00977cc2cda",
+    "dir:node_modules/expo-image-manipulator/android": "ec11fb3a8cfb412277f9098712b54df0d4fda846",
+    "dir:node_modules/expo-image-picker/android": "7b19f83c39f2dd1daa099dfd14890b467029c8be",
     "dir:node_modules/expo-image/android": "faac1cafee7dda3114e86b474b743fa60f1f1ad2",
     "dir:node_modules/expo-json-utils/android": "73f6c01334f600e9d03a6784552d0cd166e62c77",
     "dir:node_modules/expo-keep-awake/android": "347845682a4003662ea995367b6f2098ec25bcd9",
@@ -156,16 +162,17 @@
     "dir:node_modules/expo-updates-interface/android": "bd458bdcc52efe48f411727da54ecd95f2659ef3",
     "dir:node_modules/expo-updates/android": "dd7f4b20119baed194ae7b3187e0d641587b325e",
     "dir:node_modules/expo-updates/expo-updates-gradle-plugin": "12d9f1ac8b103ea0330b45c6e13655e507db2d24",
+    "dir:node_modules/react-native-gesture-handler": "73736b65cfe9a670e7a270afd735503f67d93bb3",
     "dir:node_modules/react-native-reanimated": "1c206aeaa92632b4256de4471ec60ca150fa94bc",
     "dir:node_modules/react-native-safe-area-context": "0a6f8823f1c7e24c01446a09a58be304a46f175d",
     "dir:node_modules/react-native-screens": "d5e42f938bb30994a3a1b4fb08f27916394d8423",
     "dir:node_modules/react-native-svg": "fa0157dd9dfa9f148d9153b30320a5de7e4480a7",
     "dir:node_modules/react-native-worklets": "f368a4ae095efdbf123bac5b227179e716448726",
     "dir:node_modules/unimodules-app-loader/android": "43921a766226d891639f39f3a76708cd302eedd9",
-    "contents:expoAutolinkingConfig:android": "d3057f1c1e680b760942ac74f183323ceaf513ec",
-    "contents:expoConfig": "99cb7989d2740a5cf6e7a99b1b0b43886dc24d49",
+    "contents:expoAutolinkingConfig:android": "03fcb6cb41f1853b0c2654effacd8543905466b2",
+    "contents:expoConfig": "e1aeb6c6c1c900f9338c7a25531d4f97d0d80489",
     "contents:package:react-native": "fcc2670b7c65db3cc66b7c9517b05e7c4804506d",
     "contents:packageJson:scripts": "fae407501cf4bfca4160f1e289963487a59f17d3",
-    "contents:rncoreAutolinkingConfig:android": "9371ece7d31b13e7c39c5b43b4a03ac84fa69b9d"
+    "contents:rncoreAutolinkingConfig:android": "5065442d3e285c24fd63472c79f3d3785665862d"
   }
 }
