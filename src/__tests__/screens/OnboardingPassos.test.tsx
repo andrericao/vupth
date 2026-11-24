@@ -17,9 +17,7 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('expo-updates', () => ({ runtimeVersion: '1.0.3', createdAt: new Date(2026, 9, 3, 12, 0) }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: { commit: 'C65338E7F00D' } } } }));
 
-const mockGoToLogin = jest.fn();
 let mockLojas: { open_status: string; is_open?: boolean }[] | undefined | object = [];
-jest.mock('@routes/navigationRef', () => ({ goToLoginAfterOnboarding: () => mockGoToLogin() }));
 jest.mock('@hooks/useEstablishments', () => ({ useEstablishments: () => ({ data: mockLojas }) }));
 const mockMarcarVisto = jest.fn().mockResolvedValue(undefined);
 jest.mock('@stores/firstRunStore', () => ({
@@ -43,7 +41,6 @@ async function irAoUltimo(tela: Tela) {
 
 describe('Onboarding — quatro passos', () => {
   beforeEach(() => {
-    mockGoToLogin.mockClear();
     mockMarcarVisto.mockClear();
     mockLojas = [];
     esquecerGostoDoInicio();
@@ -105,14 +102,17 @@ describe('Onboarding — quatro passos', () => {
     expect(queryByText('Pular')).toBeNull();
   });
 
-  it('no ultimo passo o botao diz o que acontece e o login aparece', async () => {
+  it('no ultimo passo o botao diz o que acontece — e nao ha "Entrar" em passo nenhum', async () => {
     const tela = renderWithProviders(<Onboarding />);
-    await irAoUltimo(tela);
+    const { getByTestId, queryByText } = tela;
 
-    const { getByTestId, getByText } = tela;
+    // Login so depois de uma acao decisiva, dentro do app: a apresentacao
+    // inteira existe pra pessoa usar o app, nao pra criar conta.
+    expect(queryByText('Entrar')).toBeNull();
+    await irAoUltimo(tela);
     expect(within(getByTestId('onboarding-cta')).getByText('Ver filas perto de mim')).toBeTruthy();
-    expect(getByTestId('onboarding-login')).toBeTruthy();
-    expect(getByText('Entrar')).toBeTruthy();
+    expect(queryByText('Entrar')).toBeNull();
+    expect(() => getByTestId('onboarding-login')).toThrow();
   });
 
   it('o ultimo passo entra como visitante: marca como visto e nao pede conta', async () => {
@@ -121,7 +121,6 @@ describe('Onboarding — quatro passos', () => {
     await avancar(tela);
 
     await waitFor(() => expect(mockMarcarVisto).toHaveBeenCalled());
-    expect(mockGoToLogin).not.toHaveBeenCalled();
   });
 
   it('"Pular" sai da conversa em qualquer passo, sem passar pelos outros', async () => {
@@ -130,17 +129,6 @@ describe('Onboarding — quatro passos', () => {
       fireEvent.press(tela.getByTestId('onboarding-pular'));
     });
     await waitFor(() => expect(mockMarcarVisto).toHaveBeenCalled());
-    expect(mockGoToLogin).not.toHaveBeenCalled();
-  });
-
-  it('"Entrar" no ultimo passo vai pro login (quem ja tem conta)', async () => {
-    const tela = renderWithProviders(<Onboarding />);
-    await irAoUltimo(tela);
-    await act(async () => {
-      fireEvent.press(tela.getByTestId('onboarding-login'));
-    });
-    await waitFor(() => expect(mockGoToLogin).toHaveBeenCalled());
-    expect(mockMarcarVisto).toHaveBeenCalled();
   });
 
   // A palavra do marca-texto saiu do tamanho padrao do Gluestack uma vez: o

@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { VStack, HStack, Text, Box, Center, ScrollView } from "@gluestack-ui/themed";
 import { Users } from "lucide-react-native";
 
-import { goToLoginAfterOnboarding } from "@routes/navigationRef";
 import { Button } from "@components/Button";
 import { LinksLegais } from "@components/LinksLegais";
 import { VersaoDoApp } from "@components/VersaoDoApp";
@@ -104,22 +103,24 @@ export function Onboarding() {
     ? establishments.filter(isEffectivelyOpen).length
     : 0;
 
-  // Marcar como visto DESMONTA esta tela e monta o navegador (routes/index).
-  async function go(to: "home" | "login") {
-    await markOnboardingSeen();
-    if (to === "login") goToLoginAfterOnboarding();
-  }
-
-  /** Entrega a escolha pro primeiro Inicio antes de sair da apresentacao. */
-  function sair(to: "home" | "login") {
+  /**
+   * Sai da apresentacao: entrega a escolha pro primeiro Inicio, marca como
+   * visto e deixa o navegador montar (routes/index).
+   *
+   * Saida UNICA, pro app. O login NAO mora aqui: ele so aparece depois de uma
+   * acao de verdade dentro do app (entrar na fila, por exemplo). Oferecer
+   * "Entrar" na abertura e pedir conta antes de a pessoa ter feito qualquer
+   * coisa — o oposto do "conta depois do valor".
+   */
+  async function sair() {
     guardarGostoDoInicio(gosto);
-    return go(to);
+    await markOnboardingSeen();
   }
 
   function continuar() {
     if (atual.opcoes) guardarGostoDoInicio(gosto);
     if (!ultimo) setPasso((p) => p + 1);
-    else go("home");
+    else void sair();
   }
 
   return (
@@ -130,7 +131,7 @@ export function Onboarding() {
         <CabecalhoDoOnboarding
           passo={passo}
           total={PASSOS_DO_ONBOARDING.length}
-          onPular={() => sair("home")}
+          onPular={() => void sair()}
           // No ultimo passo o proprio botao leva pro app: um segundo caminho
           // pro mesmo lugar so somaria escolha (Hick) na hora da decisao.
           mostrarPular={!ultimo}
@@ -221,26 +222,12 @@ export function Onboarding() {
         style={{ paddingBottom: bottom + 32 }}
         testID="onboarding-rodape"
       >
+        {/* Um botao so, do primeiro ao ultimo passo. Nada de "Entrar" aqui: a
+            apresentacao inteira existe pra pessoa USAR o app, e conta se pede
+            depois de uma acao decisiva, la dentro (entrar na fila, avaliar,
+            favoritar). Quem ja tem conta entra por ali — e quem so quer ver
+            nao e empurrado pra uma tela de login na primeira abertura. */}
         <Button title={atual.acao} onPress={continuar} testID="onboarding-cta" />
-
-        {/* O par de botoes do ultimo passo e o mesmo da entrada do Partner
-            (design-entrada, 17/10): duas pilulas da MESMA altura, a primaria e
-            a secundaria. O espaco NAO fica reservado nos passos do meio: os 66
-            px do par viravam um buraco no rodape e, no telefone pequeno,
-            empurravam o titulo para fora da tela. O primario sobe uma vez, no
-            ultimo passo, quando o rotulo e outro e a tela inteira ja mudou —
-            nao e o mesmo toque repetido no mesmo lugar. */}
-        {ultimo && (
-          <Button
-            title="Entrar"
-            variant="outline"
-            bg="$brandSurface"
-            borderWidth="$0"
-            $active-bg="$brandBorder"
-            onPress={() => sair("login")}
-            testID="onboarding-login"
-          />
-        )}
 
         {/* termos-sempre-no-rodape (André, 14/11): os links são o último elemento da tela, em todos os fronts. */}
         <VersaoDoApp testID="versao-entrada" />

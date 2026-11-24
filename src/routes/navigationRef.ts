@@ -68,36 +68,6 @@ export function abrirAvaliacao(
   navigate("atendimentosTab", { screen: "attendances", pop: true, params: { avaliar: attendanceId } });
 }
 
-/**
- * Leva pro login depois do onboarding.
- *
- * O onboarding tem o navegador PROPRIO (ver routes/index.tsx): quando ele
- * sai, o navegador de abas monta pela primeira vez. Por isso a navegacao espera
- * as abas existirem (o `isReady` sozinho ja vale com a entrada na tela) em vez
- * de disparar na hora — no instante do toque a arvore das abas ainda nao existe.
- */
-function abasMontadas(): boolean {
-  if (!navigationRef.isReady()) return false;
-  const nomes = (navigationRef.getRootState() as { routeNames?: string[] } | undefined)?.routeNames;
-  return !nomes || nomes.includes("homeTab");
-}
-
-export function goToLoginAfterOnboarding(): void {
-  const tryNavigate = (attempt = 0) => {
-    if (abasMontadas()) {
-      const navigate = navigationRef.navigate as unknown as (
-        name: string,
-        params?: object,
-      ) => void;
-      navigate("homeTab", { screen: "login", params: {}, pop: true });
-      return;
-    }
-    // Ate ~1s de espera pelo mount; depois desiste e deixa na Home, que e um
-    // destino valido (dava pra logar por ali de qualquer jeito).
-    if (attempt < 20) setTimeout(() => tryNavigate(attempt + 1), 50);
-  };
-  tryNavigate();
-}
 
 /**
  * Abre a tela da fila ja no "Mudar minha vez" — o "Adiar minha vez" do aviso de

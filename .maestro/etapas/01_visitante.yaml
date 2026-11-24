@@ -3,11 +3,10 @@
 appId: ${APP_ID}
 ---
 # entrar-atras-da-barra (Andre, 09/10): o botao "Entrar" ficava atras
-# da barra de navegacao do celular. Ele mora no ultimo passo da apresentacao
-# (onboarding-quatro-passos), entao a etapa passa pelos passos ate ele. O toque
-# do Maestro cai no centro do elemento: se ele estiver sob a barra, o toque vai
-# para o sistema e o login nao abre. Entra pelo "Entrar" e volta: o visitante
-# segue sem conta.
+# da barra de navegacao do celular. O botao da apresentacao tambem mora no
+# rodape fixo (onboarding-quatro-passos), entao a etapa passa pelos passos ate
+# ele: o toque do Maestro cai no centro do elemento e, se ele estiver sob a
+# barra, o toque vai para o sistema e o app nao abre.
 #
 # A entrada so e conferida no OTA (bateria 10/10 15:32, 01.01): o clearState
 # do preparo apaga o OTA e a primeira abertura roda o bundle EMBUTIDO do APK —
@@ -57,9 +56,8 @@ appId: ${APP_ID}
       id: "onboarding-cta"
     timeout: ${10000 * LENTO}
     label: "01.00f · de volta à entrada"
-# onboarding-quatro-passos: o "Entrar" e o ULTIMO passo da apresentacao (a conta
-# vem depois do valor). Tres toques no botao do passo levam ate ele — o mesmo
-# caminho de quem entra com conta.
+# onboarding-quatro-passos: a apresentacao tem UMA saida e ela leva pro app.
+# Tres toques no botao do passo chegam ao ultimo; o quarto entra como visitante.
 - tapOn:
     id: "onboarding-cta"
     label: "01.00g · segue para o 2º passo"
@@ -70,21 +68,12 @@ appId: ${APP_ID}
 - tapOn:
     id: "onboarding-cta"
     label: "01.00i · segue para o 4º passo, sem escolher categoria"
-- extendedWaitUntil:
-    visible:
-      id: "onboarding-login"
-    timeout: ${10000 * LENTO}
-    label: "01.00j · o último passo mostra o Entrar"
+# entrada-um-botao (24/11): o "Entrar" saiu da abertura — conta se pede depois de
+# uma acao decisiva, dentro do app. O login de quem ja tem conta e coberto pela
+# 09_login, a partir do Perfil.
 - tapOn:
-    id: "onboarding-login"
-    label: "01.01 · toca no botão Entrar"
-- extendedWaitUntil:
-    visible:
-      id: "primary-login"
-    timeout: ${10000 * LENTO}
-    label: "01.01b · o login abriu (o Entrar não está atrás da barra)"
-- back:
-    label: "01.01c · volta ao Início, sem conta"
+    id: "onboarding-cta"
+    label: "01.01 · toca em Ver filas perto de mim (entra como visitante)"
 # card-oscila (Andre, 10/10): no bundle do APK o card da loja vinha sem a nota
 # e sem a distancia. No OTA, todo card tem a nota (a distancia depende do GPS,
 # negado na bateria: "Ligue o GPS"; no celular do Andre a localizacao esta
