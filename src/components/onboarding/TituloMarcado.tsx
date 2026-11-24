@@ -1,4 +1,5 @@
 import { Text } from "@gluestack-ui/themed";
+import { Text as RNText } from "react-native";
 
 import { fs } from "@stores/fonteStore";
 import { useTema } from "@hooks/useTema";
@@ -33,7 +34,12 @@ export function TituloMarcado({ titulo, destaque }: { titulo: string; destaque: 
       {partes.destaque ? (
         // O marca-texto acompanha o tema pelo par fixo da marca: verde de fundo,
         // forest por cima — o unico par que nao muda entre claro e escuro.
-        <Text
+        //
+        // `RNText` e nao o Text do Gluestack: o do Gluestack carrega o
+        // `fontSize` padrao dele e a palavra marcada saia menor que o resto do
+        // titulo (aparecia "u" grande e "tempo" pequeno no meio do verde). O
+        // Text do react-native herda tamanho, fonte e entrelinha do pai.
+        <RNText
           style={{
             backgroundColor: cores.green,
             color: cores.forest,
@@ -43,7 +49,7 @@ export function TituloMarcado({ titulo, destaque }: { titulo: string; destaque: 
           }}
         >
           {partes.destaque}
-        </Text>
+        </RNText>
       ) : null}
       {partes.depois}
     </Text>

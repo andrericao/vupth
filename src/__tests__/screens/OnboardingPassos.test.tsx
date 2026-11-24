@@ -143,6 +143,23 @@ describe('Onboarding — quatro passos', () => {
     expect(mockMarcarVisto).toHaveBeenCalled();
   });
 
+  // A palavra do marca-texto saiu do tamanho padrao do Gluestack uma vez: o
+  // Text de dentro carregava o fontSize dele e a palavra saia menor que o
+  // resto do titulo ("No seu" grande, "tempo" pequeno dentro do verde). O
+  // texto de dentro nao pode fixar tamanho — ele herda do titulo.
+  describe('o marca-texto do título', () => {
+    it('a palavra marcada leva o verde da marca em estilo próprio e não fixa tamanho', () => {
+      const tela = renderWithProviders(<Onboarding />);
+      const marcada = tela.getByText('fila');
+      // O verde da marca vai em estilo proprio (o par fixo que nao troca de
+      // tema) e o tamanho NAO e fixado aqui: quem manda no corpo da letra e o
+      // titulo. Era o Text do Gluestack no lugar do Text do react-native que
+      // quebrava as duas coisas.
+      expect(marcada.props.style?.backgroundColor).toBe('#9FE870');
+      expect(marcada.props.style?.fontSize).toBeUndefined();
+    });
+  });
+
   describe('a pergunta do passo 3', () => {
     it('mostra as quatro opcoes, nenhuma marcada de inicio', async () => {
       const tela = renderWithProviders(<Onboarding />);
