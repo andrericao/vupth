@@ -28,7 +28,7 @@ jest.mock('@stores/firstRunStore', () => ({
 /** Vai do primeiro ao ultimo passo, onde ficam os dois botoes. */
 async function irAoUltimoPasso() {
   const tela = renderWithProviders(<Onboarding />);
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 3; i++) {
     await act(async () => {
       fireEvent.press(tela.getByTestId('onboarding-cta'));
     });

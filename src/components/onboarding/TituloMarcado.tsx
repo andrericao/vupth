@@ -2,7 +2,7 @@ import { Text } from "@gluestack-ui/themed";
 
 import { fs } from "@stores/fonteStore";
 import { useTema } from "@hooks/useTema";
-import { partesDoTitulo, type PassoDoOnboarding } from "@domain/passosDoOnboarding";
+import { partesDoTitulo } from "@domain/passosDoOnboarding";
 
 /** Corpo do titulo no onboarding. A linha e mais justa que a do corpo: titulo grande pede entrelinha curta. */
 export const TITULO_DO_ONBOARDING = { tamanho: 34, linha: 38, espacoDaLetra: -1.2 } as const;
@@ -15,9 +15,9 @@ export const TITULO_DO_ONBOARDING = { tamanho: 34, linha: 38, espacoDaLetra: -1.
  * cada passo tem a sua ("fila", "tempo", "você"). Uma so por tela — com duas
  * marcadas nada se destaca e o efeito vira decoracao.
  */
-export function TituloMarcado({ passo }: { passo: PassoDoOnboarding }) {
+export function TituloMarcado({ titulo, destaque }: { titulo: string; destaque: string }) {
   const { cores } = useTema();
-  const { antes, destaque, depois } = partesDoTitulo(passo);
+  const partes = partesDoTitulo(titulo, destaque);
 
   return (
     <Text
@@ -29,8 +29,8 @@ export function TituloMarcado({ passo }: { passo: PassoDoOnboarding }) {
       letterSpacing={TITULO_DO_ONBOARDING.espacoDaLetra}
       color="$brandTextPrimary"
     >
-      {antes}
-      {destaque ? (
+      {partes.antes}
+      {partes.destaque ? (
         // O marca-texto acompanha o tema pelo par fixo da marca: verde de fundo,
         // forest por cima — o unico par que nao muda entre claro e escuro.
         <Text
@@ -42,10 +42,10 @@ export function TituloMarcado({ passo }: { passo: PassoDoOnboarding }) {
             paddingHorizontal: 4,
           }}
         >
-          {destaque}
+          {partes.destaque}
         </Text>
       ) : null}
-      {depois}
+      {partes.depois}
     </Text>
   );
 }

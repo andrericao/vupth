@@ -1,6 +1,7 @@
 import { Box, Center, HStack, Text, VStack } from "@gluestack-ui/themed";
 
 import { BrandMark } from "@components/BrandMark";
+import type { IdDoPasso } from "@domain/passosDoOnboarding";
 import { fs } from "@stores/fonteStore";
 
 // As tres vinhetas do onboarding. Cada uma mostra o PRODUTO num momento
@@ -228,9 +229,13 @@ export function VinhetaDePerto() {
   );
 }
 
-/** A vinheta do passo `id`. */
-export function Vinheta({ id }: { id: "fila" | "tempo" | "perto" }) {
+/**
+ * A vinheta do passo `id`. O passo da pergunta nao tem arte — o painel dele e o
+ * proprio controle (ver EscolhaDoOnboarding) —, entao `gosto` nao desenha nada.
+ */
+export function Vinheta({ id }: { id: IdDoPasso }) {
   if (id === "fila") return <VinhetaDaFila />;
   if (id === "tempo") return <VinhetaDaVez />;
-  return <VinhetaDePerto />;
+  if (id === "perto") return <VinhetaDePerto />;
+  return null;
 }

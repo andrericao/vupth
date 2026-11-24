@@ -11,7 +11,9 @@ import { VersaoDoApp } from "@components/VersaoDoApp";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { useEstablishments } from "@hooks/useEstablishments";
 import { isEffectivelyOpen } from "@domain/establishment/types";
+import type { ServiceType } from "@domain/establishment/types";
 import { fs } from "@stores/fonteStore";
+import { guardarGostoDoInicio, type CategoriaDoInicio } from "@stores/gostoDoInicio";
 import { useEntrada } from "@utils/motion";
 import { useTema } from "@hooks/useTema";
 import { bordasDaEntrada } from "@utils/bordasDaEntrada";
@@ -19,10 +21,13 @@ import {
   PASSOS_DO_ONBOARDING,
   PRIMEIRO_PASSO,
   ULTIMO_PASSO,
+  fraseDoUltimoPasso,
   passoDoOnboarding,
+  tituloDoUltimoPasso,
 } from "@domain/passosDoOnboarding";
 import { CabecalhoDoOnboarding } from "@components/onboarding/CabecalhoDoOnboarding";
 import { TituloMarcado } from "@components/onboarding/TituloMarcado";
+import { EscolhaDoOnboarding } from "@components/onboarding/EscolhaDoOnboarding";
 import { Vinheta } from "@components/onboarding/Vinhetas";
 
 // O piso das bordas (insets zeradas na primeira abertura) mora em
@@ -30,22 +35,23 @@ import { Vinheta } from "@components/onboarding/Vinhetas";
 export { bordasDaEntrada, PISO_BARRA_DE_NAVEGACAO } from "@utils/bordasDaEntrada";
 
 /**
- * Abertura do app na PRIMEIRA vez: tres passos, uma ideia por tela.
+ * Abertura do app na PRIMEIRA vez: quatro passos, uma ideia por tela.
  *
- * Por que tres e nao um cartao so (o que existia antes): uma tela unica
+ * Por que passos e nao um cartao so (o que existia antes): uma tela unica
  * entrega tudo de uma vez e a pessoa nao le nada disso — o texto vira
- * wallpaper. Tres passos cabem na mesma decisao e cada um responde a uma
- * pergunta na ordem em que ela aparece na cabeca de quem chega:
+ * wallpaper. Cada passo responde a uma pergunta na ordem em que ela aparece na
+ * cabeca de quem chega:
  *
  *   1. "o que eu ganho?"        — a fila no bolso (dor)
  *   2. "e a espera?"            — o aviso, chegar na hora (controle)
- *   3. "onde eu uso isso?"      — quem esta aberto perto de voce (descoberta)
+ *   3. "o que eu procuro?"      — a escolha que personaliza (compromisso)
+ *   4. "onde eu uso isso?"      — quem esta aberto perto de voce (descoberta)
  *
  * O que sustenta a escolha, em uma linha cada: um assunto por tela (carga
- * cognitiva), uma coisa colorida (o botao) e uma palavra no marca-texto
- * (isolamento), o produto desenhado em vez de descrito (imagem), a prova
- * social no ultimo passo, junto da decisao (pico-fim), e a saida a vista em
- * todo passo ("Pular") — ninguem fica preso (reatancia).
+ * cognitiva), uma coisa colorida e uma palavra no marca-texto (isolamento), o
+ * produto desenhado em vez de descrito (imagem), a pergunta no meio e a prova
+ * social no fim, junto da decisao (pico-fim), e a saida a vista em todo passo
+ * ("Pular") — ninguem fica preso (reatancia).
  *
  * A conta continua DEPOIS do valor: "Ver filas perto de mim" entra como
  * visitante, sem pedir cadastro. Quem ja tem conta tem "Entrar" no ultimo
@@ -68,13 +74,22 @@ export function Onboarding() {
     alturaDaTela >= 900 ? 340 : alturaDaTela >= 780 ? 300 : alturaDaTela >= 700 ? 260 : 220;
 
   const [passo, setPasso] = useState(PRIMEIRO_PASSO);
+  // A escolha do passo 3. `null` e "nao escolheu": o fluxo segue generico, e o
+  // Inicio abre sem filtro.
+  const [escolha, setEscolha] = useState<ServiceType | null>(null);
+
   const atual = passoDoOnboarding(passo);
   const ultimo = passo >= ULTIMO_PASSO;
+  const gosto: CategoriaDoInicio = escolha ?? "ALL";
+
+  // O ultimo passo fala a lingua da escolha ("Barbearias perto de voce"). O
+  // resto da tela e o mesmo: so o texto muda, e ele vem do dominio.
+  const titulo = atual.id === "perto" ? tituloDoUltimoPasso(gosto) : atual;
+  const frase = atual.id === "perto" ? fraseDoUltimoPasso(gosto) : atual.frase;
 
   // Cada passo entra como se a tela tivesse sido trocada: opacidade e um
   // deslize curto. Com movimento reduzido o bloco ja nasce pronto.
   const entrada = useEntrada({ chave: passo, dy: 14, duracao: 380 });
-
 
   // Prova social com dado REAL: quantas lojas estao abertas agora. O desenho
   // pedia "1.284 pessoas na fila agora", mas o backend nao expoe contagem
@@ -95,7 +110,14 @@ export function Onboarding() {
     if (to === "login") goToLoginAfterOnboarding();
   }
 
+  /** Entrega a escolha pro primeiro Inicio antes de sair da apresentacao. */
+  function sair(to: "home" | "login") {
+    guardarGostoDoInicio(gosto);
+    return go(to);
+  }
+
   function continuar() {
+    if (atual.opcoes) guardarGostoDoInicio(gosto);
     if (!ultimo) setPasso((p) => p + 1);
     else go("home");
   }
@@ -108,7 +130,7 @@ export function Onboarding() {
         <CabecalhoDoOnboarding
           passo={passo}
           total={PASSOS_DO_ONBOARDING.length}
-          onPular={() => go("home")}
+          onPular={() => sair("home")}
           // No ultimo passo o proprio botao leva pro app: um segundo caminho
           // pro mesmo lugar so somaria escolha (Hick) na hora da decisao.
           mostrarPular={!ultimo}
@@ -132,30 +154,39 @@ export function Onboarding() {
         testID="onboarding-rolagem"
       >
         <RNAnimated.View style={[entrada, { flex: 1 }]}>
-          {/* O painel da arte ocupa a sobra: cresce no telefone grande (em vez
-              de deixar um vazio branco) e encolhe no pequeno, para o titulo
-              caber acima do rodape. Altura cravada cortava o titulo no meio no
-              iPhone SE — o pior primeiro quadro possivel. */}
           <Box px={16} pt="$1" testID="onboarding-painel">
-            <Center
-              height={alturaDoPainel}
-              borderRadius={28}
-              overflow="hidden"
-              bg="$greenTint"
-            >
-              <Vinheta id={atual.id} />
-            </Center>
+            {atual.opcoes ? (
+              // No passo da pergunta o painel E o controle: as opcoes ficam
+              // dentro dele, no mesmo lugar onde a arte dos outros passos esta.
+              // Assim a tela nao muda de forma no meio da conversa.
+              <VStack bg="$greenTint" borderRadius={28} p={14}>
+                <EscolhaDoOnboarding
+                  opcoes={atual.opcoes}
+                  escolhida={escolha}
+                  onEscolher={setEscolha}
+                />
+              </VStack>
+            ) : (
+              <Center
+                height={alturaDoPainel}
+                borderRadius={28}
+                overflow="hidden"
+                bg="$greenTint"
+              >
+                <Vinheta id={atual.id} />
+              </Center>
+            )}
           </Box>
 
           <VStack flex={1} px={16} pt="$6" gap="$3">
-            <TituloMarcado passo={atual} />
+            <TituloMarcado titulo={titulo.titulo} destaque={titulo.destaque} />
             <Text
               testID="onboarding-frase"
               fontSize={fs(15)}
               lineHeight={fs(22)}
               color="$brandTextSecondary"
             >
-              {atual.frase}
+              {frase}
             </Text>
 
             {/* A prova social fecha o ultimo passo: numero real, do lado do
@@ -206,7 +237,7 @@ export function Onboarding() {
             bg="$brandSurface"
             borderWidth="$0"
             $active-bg="$brandBorder"
-            onPress={() => go("login")}
+            onPress={() => sair("login")}
             testID="onboarding-login"
           />
         )}

@@ -21,6 +21,7 @@ import { CarrosselDeCampanhas } from "@components/CarrosselDeCampanhas";
 import { useTema } from "@hooks/useTema";
 import { useAuthStore } from "@stores/authStore";
 import { useLocationStore } from "@stores/locationStore";
+import { consumirGostoDoInicio } from "@stores/gostoDoInicio";
 import { addressService } from "@services/addressService";
 import { useQueueCountdown } from "@hooks/useQueueCountdown";
 import { useMostraPosicao } from "@hooks/useMostraPosicao";
@@ -173,6 +174,16 @@ export function Home() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (filterParam) setSelectedFilter(filterParam);
   }, [filterParam]);
+
+  // gosto-do-inicio (onboarding, 24/11): a categoria que a pessoa escolheu na
+  // apresentacao vale para o PRIMEIRO Inicio — e so para ele. A escolha e
+  // consumida ao ler (nao persiste): amanha o app abre sem filtro que ninguem
+  // pediu de novo, e o chip da faixa continua sendo o unico jeito de filtrar.
+  useEffect(() => {
+    const gosto = consumirGostoDoInicio();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (gosto !== "ALL") setSelectedFilter(gosto);
+  }, []);
 
   // Ordena por proximidade (bairro→cidade→resto) quando o cliente definiu uma
   // localização; senão, ordem padrão (menor espera).
