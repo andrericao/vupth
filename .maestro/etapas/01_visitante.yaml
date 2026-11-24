@@ -3,9 +3,11 @@
 appId: ${APP_ID}
 ---
 # entrar-atras-da-barra (Andre, 09/10): o botao "Entrar" ficava atras
-# da barra de navegacao do celular. O toque do Maestro cai no centro do
-# elemento: se ele estiver sob a barra, o toque vai para o sistema e o login
-# nao abre. Entra pelo "Entrar" e volta: o visitante segue sem conta.
+# da barra de navegacao do celular. Ele mora no ultimo passo da apresentacao
+# (onboarding-tres-passos), entao a etapa passa pelos passos ate ele. O toque
+# do Maestro cai no centro do elemento: se ele estiver sob a barra, o toque vai
+# para o sistema e o login nao abre. Entra pelo "Entrar" e volta: o visitante
+# segue sem conta.
 #
 # A entrada so e conferida no OTA (bateria 10/10 15:32, 01.01): o clearState
 # do preparo apaga o OTA e a primeira abertura roda o bundle EMBUTIDO do APK —
@@ -26,7 +28,7 @@ appId: ${APP_ID}
       - runFlow:
           file: ../apoio/esperar_negando.yaml
           env:
-            ALVO: "onboarding-start"
+            ALVO: "onboarding-progresso"
       - runFlow:
           file: ../apoio/fechar_aviso.yaml
     label: "01.00 · reabre até a entrada rodar o OTA (o commit no rodape)"
@@ -52,9 +54,23 @@ appId: ${APP_ID}
     label: "01.00e · fecha a tela dos Termos"
 - extendedWaitUntil:
     visible:
-      id: "onboarding-login"
+      id: "onboarding-cta"
     timeout: ${10000 * LENTO}
     label: "01.00f · de volta à entrada"
+# onboarding-tres-passos: o "Entrar" e o ULTIMO passo da apresentacao (a conta
+# vem depois do valor). Dois toques no botao do passo levam ate ele — o mesmo
+# caminho de quem entra com conta.
+- tapOn:
+    id: "onboarding-cta"
+    label: "01.00g · segue para o 2º passo"
+- tapOn:
+    id: "onboarding-cta"
+    label: "01.00h · segue para o 3º passo"
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-login"
+    timeout: ${10000 * LENTO}
+    label: "01.00i · o último passo mostra o Entrar"
 - tapOn:
     id: "onboarding-login"
     label: "01.01 · toca no botão Entrar"

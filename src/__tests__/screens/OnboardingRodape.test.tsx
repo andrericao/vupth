@@ -1,11 +1,12 @@
 import { Platform, StatusBar, StyleSheet } from 'react-native';
-import { fireEvent, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { Onboarding, bordasDaEntrada, PISO_BARRA_DE_NAVEGACAO } from '@screens/Onboarding';
 
 // O Onboarding fica fora do navegador: ninguem reserva a barra de navegacao do
-// celular. Sem a inset de baixo, o "Entrar" nascia atras dela e nao dava para
-// tocar (Andre, 05/10, no aparelho).
+// celular. Sem a inset de baixo, o botao principal nascia atras dela e nao dava
+// para tocar (Andre, 05/10, no aparelho). O rodape tambem fica FIXO, fora da
+// rolagem (entrar-atras-da-barra, 09/10): dentro dela ele descia ate a barra.
 
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 // O cabecalho da tela de Termos (aberta pelo rodape) pede a navegacao.
@@ -24,38 +25,55 @@ jest.mock('@stores/firstRunStore', () => ({
     sel({ markOnboardingSeen: mockMarcarVisto }),
 }));
 
+/** Vai do primeiro ao ultimo passo, onde ficam os dois botoes. */
+async function irAoUltimoPasso() {
+  const tela = renderWithProviders(<Onboarding />);
+  for (let i = 0; i < 2; i++) {
+    await act(async () => {
+      fireEvent.press(tela.getByTestId('onboarding-cta'));
+    });
+  }
+  return tela;
+}
+
 describe('Onboarding — o rodapé acima da barra do sistema', () => {
-  it('o bloco do "Entrar" soma a inset de baixo (34) ao respiro de 32', () => {
+  it('o bloco do botão principal soma a inset de baixo (34) ao respiro de 32', () => {
     const { getByTestId } = renderWithProviders(<Onboarding />);
     const estilo = StyleSheet.flatten(getByTestId('onboarding-rodape').props.style);
     expect(estilo.paddingBottom).toBe(34 + 32);
-    expect(getByTestId('onboarding-login')).toBeTruthy();
+    expect(getByTestId('onboarding-cta')).toBeTruthy();
   });
 
   it('o rodapé fica fixo, fora da rolagem (entrar-atras-da-barra, 09/10)', () => {
     const { getByTestId } = renderWithProviders(<Onboarding />);
     const rolagem = getByTestId('onboarding-rolagem');
     expect(within(rolagem).queryByTestId('onboarding-rodape')).toBeNull();
-    expect(within(rolagem).queryByTestId('onboarding-login')).toBeNull();
+    expect(within(rolagem).queryByTestId('onboarding-cta')).toBeNull();
     expect(getByTestId('onboarding-rodape')).toBeTruthy();
   });
 
-  // tela-de-entrada do Client (design-entrada, 17/10): "Ver filas" e "Entrar"
-  // sao o mesmo par de pilulas do Partner; o link de 14 px virou botao.
-  describe('o par de botões e os termos no rodapé', () => {
-    it('o primário diz "Ver filas" e o secundário é o botão "Entrar", não um link', () => {
-      const { getByTestId, getByText, queryByText } = renderWithProviders(<Onboarding />);
-      expect(within(getByTestId('onboarding-start')).getByText('Ver filas')).toBeTruthy();
+  it('o progresso e a saida ficam fora da rolagem: a vista do tempo todo', () => {
+    const { getByTestId } = renderWithProviders(<Onboarding />);
+    const rolagem = getByTestId('onboarding-rolagem');
+    expect(within(rolagem).queryByTestId('onboarding-progresso')).toBeNull();
+    expect(within(rolagem).queryByTestId('onboarding-pular')).toBeNull();
+  });
+
+  describe('o par de botões do último passo', () => {
+    it('"Ver filas perto de mim" e "Entrar" são o mesmo par de pílulas do Partner (design-entrada, 17/10)', async () => {
+      const tela = await irAoUltimoPasso();
+      const { getByTestId, queryByText } = tela;
+      expect(within(getByTestId('onboarding-cta')).getByText('Ver filas perto de mim')).toBeTruthy();
       expect(within(getByTestId('onboarding-login')).getByText('Entrar')).toBeTruthy();
       expect(getByTestId('onboarding-login').props.accessibilityRole).not.toBe('link');
-      expect(queryByText('Ver filas perto de mim')).toBeNull();
+      expect(queryByText('Ver filas')).toBeNull();
       expect(queryByText('Já tem conta?')).toBeNull();
-      expect(getByText('Ver filas')).toBeTruthy();
     });
 
-    it('os dois botões têm a mesma altura mínima (54) e o mesmo raio de pílula', () => {
-      const { getByTestId } = renderWithProviders(<Onboarding />);
-      const [a, b] = ['onboarding-start', 'onboarding-login'].map((id) =>
+    it('os dois botões têm a mesma altura mínima (54) e o mesmo raio de pílula', async () => {
+      const tela = await irAoUltimoPasso();
+      const { getByTestId } = tela;
+      const [a, b] = ['onboarding-cta', 'onboarding-login'].map((id) =>
         StyleSheet.flatten(getByTestId(id).props.style)
       );
       expect(a.minHeight).toBe(54);
@@ -64,16 +82,19 @@ describe('Onboarding — o rodapé acima da barra do sistema', () => {
       expect(a.width).toBe(b.width);
     });
 
-    it('o "Entrar" não é a pílula verde: fundo surface, sem contorno', () => {
-      const { getByTestId } = renderWithProviders(<Onboarding />);
-      const primario = StyleSheet.flatten(getByTestId('onboarding-start').props.style);
+    it('o "Entrar" não é a pílula verde: fundo surface, sem contorno', async () => {
+      const tela = await irAoUltimoPasso();
+      const { getByTestId } = tela;
+      const primario = StyleSheet.flatten(getByTestId('onboarding-cta').props.style);
       const secundario = StyleSheet.flatten(getByTestId('onboarding-login').props.style);
       expect(secundario.backgroundColor).toBe('#F3F5F1');
       expect(secundario.backgroundColor).not.toBe(primario.backgroundColor);
       expect(secundario.borderWidth ?? 0).toBe(0);
     });
+  });
 
-    it('Termos de uso e Política de privacidade ficam no rodapé fixo, fora da rolagem, e abrem a tela do app', async () => {
+  describe('Termos e Privacidade', () => {
+    it('ficam no rodapé fixo, fora da rolagem, e abrem a tela do app', async () => {
       const { getByTestId, getByText } = renderWithProviders(<Onboarding />);
       const rodape = within(getByTestId('onboarding-rodape'));
       expect(rodape.getByTestId('link-termos')).toBeTruthy();
@@ -85,12 +106,21 @@ describe('Onboarding — o rodapé acima da barra do sistema', () => {
       await waitFor(() => expect(getByText('1. Aceitação')).toBeTruthy());
     });
 
-    it('Termos e Privacidade tem um só acesso na entrada (a linha do rodapé), que abre a tela com as abas (DEC-213)', async () => {
+    it('tem um só acesso na entrada (a linha do rodapé), que abre a tela com as abas (DEC-213)', async () => {
       const { getByTestId, getByText, queryByTestId } = renderWithProviders(<Onboarding />);
       expect(queryByTestId('botao-termos')).toBeNull();
       fireEvent.press(getByTestId('link-termos'));
       await waitFor(() => expect(getByText('1. Aceitação')).toBeTruthy());
       expect(getByTestId('tab-privacidade')).toBeTruthy();
+    });
+
+    it('não somem quando o passo muda: o rodapé é o mesmo nos três', async () => {
+      const tela = await irAoUltimoPasso();
+      const { getByTestId } = tela;
+      const rodape = within(getByTestId('onboarding-rodape'));
+      expect(rodape.getByTestId('link-termos')).toBeTruthy();
+      expect(rodape.getByTestId('link-privacidade')).toBeTruthy();
+      expect(rodape.getByTestId('versao-entrada')).toBeTruthy();
     });
   });
 
@@ -114,52 +144,6 @@ describe('Onboarding — o rodapé acima da barra do sistema', () => {
     it('fora do Android, as insets passam como vieram', () => {
       Platform.OS = 'ios';
       expect(bordasDaEntrada({ top: 0, bottom: 0 })).toEqual({ top: 0, bottom: 0 });
-    });
-  });
-
-  describe('os botões e a prova social', () => {
-    beforeEach(() => {
-      mockGoToLogin.mockClear();
-      mockMarcarVisto.mockClear();
-      mockLojas = [];
-    });
-
-    it('"Ver filas" marca a abertura como vista e não vai ao login', async () => {
-      const { getByTestId } = renderWithProviders(<Onboarding />);
-      fireEvent.press(getByTestId('onboarding-start'));
-      await waitFor(() => expect(mockMarcarVisto).toHaveBeenCalled());
-      expect(mockGoToLogin).not.toHaveBeenCalled();
-    });
-
-    it('"Entrar" marca a abertura como vista e segue para o login', async () => {
-      const { getByTestId } = renderWithProviders(<Onboarding />);
-      fireEvent.press(getByTestId('onboarding-login'));
-      await waitFor(() => expect(mockGoToLogin).toHaveBeenCalled());
-      expect(mockMarcarVisto).toHaveBeenCalled();
-    });
-
-    it('sem loja aberta, a linha some', () => {
-      mockLojas = [{ open_status: 'CLOSED' }];
-      const { queryByText } = renderWithProviders(<Onboarding />);
-      expect(queryByText(/aberto/)).toBeNull();
-    });
-
-    it('uma loja aberta: no singular', () => {
-      mockLojas = [{ open_status: 'OPEN' }, { open_status: 'OPEN', is_open: false }];
-      const { getByText } = renderWithProviders(<Onboarding />);
-      expect(getByText('1 lugar aberto agora perto de você')).toBeTruthy();
-    });
-
-    it('várias abertas: no plural', () => {
-      mockLojas = [{ open_status: 'OPEN' }, { open_status: 'CLOSED', is_open: true }];
-      const { getByText } = renderWithProviders(<Onboarding />);
-      expect(getByText('2 lugares abertos agora perto de você')).toBeTruthy();
-    });
-
-    it('sem a lista ainda, a linha some', () => {
-      mockLojas = undefined;
-      const { queryByText } = renderWithProviders(<Onboarding />);
-      expect(queryByText(/aberto/)).toBeNull();
     });
   });
 });

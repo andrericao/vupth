@@ -94,8 +94,8 @@ appId: ${APP_ID}
 - runFlow:
     file: esperar_negando.yaml
     env:
-      ALVO: "onboarding-start"
-    label: "${ETAPA}.P7 · espera onboarding-start (negando a caixa do sistema)"
+      ALVO: "onboarding-progresso"
+    label: "${ETAPA}.P7 · espera a apresentacao (o progresso) negando a caixa do sistema"
 - runFlow:
     file: fechar_aviso.yaml
     label: "${ETAPA}.P8 · nega a caixa do sistema, se vier"
@@ -106,21 +106,22 @@ appId: ${APP_ID}
     when:
       true: ${ABERTURA == '1'}
     commands:
-      # fumaça 2026-11-05_222402 (00b.PA): no celular lento o toque em "Ver filas" passou sem sair da abertura
+      # fumaça 2026-11-05_222402 (00b.PA): no celular lento o toque passou sem sair da abertura
       # e o "Perfil" nunca apareceu. Confere a saída e, se a abertura seguiu na tela, toca de novo.
+      # onboarding-tres-passos: "Pular" sai em UM toque; o botao do passo pediria tres.
       - tapOn:
-          id: "onboarding-start"
+          id: "onboarding-pular"
           retryTapIfNoChange: true
       - runFlow:
           when:
             visible:
-              id: "onboarding-start"
+              id: "onboarding-pular"
           commands:
             - waitForAnimationToEnd:
                 timeout: 3000
             # optional: a abertura pode sair entre a conferencia e este toque (bateria 2026-11-06_070919, 00.P9).
             - tapOn:
-                id: "onboarding-start"
+                id: "onboarding-pular"
                 optional: true
       - runFlow:
           file: fechar_aviso.yaml
