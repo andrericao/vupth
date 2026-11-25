@@ -4,7 +4,7 @@
     "painel": {
       "claro": "background",
       "escuro": "surface",
-      "papel": "Fundo do painel de modal e de diálogo: branco no claro, surface no escuro (design-modais.html: .modal #fff / #163300). background no escuro ficaria da cor da tela atrás do véu.",
+      "papel": "Fundo do painel de modal e de diálogo: branco no claro, surface no escuro (design-modais.html: .modal #fff / #171912). background no escuro ficaria da cor da tela atrás do véu.",
       "textos": [
         "textPrimary",
         "textSecondary",

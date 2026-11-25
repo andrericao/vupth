@@ -70,8 +70,14 @@ describe('contraste — reaplica os pares de `verificacao` do tokens.json', () =
 describe('as tres regras do escuro (design.html#tokens-escuros)', () => {
   const c = tokens.cor;
 
-  it('1. forest vira a surface', () => {
-    expect(c.surface.escuro).toBe(c.forest.claro);
+  // Ate 24/11: "forest vira a surface" — o cartao do escuro era o forest, e por
+  // isso a base do tema inteira saia verde. Decisao de 25/11: o escuro tem base
+  // propria (grafite), e o forest fica como cor de estrutura do CLARO. O motivo
+  // da regra antiga continua valendo: `forest` como texto no escuro e forest
+  // sobre quase-preto, ilegivel — o teste do proximo bloco trava isso.
+  it('1. a surface do escuro e o grafite do desenho, nao o forest', () => {
+    expect(c.surface.escuro).toBe('#171912');
+    expect(c.surface.escuro).not.toBe(c.forest.claro);
   });
 
   it('2. cada acento troca de papel: o hex claro passa a ser o TEXTO', () => {
@@ -94,9 +100,9 @@ describe('papeis', () => {
     }
   });
 
-  it('o painel do modal e o #163300 do desenho no escuro (design-modais.html)', () => {
-    expect(coresDoTema('escuro').painel).toBe('#163300');
-    expect(coresDoTema('escuro').sobrePainel).toBe('#1F3F0B');
+  it('o painel do modal e a surface do desenho no escuro (design-modais.html)', () => {
+    expect(coresDoTema('escuro').painel).toBe('#171912');
+    expect(coresDoTema('escuro').sobrePainel).toBe('#20231B');
     expect(papeis.painel.claro).toBe('background');
   });
 
@@ -190,8 +196,8 @@ describe('o tema do Gluestack', () => {
   it('o config traz o escuro como TEMA do Gluestack, com todas as cores da marca e os papeis', () => {
     const escuro = (config as unknown as { themes: { escuro: { colors: Record<string, string> } } }).themes.escuro.colors;
     expect(escuro).toMatchObject(coresNoGluestack('escuro'));
-    expect(escuro.brandSurface).toBe('#163300');
-    expect(escuro.brandBackground).toBe('#0B1A04');
+    expect(escuro.brandSurface).toBe('#171912');
+    expect(escuro.brandBackground).toBe('#0E0F0C');
     // sem colorMode="dark": os `_dark` genericos do Gluestack nao ligam
     expect(Object.keys((config as unknown as { themes: object }).themes)).toEqual(['escuro']);
   });
@@ -221,11 +227,11 @@ describe('o tema do Gluestack', () => {
 
   it('um bg="$brandSurface" resolve o par do tema, e vai e volta sem ficar preso no primeiro valor', () => {
     expect(corDe('$brandSurface', 'claro')).toBe('#F3F5F1');
-    expect(corDe('$brandSurface', 'escuro')).toBe('#163300');
+    expect(corDe('$brandSurface', 'escuro')).toBe('#171912');
     expect(corDe('$brandSurface', 'claro')).toBe('#F3F5F1');
     expect(corDe('$brandSurface')).toBe('#F3F5F1');
-    expect(corDe('$brandBackground', 'escuro')).toBe('#0B1A04');
-    expect(corDe('$painel', 'escuro')).toBe('#163300');
+    expect(corDe('$brandBackground', 'escuro')).toBe('#0E0F0C');
+    expect(corDe('$painel', 'escuro')).toBe('#171912');
     expect(corDe('$selecionado', 'escuro')).toBe('#9FE870');
     expect(corDe('$selecionado', 'claro')).toBe('#163300');
   });
@@ -253,7 +259,7 @@ describe('o tema do Gluestack', () => {
         </Theme>
       </GluestackUIProvider>,
     );
-    expect(cor()).toBe('#163300');
+    expect(cor()).toBe('#171912');
     // o mesmo no (nao foi remontado): a tela e o estado dela continuam
     expect(getByTestId('caixa')).toBe(no);
   });
