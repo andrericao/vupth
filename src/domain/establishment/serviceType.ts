@@ -23,6 +23,25 @@ export function serviceTypeLabel(value: string): string {
 }
 
 /**
+ * O plural do rotulo, para frases que falam de VARIAS lojas ("Barbearias perto
+ * de voce"). Fica aqui, junto do singular, pela mesma razao dele: a mesma
+ * categoria escrita em dois lugares acaba escrita de dois jeitos.
+ */
+export const SERVICE_TYPE_PLURAIS: Record<ServiceType, string> = {
+  BARBER: 'Barbearias',
+  BEAUTY_SALON: 'Salões',
+  EYEBROW: 'Sobrancelhas',
+  NAIL_SALON: 'Manicures',
+  SPA: 'Spas',
+  CLINIC: 'Clínicas',
+};
+
+/** Plural da categoria; valor desconhecido cai no singular (nunca some da tela). */
+export function serviceTypePlural(value: ServiceType): string {
+  return SERVICE_TYPE_PLURAIS[value] ?? serviceTypeLabel(value);
+}
+
+/**
  * Codigos de especialidade que o cadastro do Partner grava (onboarding do
  * profissional) — os mesmos rotulos de la (`vupth-partner/src/lib/especialidade.ts`).
  * Andre, 26/09: na tela da loja, a faixa dos profissionais mostrava "NAIL_TECH".

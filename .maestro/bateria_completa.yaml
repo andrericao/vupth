@@ -64,8 +64,8 @@ env:
 - runFlow:
     file: apoio/esperar_negando.yaml
     env:
-      ALVO: "onboarding-start"
-    label: "00.06 · espera onboarding-start (negando a caixa do sistema)"
+      ALVO: "onboarding-progresso"
+    label: "00.06 · espera a apresentacao (o progresso) negando a caixa do sistema"
 # A caixa de localizacao do sistema vem por cima da abertura, mesmo com o
 # `permissions: deny` (Android 13+) — nega aqui, antes do primeiro toque, para
 # ninguem precisar tocar no aparelho (bateria-sozinha).

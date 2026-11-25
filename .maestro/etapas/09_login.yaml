@@ -21,11 +21,11 @@ appId: ${APP_ID}
 - runFlow:
     when:
       visible:
-        id: "onboarding-start"
+        id: "onboarding-pular"
     commands:
       - tapOn:
-          id: "onboarding-start"
-    label: "09.05 · passa pela tela de entrada, se aparecer"
+          id: "onboarding-pular"
+    label: "09.05 · passa pela apresentação, se aparecer"
 - runFlow:
     file: ../apoio/fechar_aviso.yaml
     label: "09.06 · roda fechar_aviso"
