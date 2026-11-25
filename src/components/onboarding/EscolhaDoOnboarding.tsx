@@ -49,8 +49,8 @@ export function EscolhaDoOnboarding({
               // com texto green no claro, green com texto onGreen no escuro —
               // `$forest` fixo sumiria no escuro, onde forest e a surface.
               // Fundo do campo nao marcado = `background` (o mesmo do cartao das
-              // vinhetas), e nao `surface`: no escuro a surface (#163300) e quase
-              // a cor do painel verde (#223D0D) e as opcoes sumiam.
+              // vinhetas), e nao `surface`: no escuro a surface e quase
+              // a cor do painel das vinhetas e as opcoes sumiam.
               style={{ backgroundColor: ativa ? cores.selecionado : cores.background }}
             >
               <Text

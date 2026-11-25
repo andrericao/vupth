@@ -1,5 +1,5 @@
-# Perfil -> Aparencia (Andre, 26/09): a linha Tema não aparece (DEC-229);
-# o tamanho da fonte abre a demonstracao e so vale no Salvar — o app se
+# Perfil -> Aparencia (Andre, 26/09): a linha Tema voltou (DEC-241) e abre a
+# janela com Claro, Escuro e Automático; o Cancelar não muda nada. O tamanho da fonte abre a demonstracao e so vale no Salvar — o app se
 # redesenha e continua na mesma tela. Volta ao Normal no fim.
 appId: ${APP_ID}
 ---
@@ -8,14 +8,20 @@ appId: ${APP_ID}
     label: "12.01 · toca em Perfil"
 - scrollUntilVisible:
     element:
-      text: "Tamanho da fonte"
-    label: "12.02 · rola até Tamanho da fonte"
+      text: "Tema e tamanho da fonte"
+    label: "12.02 · rola até Tema e tamanho da fonte"
 - tapOn:
-    text: "Tamanho da fonte"
-    label: "12.03 · toca em Tamanho da fonte"
-- assertNotVisible:
+    text: "Tema e tamanho da fonte"
+    label: "12.03 · toca em Tema e tamanho da fonte"
+- tapOn:
     id: "aparencia-tema"
-    label: "12.04 · não vê a linha Tema (DEC-229, modo escuro oculto)"
+    label: "12.04 · vê e toca na linha Tema (DEC-241)"
+- assertVisible:
+    id: "tema-escuro"
+    label: "12.05 · vê a opção Escuro"
+- tapOn:
+    id: "cancelar-tema"
+    label: "12.06 · fecha pelo Cancelar, sem mudar o tema"
 - tapOn:
     id: "aparencia-fonte"
     label: "12.07 · toca em aparencia-fonte"

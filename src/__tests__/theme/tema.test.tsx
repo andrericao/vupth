@@ -119,8 +119,9 @@ describe('papeis', () => {
 });
 
 describe('domain/tema', () => {
-  it('o padrao e CLARO e valor estranho nunca liga o escuro', () => {
-    for (const v of [undefined, null, '', 'dark', 'ESCURO']) expect(preferenciaValida(v)).toBe('claro');
+  it('o padrao e AUTOMATICO (DEC-241): valor estranho segue o aparelho', () => {
+    for (const v of [undefined, null, '', 'dark', 'ESCURO']) expect(preferenciaValida(v)).toBe('automatico');
+    expect(preferenciaValida('claro')).toBe('claro');
     expect(preferenciaValida('escuro')).toBe('escuro');
     expect(preferenciaValida('automatico')).toBe('automatico');
   });

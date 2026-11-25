@@ -4,13 +4,13 @@ import * as SecureStore from 'expo-secure-store';
 import { preferenciaValida, type Preferencia } from '@domain/tema';
 
 // A escolha de Configuracoes > Aparencia > Tema fica no aparelho, como o
-// tamanho da letra (fonteStore.ts). O PADRAO e claro: quem nunca abriu a tela
-// continua vendo o app como sempre viu, e uma chave ausente ou corrompida nunca
-// liga o escuro sozinha.
+// tamanho da letra (fonteStore.ts). O PADRAO e automatico (DEC-241): quem nunca
+// abriu a tela ve o app no tema do aparelho; uma chave ausente ou corrompida
+// tambem cai no automatico.
 const CHAVE = 'vupth_tema';
 
 // Um cofre que nao responde nunca pode prender o app: passado o limite a leitura
-// desiste e o app segue no padrao (claro).
+// desiste e o app segue no padrao (automatico).
 export const LIMITE_DA_LEITURA_MS = 1500;
 
 function comLimite<T>(leitura: Promise<T>, ms: number): Promise<T | null> {
@@ -28,7 +28,7 @@ interface TemaState {
 }
 
 export const useTemaStore = create<TemaState>((set) => ({
-  preferencia: 'claro',
+  preferencia: 'automatico',
   escolher: async (preferencia) => {
     const p = preferenciaValida(preferencia);
     set({ preferencia: p });
@@ -41,7 +41,7 @@ export const useTemaStore = create<TemaState>((set) => ({
       const guardado = await comLimite(SecureStore.getItemAsync(CHAVE), LIMITE_DA_LEITURA_MS);
       set({ preferencia: preferenciaValida(guardado) });
     } catch {
-      // Sem acesso ao cofre do aparelho o app abre no padrao (claro).
+      // Sem acesso ao cofre do aparelho o app abre no padrao (automatico).
     }
   },
 }));
