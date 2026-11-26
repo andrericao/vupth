@@ -21,6 +21,9 @@ export type IdDoPasso = "fila" | "tempo" | "gosto" | "perto";
 
 export type OpcaoDoOnboarding = { id: ServiceType; rotulo: string };
 
+/** Tema proibido nas mensagens de entrada: multa, bloqueio, cobranca, punicao. */
+export const TEMA_PROIBIDO_NA_ABERTURA = /multa|bloque|cobran|cobrar|puni|penalidade/i;
+
 export type PassoDoOnboarding = {
   id: IdDoPasso;
   /** Titulo inteiro, como aparece na tela. */
