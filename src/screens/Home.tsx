@@ -109,9 +109,8 @@ function PilulaDeFiltro({
       >
         {icone}
         <Text
-          fontFamily="$display"
+          fontFamily={ativa ? "$display" : "$body"}
           fontSize={fs(13)}
-          fontWeight={ativa ? "$bold" : "$medium"}
           color={ativa ? (escuro ? "$onGreen" : "$brandGreen") : cores.textSecondary}
         >
           {rotulo}
