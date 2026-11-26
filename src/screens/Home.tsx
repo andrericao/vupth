@@ -111,8 +111,8 @@ function PilulaDeFiltro({
         <Text
           fontFamily="$display"
           fontSize={fs(13)}
-          fontWeight="$bold"
-          color={ativa ? (escuro ? "$onGreen" : "$brandGreen") : cores.textPrimary}
+          fontWeight={ativa ? "$bold" : "$medium"}
+          color={ativa ? (escuro ? "$onGreen" : "$brandGreen") : cores.textSecondary}
         >
           {rotulo}
         </Text>
@@ -425,7 +425,7 @@ export function Home() {
               : "Pra ontem: tenho um compromisso e preciso cortar já"
           }
           testID="pra-ontem"
-          icone={<Zap size={13} color={praOntem ? (escuro ? cores.onGreen : cores.green) : cores.textPrimary} />}
+          icone={<Zap size={13} color={praOntem ? (escuro ? cores.onGreen : cores.green) : cores.textSecondary} />}
           rotulo="Pra ontem"
         />
         {CATEGORIAS_DA_FAIXA.map((c) => (
