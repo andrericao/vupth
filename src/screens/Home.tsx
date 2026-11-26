@@ -88,7 +88,7 @@ function PilulaDeFiltro({
   testID: string;
   accessibilityLabel: string;
 }) {
-  const { cores } = useTema();
+  const { cores, escuro } = useTema();
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -98,7 +98,9 @@ function PilulaDeFiltro({
       testID={testID}
     >
       <HStack
-        bg={ativa ? "$forest" : "$brandSurface"}
+        bg={ativa ? (escuro ? "$brandGreen" : "$forest") : "$brandSurface"}
+        borderWidth={!ativa && escuro ? 1 : 0}
+        borderColor="$brandBorder"
         borderRadius="$full"
         gap={6}
         px={12}
@@ -106,7 +108,12 @@ function PilulaDeFiltro({
         alignItems="center"
       >
         {icone}
-        <Text fontFamily="$display" fontSize={fs(13)} fontWeight="$bold" color={ativa ? "$brandGreen" : cores.textPrimary}>
+        <Text
+          fontFamily="$display"
+          fontSize={fs(13)}
+          fontWeight="$bold"
+          color={ativa ? (escuro ? "$onGreen" : "$brandGreen") : cores.textPrimary}
+        >
           {rotulo}
         </Text>
       </HStack>
@@ -161,7 +168,7 @@ export function Home() {
   // So o ultimo interessa: uma pagina de 1 (teto-de-busca-12-meses, CLI-18), nao o historico inteiro.
   const { data: history = [] } = useClientAttendances({ status: "FINISHED" }, 1);
   const lastVisit = history[0];
-  const { cores } = useTema();
+  const { cores, escuro } = useTema();
   const campanhas = useCampanhasAtivas();
   const repetirFechado = useCardFechado(lastVisit ? `repetir_${lastVisit.id}` : null);
 
@@ -418,7 +425,7 @@ export function Home() {
               : "Pra ontem: tenho um compromisso e preciso cortar já"
           }
           testID="pra-ontem"
-          icone={<Zap size={13} color={praOntem ? cores.green : cores.textPrimary} />}
+          icone={<Zap size={13} color={praOntem ? (escuro ? cores.onGreen : cores.green) : cores.textPrimary} />}
           rotulo="Pra ontem"
         />
         {CATEGORIAS_DA_FAIXA.map((c) => (
