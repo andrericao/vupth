@@ -121,7 +121,7 @@ describe("aparenciaDoBotao", () => {
   });
 
   it("escuro: o secundario sobe um nivel (a surface seria a cor do proprio painel) e o perigo inverte", () => {
-    expect(aparenciaDoBotao("secundario", "escuro")).toEqual({ fundo: "#20231B", texto: "#F3F5F1" });
+    expect(aparenciaDoBotao("secundario", "escuro")).toEqual({ fundo: "#202020", texto: "#F3F5F1" });
     expect(aparenciaDoBotao("perigo", "escuro")).toEqual({ fundo: "#FFB4AB", texto: "#4A1A16" });
     expect(aparenciaDoBotao("secundario", "escuro").fundo).not.toBe(coresDoTema("escuro").painel);
   });
