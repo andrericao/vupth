@@ -16,8 +16,8 @@ import { useTemaStore } from '@stores/temaStore';
  * escuro trocaria a arvore e remontaria o app inteiro.
  *
  * Tambem le a escolha guardada no aparelho (uma vez) e leva o tema ao sistema.
- * O padrao e claro: ate a leitura terminar, e depois dela sem nada guardado, o
- * app e o de sempre. O primeiro quadro leva o tempo de uma leitura local; a
+ * O padrao e automatico (DEC-241): ate a leitura terminar, e depois dela sem
+ * nada guardado, o app segue o tema do aparelho. O primeiro quadro leva o tempo de uma leitura local; a
  * abertura do app espera o backend, entao a escolha ja chegou quando a primeira
  * tela aparece.
  */

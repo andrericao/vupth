@@ -15,8 +15,8 @@ import { ESCURO_LIBERADO } from "@theme/liberacao";
 // tamanho abre uma janela com a DEMONSTRACAO e so vale no "Salvar" — antes
 // disso nada recarrega. Ao salvar, o app se redesenha e continua nesta tela.
 // O tema (claro, escuro, automatico) abre outra janela, tambem so vale no
-// "Salvar". O PADRAO e claro (DEC-75): nada muda para quem nao mexer; e o escuro
-// so aparece na escolha quando liberado (src/theme/liberacao.ts).
+// "Salvar". O PADRAO e automatico (DEC-241): segue o aparelho; a linha Tema
+// so aparece quando o escuro esta liberado (src/theme/liberacao.ts).
 
 // A amostra usa o tamanho de BASE + o passo em escolha, e nao o fs(): ela tem
 // de mostrar o tamanho que VAI ficar, nao o de agora.

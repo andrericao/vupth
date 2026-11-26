@@ -49,7 +49,7 @@ jobs:
 
       - name: Cache do node_modules
         id: deps
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: node_modules
           key: deps-node20-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -58,7 +58,7 @@ jobs:
         run: npm ci
 
       - name: Cache do jest
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/jest-cache
           key: jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
@@ -98,7 +98,7 @@ jobs:
 
       - name: Cache do node_modules
         id: deps
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: node_modules
           key: deps-node22-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -135,7 +135,7 @@ jobs:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           SUBJECT="$(printf '%s\n' "$COMMIT_MSG" | head -n1)"
-          eas update --branch preview --message "$SUBJECT" --non-interactive
+          eas update --branch preview --platform android --message "$SUBJECT" --non-interactive
 
       - name: Publish OTA (main -> production)
         if: github.ref == 'refs/heads/main' && steps.guarda.outcome == 'success'
@@ -144,20 +144,9 @@ jobs:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           SUBJECT="$(printf '%s\n' "$COMMIT_MSG" | head -n1)"
-          # ota-gradual (DEC-174): a producao sobe para 10% dos aparelhos; os outros 90% seguem no update anterior.
-          # Olhe o Sentry e o painel do Expo; ok? `tools/ota-gradual.sh promover` leva a 100%, `reverter` desfaz.
+          # ota-so-android (DEC-244): o app so existe no Android; sem --platform o eas exportava o iOS a toa.
+          # ota-producao-direto-100 (DEC-243, revoga a escadinha da DEC-174): a producao sobe direto para 100%.
+          # OTA ruim? `tools/ota-voltar.sh voltar` republica o ultimo bom (o auto-rollback.yml faz isso sozinho).
           # sentry-no-build (DEC-198, liberado pela DEC-201): o DSN (EXPO_PUBLIC_SENTRY_DSN) entra no pacote na hora
           # de gerar. Sem o ambiente do EAS, o 1o OTA de producao desligava o Sentry que o build tinha ligado.
-          # ci-main-ota-rollout-e-rollback (CLI-1): so ha um rollout por branch/plataforma/runtime. Se ja ha um em andamento,
-          # o publicar vira AVISO (nao fica vermelho, que acionaria o auto-rollback); quem decide entre promover e reverter e o Andre.
-          set +e
-          eas update --branch production --environment production --rollout-percentage 10 --message "$SUBJECT" --non-interactive 2>&1 | tee /tmp/eas-update.log
-          STATUS=${PIPESTATUS[0]}
-          set -e
-          if [ "$STATUS" -ne 0 ]; then
-            if grep -q "another rollout is in progress" /tmp/eas-update.log; then
-              echo "::warning title=OTA de producao nao publicado::Ha um rollout em andamento no runtime. Promova (tools/ota-gradual.sh promover) ou reverta (reverter) e publique de novo; o app segue como esta."
-              exit 0
-            fi
-            exit "$STATUS"
-          fi
+          eas update --branch production --environment production --platform android --message "$SUBJECT" --non-interactive

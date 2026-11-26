@@ -3,7 +3,6 @@
 import {
   navigationRef,
   navigateFromNotification,
-  goToLoginAfterOnboarding,
   abrirMudarMinhaVez,
   abrirAvaliacao,
   guardarEstadoDaNavegacao,
@@ -81,47 +80,6 @@ describe('abrirAvaliacao (notificacao-avaliar)', () => {
   });
 });
 
-describe('goToLoginAfterOnboarding', () => {
-  it('pronto: vai ao Entrar na hora', () => {
-    pronto = true;
-    goToLoginAfterOnboarding();
-    expect(navigate).toHaveBeenCalledWith('homeTab', { screen: 'login', params: {}, pop: true });
-  });
-
-  it('espera o mount e desiste em ~1 s', () => {
-    jest.useFakeTimers();
-    try {
-      goToLoginAfterOnboarding();
-      jest.advanceTimersByTime(200);
-      pronto = true;
-      jest.advanceTimersByTime(50);
-      expect(navigate).toHaveBeenCalledTimes(1);
-
-      navigate.mockClear();
-      pronto = false;
-      goToLoginAfterOnboarding();
-      jest.advanceTimersByTime(2000);
-      expect(navigate).not.toHaveBeenCalled();
-    } finally {
-      jest.useRealTimers();
-    }
-  });
-
-  it('com a entrada ainda na tela (navegador próprio), espera as abas montarem', () => {
-    jest.useFakeTimers();
-    try {
-      pronto = true;
-      rotasDaRaiz = ['entrada'];
-      goToLoginAfterOnboarding();
-      expect(navigate).not.toHaveBeenCalled();
-      rotasDaRaiz = ['homeTab', 'attendancesTab', 'profileTab'];
-      jest.advanceTimersByTime(50);
-      expect(navigate).toHaveBeenCalledWith('homeTab', { screen: 'login', params: {}, pop: true });
-    } finally {
-      jest.useRealTimers();
-    }
-  });
-});
 
 describe('abrirMudarMinhaVez', () => {
   it('sem navegação, nada', () => {
