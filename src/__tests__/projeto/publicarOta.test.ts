@@ -69,7 +69,7 @@ describe("publicar-ota.sh", () => {
     expect(r.codigo).toBe(0);
     expect(r.saida).toMatch(/OTA publicado/);
     const chamadas = fs.readFileSync(p.chamadas, "utf8");
-    expect(chamadas).toMatch(/^staging update --branch preview --message bateria Maestro · [0-9a-f]+ feat: primeiro --non-interactive$/m);
+    expect(chamadas).toMatch(/^staging update --branch preview --platform android --message bateria Maestro · [0-9a-f]+ feat: primeiro --non-interactive$/m);
   });
 
   it("o guarda do OTA bloqueia (o nativo mudou): nao publica e manda fazer build", () => {
@@ -118,6 +118,6 @@ describe("a bateria e o setup aceitam --publicar-ota", () => {
   });
 
   it("o comando manual de uma linha está no topo do script", () => {
-    expect(ler(".maestro/publicar-ota.sh")).toMatch(/EXPO_PUBLIC_API_ENV=staging eas update --branch preview --message "bateria" --non-interactive/);
+    expect(ler(".maestro/publicar-ota.sh")).toMatch(/EXPO_PUBLIC_API_ENV=staging eas update --branch preview --platform android --message "bateria" --non-interactive/);
   });
 });

@@ -8,7 +8,7 @@
 #       bash .maestro/bateria.sh --publicar-ota   # publica e segue para a bateria
 #
 # Comando manual, uma linha (se este script falhar):
-#   EXPO_PUBLIC_API_ENV=staging eas update --branch preview --message "bateria" --non-interactive
+#   EXPO_PUBLIC_API_ENV=staging eas update --branch preview --platform android --message "bateria" --non-interactive
 #
 # Para na primeira falha e diz o que houve; nunca instala nada. O celular so
 # pega o bundle novo se a bateria conferir o commit na tela de Configuracoes
@@ -51,7 +51,7 @@ fi
 
 MSG="bateria Maestro · $(git -C "$RAIZ" log -1 --format=%h%x20%s origin/dev)"
 echo "Publicando o OTA da dev (canal preview): $MSG"
-if ! (cd "$RAIZ" && EXPO_PUBLIC_API_ENV=staging "$EAS" update --branch preview --message "$MSG" --non-interactive); then
+if ! (cd "$RAIZ" && EXPO_PUBLIC_API_ENV=staging "$EAS" update --branch preview --platform android --message "$MSG" --non-interactive); then
   echo "ERRO: o EAS Update falhou. A bateria NAO vai rodar. Publique a mao (comando no topo deste arquivo) e rode a bateria de novo."
   exit 1
 fi

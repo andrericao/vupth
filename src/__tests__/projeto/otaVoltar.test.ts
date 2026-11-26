@@ -34,9 +34,16 @@ describe("OTA da produção direto a 100% (DEC-243)", () => {
   const rollback = fs.readFileSync(path.join(ROOT, ".github/workflows/auto-rollback.yml"), "utf8");
 
   it("o CI publica a produção sem escadinha, depois da guarda (DEC-152)", () => {
-    expect(ci).toMatch(/eas update --branch production --environment production --message /);
+    expect(ci).toMatch(/eas update --branch production --environment production --platform android --message /);
     expect(ci).not.toMatch(/rollout/);
     expect(ci).toMatch(/Publish OTA \(main -> production\)\n\s+if: github.ref == 'refs\/heads\/main' && steps.guarda.outcome == 'success'/);
+  });
+
+  it("todo eas update publica só para Android (DEC-244)", () => {
+    const publicar = fs.readFileSync(path.join(ROOT, ".maestro/publicar-ota.sh"), "utf8");
+    const chamadas = [...ci.matchAll(/eas update --[^\n]*/g), ...publicar.matchAll(/update --branch[^\n]*/g)].map((m) => m[0]);
+    expect(chamadas.length).toBeGreaterThanOrEqual(4);
+    for (const c of chamadas) expect(c).toContain("--platform android");
   });
 
   it("o auto-rollback da main volta o OTA ao último bom só se o mais novo é o do commit ruim", () => {
