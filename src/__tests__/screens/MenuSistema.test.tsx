@@ -164,7 +164,7 @@ describe('Perfil — Aparência (Andre, 26/09)', () => {
   it('o Perfil leva ao submenu Aparência', () => {
     const { getByText } = renderWithProviders(<Settings />);
     expect(getByText('APARÊNCIA')).toBeTruthy();
-    fireEvent.press(getByText('Tamanho da fonte'));
+    fireEvent.press(getByText('Tema e tamanho da fonte'));
     expect(mockNavigate).toHaveBeenCalledWith('aparencia');
   });
 });
