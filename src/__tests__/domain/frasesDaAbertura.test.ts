@@ -17,10 +17,10 @@ describe('frases da abertura', () => {
 
   it('são as 6 frases do André (DEC-248: claras e fiéis ao app), nesta ordem', () => {
     expect(DICAS_DA_ABERTURA.map((d) => d.texto)).toEqual([
-      'Entre na fila da loja de casa ou do trabalho',
+      'Garanta sua vez na loja, de casa ou do trabalho',
       'Tempo sem fila. Tempo pra vida',
       'Não vai chegar a tempo? Troque de lugar em Opções',
-      'Se alguém desistir, abre vaga. Fique de olho na fila',
+      'Se alguém desistir, sua vez chega antes',
       'Mande seu feedback em Perfil e ajude a melhorar o app',
       'Veja suas promoções em Perfil',
     ]);
@@ -31,7 +31,13 @@ describe('frases da abertura', () => {
       expect(d.marca.length).toBeGreaterThan(0);
       expect(d.texto).toContain(d.marca);
     });
-    expect(DICAS_DA_ABERTURA.map((d) => d.marca)).toEqual(['fila', 'vida', 'lugar', 'vaga', 'feedback', 'promoções']);
+    expect(DICAS_DA_ABERTURA.map((d) => d.marca)).toEqual(['vez', 'vida', 'lugar', 'antes', 'feedback', 'promoções']);
+  });
+
+  it('só a frase de efeito fala em fila (DEC-249)', () => {
+    expect(DICAS_DA_ABERTURA.filter((d) => /fila/i.test(d.texto)).map((d) => d.texto)).toEqual([
+      'Tempo sem fila. Tempo pra vida',
+    ]);
   });
 
   it('nenhuma frase ativa fala de multa, bloqueio, cobrança ou punição; a de multa fica adiada para religar (DEC-235)', () => {
