@@ -37,7 +37,6 @@ import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
 import { formatWaitTime, formatClockTime } from "@domain/queue/types";
-import { COR_DO_PLACEHOLDER } from "@utils/corDoPlaceholder";
 import { fs } from "@stores/fonteStore";
 import { marcarPosicaoNaLista } from "@domain/establishment/posicaoNaLista";
 
@@ -89,6 +88,7 @@ function PilulaDeFiltro({
   testID: string;
   accessibilityLabel: string;
 }) {
+  const { cores, escuro } = useTema();
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -98,7 +98,9 @@ function PilulaDeFiltro({
       testID={testID}
     >
       <HStack
-        bg={ativa ? "$forest" : "$brandSurface"}
+        bg={ativa ? (escuro ? "$brandGreen" : "$forest") : "$brandSurface"}
+        borderWidth={!ativa && escuro ? 1 : 0}
+        borderColor="$brandBorder"
         borderRadius="$full"
         gap={6}
         px={12}
@@ -106,7 +108,11 @@ function PilulaDeFiltro({
         alignItems="center"
       >
         {icone}
-        <Text fontFamily="$display" fontSize={fs(13)} fontWeight="$bold" color={ativa ? "$brandGreen" : "$forest"}>
+        <Text
+          fontFamily={ativa ? "$display" : "$body"}
+          fontSize={fs(13)}
+          color={ativa ? (escuro ? "$onGreen" : "$brandGreen") : cores.textSecondary}
+        >
           {rotulo}
         </Text>
       </HStack>
@@ -161,7 +167,7 @@ export function Home() {
   // So o ultimo interessa: uma pagina de 1 (teto-de-busca-12-meses, CLI-18), nao o historico inteiro.
   const { data: history = [] } = useClientAttendances({ status: "FINISHED" }, 1);
   const lastVisit = history[0];
-  const { cores } = useTema();
+  const { cores, escuro } = useTema();
   const campanhas = useCampanhasAtivas();
   const repetirFechado = useCardFechado(lastVisit ? `repetir_${lastVisit.id}` : null);
 
@@ -281,7 +287,7 @@ export function Home() {
         onEndReachedThreshold={0.5}
         ListFooterComponent={
           paginada && vitrine.isFetchingNextPage ? (
-            <ActivityIndicator color="#163300" style={{ paddingVertical: 16 }} testID="carregando-mais-lojas" />
+            <ActivityIndicator color={cores.textPrimary} style={{ paddingVertical: 16 }} testID="carregando-mais-lojas" />
           ) : null
         }
         showsVerticalScrollIndicator={false}
@@ -290,8 +296,8 @@ export function Home() {
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={onRefresh}
-            colors={["#163300"]}
-            tintColor="#163300"
+            colors={[cores.textPrimary]}
+            tintColor={cores.textPrimary}
           />
         }
         ListHeaderComponent={
@@ -323,7 +329,7 @@ export function Home() {
               </TouchableOpacity>
             ) : (
               <TouchableOpacity onPress={() => navigation.navigate("signUp", {})}>
-                <Text fontFamily="$display" fontSize={fs(14)} fontWeight="$bold" color="$forest">
+                <Text fontFamily="$display" fontSize={fs(14)} fontWeight="$bold" color="$brandTextPrimary">
                   Cadastrar
                 </Text>
               </TouchableOpacity>
@@ -348,19 +354,19 @@ export function Home() {
           minHeight={50}
           alignItems="center"
         >
-          <Search size={18} color="#454745" />
+          <Search size={18} color={cores.textSecondary} />
           <Box flex={1}>
             <TextInput
               value={search}
               onChangeText={setSearch}
               placeholder="Buscar serviço ou lugar"
-              placeholderTextColor={COR_DO_PLACEHOLDER}
+              placeholderTextColor={cores.textSecondary}
               style={[
                 {
                   fontFamily: "Inter_400Regular",
                   fontSize: fs(15),
                   lineHeight: fs(20),
-                  color: "#163300",
+                  color: cores.textPrimary,
                   paddingVertical: 12,
                   paddingHorizontal: 0,
                   includeFontPadding: false,
@@ -394,7 +400,7 @@ export function Home() {
             >
               <SlidersHorizontal
                 size={18}
-                color={selectedFilter === "ALL" ? "#163300" : "#9FE870"}
+                color={selectedFilter === "ALL" ? cores.textPrimary : cores.green}
               />
             </Box>
           </TouchableOpacity>
@@ -418,7 +424,7 @@ export function Home() {
               : "Pra ontem: tenho um compromisso e preciso cortar já"
           }
           testID="pra-ontem"
-          icone={<Zap size={13} color={praOntem ? "#9FE870" : "#163300"} />}
+          icone={<Zap size={13} color={praOntem ? (escuro ? cores.onGreen : cores.green) : cores.textSecondary} />}
           rotulo="Pra ontem"
         />
         {CATEGORIAS_DA_FAIXA.map((c) => (
@@ -471,7 +477,7 @@ export function Home() {
                   py={6}
                   alignItems="center"
                 >
-                  <LiveDot size={8} color="#9FE870" />
+                  <LiveDot size={8} color={cores.green} />
                   <Text fontFamily="$display" fontSize={fs(12)} fontWeight="$bold" color="$brandGreen">
                     Ao vivo
                   </Text>
@@ -502,7 +508,7 @@ export function Home() {
                     {activeQueue.establishmentName}
                   </Text>
                 </VStack>
-                <ChevronRight size={24} color="#163300" />
+                <ChevronRight size={24} color={cores.textPrimary} />
               </HStack>
             </VStack>
           </TouchableOpacity>
