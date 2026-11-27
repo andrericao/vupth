@@ -1,68 +1,57 @@
-import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, StyleSheet, Text, useWindowDimensions } from "react-native";
-import { partesDaDica, sortearDicaDaAbertura, type DicaDaAbertura } from "@domain/frasesDaAbertura";
-import { useTema } from "@hooks/useTema";
-import { EASE, MS, movimentoReduzido } from "@utils/motion";
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useTema } from '@hooks/useTema';
+import { movimentoReduzido } from '@utils/motion';
 
-// Abertura do app enquanto o portão de readiness (PRD_BACKEND 18c) espera o
+// Abertura do app enquanto o portao de readiness (PRD_BACKEND 18c) espera o
 // backend. Tela da marca, sem citar servidor, API ou demora.
 //
-// abertura-dicas (CLI-23, André 21/11, DEC-232 e DEC-234): a opção 3 do mockup
-// aprovado, na versão VERDE (vupth-docs, fontes/client/mockups-abertura-verde).
-// Só tokens do tokens.json (tema claro): fundo forest (o do splash nativo), V e
-// título em `background` (branco), corpo em `greenTint`, marca-texto branco com a
-// palavra em forest na última palavra do título (sem barra de carregamento, DEC-237).
-// O V fica PARADO na metade de cima; a dica fica no meio e RESPIRA (variação B):
-// ciclo de 3,6 s, escala 1 a 1,025 e opacidade até 90%, ease in-out, em laço.
-// Com "reduzir movimento" ligado, nada anima.
+// ABERTURA SO DE MARCA (DEC-236/247): o V chega da esquerda com rastro, assenta
+// e o nome entra logo depois. As frases que giravam aqui sairam: mensagem de
+// produto mora no onboarding, que e onde a pessoa tem tempo de ler e escolher.
+// O desenho e o motion sao os mesmos do Partner; o que muda e o tema do app.
 //
-// MÍNIMO DE 4 s (DEC-232): mesmo com a fonte e o backend prontos, a tela só
-// começa a sair passados 4 s; vale o maior dos dois tempos.
-const LOGO_V = require("../../assets/logo-v-branco.png");
-const PROPORCAO_DO_LOGO = 256 / 306;
-// DEC-238: ninguem via a respiracao com 1 a 1,025 e 90% (mexia ~0,6 px no texto e 10% de opacidade, e o
-// fade-in da dica, de 1,8 s, escondia a primeira meia volta; agora ele dura 450 ms). Subiu um degrau: escala 1 a 1,04 e opacidade ate 80%.
-export const RESPIRACAO = { cicloMs: 3600, escalaMaxima: 1.04, opacidadeMinima: 0.8 };
+// MINIMO DE 1,3 s: o suficiente para a chegada do V e do nome. O portao de
+// readiness continua sendo o tempo real; a abertura nao inventa espera.
 
-// DEC-239: o marca-texto se DESENHA da esquerda para a direita, como uma caneta sobre a palavra: 0 a 100% da
-// largura em 600 ms (ease-out), comecando 300 ms depois de a dica aparecer, uma vez por dica. O Partner copia.
-export const MARCA_TEXTO = { duracaoMs: 600, atrasoMs: 300 };
-
-/**
- * Em que instante (ms, desde o fim do atraso) cada uma das `n` pecas da palavra passa a ter o fundo: a largura
- * cresce em ease-out quadratico, f(t) = 1 - (1 - t/T)^2, e a peca `i` entra quando f chega a (i+1)/n. A ultima
- * entra exatamente em `duracaoMs`.
- */
-export function temposDoMarcaTexto(n: number, duracaoMs = MARCA_TEXTO.duracaoMs): number[] {
-  return Array.from({ length: n }, (_, i) => Math.round(duracaoMs * (1 - Math.sqrt(1 - (i + 1) / n))));
-}
-
-// O LAYOUT da abertura, em um lugar so: o Partner copia estes numeros (DEC-238), so trocando as cores.
-export const LAYOUT_DA_ABERTURA = {
-  /** Centro do V, como fracao da altura da tela (o V tem o tamanho do V do splash: 35,8% da largura). */
-  centroDoV: 0.22,
-  /** Topo do bloco da dica, como fracao da altura da tela. */
-  topoDaDica: 0.5,
-  /** Margem lateral do bloco da dica. */
-  margemLateral: 28,
-  fonteDoTitulo: "Archivo_800ExtraBold",
-  tamanhoDoTitulo: 25,
-  alturaDaLinhaDoTitulo: 38,
-};
-
-// O splash nativo é o `splash.png` de 1284x2778 com `resizeMode: contain`, e o V
-// nele mede 460 px de largura (medido no PNG). A escala do `contain` é a menor
-// das duas razões; para qualquer celular em pé é a da largura.
+const LOGO_V = require('../../assets/logo-v.png');
+// O PNG do V e espelhado (as linhas de velocidade apontam para a esquerda, entao
+// o V "anda" para a direita) e inclinado 10 graus, o mesmo italico do wordmark.
+// A inclinacao alarga o arquivo: o glifo ocupa 306 dos 352 px de largura.
+const ARQUIVO_DO_V = { largura: 352, altura: 256, larguraDoGlifo: 306 };
+// O splash nativo e o `splash.png` de 1284x2778 com `resizeMode: contain`, e o V
+// nele mede 460 px de largura.
 const SPLASH = { largura: 1284, altura: 2778, larguraDoV: 460 };
 
 export function tamanhoDoV(larguraDaTela: number, alturaDaTela: number) {
   const escala = Math.min(larguraDaTela / SPLASH.largura, alturaDaTela / SPLASH.altura);
-  const width = Math.round(SPLASH.larguraDoV * escala);
-  return { width, height: Math.round(width * PROPORCAO_DO_LOGO) };
+  const glifo = SPLASH.larguraDoV * escala;
+  const width = Math.round(glifo * (ARQUIVO_DO_V.largura / ARQUIVO_DO_V.larguraDoGlifo));
+  return { width, height: Math.round(width * (ARQUIVO_DO_V.altura / ARQUIVO_DO_V.largura)) };
 }
 
+/** Tempo minimo da abertura: a chegada do V e a entrada do nome. */
+export const MINIMO_MS = 1300;
+
+/** A chegada do V: ele entra da esquerda com rastro e o nome entra depois. */
+export const CHEGADA = { distancia: 170, duracaoMs: 560, rastro: 3, espacoDoRastro: 26, nomeAtrasoMs: 340, nomeDuracaoMs: 380 };
+
+/** O desenho e o mesmo nos dois apps: bloco de marca centrado, V e nome. */
+export const LAYOUT_DA_ABERTURA = {
+  margemLateral: 28,
+  espacoEntreVupth: 14,
+  fonteDoNome: 'Archivo_800ExtraBold',
+  tamanhoDoNome: 30,
+  espacoDaLetraDoNome: -1.5,
+  inclinacaoDoNome: '-10deg',
+  tamanhoDoNomeLargo: 36,
+  alturaDoVNoLockup: 0.95,
+  descidaDoNome: 0.22,
+  espacoNoLockupLargo: 1,
+};
+
 type Props = {
-  /** Fonte carregada e backend de pé: passados os 4 s mínimos, a tela sai e `onSaiu` avisa que já pode ser tirada. */
+  /** Fonte carregada e backend de pe: passado o minimo, a tela sai e `onSaiu` avisa. */
   pronto?: boolean;
   onSaiu?: () => void;
 };
@@ -71,108 +60,103 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
   const { width, height } = useWindowDimensions();
   const { cores } = useTema();
   const v = tamanhoDoV(width, height);
-  const [respiracao] = useState(() => new Animated.Value(0));
-  const [saida] = useState(() => new Animated.Value(0));
+  const larga = width >= 768;
+  const [chegada] = useState(() => new Animated.Value(0));
+  const [entradaNome] = useState(() => new Animated.Value(0));
+  const [minimo, setMinimo] = useState(false);
   const [saindo, setSaindo] = useState(false);
-  const laco = useRef<Animated.CompositeAnimation | null>(null);
   const vivo = useRef(true);
   const aoSair = useRef(onSaiu);
-  const [dica, setDica] = useState<DicaDaAbertura | null>(null);
-  const [aparecer] = useState(() => new Animated.Value(0));
-  const [minimoCumprido, setMinimoCumprido] = useState(false);
-  // Quantas pecas do marca-texto ja tem fundo (a palavra, com um espaco de folga de cada lado quando ha).
-  const [marcadas, setMarcadas] = useState(0);
 
-  // O callback é lido na hora de sair, não na de montar: quem passa uma função
-  // nova a cada render não pode fazer a saída avisar a antiga.
   useEffect(() => {
     aoSair.current = onSaiu;
   }, [onSaiu]);
 
-  // Os 4 s mínimos contam da montagem da tela.
   useEffect(() => {
-    const t = setTimeout(() => setMinimoCumprido(true), MS.aberturaMinima);
+    vivo.current = true;
+    return () => {
+      vivo.current = false;
+    };
+  }, []);
+
+  // O V chega e o nome entra; com movimento reduzido, tudo no lugar final.
+  useEffect(() => {
+    movimentoReduzido().then((reduzido) => {
+      if (!vivo.current) return;
+      if (reduzido) {
+        chegada.setValue(1);
+        entradaNome.setValue(1);
+        return;
+      }
+      Animated.timing(chegada, {
+        toValue: 1,
+        duration: CHEGADA.duracaoMs,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+      Animated.timing(entradaNome, {
+        toValue: 1,
+        duration: CHEGADA.nomeDuracaoMs,
+        delay: CHEGADA.nomeAtrasoMs,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    });
+  }, [chegada, entradaNome]);
+
+  // O minimo conta da montagem; o portao pode abrir antes ou depois.
+  useEffect(() => {
+    const t = setTimeout(() => setMinimo(true), MINIMO_MS);
     return () => clearTimeout(t);
   }, []);
 
-  // A dica chega quando o armazenamento responder e entra num fade: nunca atrasa o V nem a saída (DEC-145).
   useEffect(() => {
-    let ativo = true;
-    sortearDicaDaAbertura().then((d) => {
-      if (!ativo) return;
-      setDica(d);
-      Animated.timing(aparecer, { toValue: 1, duration: MS.entrada, easing: Easing.out(Easing.ease), useNativeDriver: true }).start();
-    });
-    return () => {
-      ativo = false;
-    };
-  }, [aparecer]);
-
-  // O marca-texto se desenha uma vez por dica. A palavra segue legivel o tempo todo: a peca sem fundo e branca
-  // sobre o forest, e a que ganha o fundo vira forest sobre branco. Com movimento reduzido ja vem inteiro.
-  useEffect(() => {
-    if (!dica) return;
-    const p = partesDaDica(dica);
-    const pecas = p.marca.length + (p.folgaAntes ? 1 : 0) + (p.folgaDepois ? 1 : 0);
-    let ativo = true;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    movimentoReduzido().then((reduzido) => {
-      if (!ativo) return;
-      if (reduzido) {
-        setMarcadas(pecas);
-        return;
-      }
-      temposDoMarcaTexto(pecas).forEach((t, i) => {
-        timers.push(setTimeout(() => ativo && setMarcadas(i + 1), MARCA_TEXTO.atrasoMs + t));
-      });
-    });
-    return () => {
-      ativo = false;
-      timers.forEach(clearTimeout);
-    };
-  }, [dica]);
-
-  // A respiração só começa depois de saber se a pessoa pediu para reduzir o movimento.
-  useEffect(() => {
-    vivo.current = true;
-    movimentoReduzido().then((reduzido) => {
-      if (!vivo.current || reduzido) return;
-      const meia = { duration: RESPIRACAO.cicloMs / 2, easing: Easing.inOut(Easing.ease), useNativeDriver: true };
-      laco.current = Animated.loop(
-        Animated.sequence([
-          Animated.timing(respiracao, { ...meia, toValue: 1 }),
-          Animated.timing(respiracao, { ...meia, toValue: 0 }),
-        ])
-      );
-      laco.current.start();
-    });
-    return () => {
-      vivo.current = false;
-      laco.current?.stop();
-    };
-  }, [respiracao]);
-
-  const podeSair = pronto && minimoCumprido;
-  useEffect(() => {
-    if (!podeSair) return;
-    movimentoReduzido().then((reduzido) => {
+    if (!pronto || !minimo || saindo) return;
+    movimentoReduzido().then(() => {
       if (!vivo.current) return;
-      laco.current?.stop();
-      if (reduzido) {
-        aoSair.current?.();
-        return;
-      }
       setSaindo(true);
-      Animated.timing(saida, { toValue: 1, duration: MS.saida, easing: EASE.saida, useNativeDriver: true }).start(
-        ({ finished }) => {
-          if (finished && vivo.current) aoSair.current?.();
-        }
+      aoSair.current?.();
+    });
+  }, [pronto, minimo, saindo]);
+
+  const tamanhoDoNome = larga ? LAYOUT_DA_ABERTURA.tamanhoDoNomeLargo : LAYOUT_DA_ABERTURA.tamanhoDoNome;
+  const vNoLockup = {
+    width: Math.round(tamanhoDoNome * LAYOUT_DA_ABERTURA.alturaDoVNoLockup * (352 / 256)),
+    height: Math.round(tamanhoDoNome * LAYOUT_DA_ABERTURA.alturaDoVNoLockup),
+  };
+  const chegadaDoV = {
+    tintColor: cores.textPrimary,
+    opacity: chegada.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
+    transform: [{ translateX: chegada.interpolate({ inputRange: [0, 1], outputRange: [-CHEGADA.distancia, 0] }) }],
+  };
+  const rastroDoV = (tamanho: { width: number; height: number }) =>
+    Array.from({ length: CHEGADA.rastro }, (_, idx) => {
+      const i = idx + 1;
+      return (
+        <Animated.Image
+          key={`rastro-${i}`}
+          accessible={false}
+          source={LOGO_V}
+          resizeMode="contain"
+          style={[
+            tamanho,
+            {
+              position: 'absolute',
+              tintColor: cores.textPrimary,
+              opacity: chegada.interpolate({ inputRange: [0, 0.55, 1], outputRange: [0, 0.16 / i, 0] }),
+              transform: [
+                {
+                  translateX: chegada.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [-(CHEGADA.distancia + CHEGADA.espacoDoRastro * i), -CHEGADA.espacoDoRastro * i],
+                  }),
+                },
+              ],
+            },
+          ]}
+        />
       );
     });
-  }, [podeSair, saida]);
-
-  const partes = dica ? partesDaDica(dica) : null;
-  const pecasDaMarca = partes ? [...(partes.folgaAntes ? [" "] : []), ...partes.marca.split(""), ...(partes.folgaDepois ? [" "] : [])] : [];
 
   return (
     <Animated.View
@@ -181,54 +165,98 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
       style={[
         StyleSheet.absoluteFill,
         {
-          // Enquanto sai, o toque atravessa: a Home já está montada embaixo.
-          pointerEvents: saindo ? "none" : "auto",
-          alignItems: "center",
-          backgroundColor: cores.forest,
-          opacity: saida.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+          backgroundColor: cores.background,
+          alignItems: 'center',
+          justifyContent: 'center',
+          pointerEvents: saindo ? 'none' : 'auto',
         },
       ]}
     >
-      {/* O V, parado, na metade de cima (centro a 22% da altura). */}
-      <Animated.Image
-        testID="abertura-v"
-        source={LOGO_V}
-        resizeMode="contain"
-        style={[v, { position: "absolute", top: Math.round(height * LAYOUT_DA_ABERTURA.centroDoV - v.height / 2), tintColor: cores.background }]}
-      />
-      {dica ? (
-        <Animated.View
-          testID="abertura-dica"
-          style={{
-            position: "absolute",
-            left: LAYOUT_DA_ABERTURA.margemLateral,
-            right: LAYOUT_DA_ABERTURA.margemLateral,
-            top: Math.round(height * LAYOUT_DA_ABERTURA.topoDaDica),
-            opacity: Animated.multiply(
-              aparecer,
-              respiracao.interpolate({ inputRange: [0, 1], outputRange: [1, RESPIRACAO.opacidadeMinima] })
-            ),
-            transform: [{ scale: respiracao.interpolate({ inputRange: [0, 1], outputRange: [1, RESPIRACAO.escalaMaxima] }) }],
-          }}
-        >
-          {/* lineHeight folgado: a caixa do marca-texto cobre a linha inteira e a palavra sozinha na 2ª linha, com acento, não corta. */}
-          <Text testID="abertura-titulo" style={{ fontFamily: LAYOUT_DA_ABERTURA.fonteDoTitulo, fontSize: LAYOUT_DA_ABERTURA.tamanhoDoTitulo, lineHeight: LAYOUT_DA_ABERTURA.alturaDaLinhaDoTitulo, color: cores.background }}>
-            {partes?.antes}
-            <Text testID="abertura-marca">
-              {pecasDaMarca.map((peca, i) => (
+      <View style={{ width: '100%', maxWidth: 720, alignItems: 'center', paddingHorizontal: LAYOUT_DA_ABERTURA.margemLateral }}>
+        {larga ? (
+          <View testID="abertura-lockup-horizontal" style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+            <View
+              style={{
+                position: 'relative',
+                width: vNoLockup.width,
+                height: vNoLockup.height,
+                marginBottom: Math.round(tamanhoDoNome * LAYOUT_DA_ABERTURA.descidaDoNome),
+              }}
+            >
+              {rastroDoV(vNoLockup)}
+              <Animated.Image
+                testID="abertura-v-pulsando"
+                accessible
+                accessibilityLabel="Vupth, abrindo"
+                source={LOGO_V}
+                resizeMode="contain"
+                style={[vNoLockup, chegadaDoV]}
+              />
+            </View>
+            <Animated.View
+              style={{
+                opacity: entradaNome,
+                transform: [{ translateY: entradaNome.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+              }}
+            >
+              <View style={{ transform: [{ skewX: LAYOUT_DA_ABERTURA.inclinacaoDoNome }] }}>
                 <Text
-                  key={i}
-                  testID={`abertura-marca-${i}`}
-                  style={i < marcadas ? { backgroundColor: cores.background, color: cores.forest } : undefined}
+                  testID="abertura-nome"
+                  accessible={false}
+                  style={{
+                    marginLeft: LAYOUT_DA_ABERTURA.espacoNoLockupLargo,
+                    fontFamily: LAYOUT_DA_ABERTURA.fonteDoNome,
+                    fontSize: tamanhoDoNome,
+                    letterSpacing: LAYOUT_DA_ABERTURA.espacoDaLetraDoNome,
+                    color: cores.textPrimary,
+                  }}
                 >
-                  {peca}
+                  upth
                 </Text>
-              ))}
-            </Text>
-            {partes?.depois}
-          </Text>
-        </Animated.View>
-      ) : null}
+              </View>
+            </Animated.View>
+          </View>
+        ) : (
+          <>
+            <View style={{ position: 'relative', width: v.width, height: v.height }}>
+              {rastroDoV(v)}
+              <Animated.Image
+                testID="abertura-v-pulsando"
+                accessible
+                accessibilityLabel="Vupth, abrindo"
+                source={LOGO_V}
+                resizeMode="contain"
+                style={[v, chegadaDoV]}
+              />
+            </View>
+            <Animated.View
+              testID="abertura-nome-inclinado"
+              style={{
+                marginTop: LAYOUT_DA_ABERTURA.espacoEntreVupth,
+                opacity: entradaNome,
+                transform: [
+                  { translateY: entradaNome.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
+                  { skewX: LAYOUT_DA_ABERTURA.inclinacaoDoNome },
+                ],
+              }}
+            >
+              <Text
+                testID="abertura-nome"
+                accessible={false}
+                style={{
+                  fontFamily: LAYOUT_DA_ABERTURA.fonteDoNome,
+                  fontSize: tamanhoDoNome,
+                  letterSpacing: LAYOUT_DA_ABERTURA.espacoDaLetraDoNome,
+                  color: cores.textPrimary,
+                  paddingLeft: LAYOUT_DA_ABERTURA.espacoDaLetraDoNome,
+                }}
+              >
+                vupth
+              </Text>
+            </Animated.View>
+          </>
+        )}
+      </View>
     </Animated.View>
   );
 }
