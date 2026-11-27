@@ -19,8 +19,8 @@ describe('frases da abertura', () => {
     expect(DICAS_DA_ABERTURA.map((d) => d.texto)).toEqual([
       'Garanta sua vez na loja, de casa ou do trabalho',
       'Tempo sem fila. Tempo pra vida',
-      'Não vai chegar a tempo? Troque de lugar em Opções',
-      'Se alguém desistir, sua vez chega antes',
+      'Vai atrasar? Peça troca em Opções e os outros clientes recebem o aviso',
+      'Enquanto espera, veja em Opções quem quer trocar de lugar com você',
       'Mande seu feedback em Perfil e ajude a melhorar o app',
       'Veja suas promoções em Perfil',
     ]);
@@ -31,7 +31,7 @@ describe('frases da abertura', () => {
       expect(d.marca.length).toBeGreaterThan(0);
       expect(d.texto).toContain(d.marca);
     });
-    expect(DICAS_DA_ABERTURA.map((d) => d.marca)).toEqual(['vez', 'vida', 'lugar', 'antes', 'feedback', 'promoções']);
+    expect(DICAS_DA_ABERTURA.map((d) => d.marca)).toEqual(['vez', 'vida', 'Opções', 'trocar', 'feedback', 'promoções']);
   });
 
   it('só a frase de efeito fala em fila (DEC-249)', () => {
@@ -56,10 +56,10 @@ describe('frases da abertura', () => {
       folgaAntes: true,
       folgaDepois: false,
     });
-    expect(partesDaDica(DICAS_DA_ABERTURA[2])).toEqual({
-      antes: 'Não vai chegar a tempo? Troque de',
-      marca: 'lugar',
-      depois: 'em Opções',
+    expect(partesDaDica(DICAS_DA_ABERTURA[3])).toEqual({
+      antes: 'Enquanto espera, veja em Opções quem quer',
+      marca: 'trocar',
+      depois: 'de lugar com você',
       folgaAntes: true,
       folgaDepois: true,
     });

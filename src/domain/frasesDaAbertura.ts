@@ -1,8 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// abertura-frases-esboco (CLI-23, DEC-240) e frases-abertura-27-11 (DEC-246/247/248/249): as frases da abertura sao as do
+// abertura-frases-esboco (CLI-23, DEC-240) e frases-abertura-27-11 (DEC-246/247/248/249/253): as frases da abertura sao as do
 // Andre, nesta ordem (DEC-248: palavras faceis e fieis ao app — "loja", Opcoes, Perfil; DEC-249: so a frase de
-// efeito fala em fila). Lista em arquivo
+// efeito fala em fila; DEC-253: as frases da troca sao leves e apontam para Opcoes). Lista em arquivo
 // unico: so entra frase nova com o Andre. Cada frase diz qual palavra leva o marca-texto (`marca`).
 export type DicaDaAbertura = { texto: string; marca: string };
 
@@ -12,8 +12,8 @@ export type DicaDaAbertura = { texto: string; marca: string };
 export const DICAS_DA_ABERTURA: readonly DicaDaAbertura[] = [
   { texto: "Garanta sua vez na loja, de casa ou do trabalho", marca: "vez" },
   { texto: "Tempo sem fila. Tempo pra vida", marca: "vida" },
-  { texto: "Não vai chegar a tempo? Troque de lugar em Opções", marca: "lugar" },
-  { texto: "Se alguém desistir, sua vez chega antes", marca: "antes" },
+  { texto: "Vai atrasar? Peça troca em Opções e os outros clientes recebem o aviso", marca: "Opções" },
+  { texto: "Enquanto espera, veja em Opções quem quer trocar de lugar com você", marca: "trocar" },
   { texto: "Mande seu feedback em Perfil e ajude a melhorar o app", marca: "feedback" },
   { texto: "Veja suas promoções em Perfil", marca: "promoções" },
 ];
