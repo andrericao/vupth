@@ -6,8 +6,8 @@ import {
   partesDoTitulo,
   passoDoOnboarding,
   tituloDoUltimoPasso,
-  TEMA_PROIBIDO_NA_ABERTURA,
 } from '@domain/passosDoOnboarding';
+import { TEMA_PROIBIDO_NA_ABERTURA } from '@domain/frasesDaAbertura';
 
 // A copy do onboarding e a aprovada (Pencil · 02/03/04 + variante de tela
 // unica). Estes testes existem para o texto nao mudar de carona num refactor de
