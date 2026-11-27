@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// abertura-frases-esboco (CLI-23, DEC-240): as frases da abertura sao as do Andre, nesta ordem. Lista em arquivo
+// abertura-frases-esboco (CLI-23, DEC-240) e frases-abertura-27-11 (DEC-246/247/248/249/253): as frases da abertura sao as do
+// Andre, nesta ordem (DEC-248: palavras faceis e fieis ao app — "loja", Opcoes, Perfil; DEC-249: so a frase de
+// efeito fala em fila; DEC-253: as frases da troca sao leves e apontam para Opcoes). Lista em arquivo
 // unico: so entra frase nova com o Andre. Cada frase diz qual palavra leva o marca-texto (`marca`).
 export type DicaDaAbertura = { texto: string; marca: string };
 
@@ -8,11 +10,12 @@ export type DicaDaAbertura = { texto: string; marca: string };
 // Para religar depois do teste: mover a dica de DICAS_ADIADAS para DICAS_DA_ABERTURA (o teste de dominio
 // confere que a lista ativa nao fala disso).
 export const DICAS_DA_ABERTURA: readonly DicaDaAbertura[] = [
-  { texto: "Troque de lugar caso não consiga chegar a tempo", marca: "lugar" },
-  { texto: "Fique atento à disponibilidade de vagas caso algum cliente na fila desista", marca: "vagas" },
-  { texto: "Seu feedback é importante, nos ajude a melhorar", marca: "feedback" },
-  { texto: "Consulte promoções em configurações", marca: "promoções" },
-  { texto: "Vupth, tempo de qualidade para aproveitar a vida, não para desperdiçar em filas", marca: "qualidade" },
+  { texto: "Garanta sua vez na loja, de casa ou do trabalho", marca: "vez" },
+  { texto: "Tempo sem fila. Tempo pra vida", marca: "vida" },
+  { texto: "Vai atrasar? Peça troca em Opções e os outros clientes recebem o aviso", marca: "Opções" },
+  { texto: "Enquanto espera, veja em Opções quem quer trocar de lugar com você", marca: "trocar" },
+  { texto: "Mande seu feedback em Perfil e ajude a melhorar o app", marca: "feedback" },
+  { texto: "Veja suas promoções em Perfil", marca: "promoções" },
 ];
 
 /** Dicas aprovadas que ficam fora da abertura durante o teste (DEC-235). Nao entram no sorteio. */

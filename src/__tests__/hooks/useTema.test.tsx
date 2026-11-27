@@ -55,7 +55,7 @@ describe('useTema', () => {
     useTemaStore.setState({ preferencia: 'escuro' });
     const tema = ler();
     expect(tema).toMatchObject({ tema: 'escuro', escuro: true, preferencia: 'escuro' });
-    expect(tema.cores).toMatchObject({ background: '#0E0F0C', surface: '#171912', textPrimary: '#F3F5F1', painel: '#171912' });
+    expect(tema.cores).toMatchObject({ background: '#0E0E0E', surface: '#171717', textPrimary: '#F3F5F1', painel: '#171717' });
     expect(tema.veu).toBe('rgba(0,0,0,.55)');
   });
 
@@ -124,7 +124,7 @@ describe('TemaDoApp', () => {
     const no = getByTestId('caixa');
     expect(cor(getByTestId)).toBe('#F3F5F1');
     act(() => useTemaStore.setState({ preferencia: 'escuro' }));
-    expect(cor(getByTestId)).toBe('#171912');
+    expect(cor(getByTestId)).toBe('#171717');
     expect(getByTestId('caixa')).toBe(no);
     act(() => useTemaStore.setState({ preferencia: 'claro' }));
     expect(cor(getByTestId)).toBe('#F3F5F1');
@@ -155,7 +155,7 @@ describe('TemaDoApp', () => {
     expect(cor(getByTestId)).toBe('#F3F5F1');
     await act(async () => {});
     expect(SecureStore.getItemAsync).toHaveBeenCalledWith('vupth_tema');
-    expect(cor(getByTestId)).toBe('#171912');
+    expect(cor(getByTestId)).toBe('#171717');
   });
 });
 
@@ -172,7 +172,7 @@ describe('useBarraDeStatus', () => {
     claro.unmount();
     useTemaStore.setState({ preferencia: 'escuro' });
     const escuro = renderHook(() => useBarraDeStatus());
-    expect(escuro.result.current).toEqual({ style: 'light', fundo: '#0E0F0C' });
+    expect(escuro.result.current).toEqual({ style: 'light', fundo: '#0E0E0E' });
     escuro.unmount();
   });
 });
