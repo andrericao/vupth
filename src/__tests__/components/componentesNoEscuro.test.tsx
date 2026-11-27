@@ -419,7 +419,7 @@ describe('divisor da barra de abas', () => {
   it('no escuro e uma linha de 1px em surfaceAlt, discreta: entre 1,3:1 e 2:1 com a tela', () => {
     const c = coresDoTema('escuro');
     const linha = divisorDaBarraDeAbas(true, c);
-    expect(linha).toEqual({ borderTopWidth: 1, borderTopColor: '#20231B' });
+    expect(linha).toEqual({ borderTopWidth: 1, borderTopColor: '#202020' });
     const razao = contraste(linha.borderTopColor, c.background);
     // A base neutra aproximou a linha do fundo; ela continua discreta, sem sumir.
     expect(razao).toBeGreaterThan(1.15);
