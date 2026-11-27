@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// abertura-frases-esboco (CLI-23, DEC-240) e frases-abertura-27-11 (DEC-246/247): as frases da abertura sao as do
-// Andre, nesta ordem (as novas primeiro; o slogan da DEC-246 entra no lugar do "Vupth, tempo de qualidade..."). Lista em arquivo
+// abertura-frases-esboco (CLI-23, DEC-240) e frases-abertura-27-11 (DEC-246/247/248): as frases da abertura sao as do
+// Andre, nesta ordem (DEC-248: palavras faceis e fieis ao app — "loja", Opcoes, Perfil). Lista em arquivo
 // unico: so entra frase nova com o Andre. Cada frase diz qual palavra leva o marca-texto (`marca`).
 export type DicaDaAbertura = { texto: string; marca: string };
 
@@ -9,12 +9,12 @@ export type DicaDaAbertura = { texto: string; marca: string };
 // Para religar depois do teste: mover a dica de DICAS_ADIADAS para DICAS_DA_ABERTURA (o teste de dominio
 // confere que a lista ativa nao fala disso).
 export const DICAS_DA_ABERTURA: readonly DicaDaAbertura[] = [
-  { texto: "Entre na fila do seu estabelecimento de casa ou do trabalho", marca: "casa" },
+  { texto: "Entre na fila da loja de casa ou do trabalho", marca: "fila" },
   { texto: "Tempo sem fila. Tempo pra vida", marca: "vida" },
-  { texto: "Troque de lugar caso não consiga chegar a tempo", marca: "lugar" },
-  { texto: "Fique atento à disponibilidade de vagas caso algum cliente na fila desista", marca: "vagas" },
-  { texto: "Seu feedback é importante, nos ajude a melhorar", marca: "feedback" },
-  { texto: "Consulte promoções em configurações", marca: "promoções" },
+  { texto: "Não vai chegar a tempo? Troque de lugar em Opções", marca: "lugar" },
+  { texto: "Se alguém desistir, abre vaga. Fique de olho na fila", marca: "vaga" },
+  { texto: "Mande seu feedback em Perfil e ajude a melhorar o app", marca: "feedback" },
+  { texto: "Veja suas promoções em Perfil", marca: "promoções" },
 ];
 
 /** Dicas aprovadas que ficam fora da abertura durante o teste (DEC-235). Nao entram no sorteio. */

@@ -15,14 +15,14 @@ describe('frases da abertura', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it('são as 6 frases do André (DEC-247: as novas primeiro), nesta ordem', () => {
+  it('são as 6 frases do André (DEC-248: claras e fiéis ao app), nesta ordem', () => {
     expect(DICAS_DA_ABERTURA.map((d) => d.texto)).toEqual([
-      'Entre na fila do seu estabelecimento de casa ou do trabalho',
+      'Entre na fila da loja de casa ou do trabalho',
       'Tempo sem fila. Tempo pra vida',
-      'Troque de lugar caso não consiga chegar a tempo',
-      'Fique atento à disponibilidade de vagas caso algum cliente na fila desista',
-      'Seu feedback é importante, nos ajude a melhorar',
-      'Consulte promoções em configurações',
+      'Não vai chegar a tempo? Troque de lugar em Opções',
+      'Se alguém desistir, abre vaga. Fique de olho na fila',
+      'Mande seu feedback em Perfil e ajude a melhorar o app',
+      'Veja suas promoções em Perfil',
     ]);
   });
 
@@ -31,7 +31,7 @@ describe('frases da abertura', () => {
       expect(d.marca.length).toBeGreaterThan(0);
       expect(d.texto).toContain(d.marca);
     });
-    expect(DICAS_DA_ABERTURA.map((d) => d.marca)).toEqual(['casa', 'vida', 'lugar', 'vagas', 'feedback', 'promoções']);
+    expect(DICAS_DA_ABERTURA.map((d) => d.marca)).toEqual(['fila', 'vida', 'lugar', 'vaga', 'feedback', 'promoções']);
   });
 
   it('nenhuma frase ativa fala de multa, bloqueio, cobrança ou punição; a de multa fica adiada para religar (DEC-235)', () => {
@@ -51,21 +51,21 @@ describe('frases da abertura', () => {
       folgaDepois: false,
     });
     expect(partesDaDica(DICAS_DA_ABERTURA[2])).toEqual({
-      antes: 'Troque de',
+      antes: 'Não vai chegar a tempo? Troque de',
       marca: 'lugar',
-      depois: 'caso não consiga chegar a tempo',
+      depois: 'em Opções',
       folgaAntes: true,
       folgaDepois: true,
     });
     expect(partesDaDica(DICAS_DA_ABERTURA[4])).toMatchObject({
-      antes: 'Seu',
+      antes: 'Mande seu',
       marca: 'feedback',
-      depois: 'é importante, nos ajude a melhorar',
+      depois: 'em Perfil e ajude a melhorar o app',
       folgaAntes: true,
       folgaDepois: true,
     });
-    // Palavra com acento e cedilha, no fim da frase.
-    expect(partesDaDica(DICAS_DA_ABERTURA[5])).toMatchObject({ marca: 'promoções', antes: 'Consulte', folgaAntes: true });
+    // Palavra com acento e cedilha.
+    expect(partesDaDica(DICAS_DA_ABERTURA[5])).toMatchObject({ marca: 'promoções', antes: 'Veja suas', folgaAntes: true });
     // Palavra seguida de pontuação: sem folga depois, a pontuação fica colada.
     const comPontuacao = partesDaDica({ texto: 'Olá, vagas! Vai.', marca: 'vagas' });
     expect(comPontuacao).toMatchObject({ antes: 'Olá,', depois: '! Vai.', folgaAntes: true, folgaDepois: false });
