@@ -119,6 +119,14 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*\.botao \{ width: 100%; \}/);
   });
 
+  it('frases aprovadas pelo André (DEC-262)', () => {
+    expect(textoVisivel).toContain('Garanta sua vez de casa ou do trabalho. O app avisa quando está quase na hora, e você chega sem esperar.');
+    expect(html).toContain('<h3>Encontre a loja</h3>');
+    expect(html).toContain('<h3>Receba o aviso</h3>'); // o André mandou manter
+    expect(textoVisivel).toContain('Grátis para baixar e usar. No Android e no navegador.');
+    expect(html).not.toMatch(/Garanta sua vez na loja, de casa|Disponível para Android e no navegador|quase na hora e você/);
+  });
+
   it('porta aberta (DEC-256): App Store em breve sem link; nada que feche a porta', () => {
     expect(html.match(/<span class="selo-loja[^"]*" aria-disabled="true">App Store — em breve<\/span>/g)).toHaveLength(2);
     expect(html).not.toMatch(/<a [^>]*>App Store/);
