@@ -169,6 +169,39 @@ describe('landing page do cliente (CLI landing-page)', () => {
       }
     });
 
+    describe('prévia da Design (DEC-261): só no preview da dev', () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const previa = require('../../../site/functions/previa/[[rota]].js');
+      const next = async () => new Response('<html>prévia</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+      const pedir = (url: string) => previa.onRequest({ request: new Request(url), next, env: {} }) as Promise<Response>;
+
+      it('404 na produção, mesmo depois do merge na main', async () => {
+        for (const u of [
+          'https://apresentacao.vupth.com/previa/clientes/',
+          'https://vupth-site.pages.dev/previa/parceiros/',
+          'https://328c819d.vupth-site.pages.dev/previa/clientes/',
+        ]) {
+          const r = await pedir(u);
+          expect(r.status).toBe(404);
+          expect(r.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+        }
+      });
+
+      it('no preview da dev serve a página, com noindex e sem cache', async () => {
+        const r = await pedir('https://dev.vupth-site.pages.dev/previa/clientes/');
+        expect(r.status).toBe(200);
+        expect(await r.text()).toBe('<html>prévia</html>');
+        expect(r.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+        expect(r.headers.get('cache-control')).toBe('no-store');
+        expect(previa.previaLiberada('localhost:8788')).toBe(true);
+      });
+
+      it('as páginas oficiais não têm link para a prévia', () => {
+        expect(html).not.toMatch(/previa/i);
+        expect(config).not.toMatch(/previa/i);
+      });
+    });
+
     describe('proxy da página do Partner', () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const fn = require('../../../site/functions/parceiros/[[rota]].js');
