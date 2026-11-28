@@ -102,12 +102,12 @@ describe('prévia ao compartilhar (DEC-259)', () => {
     for (const p of ['/_expo/*', '/assets/*', '/og.png', '/.well-known/*']) expect(rotas.exclude).toContain(p);
   });
 
-  it('a apresentação do vupth.com também tem a prévia completa', () => {
-    const html = fs.readFileSync(path.join(raiz, 'site/public/apresentacao/index.html'), 'utf8');
+  it('a apresentação (apresentacao.vupth.com/clientes) também tem a prévia completa', () => {
+    const html = fs.readFileSync(path.join(raiz, 'site/public/clientes/index.html'), 'utf8');
     for (const p of ['og:title', 'og:description', 'og:url', 'og:site_name', 'og:locale']) expect(html).toContain(`property="${p}"`);
-    expect(html).toContain('<meta property="og:image" content="https://vupth.com/apresentacao/og.png">');
+    expect(html).toContain('<meta property="og:image" content="https://apresentacao.vupth.com/clientes/og.png">');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
-    const capa = fs.readFileSync(path.join(raiz, 'site/public/apresentacao/og.png'));
+    const capa = fs.readFileSync(path.join(raiz, 'site/public/clientes/og.png'));
     expect(capa.length).toBeLessThan(300 * 1024);
     expect([capa.readUInt32BE(16), capa.readUInt32BE(20)]).toEqual([1200, 630]);
   });

@@ -3,10 +3,10 @@ import path from 'path';
 import vm from 'vm';
 
 // landing-page (CLI, 28/11): a landing estática do cliente, fiel ao mockup da Design. DEC-257: mora em site/, o projeto
-// do Pages do vupth.com (domínio que nenhum app captura), e não no public/ do app — assim nunca abre dentro do app.
+// do Pages do apresentacao.vupth.com (DEC-260; host que nenhum app captura), e não no public/ do app — assim nunca abre dentro do app.
 const raiz = path.join(__dirname, '../../..');
 const site = path.join(raiz, 'site');
-const pasta = path.join(site, 'public/apresentacao');
+const pasta = path.join(site, 'public/clientes');
 const ler = (f: string) => fs.readFileSync(path.join(pasta, f), 'utf8');
 const html = ler('index.html');
 const css = ler('landing.css');
@@ -125,12 +125,12 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(textoVisivel.toLowerCase()).not.toMatch(/indispon[ií]vel|só (no |para )?android|somente android/);
   });
 
-  it('o parceiro está numa constante e aponta para vupth.com/apresentacao/parceiros (DEC-257)', () => {
-    expect(config).toContain("linkParceiro: 'https://vupth.com/apresentacao/parceiros'");
-    expect(html.match(/href="https:\/\/vupth\.com\/apresentacao\/parceiros" class="[^"]*js-parceiro"/g)).toHaveLength(2);
+  it('o parceiro está numa constante, relativo ao host (funciona no preview), em /parceiros/ (DEC-260)', () => {
+    expect(config).toContain("linkParceiro: '/parceiros/'");
+    expect(html.match(/href="\/parceiros\/" class="[^"]*js-parceiro"/g)).toHaveLength(2);
   });
 
-  describe('vupth.com (DEC-257): a apresentação só no navegador', () => {
+  describe('apresentacao.vupth.com (DEC-257/260): a apresentação só no navegador', () => {
     it('o app não serve a apresentação (o App Link cobre app.vupth.com inteiro)', () => {
       expect(fs.existsSync(path.join(raiz, 'public/apresentacao'))).toBe(false);
       expect(fs.existsSync(path.join(raiz, 'public/landing'))).toBe(false);
@@ -138,10 +138,16 @@ describe('landing page do cliente (CLI landing-page)', () => {
       expect(appConfig).not.toMatch(/host:\s*["']vupth\.com["']/);
     });
 
-    it('a raiz leva a /apresentacao e o /baixar ao APK, como no app', () => {
+    it('a raiz leva a /clientes/, os endereços antigos aos novos, e o /baixar ao APK, como no app', () => {
       const redir = fs.readFileSync(path.join(site, 'public/_redirects'), 'utf8');
       const doApp = fs.readFileSync(path.join(raiz, 'public/_redirects'), 'utf8');
-      expect(redir).toMatch(/^\/\s+\/apresentacao\s+302$/m);
+      expect(redir).toMatch(/^\/\s+\/clientes\/\s+302$/m);
+      expect(redir).toMatch(/^\/apresentacao\s+\/clientes\/\s+301$/m);
+      expect(redir).toMatch(/^\/apresentacao\/\*\s+\/clientes\/:splat\s+301$/m);
+      expect(redir).toMatch(/^\/apresentacao\/parceiros\s+\/parceiros\/\s+301$/m);
+      expect(redir).toMatch(/^\/apresentacao\/parceiros\/\*\s+\/parceiros\/:splat\s+301$/m);
+      // o mais específico vem antes: senão /apresentacao/* engoliria o /apresentacao/parceiros
+      expect(redir.indexOf('/apresentacao/parceiros/*')).toBeLessThan(redir.indexOf('/apresentacao/*'));
       const apk = (t: string) => /^\/baixar\s+(\S+)\s+302$/m.exec(t)?.[1];
       expect(apk(redir)).toBeDefined();
       expect(apk(redir)).toBe(apk(doApp));
@@ -165,21 +171,21 @@ describe('landing page do cliente (CLI landing-page)', () => {
 
     describe('proxy da página do Partner', () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const fn = require('../../../site/functions/apresentacao/parceiros/[[rota]].js');
+      const fn = require('../../../site/functions/parceiros/[[rota]].js');
       const realFetch = global.fetch;
       afterEach(() => { global.fetch = realFetch; });
 
       it('monta o destino na origem do Partner, com o resto do caminho e a busca', () => {
         expect(fn.ORIGEM_PADRAO).toBe('https://parceiro.vupth.com/apresentacao/parceiros');
-        expect(fn.destino('https://vupth.com/apresentacao/parceiros/', undefined)).toBe(`${fn.ORIGEM_PADRAO}/`);
-        expect(fn.destino('https://vupth.com/apresentacao/parceiros/landing.css?v=2', 'https://x.dev/ap/'))
+        expect(fn.destino('https://apresentacao.vupth.com/parceiros/', undefined)).toBe(`${fn.ORIGEM_PADRAO}/`);
+        expect(fn.destino('https://apresentacao.vupth.com/parceiros/landing.css?v=2', 'https://x.dev/ap/'))
           .toBe('https://x.dev/ap/landing.css?v=2');
       });
 
       it('sem a barra final, redireciona para ela', async () => {
-        const r: Response = await fn.onRequest({ request: new Request('https://vupth.com/apresentacao/parceiros?origem=qr'), env: {} });
+        const r: Response = await fn.onRequest({ request: new Request('https://dev.vupth-site.pages.dev/parceiros?origem=qr'), env: {} });
         expect(r.status).toBe(301);
-        expect(r.headers.get('location')).toBe('https://vupth.com/apresentacao/parceiros/?origem=qr');
+        expect(r.headers.get('location')).toBe('https://dev.vupth-site.pages.dev/parceiros/?origem=qr');
       });
 
       it('busca na origem configurada e não repassa cookie', async () => {
@@ -189,7 +195,7 @@ describe('landing page do cliente (CLI landing-page)', () => {
           return new Response('<html></html>', { status: 200, headers: { 'content-type': 'text/html', 'set-cookie': 'a=1' } });
         }) as unknown as typeof fetch;
         const r: Response = await fn.onRequest({
-          request: new Request('https://vupth.com/apresentacao/parceiros/'),
+          request: new Request('https://apresentacao.vupth.com/parceiros/'),
           env: { ORIGEM_PARCEIROS: 'https://parceiros.example/apresentacao' },
         });
         expect(chamado).toEqual(['https://parceiros.example/apresentacao/']);
@@ -199,7 +205,7 @@ describe('landing page do cliente (CLI landing-page)', () => {
       });
 
       it('só GET e HEAD', async () => {
-        const r: Response = await fn.onRequest({ request: new Request('https://vupth.com/apresentacao/parceiros/', { method: 'POST' }), env: {} });
+        const r: Response = await fn.onRequest({ request: new Request('https://apresentacao.vupth.com/parceiros/', { method: 'POST' }), env: {} });
         expect(r.status).toBe(405);
       });
     });
@@ -216,8 +222,10 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(html).toMatch(/<html lang="pt-BR">/);
     expect(html).toMatch(/<title>[^<]+<\/title>/);
     expect(html).toMatch(/<meta name="description" content="[^"]{50,}">/);
-    expect(html).toMatch(/<meta property="og:image" content="https:\/\/vupth\.com\/apresentacao\/og\.png">/);
-    expect(html).toContain('<link rel="canonical" href="https://vupth.com/apresentacao">');
+    expect(html).toMatch(/<meta property="og:image" content="https:\/\/apresentacao\.vupth\.com\/clientes\/og\.png">/);
+    expect(html).toContain('<link rel="canonical" href="https://apresentacao.vupth.com/clientes">');
+    expect(html).toContain('<meta property="og:url" content="https://apresentacao.vupth.com/clientes">');
+    expect(html).not.toMatch(/https:\/\/vupth\.com\//);
     expect(html).toMatch(/<link rel="icon" href="\/favicon\.svg"/);
     expect(html).toMatch(/<meta name="viewport"/);
     for (const img of html.match(/<img [^>]*>/g) ?? []) expect(img).toMatch(/ alt="/);
