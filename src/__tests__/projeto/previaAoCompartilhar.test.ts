@@ -1,0 +1,114 @@
+import fs from 'fs';
+import path from 'path';
+
+// vislumbre-ao-compartilhar (DEC-259, 28/11): a prévia (capa e frase) dos links do app vem no HTML que o
+// servidor entrega — o WhatsApp não roda JavaScript. functions/_middleware.js (Pages do app) escreve as
+// metatags; no /loja/<id>, nome e foto da loja. Nada de dado pessoal.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const mw = require('../../../functions/_middleware.js');
+
+const raiz = path.join(__dirname, '../../..');
+const LOJA = '16b63198-5c1f-4d8e-9a10-1305f558c35e';
+const INDEX = '<!DOCTYPE html><html lang="pt-BR"><head><title>Vupth</title></head><body><div id="root"></div></body></html>';
+const realFetch = global.fetch;
+afterEach(() => { global.fetch = realFetch; jest.useRealTimers(); });
+
+function meta(html: string, nome: string): string | undefined {
+  const re = new RegExp(`<meta (?:property|name)="${nome.replace(/[:.]/g, '\\$&')}" content="([^"]*)">`);
+  return re.exec(html)?.[1];
+}
+
+async function rodar(url: string, opts: { api?: (u: string) => Promise<Response>; tipo?: string; status?: number; metodo?: string } = {}) {
+  const chamadas: string[] = [];
+  global.fetch = jest.fn(async (u: string) => {
+    chamadas.push(u);
+    return opts.api ? opts.api(u) : new Response('{}', { status: 404 });
+  }) as unknown as typeof fetch;
+  const next = async () => new Response(INDEX, { status: opts.status ?? 200, headers: { 'content-type': opts.tipo ?? 'text/html; charset=utf-8', 'content-length': '999' } });
+  const r: Response = await mw.onRequest({ request: new Request(url, { method: opts.metodo ?? 'GET' }), next, env: {} });
+  return { r, html: await r.text(), chamadas };
+}
+
+describe('prévia ao compartilhar (DEC-259)', () => {
+  it('toda página do app sai com a capa padrão, a frase e as metatags pedidas', async () => {
+    const { html, r } = await rodar('https://app.vupth.com/i/ABC123?c=9');
+    expect(meta(html, 'og:title')).toBe('Vupth — Tempo sem fila. Tempo pra vida.');
+    expect(meta(html, 'og:description')).toBe(mw.DESCRICAO);
+    expect(meta(html, 'og:image')).toBe('https://app.vupth.com/og.png');
+    expect(meta(html, 'og:image:width')).toBe('1200');
+    expect(meta(html, 'og:image:height')).toBe('630');
+    expect(meta(html, 'og:url')).toBe('https://app.vupth.com/i/ABC123');
+    expect(meta(html, 'og:site_name')).toBe('Vupth');
+    expect(meta(html, 'og:locale')).toBe('pt_BR');
+    expect(meta(html, 'twitter:card')).toBe('summary_large_image');
+    expect(html.indexOf('og:title')).toBeLessThan(html.indexOf('</head>'));
+    expect(r.headers.get('content-length')).toBeNull();
+  });
+
+  it('link de loja: nome e foto da loja, sem o profissional nem o ref', async () => {
+    const { html, chamadas } = await rodar(`https://app.vupth.com/loja/${LOJA}?profissional=Jo%C3%A3o&ref=XYZ`, {
+      api: async () => new Response(JSON.stringify({ name: 'Rei <Do> Corte', urlImage: 'https://fotos.vupth.com/l.jpg', phone: '11999998888', ownerId: 'x' }), { status: 200 }),
+    });
+    expect(chamadas).toEqual([`https://api.vupth.com/establishment/id/${LOJA}`]);
+    expect(meta(html, 'og:title')).toBe('Rei &lt;Do&gt; Corte no Vupth');
+    expect(meta(html, 'og:image')).toBe('https://fotos.vupth.com/l.jpg');
+    expect(meta(html, 'og:image:width')).toBeUndefined();
+    expect(meta(html, 'og:url')).toBe(`https://app.vupth.com/loja/${LOJA}`);
+    expect(html).toContain('<title>Rei &lt;Do&gt; Corte no Vupth</title>');
+    expect(html).not.toMatch(/Jo[aã]o|XYZ|11999998888/);
+  });
+
+  it('loja sem foto: a capa padrão; o dev fala com o staging', async () => {
+    const { html, chamadas } = await rodar(`https://dev.vupth.pages.dev/loja/${LOJA}`, {
+      api: async () => new Response(JSON.stringify({ name: 'Rei Do Corte', urlImage: null }), { status: 200 }),
+    });
+    expect(chamadas[0]).toBe(`https://vupth-backend-ia.onrender.com/establishment/id/${LOJA}`);
+    expect(meta(html, 'og:title')).toBe('Rei Do Corte no Vupth');
+    expect(meta(html, 'og:image')).toBe('https://dev.vupth.pages.dev/og.png');
+  });
+
+  it('API fora ou lenta: a capa padrão, sem quebrar a página', async () => {
+    const { html } = await rodar(`https://app.vupth.com/loja/${LOJA}`, { api: async () => { throw new Error('dormindo'); } });
+    expect(meta(html, 'og:title')).toBe(mw.TITULO_PADRAO);
+    const r404 = await rodar(`https://app.vupth.com/loja/${LOJA}`, { api: async () => new Response('', { status: 404 }) });
+    expect(meta(r404.html, 'og:title')).toBe(mw.TITULO_PADRAO);
+  });
+
+  it('id que não é de loja não chama a API', async () => {
+    const { chamadas } = await rodar('https://app.vupth.com/loja/../../admin');
+    expect(chamadas).toEqual([]);
+    expect(mw.idDaLoja('/loja/nao-e-uuid')).toBeNull();
+    expect(mw.idDaLoja(`/loja/${LOJA}/`)).toBe(LOJA);
+  });
+
+  it('não mexe no que não é HTML 200 de GET', async () => {
+    for (const o of [{ tipo: 'application/javascript' }, { status: 404 }, { metodo: 'HEAD' }]) {
+      const { html } = await rodar('https://app.vupth.com/', o);
+      expect(html).toBe(INDEX); // volta como veio, sem metatags
+    }
+  });
+
+  it('API_BASE do projeto troca a API', () => {
+    expect(mw.apiDoHost('app.vupth.com', { API_BASE: 'https://x.dev/' })).toBe('https://x.dev');
+  });
+
+  it('a capa padrão existe: 1200×630 e abaixo de 300 KB; e os arquivos estáticos não passam pela função', () => {
+    const capa = fs.readFileSync(path.join(raiz, 'public/og.png'));
+    expect(capa.length).toBeLessThan(300 * 1024);
+    expect(capa.readUInt32BE(16)).toBe(1200);
+    expect(capa.readUInt32BE(20)).toBe(630);
+    const rotas = JSON.parse(fs.readFileSync(path.join(raiz, 'public/_routes.json'), 'utf8'));
+    expect(rotas.include).toEqual(['/*']);
+    for (const p of ['/_expo/*', '/assets/*', '/og.png', '/.well-known/*']) expect(rotas.exclude).toContain(p);
+  });
+
+  it('a apresentação do vupth.com também tem a prévia completa', () => {
+    const html = fs.readFileSync(path.join(raiz, 'site/public/apresentacao/index.html'), 'utf8');
+    for (const p of ['og:title', 'og:description', 'og:url', 'og:site_name', 'og:locale']) expect(html).toContain(`property="${p}"`);
+    expect(html).toContain('<meta property="og:image" content="https://vupth.com/apresentacao/og.png">');
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+    const capa = fs.readFileSync(path.join(raiz, 'site/public/apresentacao/og.png'));
+    expect(capa.length).toBeLessThan(300 * 1024);
+    expect([capa.readUInt32BE(16), capa.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+});
