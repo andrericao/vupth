@@ -14,6 +14,7 @@ import { useComingSoonStore } from "@stores/comingSoonStore";
 import { COMING_SOON_LABELS, ComingSoonFeature } from "@domain/comingSoon";
 import { fs } from "@stores/fonteStore";
 import { commitDoApp } from "@domain/versao";
+import { dataHoraBr } from "@domain/data/dataBrasileira";
 
 // A versao e o que a cerca (atualizar, diagnosticos) saiu da tela de Perfil
 // para esta, atras do item "Versão do app" — o mesmo desenho do partner
@@ -54,7 +55,7 @@ export function Sistema() {
   }
 
   const otaInfo = Updates.updateId
-    ? `OTA ${Updates.updateId.slice(0, 8)}${Updates.createdAt ? ` · ${Updates.createdAt.toLocaleDateString()} ${Updates.createdAt.toLocaleTimeString()}` : ""}`
+    ? `OTA ${Updates.updateId.slice(0, 8)}${Updates.createdAt ? ` · ${dataHoraBr(Updates.createdAt)}` : ""}`
     : "bundle embutido (nenhum OTA aplicado)";
 
   return (
