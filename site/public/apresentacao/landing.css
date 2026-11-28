@@ -32,14 +32,15 @@ body { margin: 0; background: var(--background); color: var(--textPrimary); font
 h1, h2, h3, p { margin: 0; }
 img { display: block; }
 a { color: var(--textPrimary); }
-a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-radius: 4px; }
+.topo a:focus-visible, .hero a:focus-visible, .rodape a:focus-visible { outline-color: var(--green); }
 
 .caixa { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 
 /* Topo */
 .topo { background: var(--forest); }
 .topo__linha { padding-top: 20px; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.marca { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.marca { display: flex; align-items: center; gap: 8px; min-height: 48px; text-decoration: none; }
 .marca img { width: 34px; height: 28px; }
 .marca span { font-family: var(--titulo); font-weight: 800; font-size: 24px; letter-spacing: -0.8px; color: var(--background); }
 .topo__parceiro { font-size: 15px; font-weight: 600; color: var(--green); min-height: 48px; display: inline-flex; align-items: center; }
@@ -100,7 +101,7 @@ a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-r
 .bloco__cabeca { display: flex; flex-direction: column; gap: 12px; max-width: 40rem; }
 .bloco h2 { font-family: var(--titulo); font-weight: 800; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.05; letter-spacing: -1px; text-wrap: balance; }
 .bloco__titulo { max-width: 40rem; }
-.bloco__cabeca p { font-size: 1.1rem; line-height: 1.55; color: var(--textSecondary); }
+.bloco__cabeca p { max-width: 36rem; font-size: 1.1rem; line-height: 1.55; color: var(--textSecondary); }
 
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .cartao { border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
@@ -146,6 +147,8 @@ a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-r
   .bloco__coluna, .final__coluna { padding-top: 64px; padding-bottom: 64px; }
   .final__coluna .botoes { align-items: stretch; }
   .rodape__links { flex-direction: column; gap: 0; }
+  /* DEC-258: no celular, nenhum texto abaixo de 16 px (o celular desenhado no hero é imagem, role="img"). */
+  .selo, .hero__nota, .aviso-iphone, .selo-loja, .chip, .chip--categoria, .categorias__rotulo, .rodape__linha, .topo__parceiro { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

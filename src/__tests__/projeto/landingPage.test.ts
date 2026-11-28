@@ -2,10 +2,11 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 
-// landing-page (CLI, 28/11): a landing estática do cliente em public/apresentacao/ (DEC-255) — o expo export copia o
-// public/ para o dist, e a Cloudflare a serve em <dominio>/apresentacao. Fiel ao mockup da Design.
+// landing-page (CLI, 28/11): a landing estática do cliente, fiel ao mockup da Design. DEC-257: mora em site/, o projeto
+// do Pages do vupth.com (domínio que nenhum app captura), e não no public/ do app — assim nunca abre dentro do app.
 const raiz = path.join(__dirname, '../../..');
-const pasta = path.join(raiz, 'public/apresentacao');
+const site = path.join(raiz, 'site');
+const pasta = path.join(site, 'public/apresentacao');
 const ler = (f: string) => fs.readFileSync(path.join(pasta, f), 'utf8');
 const html = ler('index.html');
 const css = ler('landing.css');
@@ -56,6 +57,41 @@ describe('landing page do cliente (CLI landing-page)', () => {
     for (const [t, f] of pares) expect(contraste(claro(t), claro(f))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('botões, bordas e ícones passam de 3 (DEC-258)', () => {
+    const pares: [string, string][] = [
+      ['green', 'forest'], // borda do "Usar no navegador" no hero
+      ['forest', 'green'], // borda do botão na chamada final
+      ['greenTint', 'forest'], // selo App Store em breve
+      ['forest', 'background'], // ícones dos cards
+      ['forest', 'surface'], // foco visível nas seções claras
+    ];
+    for (const [a, b] of pares) expect(contraste(claro(a), claro(b))).toBeGreaterThanOrEqual(3);
+    // foco: forest nas seções claras, green só nas escuras (topo, hero, rodapé)
+    expect(css).toMatch(/a:focus-visible \{ outline: 3px solid var\(--forest\)/);
+    expect(css).toMatch(/\.topo a:focus-visible, \.hero a:focus-visible, \.rodape a:focus-visible \{ outline-color: var\(--green\); \}/);
+  });
+
+  it('hierarquia: um h1, h2 por seção, h3 nos cards, sem pular nível (DEC-258)', () => {
+    const niveis = [...html.matchAll(/<h([1-6])[ >]/g)].map((m) => Number(m[1]));
+    expect(niveis.filter((n) => n === 1)).toHaveLength(1);
+    expect(niveis[0]).toBe(1);
+    for (let i = 1; i < niveis.length; i++) expect(niveis[i] - niveis[i - 1]).toBeLessThanOrEqual(1);
+    expect(niveis.filter((n) => n === 2)).toHaveLength(3);
+  });
+
+  it('no celular, texto a partir de 16 px e alvos de toque a partir de 48 px (DEC-258)', () => {
+    const celular = /@media \(max-width: 600px\) \{([\s\S]*?)\n\}/.exec(css)![1];
+    const pequenos = [...css.split('@media')[0].matchAll(/([^{}]+)\{[^}]*font-size: (1[0-5])px/g)]
+      .map((m) => m[1].trim().replace(/^\/\*[\s\S]*?\*\/\s*/, ''))
+      .filter((sel) => !sel.startsWith('.celular') && sel !== '.mono');
+    expect(pequenos.length).toBeGreaterThan(0);
+    const ajustados = /([^{}\n]+)\{ font-size: 16px; \}/.exec(celular)![1];
+    for (const sel of pequenos) expect(ajustados).toContain(sel);
+    for (const sel of ['.botao', '.topo__parceiro', '.rodape__links a', '.marca']) {
+      expect(css).toMatch(new RegExp(`${sel.replace('.', '\\.')} \\{[^}]*min-height: (4[89]|5\\d)px`));
+    }
+  });
+
   it('nunca texto green sobre fundo claro', () => {
     const regras = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^}]*\}/g) ?? [];
     for (const r of regras) {
@@ -89,9 +125,84 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(textoVisivel.toLowerCase()).not.toMatch(/indispon[ií]vel|só (no |para )?android|somente android/);
   });
 
-  it('o parceiro está numa constante e aponta para a apresentação dele (DEC-255)', () => {
-    expect(config).toContain("linkParceiro: 'https://parceiro.vupth.com/apresentacao'");
-    expect(html.match(/href="https:\/\/parceiro\.vupth\.com\/apresentacao" class="[^"]*js-parceiro"/g)).toHaveLength(2);
+  it('o parceiro está numa constante e aponta para vupth.com/apresentacao/parceiros (DEC-257)', () => {
+    expect(config).toContain("linkParceiro: 'https://vupth.com/apresentacao/parceiros'");
+    expect(html.match(/href="https:\/\/vupth\.com\/apresentacao\/parceiros" class="[^"]*js-parceiro"/g)).toHaveLength(2);
+  });
+
+  describe('vupth.com (DEC-257): a apresentação só no navegador', () => {
+    it('o app não serve a apresentação (o App Link cobre app.vupth.com inteiro)', () => {
+      expect(fs.existsSync(path.join(raiz, 'public/apresentacao'))).toBe(false);
+      expect(fs.existsSync(path.join(raiz, 'public/landing'))).toBe(false);
+      const appConfig = fs.readFileSync(path.join(raiz, 'app.config.js'), 'utf8');
+      expect(appConfig).not.toMatch(/host:\s*["']vupth\.com["']/);
+    });
+
+    it('a raiz leva a /apresentacao e o /baixar ao APK, como no app', () => {
+      const redir = fs.readFileSync(path.join(site, 'public/_redirects'), 'utf8');
+      const doApp = fs.readFileSync(path.join(raiz, 'public/_redirects'), 'utf8');
+      expect(redir).toMatch(/^\/\s+\/apresentacao\s+302$/m);
+      const apk = (t: string) => /^\/baixar\s+(\S+)\s+302$/m.exec(t)?.[1];
+      expect(apk(redir)).toBeDefined();
+      expect(apk(redir)).toBe(apk(doApp));
+      expect(redir).not.toMatch(/^\/\*/m);
+    });
+
+    it('CSP só da própria origem e sem estilo inline na página', () => {
+      const headers = fs.readFileSync(path.join(site, 'public/_headers'), 'utf8');
+      expect(headers).toMatch(/script-src 'self';/);
+      expect(headers).toMatch(/style-src 'self';/);
+      expect(headers).toMatch(/frame-ancestors 'none'/);
+      expect(html).not.toMatch(/ style="/);
+    });
+
+    it('os ícones que a página pede existem no site', () => {
+      for (const f of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon-180.png']) {
+        expect(html).toContain(`href="/${f}"`);
+        expect(fs.existsSync(path.join(site, 'public', f))).toBe(true);
+      }
+    });
+
+    describe('proxy da página do Partner', () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const fn = require('../../../site/functions/apresentacao/parceiros/[[rota]].js');
+      const realFetch = global.fetch;
+      afterEach(() => { global.fetch = realFetch; });
+
+      it('monta o destino na origem do Partner, com o resto do caminho e a busca', () => {
+        expect(fn.ORIGEM_PADRAO).toBe('https://parceiro.vupth.com/apresentacao/parceiros');
+        expect(fn.destino('https://vupth.com/apresentacao/parceiros/', undefined)).toBe(`${fn.ORIGEM_PADRAO}/`);
+        expect(fn.destino('https://vupth.com/apresentacao/parceiros/landing.css?v=2', 'https://x.dev/ap/'))
+          .toBe('https://x.dev/ap/landing.css?v=2');
+      });
+
+      it('sem a barra final, redireciona para ela', async () => {
+        const r: Response = await fn.onRequest({ request: new Request('https://vupth.com/apresentacao/parceiros?origem=qr'), env: {} });
+        expect(r.status).toBe(301);
+        expect(r.headers.get('location')).toBe('https://vupth.com/apresentacao/parceiros/?origem=qr');
+      });
+
+      it('busca na origem configurada e não repassa cookie', async () => {
+        const chamado: string[] = [];
+        global.fetch = jest.fn(async (u: string) => {
+          chamado.push(u);
+          return new Response('<html></html>', { status: 200, headers: { 'content-type': 'text/html', 'set-cookie': 'a=1' } });
+        }) as unknown as typeof fetch;
+        const r: Response = await fn.onRequest({
+          request: new Request('https://vupth.com/apresentacao/parceiros/'),
+          env: { ORIGEM_PARCEIROS: 'https://parceiros.example/apresentacao' },
+        });
+        expect(chamado).toEqual(['https://parceiros.example/apresentacao/']);
+        expect(r.status).toBe(200);
+        expect(r.headers.get('content-type')).toBe('text/html');
+        expect(r.headers.get('set-cookie')).toBeNull();
+      });
+
+      it('só GET e HEAD', async () => {
+        const r: Response = await fn.onRequest({ request: new Request('https://vupth.com/apresentacao/parceiros/', { method: 'POST' }), env: {} });
+        expect(r.status).toBe(405);
+      });
+    });
   });
 
   it('rodapé com suporte, termos, privacidade e contato', () => {
@@ -105,7 +216,8 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(html).toMatch(/<html lang="pt-BR">/);
     expect(html).toMatch(/<title>[^<]+<\/title>/);
     expect(html).toMatch(/<meta name="description" content="[^"]{50,}">/);
-    expect(html).toMatch(/<meta property="og:image" content="og\.png">/);
+    expect(html).toMatch(/<meta property="og:image" content="https:\/\/vupth\.com\/apresentacao\/og\.png">/);
+    expect(html).toContain('<link rel="canonical" href="https://vupth.com/apresentacao">');
     expect(html).toMatch(/<link rel="icon" href="\/favicon\.svg"/);
     expect(html).toMatch(/<meta name="viewport"/);
     for (const img of html.match(/<img [^>]*>/g) ?? []) expect(img).toMatch(/ alt="/);
@@ -113,7 +225,7 @@ describe('landing page do cliente (CLI landing-page)', () => {
   });
 
   it('leve e dentro do CSP: só arquivos nossos, fontes woff2 com display swap', () => {
-    // O CSP do /* (public/_headers) só aceita script, estilo e fonte da nossa origem.
+    // O CSP do site (site/public/_headers) só aceita script, estilo e fonte da nossa origem.
     expect(html).not.toMatch(/<script>|<script(?![^>]*src=)[^>]*>|googleapis|gstatic|cdn\./);
     expect(html).not.toMatch(/ on[a-z]+="/);
     const faces = css.match(/@font-face \{[^}]+\}/g) ?? [];
