@@ -23,6 +23,8 @@
   Cache-Control: public, max-age=86400
 /clientes/og.png
   Cache-Control: public, max-age=86400
+/clientes/google-play-pt-br.png
+  Cache-Control: public, max-age=86400
 /favicon.svg
   Cache-Control: public, max-age=86400
 /favicon-16.png

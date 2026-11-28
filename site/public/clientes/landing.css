@@ -83,6 +83,13 @@ a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-
 .selo-loja { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--greenTint); color: var(--greenTint); font-size: 14px; font-weight: 600; cursor: default; }
 .selo-loja--escuro { border-color: var(--forest); color: var(--forest); }
 
+/* selo-do-google-play (DEC-264): com o link da Play (classe com-play, posta pelo config.js antes do desenho),
+   o selo oficial entra no lugar do botão "Baixar para Android". O selo é a imagem do Google, sem mudança. */
+.selo-play { display: none; align-items: center; justify-content: center; min-height: 56px; border-radius: 12px; }
+.selo-play img { display: block; width: 207px; height: auto; }
+.com-play .selo-play { display: inline-flex; }
+.com-play .js-baixar { display: none; }
+
 /* Celular do hero (provisório: vira print real quando o André mandar) */
 .hero__celular { flex: 0 1 300px; display: flex; justify-content: center; min-width: 0; }
 .celular { width: 280px; height: 560px; border: 10px solid var(--forestSoft); border-radius: 44px; background: var(--green); color: var(--onGreen); padding: 36px 22px 24px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -147,6 +154,7 @@ a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-
   .hero__texto { flex-basis: 100%; }
   .botoes { flex-direction: column; width: 100%; }
   .botao { width: 100%; }
+  .selo-play { align-self: center; }
   .bloco__coluna, .final__coluna { padding-top: 64px; padding-bottom: 64px; }
   .final__coluna .botoes { align-items: stretch; }
   .rodape__links { flex-direction: column; gap: 0; }

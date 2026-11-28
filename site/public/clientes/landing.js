@@ -33,7 +33,9 @@
   const iphone = ehIphone(navigator.userAgent, navigator.platform, navigator.maxTouchPoints || 0);
   if (iphone) doc.documentElement.classList.add('ios');
 
-  trocarLinks('js-baixar', cfg.linkPlay || cfg.linkBaixarApk);
+  // O botão leva ao APK; o selo (DEC-264), só à Play. Sem linkPlay o selo fica sem href e escondido.
+  trocarLinks('js-baixar', cfg.linkBaixarApk);
+  trocarLinks('js-play', cfg.linkPlay);
   trocarLinks('js-navegador', cfg.linkNavegador);
   trocarLinks('js-parceiro', cfg.linkParceiro);
 
