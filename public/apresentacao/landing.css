@@ -74,6 +74,11 @@ a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-r
 .ios .final .js-navegador { background: var(--forest); color: var(--green); border-color: var(--forest); }
 .ios .final .js-baixar { background: transparent; color: var(--forest); border: 2px solid var(--forest); }
 
+/* DEC-256 (porta aberta): o iPhone vê que a App Store vem aí — selo, não link. */
+.em-breve { margin: 0; }
+.selo-loja { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--greenTint); color: var(--greenTint); font-size: 14px; font-weight: 600; cursor: default; }
+.selo-loja--escuro { border-color: var(--forest); color: var(--forest); }
+
 /* Celular do hero (provisório: vira print real quando o André mandar) */
 .hero__celular { flex: 0 1 300px; display: flex; justify-content: center; min-width: 0; }
 .celular { width: 280px; height: 560px; border: 10px solid var(--forestSoft); border-radius: 44px; background: var(--green); color: var(--onGreen); padding: 36px 22px 24px; display: flex; flex-direction: column; justify-content: space-between; }

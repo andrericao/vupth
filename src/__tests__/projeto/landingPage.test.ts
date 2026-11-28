@@ -2,10 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 
-// landing-page (CLI, 28/11): a landing estática do cliente em public/landing/ — o expo export copia o
-// public/ para o dist, e a Cloudflare a serve em <dominio>/landing/. Fiel ao mockup da Design.
+// landing-page (CLI, 28/11): a landing estática do cliente em public/apresentacao/ (DEC-255) — o expo export copia o
+// public/ para o dist, e a Cloudflare a serve em <dominio>/apresentacao. Fiel ao mockup da Design.
 const raiz = path.join(__dirname, '../../..');
-const pasta = path.join(raiz, 'public/landing');
+const pasta = path.join(raiz, 'public/apresentacao');
 const ler = (f: string) => fs.readFileSync(path.join(pasta, f), 'utf8');
 const html = ler('index.html');
 const css = ler('landing.css');
@@ -81,6 +81,17 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(html).toContain('No iPhone, use o Vupth pelo navegador.');
     expect(css).toMatch(/\.botao \{[^}]*min-height: 56px/);
     expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*\.botao \{ width: 100%; \}/);
+  });
+
+  it('porta aberta (DEC-256): App Store em breve sem link; nada que feche a porta', () => {
+    expect(html.match(/<span class="selo-loja[^"]*" aria-disabled="true">App Store — em breve<\/span>/g)).toHaveLength(2);
+    expect(html).not.toMatch(/<a [^>]*>App Store/);
+    expect(textoVisivel.toLowerCase()).not.toMatch(/indispon[ií]vel|só (no |para )?android|somente android/);
+  });
+
+  it('o parceiro está numa constante e aponta para a apresentação dele (DEC-255)', () => {
+    expect(config).toContain("linkParceiro: 'https://parceiro.vupth.com/apresentacao'");
+    expect(html.match(/href="https:\/\/parceiro\.vupth\.com\/apresentacao" class="[^"]*js-parceiro"/g)).toHaveLength(2);
   });
 
   it('rodapé com suporte, termos, privacidade e contato', () => {
