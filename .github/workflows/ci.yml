@@ -149,4 +149,6 @@ jobs:
           # OTA ruim? `tools/ota-voltar.sh voltar` republica o ultimo bom (o auto-rollback.yml faz isso sozinho).
           # sentry-no-build (DEC-198, liberado pela DEC-201): o DSN (EXPO_PUBLIC_SENTRY_DSN) entra no pacote na hora
           # de gerar. Sem o ambiente do EAS, o 1o OTA de producao desligava o Sentry que o build tinha ligado.
-          eas update --branch production --environment production --platform android --message "$SUBJECT" --non-interactive
+          # ota-producao-preso-no-rollout: o rollout de 10% do PR #170 (antes da DEC-243) ficou aberto e o eas recusava
+          # todo OTA novo ("Cannot supersede the rollout in progress"). A flag encerra rollout aberto e sobe a 100%.
+          eas update --branch production --environment production --platform android --force-end-active-rollout --message "$SUBJECT" --non-interactive

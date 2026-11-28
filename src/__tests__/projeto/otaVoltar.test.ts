@@ -34,8 +34,11 @@ describe("OTA da produção direto a 100% (DEC-243)", () => {
   const rollback = fs.readFileSync(path.join(ROOT, ".github/workflows/auto-rollback.yml"), "utf8");
 
   it("o CI publica a produção sem escadinha, depois da guarda (DEC-152)", () => {
-    expect(ci).toMatch(/eas update --branch production --environment production --platform android --message /);
-    expect(ci).not.toMatch(/rollout/);
+    expect(ci).toMatch(
+      /eas update --branch production --environment production --platform android --force-end-active-rollout --message /,
+    );
+    // Sem escadinha: nenhum rollout parcial. Rollout aberto de antes (PR #170) é encerrado pela flag acima.
+    expect(ci).not.toMatch(/rollout-percentage/);
     expect(ci).toMatch(/Publish OTA \(main -> production\)\n\s+if: github.ref == 'refs\/heads\/main' && steps.guarda.outcome == 'success'/);
   });
 
