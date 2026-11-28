@@ -10,6 +10,8 @@ import { useAuthStore } from "@stores/authStore";
 import { profileService } from "@services/profileService";
 import { useLimparAoSair } from "@hooks/useLimparAoSair";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
+import { brParaIsoNascimento, isoParaBr } from "@domain/data/dataBrasileira";
+import { maskDate } from "@utils/masks";
 
 const GENDER_OPTIONS = ["MALE", "FEMALE", "NON_BINARY", "OTHERS"] as const;
 const GENDER_LABELS: Record<string, string> = {
@@ -28,7 +30,8 @@ export function EditProfile() {
   const [firstName, setFirstName] = useState(user?.first_name ?? "");
   const [lastName, setLastName] = useState(user?.last_name ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
-  const [birthDate, setBirthDate] = useState(user?.birth_date ?? "");
+  // data-no-formato-brasileiro (28/11): na tela dd/mm/aaaa; a API segue com AAAA-MM-DD.
+  const [birthDate, setBirthDate] = useState(isoParaBr(user?.birth_date));
   const [gender, setGender] = useState(user?.gender ?? "");
   const [isSaving, setIsSaving] = useState(false);
   // Volta aos dados do usuario, nao a campos vazios — a tela nasce preenchida.
@@ -36,19 +39,24 @@ export function EditProfile() {
     setFirstName(user?.first_name ?? "");
     setLastName(user?.last_name ?? "");
     setPhone(user?.phone ?? "");
-    setBirthDate(user?.birth_date ?? "");
+    setBirthDate(isoParaBr(user?.birth_date));
     setGender(user?.gender ?? "");
   });
 
   async function handleSave() {
     if (!accessToken) return;
+    const birthIso = birthDate ? brParaIsoNascimento(birthDate) : null;
+    if (birthDate && !birthIso) {
+      Alert.alert("Data de nascimento inválida", "Use dia, mês e ano: dd/mm/aaaa.");
+      return;
+    }
     setIsSaving(true);
     try {
       const payload: Record<string, string> = {};
       if (firstName) payload.first_name = firstName;
       if (lastName) payload.last_name = lastName;
       if (phone) payload.phone = phone;
-      if (birthDate) payload.birth_date = birthDate;
+      if (birthIso) payload.birth_date = birthIso;
       if (gender) payload.gender = gender;
 
       const { data } = await profileService.updateGeneralInfos(payload, accessToken);
@@ -103,9 +111,13 @@ export function EditProfile() {
           <VStack gap="$1">
             <Text size="sm" color="$brandTextSecondary">Data de nascimento</Text>
             <Input2
-              placeholder="1990-01-15"
+              placeholder="dd/mm/aaaa"
               value={birthDate}
-              onChangeText={setBirthDate}
+              onChangeText={(t: string) => setBirthDate(maskDate(t))}
+              keyboardType="number-pad"
+              maxLength={10}
+              accessibilityLabel="Data de nascimento, dia, mês e ano"
+              testID="perfil-nascimento"
             />
           </VStack>
 

@@ -45,6 +45,9 @@ name: Perfil e Configuracoes - editar dados, email, senha, endereco
 - assertVisible: "Sobrenome"
 - assertVisible: "Telefone"
 - assertVisible: "Data de nascimento"
+# data-no-formato-brasileiro (28/11): o campo é dd/mm/aaaa (máscara), não mais AAAA-MM-DD.
+- assertVisible:
+    id: "perfil-nascimento"
 - assertVisible: "Gênero"
 - back
 
