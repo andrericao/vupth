@@ -39,11 +39,14 @@ a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-
 
 /* Topo */
 .topo { background: var(--forest); }
-.topo__linha { padding-top: 20px; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.marca { display: flex; align-items: center; gap: 8px; min-height: 48px; text-decoration: none; }
+.topo__linha { padding-top: 20px; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: nowrap; }
+/* lighthouse-clientes (CLS): sem quebrar a linha do topo. Antes, com a fonte de reserva (mais larga), o link caía
+   para baixo do logo e subia quando a Inter chegava. Agora o link quebra dentro da própria caixa, que tem
+   48 px nos dois casos: a altura do topo não muda com a troca da fonte. */
+.marca { display: flex; align-items: center; gap: 8px; min-height: 48px; text-decoration: none; flex-shrink: 0; }
 .marca img { width: 34px; height: 28px; }
 .marca span { font-family: var(--titulo); font-weight: 800; font-size: 24px; letter-spacing: -0.8px; color: var(--background); }
-.topo__parceiro { font-size: 15px; font-weight: 600; color: var(--green); min-height: 48px; display: inline-flex; align-items: center; }
+.topo__parceiro { font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--green); min-height: 48px; min-width: 0; display: inline-flex; align-items: center; text-align: right; }
 
 /* Hero */
 .hero { background: var(--forest); color: var(--background); }

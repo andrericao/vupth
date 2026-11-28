@@ -119,6 +119,13 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*\.botao \{ width: 100%; \}/);
   });
 
+  it('o topo não quebra a linha com a troca da fonte (CLS, lighthouse-clientes)', () => {
+    expect(css).toMatch(/\.topo__linha \{[^}]*flex-wrap: nowrap/);
+    expect(css).toMatch(/\.marca \{[^}]*flex-shrink: 0/);
+    expect(css).toMatch(/\.topo__parceiro \{[^}]*min-height: 48px[^}]*min-width: 0/);
+    expect(html).toContain('<link rel="preload" href="fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>');
+  });
+
   it('frases aprovadas pelo André (DEC-262)', () => {
     expect(textoVisivel).toContain('Garanta sua vez de casa ou do trabalho. O app avisa quando está quase na hora, e você chega sem esperar.');
     expect(html).toContain('<h3>Encontre a loja</h3>');
@@ -164,7 +171,15 @@ describe('landing page do cliente (CLI landing-page)', () => {
 
     it('CSP só da própria origem e sem estilo inline na página', () => {
       const headers = fs.readFileSync(path.join(site, 'public/_headers'), 'utf8');
-      expect(headers).toMatch(/script-src 'self';/);
+      // o beacon do Cloudflare Web Analytics (injetado pelo Pages) é o único de fora
+      expect(headers).toMatch(/script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
+      expect(headers).toMatch(/connect-src 'self' https:\/\/cloudflareinsights\.com;/);
+      // cada arquivo com um Cache-Control só (o Pages junta os blocos que casam na mesma URL)
+      const blocos = headers.split(/\n(?=\/)/).filter((b) => b.startsWith('/'));
+      const caminhos = blocos.map((b) => b.split('\n')[0].trim());
+      expect(new Set(caminhos).size).toBe(caminhos.length);
+      expect(blocos.find((b) => b.startsWith('/*'))).not.toMatch(/Cache-Control/);
+      expect(headers).toMatch(/\/clientes\/landing\.css\n  Cache-Control: public, max-age=86400/);
       expect(headers).toMatch(/style-src 'self';/);
       expect(headers).toMatch(/frame-ancestors 'none'/);
       expect(html).not.toMatch(/ style="/);
