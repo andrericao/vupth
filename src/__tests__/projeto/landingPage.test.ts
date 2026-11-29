@@ -137,12 +137,12 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(html).toContain('<link rel="preload" href="fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>');
   });
 
-  it('frases aprovadas pelo André (DEC-262)', () => {
-    expect(textoVisivel).toContain('Garanta sua vez de casa ou do trabalho. O app avisa quando está quase na hora, e você chega sem esperar.');
+  it('frases aprovadas pelo André (DEC-262, DEC-268)', () => {
+    expect(textoVisivel).toContain('Garanta sua vez de onde estiver. O app avisa quando está quase na hora, e você chega sem esperar.');
     expect(html).toContain('<h3>Encontre a loja</h3>');
     expect(html).toContain('<h3>Receba o aviso</h3>'); // o André mandou manter
     expect(textoVisivel).toContain('Grátis para baixar e usar. No Android e no navegador.');
-    expect(html).not.toMatch(/Garanta sua vez na loja, de casa|Disponível para Android e no navegador|quase na hora e você/);
+    expect(html).not.toMatch(/Garanta sua vez na loja, de casa|de casa ou do trabalho|Disponível para Android e no navegador|quase na hora e você/);
   });
 
   it('só o selo do Google Play (DEC-266): o oficial, nos dois pontos, já com o link da loja, sempre visível', () => {
@@ -312,7 +312,7 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(html).toMatch(/<html lang="pt-BR">/);
     expect(html).toMatch(/<title>[^<]+<\/title>/);
     expect(html).toMatch(/<meta name="description" content="[^"]{50,}">/);
-    expect(html).toMatch(/<meta property="og:image" content="https:\/\/apresentacao\.vupth\.com\/clientes\/og\.png">/);
+    expect(html).toMatch(/<meta property="og:image" content="https:\/\/apresentacao\.vupth\.com\/clientes\/og\.png\?v=[0-9a-f]{8}">/);
     expect(html).toContain('<link rel="canonical" href="https://apresentacao.vupth.com/clientes">');
     expect(html).toContain('<meta property="og:url" content="https://apresentacao.vupth.com/clientes">');
     expect(html).not.toMatch(/https:\/\/vupth\.com\//);
