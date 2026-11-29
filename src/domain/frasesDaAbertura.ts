@@ -10,7 +10,7 @@ export type DicaDaAbertura = { texto: string; marca: string };
 // Para religar depois do teste: mover a dica de DICAS_ADIADAS para DICAS_DA_ABERTURA (o teste de dominio
 // confere que a lista ativa nao fala disso).
 export const DICAS_DA_ABERTURA: readonly DicaDaAbertura[] = [
-  { texto: "Garanta sua vez na loja, de casa ou do trabalho", marca: "vez" },
+  { texto: "Garanta sua vez na loja, de onde estiver", marca: "vez" },
   { texto: "Tempo sem fila. Tempo pra vida", marca: "vida" },
   { texto: "Vai atrasar? Peça troca em Opções e os outros clientes recebem o aviso", marca: "Opções" },
   { texto: "Enquanto espera, veja em Opções quem quer trocar de lugar com você", marca: "trocar" },

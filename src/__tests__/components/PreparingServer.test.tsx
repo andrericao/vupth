@@ -49,7 +49,7 @@ describe('PreparingServer', () => {
     const { getByText, unmount } = render(<PreparingServer />);
     await esvaziarPromessas();
     expect(getByText(/vez/)).toBeTruthy();
-    expect(getByText(/na loja, de casa ou do trabalho/)).toBeTruthy();
+    expect(getByText(/na loja, de onde estiver/)).toBeTruthy();
     unmount();
   });
 

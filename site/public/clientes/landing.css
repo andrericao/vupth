@@ -71,7 +71,8 @@ a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-
 .aviso-iphone { display: none; font-size: 15px; font-weight: 600; color: var(--green); }
 .aviso-iphone--escuro { color: var(--forest); }
 .ios .aviso-iphone { display: block; }
-.ios .botoes .js-navegador { order: -1; }
+/* sem-selo-no-iphone (DEC-269): no iPhone não há Play; ficam a frase do navegador e o aviso, como no Partner. */
+.ios .selo-play { display: none; }
 
 
 /* so-o-selo-da-play (DEC-266): só o selo oficial "Disponível no Google Play", no lugar do botão "Baixar para
