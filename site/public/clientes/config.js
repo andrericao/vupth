@@ -6,3 +6,11 @@ window.VUPTH_LANDING = {
   linkNavegador: 'https://app.vupth.com',
   linkParceiro: '/parceiros/',
 };
+
+// sem-selo-no-iphone (DEC-269): marcar o iPhone antes do primeiro desenho (este arquivo não tem defer), para o
+// selo da Play nunca piscar na tela. Mesma regra do ehIphone do landing.js.
+(function (n) {
+  if (/iPhone|iPad|iPod/.test(n.userAgent || '') || (n.platform === 'MacIntel' && n.maxTouchPoints > 1)) {
+    document.documentElement.classList.add('ios');
+  }
+})(navigator);

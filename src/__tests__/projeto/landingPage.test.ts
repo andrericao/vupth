@@ -124,6 +124,12 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(html).toContain('No iPhone, use o Vupth pelo navegador.');
   });
 
+  it('sem selo no iPhone (DEC-269): ficam a frase do navegador e o aviso', () => {
+    expect(css).toMatch(/\.ios \.selo-play \{ display: none; \}/);
+    expect(css).toMatch(/\.ios \.aviso-iphone \{ display: block; \}/);
+    expect(css).not.toMatch(/\.ios [^{]*js-navegador \{[^}]*display: none/);
+  });
+
   it('celular-no-centro: sozinho na linha (tela estreita), o desenho do celular fica no meio', () => {
     // margens automáticas: centralizam quando ele cai abaixo do texto; ao lado do texto (que cresce) valem zero
     expect(css).toMatch(/\.hero__celular \{[^}]*margin-inline: auto/);
@@ -154,8 +160,10 @@ describe('landing page do cliente (CLI landing-page)', () => {
     const png = fs.readFileSync(path.join(pasta, 'google-play-pt-br.png'));
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([646, 250]); // o arquivo do Google, sem recorte
     expect(css).toMatch(/\.selo-play \{ display: inline-flex;[^}]*min-height: 56px/);
-    // nada esconde o selo nem depende de classe posta por script
-    expect(css).not.toMatch(/com-play|display: none;[^}]*\}[^{]*selo-play|\.selo-play \{ display: none/);
+    // nada esconde o selo fora do iPhone (DEC-269), nem depende da config (com-play)
+    const escondem = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*selo-play[^{]*)\{[^}]*display: none/g)].map((m) => m[1].trim());
+    expect(escondem).toEqual(['.ios .selo-play']);
+    expect(css).not.toMatch(/com-play/);
     expect(config).not.toMatch(/com-play/);
   });
 
@@ -357,9 +365,9 @@ describe('landing page do cliente (CLI landing-page)', () => {
         querySelectorAll: (s: string) => els[s.slice(1)] ?? [],
         addEventListener: (_: string, f: (e: unknown) => void) => { ouvinte = f; },
       };
-      vm.runInNewContext(config, { window, document });
-      if (opts.cfg) window.VUPTH_LANDING = { ...(window.VUPTH_LANDING as object), ...opts.cfg };
       const navigator = { userAgent: opts.ua ?? 'Mozilla/5.0 (Linux; Android 14)', platform: 'Linux armv8l', maxTouchPoints: 5 };
+      vm.runInNewContext(config, { window, document, navigator });
+      if (opts.cfg) window.VUPTH_LANDING = { ...(window.VUPTH_LANDING as object), ...opts.cfg };
       vm.runInNewContext(js, { window, document, navigator });
       return { window, classes, els, clicar: (a: unknown) => ouvinte?.({ target: { closest: () => a } }) };
     }
@@ -383,7 +391,7 @@ describe('landing page do cliente (CLI landing-page)', () => {
       expect(js).not.toMatch(/js-baixar|linkBaixarApk/);
     });
 
-    it('no iPhone marca a página; no Android não', () => {
+    it('no iPhone marca a página (pelo config.js, antes do desenho); no Android não', () => {
       expect(rodar({ ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }).classes).toEqual(['ios']);
       expect(rodar({}).classes).toEqual([]);
     });

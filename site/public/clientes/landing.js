@@ -31,7 +31,7 @@
 
   const origem = lerOrigem(window.location.search);
   const iphone = ehIphone(navigator.userAgent, navigator.platform, navigator.maxTouchPoints || 0);
-  if (iphone) doc.documentElement.classList.add('ios');
+  // a classe ios já vem do config.js, antes do desenho (DEC-269)
 
   // O selo (DEC-266) vai só à Play; o href já está no HTML, a config só o troca se mudar.
   trocarLinks('js-play', cfg.linkPlay);

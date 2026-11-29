@@ -17,7 +17,7 @@ describe('frases da abertura', () => {
 
   it('são as 6 frases do André (DEC-248: claras e fiéis ao app), nesta ordem', () => {
     expect(DICAS_DA_ABERTURA.map((d) => d.texto)).toEqual([
-      'Garanta sua vez na loja, de casa ou do trabalho',
+      'Garanta sua vez na loja, de onde estiver',
       'Tempo sem fila. Tempo pra vida',
       'Vai atrasar? Peça troca em Opções e os outros clientes recebem o aviso',
       'Enquanto espera, veja em Opções quem quer trocar de lugar com você',
