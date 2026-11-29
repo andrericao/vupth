@@ -60,9 +60,8 @@ describe('landing page do cliente (CLI landing-page)', () => {
 
   it('botões, bordas e ícones passam de 3 (DEC-258)', () => {
     const pares: [string, string][] = [
-      ['green', 'forest'], // borda do "Usar no navegador" no hero
-      ['forest', 'green'], // borda do botão na chamada final
-      ['greenTint', 'forest'], // selo App Store em breve
+      ['background', 'forest'], // link "Usar no navegador" no hero
+      ['forest', 'green'], // link "Usar no navegador" e foco na chamada final
       ['forest', 'background'], // ícones dos cards
       ['forest', 'surface'], // foco visível nas seções claras
     ];
@@ -88,7 +87,7 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(pequenos.length).toBeGreaterThan(0);
     const ajustados = /([^{}\n]+)\{ font-size: 16px; \}/.exec(celular)![1];
     for (const sel of pequenos) expect(ajustados).toContain(sel);
-    for (const sel of ['.botao', '.topo__parceiro', '.rodape__links a', '.marca']) {
+    for (const sel of ['.link-navegador', '.selo-play', '.topo__parceiro', '.rodape__links a', '.marca']) {
       expect(css).toMatch(new RegExp(`${sel.replace('.', '\\.')} \\{[^}]*min-height: (4[89]|5\\d)px`));
     }
   });
@@ -112,13 +111,17 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(textoVisivel).toContain('Grátis para baixar e usar.');
   });
 
-  it('o navegador tem botão; iPhone tem o aviso; o botão do APK saiu (DEC-266)', () => {
+  it('"Usar no navegador" é só a frase sublinhada, sem pílula (DEC-267); iPhone tem o aviso; sem o botão do APK (DEC-266)', () => {
     expect(html).not.toMatch(/Baixar para Android|js-baixar|href="\/baixar"/);
     expect(config).not.toMatch(/linkBaixarApk/);
-    expect(html.match(/href="https:\/\/app\.vupth\.com"[^>]*>Usar no navegador</g)).toHaveLength(2);
+    expect(html.match(/<a href="https:\/\/app\.vupth\.com" class="link-navegador[^"]*js-navegador"[^>]*>Usar no navegador</g)).toHaveLength(2);
+    expect(html).not.toMatch(/class="botao/);
+    const link = /\.link-navegador \{([^}]*)\}/.exec(css)![1];
+    expect(link).toMatch(/text-decoration: underline/);
+    expect(link).not.toMatch(/border|background:/);
+    expect(css).not.toMatch(/\.ios [^{]*js-navegador \{[^}]*(background|border)/); // nem no iPhone vira pílula
+    expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*\.link-navegador \{ align-self: center; \}/);
     expect(html).toContain('No iPhone, use o Vupth pelo navegador.');
-    expect(css).toMatch(/\.botao \{[^}]*min-height: 56px/);
-    expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*\.botao \{ width: 100%; \}/);
   });
 
   it('celular-no-centro: sozinho na linha (tela estreita), o desenho do celular fica no meio', () => {
@@ -165,9 +168,9 @@ describe('landing page do cliente (CLI landing-page)', () => {
     }
   });
 
-  it('porta aberta (DEC-256): App Store em breve sem link; nada que feche a porta', () => {
-    expect(html.match(/<span class="selo-loja[^"]*" aria-disabled="true">App Store — em breve<\/span>/g)).toHaveLength(2);
-    expect(html).not.toMatch(/<a [^>]*>App Store/);
+  it('porta aberta (DEC-256/267): sem "App Store — em breve", de loja só a Play; nada que feche a porta', () => {
+    expect(html).not.toMatch(/App Store|selo-loja|em-breve/);
+    expect(css).not.toMatch(/selo-loja/);
     expect(textoVisivel.toLowerCase()).not.toMatch(/indispon[ií]vel|só (no |para )?android|somente android/);
   });
 
