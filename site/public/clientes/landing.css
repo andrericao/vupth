@@ -87,7 +87,9 @@ a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-
 .selo-play img { display: block; width: 207px; height: auto; }
 
 /* Celular do hero (provisório: vira print real quando o André mandar) */
-.hero__celular { flex: 0 1 300px; display: flex; justify-content: center; min-width: 0; }
+/* celular-no-centro (28/11): sozinho na linha (tela estreita), as margens automáticas o centralizam; ao lado do
+   texto (que cresce e ocupa a sobra) elas valem zero, e o computador fica igual. */
+.hero__celular { flex: 0 1 300px; display: flex; justify-content: center; min-width: 0; margin-inline: auto; }
 .celular { width: 280px; height: 560px; border: 10px solid var(--forestSoft); border-radius: 44px; background: var(--green); color: var(--onGreen); padding: 36px 22px 24px; display: flex; flex-direction: column; justify-content: space-between; }
 .celular__topo { display: flex; flex-direction: column; gap: 4px; }
 .celular__nome { font-family: var(--titulo); font-weight: 800; font-size: 20px; letter-spacing: -0.6px; }

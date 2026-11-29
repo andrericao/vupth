@@ -121,6 +121,12 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*\.botao \{ width: 100%; \}/);
   });
 
+  it('celular-no-centro: sozinho na linha (tela estreita), o desenho do celular fica no meio', () => {
+    // margens automáticas: centralizam quando ele cai abaixo do texto; ao lado do texto (que cresce) valem zero
+    expect(css).toMatch(/\.hero__celular \{[^}]*margin-inline: auto/);
+    expect(css).toMatch(/\.hero__texto \{ flex: 1 1 /);
+  });
+
   it('o topo não quebra a linha com a troca da fonte (CLS, lighthouse-clientes)', () => {
     expect(css).toMatch(/\.topo__linha \{[^}]*flex-wrap: nowrap/);
     expect(css).toMatch(/\.marca \{[^}]*flex-shrink: 0/);
