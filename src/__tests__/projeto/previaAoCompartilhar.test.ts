@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -29,12 +30,19 @@ async function rodar(url: string, opts: { api?: (u: string) => Promise<Response>
   return { r, html: await r.text(), chamadas };
 }
 
+const versao = (f: string) =>
+  crypto.createHash('sha256').update(fs.readFileSync(path.join(raiz, f))).digest('hex').slice(0, 8);
+
 describe('prévia ao compartilhar (DEC-259)', () => {
+  it('frase da prévia (DEC-268): "de onde estiver"', () => {
+    expect(mw.DESCRICAO).toBe('Garanta sua vez de onde estiver. O app avisa quando está quase na hora, e você chega sem esperar.');
+  });
+
   it('toda página do app sai com a capa padrão, a frase e as metatags pedidas', async () => {
     const { html, r } = await rodar('https://app.vupth.com/i/ABC123?c=9');
     expect(meta(html, 'og:title')).toBe('Vupth — Tempo sem fila. Tempo pra vida.');
     expect(meta(html, 'og:description')).toBe(mw.DESCRICAO);
-    expect(meta(html, 'og:image')).toBe('https://app.vupth.com/og.png');
+    expect(meta(html, 'og:image')).toBe(`https://app.vupth.com/og.png?v=${versao('public/og.png')}`);
     expect(meta(html, 'og:image:width')).toBe('1200');
     expect(meta(html, 'og:image:height')).toBe('630');
     expect(meta(html, 'og:url')).toBe('https://app.vupth.com/i/ABC123');
@@ -64,7 +72,7 @@ describe('prévia ao compartilhar (DEC-259)', () => {
     });
     expect(chamadas[0]).toBe(`https://vupth-backend-ia.onrender.com/establishment/id/${LOJA}`);
     expect(meta(html, 'og:title')).toBe('Rei Do Corte no Vupth');
-    expect(meta(html, 'og:image')).toBe('https://dev.vupth.pages.dev/og.png');
+    expect(meta(html, 'og:image')).toBe(`https://dev.vupth.pages.dev/og.png?v=${versao('public/og.png')}`);
   });
 
   it('API fora ou lenta: a capa padrão, sem quebrar a página', async () => {
@@ -105,7 +113,8 @@ describe('prévia ao compartilhar (DEC-259)', () => {
   it('a apresentação (apresentacao.vupth.com/clientes) também tem a prévia completa', () => {
     const html = fs.readFileSync(path.join(raiz, 'site/public/clientes/index.html'), 'utf8');
     for (const p of ['og:title', 'og:description', 'og:url', 'og:site_name', 'og:locale']) expect(html).toContain(`property="${p}"`);
-    expect(html).toContain('<meta property="og:image" content="https://apresentacao.vupth.com/clientes/og.png">');
+    // DEC-268: o ?v= é o hash da capa — capa nova, endereço novo, e o WhatsApp busca de novo
+    expect(html).toContain(`<meta property="og:image" content="https://apresentacao.vupth.com/clientes/og.png?v=${versao('site/public/clientes/og.png')}">`);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
     const capa = fs.readFileSync(path.join(raiz, 'site/public/clientes/og.png'));
     expect(capa.length).toBeLessThan(300 * 1024);
