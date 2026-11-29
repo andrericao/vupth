@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -111,8 +112,9 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(textoVisivel).toContain('Grátis para baixar e usar.');
   });
 
-  it('os botões levam ao download e ao navegador; iPhone tem o aviso', () => {
-    expect(html.match(/class="botao[^"]*js-baixar"[^>]*>Baixar para Android</g)).toHaveLength(2);
+  it('o navegador tem botão; iPhone tem o aviso; o botão do APK saiu (DEC-266)', () => {
+    expect(html).not.toMatch(/Baixar para Android|js-baixar|href="\/baixar"/);
+    expect(config).not.toMatch(/linkBaixarApk/);
     expect(html.match(/href="https:\/\/app\.vupth\.com"[^>]*>Usar no navegador</g)).toHaveLength(2);
     expect(html).toContain('No iPhone, use o Vupth pelo navegador.');
     expect(css).toMatch(/\.botao \{[^}]*min-height: 56px/);
@@ -134,18 +136,27 @@ describe('landing page do cliente (CLI landing-page)', () => {
     expect(html).not.toMatch(/Garanta sua vez na loja, de casa|Disponível para Android e no navegador|quase na hora e você/);
   });
 
-  it('selo do Google Play (DEC-264): o oficial, servido daqui, nos dois pontos, com alt e toque de 56 px', () => {
-    const selos = html.match(/<a class="selo-play js-play" data-evento="clique_baixar_android"><img src="google-play-pt-br\.png" alt="Disponível no Google Play" width="207" height="80"><\/a>/g);
+  it('só o selo do Google Play (DEC-266): o oficial, nos dois pontos, já com o link da loja, sempre visível', () => {
+    const play = 'https://play.google.com/store/apps/details?id=com.vupth.client';
+    const selos = html.match(/<a href="([^"]+)" class="selo-play js-play" data-evento="clique_baixar_android"><img src="google-play-pt-br\.png" alt="Disponível no Google Play" width="207" height="80"><\/a>/g);
     expect(selos).toHaveLength(2);
-    expect(html).not.toMatch(/class="selo-play[^"]*" href=/); // sem link no HTML: só o da Play, pelo script
+    expect(selos!.every((s) => s.includes(`href="${play}"`))).toBe(true);
+    expect(config).toContain(`linkPlay: '${play}'`);
     const png = fs.readFileSync(path.join(pasta, 'google-play-pt-br.png'));
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([646, 250]); // o arquivo do Google, sem recorte
-    expect(css).toMatch(/\.selo-play \{ display: none;[^}]*min-height: 56px/);
-    expect(css).toMatch(/\.com-play \.selo-play \{ display: inline-flex; \}/);
-    expect(css).toMatch(/\.com-play \.js-baixar \{ display: none; \}/);
-    // o config.js roda antes do desenho (sem defer): a página já nasce com o selo ou com o botão
-    expect(html).toContain('<script src="config.js"></script>');
-    expect(config).toMatch(/if \(window\.VUPTH_LANDING\.linkPlay\) document\.documentElement\.classList\.add\('com-play'\);/);
+    expect(css).toMatch(/\.selo-play \{ display: inline-flex;[^}]*min-height: 56px/);
+    // nada esconde o selo nem depende de classe posta por script
+    expect(css).not.toMatch(/com-play|display: none;[^}]*\}[^{]*selo-play|\.selo-play \{ display: none/);
+    expect(config).not.toMatch(/com-play/);
+  });
+
+  it('cache (DEC-266): css, js e config com ?v=<hash do conteúdo> — quem já visitou nunca junta HTML novo e arquivo velho', () => {
+    for (const f of ['landing.css', 'config.js', 'landing.js']) {
+      const v = crypto.createHash('sha256').update(fs.readFileSync(path.join(pasta, f))).digest('hex').slice(0, 8);
+      const refs = html.match(new RegExp(`(?:href|src)="${f.replace('.', '\\.')}[^"]*"`, 'g'));
+      // se falhar: mudou o arquivo, atualize o ?v= no index.html para o hash abaixo
+      expect(refs).toEqual([expect.stringContaining(`${f}?v=${v}"`)]);
+    }
   });
 
   it('porta aberta (DEC-256): App Store em breve sem link; nada que feche a porta', () => {
@@ -326,7 +337,7 @@ describe('landing page do cliente (CLI landing-page)', () => {
 
     function rodar(opts: { busca?: string; ua?: string; cfg?: Record<string, string>; zaraz?: unknown }) {
       const classes: string[] = [];
-      const els: Record<string, El[]> = { 'js-baixar': [el(), el()], 'js-play': [el(), el()], 'js-navegador': [el()], 'js-parceiro': [el()] };
+      const els: Record<string, El[]> = { 'js-play': [el(), el()], 'js-navegador': [el()], 'js-parceiro': [el()] };
       let ouvinte: ((e: unknown) => void) | undefined;
       const window: Record<string, unknown> = {
         location: { search: opts.busca ?? '' },
@@ -337,9 +348,7 @@ describe('landing page do cliente (CLI landing-page)', () => {
         querySelectorAll: (s: string) => els[s.slice(1)] ?? [],
         addEventListener: (_: string, f: (e: unknown) => void) => { ouvinte = f; },
       };
-      // o linkPlay entra no próprio config.js: é ele que decide o selo antes do desenho
-      const fonte = opts.cfg?.linkPlay ? config.replace("linkPlay: ''", `linkPlay: '${opts.cfg.linkPlay}'`) : config;
-      vm.runInNewContext(fonte, { window, document });
+      vm.runInNewContext(config, { window, document });
       if (opts.cfg) window.VUPTH_LANDING = { ...(window.VUPTH_LANDING as object), ...opts.cfg };
       const navigator = { userAgent: opts.ua ?? 'Mozilla/5.0 (Linux; Android 14)', platform: 'Linux armv8l', maxTouchPoints: 5 };
       vm.runInNewContext(js, { window, document, navigator });
@@ -356,20 +365,13 @@ describe('landing page do cliente (CLI landing-page)', () => {
       expect(lerOrigem('')).toBe('');
     });
 
-    it('sem link do Play (hoje): o botão com o APK e o selo sem link e escondido (DEC-264)', () => {
-      const r = rodar({});
-      expect(r.els['js-baixar'].map((e) => e.attrs.href)).toEqual(['/baixar', '/baixar']);
-      expect(r.els['js-play'].map((e) => e.attrs.href)).toEqual([undefined, undefined]);
-      expect(r.classes).not.toContain('com-play');
-      expect(r.els['js-navegador'][0].attrs.href).toBe('https://app.vupth.com');
-    });
-
-    it('com o link do Play: o selo aponta para a loja e a página nasce com ele; o selo nunca vai ao APK', () => {
+    it('o selo vai só à Play; navegador e parceiro pela config; nada vai ao APK (DEC-266)', () => {
       const play = 'https://play.google.com/store/apps/details?id=com.vupth.client';
-      const r = rodar({ cfg: { linkPlay: play } });
-      expect(r.classes).toContain('com-play');
+      const r = rodar({});
       expect(r.els['js-play'].map((e) => e.attrs.href)).toEqual([play, play]);
-      expect(r.els['js-baixar'][0].attrs.href).toBe('/baixar'); // escondido pelo CSS, segue no APK
+      expect(r.els['js-navegador'][0].attrs.href).toBe('https://app.vupth.com');
+      expect(r.els['js-parceiro'][0].attrs.href).toBe('/parceiros/');
+      expect(js).not.toMatch(/js-baixar|linkBaixarApk/);
     });
 
     it('no iPhone marca a página; no Android não', () => {

@@ -74,21 +74,17 @@ a:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-
 .ios .aviso-iphone { display: block; }
 .ios .botoes .js-navegador { order: -1; }
 .ios .hero .js-navegador { background: var(--green); color: var(--onGreen); border-color: var(--green); }
-.ios .hero .js-baixar { background: transparent; color: var(--background); border: 2px solid var(--green); }
 .ios .final .js-navegador { background: var(--forest); color: var(--green); border-color: var(--forest); }
-.ios .final .js-baixar { background: transparent; color: var(--forest); border: 2px solid var(--forest); }
 
 /* DEC-256 (porta aberta): o iPhone vê que a App Store vem aí — selo, não link. */
 .em-breve { margin: 0; }
 .selo-loja { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--greenTint); color: var(--greenTint); font-size: 14px; font-weight: 600; cursor: default; }
 .selo-loja--escuro { border-color: var(--forest); color: var(--forest); }
 
-/* selo-do-google-play (DEC-264): com o link da Play (classe com-play, posta pelo config.js antes do desenho),
-   o selo oficial entra no lugar do botão "Baixar para Android". O selo é a imagem do Google, sem mudança. */
-.selo-play { display: none; align-items: center; justify-content: center; min-height: 56px; border-radius: 12px; }
+/* so-o-selo-da-play (DEC-266): só o selo oficial "Disponível no Google Play", no lugar do botão "Baixar para
+   Android", nos dois pontos. Sempre visível: nada depende de classe posta por script. Imagem do Google, sem mudança. */
+.selo-play { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 12px; }
 .selo-play img { display: block; width: 207px; height: auto; }
-.com-play .selo-play { display: inline-flex; }
-.com-play .js-baixar { display: none; }
 
 /* Celular do hero (provisório: vira print real quando o André mandar) */
 .hero__celular { flex: 0 1 300px; display: flex; justify-content: center; min-width: 0; }
