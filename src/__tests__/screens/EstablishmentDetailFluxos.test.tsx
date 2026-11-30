@@ -95,6 +95,26 @@ describe('EstablishmentDetail — estados', () => {
   });
 });
 
+describe('EstablishmentDetail — loja indisponível (DEC-273)', () => {
+  it('available: false mostra o aviso, sem a lista e sem os botões de entrar', () => {
+    mockLoja = { ...LOJA, available: false };
+    const { getByText, getByTestId, queryByTestId, queryByText } = renderWithProviders(<EstablishmentDetail />);
+    expect(getByTestId('loja-indisponivel')).toBeTruthy();
+    expect(getByText('Loja indisponível no momento')).toBeTruthy();
+    expect(getByText('Barbearia')).toBeTruthy();
+    expect(queryByTestId('entrar-loja-aberta')).toBeNull();
+    expect(queryByTestId('agendar-loja-aberta')).toBeNull();
+    expect(queryByText('Quem está atendendo')).toBeNull();
+  });
+
+  it('available: true ou ausente segue a tela de sempre', () => {
+    mockLoja = { ...LOJA, available: true };
+    const { queryByTestId, getByTestId } = renderWithProviders(<EstablishmentDetail />);
+    expect(queryByTestId('loja-indisponivel')).toBeNull();
+    expect(getByTestId('entrar-loja-aberta')).toBeTruthy();
+  });
+});
+
 describe('EstablishmentDetail — com foto', () => {
   it('o nome sobre a foto, avaliações e distância, e a foto ampliada', () => {
     const { getByText, getByTestId } = renderWithProviders(<EstablishmentDetail />);

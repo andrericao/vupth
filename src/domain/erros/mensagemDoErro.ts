@@ -32,6 +32,9 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   OPEN_WATCH_PROFESSIONAL_INVALID: 'Este profissional não é desta loja.',
   OPEN_WATCH_NOT_FOUND: 'Este aviso já não existe.',
   ESTABLISHMENT_UNAVAILABLE: 'Esta loja não está disponível agora.',
+  // loja-e-profissional-indisponivel (DEC-273): a trava do CPF.
+  STORE_UNAVAILABLE: 'Loja indisponível no momento.',
+  PROFESSIONAL_UNAVAILABLE: 'Este profissional não está disponível. Escolha outro.',
   ESTABLISHMENT_NOT_OPEN: 'A loja está fechada agora.',
   ESTABLISHMENT_NOBODY_WORKING: 'Nenhum profissional está atendendo agora.',
   PROFESSIONAL_NOT_FOUND: 'Não encontramos este profissional.',

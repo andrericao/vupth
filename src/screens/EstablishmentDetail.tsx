@@ -287,6 +287,23 @@ export function EstablishmentDetail() {
     );
   }
 
+  // loja-e-profissional-indisponivel (DEC-273): loja travada pelo link direto. Sem os botões de entrar e sem a
+  // lista (entrar devolveria 409); só o nome e o aviso. Não é "não encontrada": a loja existe e pode voltar.
+  if (establishment.available === false) {
+    return (
+      <VStack flex={1} bg="$brandBackground">
+        <Box px={16}>
+          <ScreenHeader title={establishment.name} />
+        </Box>
+        <Center flex={1} px={24} testID="loja-indisponivel">
+          <Text fontFamily="$heading" size="md" color="$brandTextPrimary" textAlign="center">
+            Loja indisponível no momento
+          </Text>
+        </Center>
+      </VStack>
+    );
+  }
+
   const isOpen = isEffectivelyOpen(establishment);
   const agora = new Date();
   const hojeTexto = resumoDeHoje(horarios, agora);
