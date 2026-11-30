@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demonstração · VUPTH</title>
+<meta name="description" content="Demonstração navegável das telas do VUPTH, com dados de exemplo.">
+<meta name="theme-color" content="#F3F5F1">
+<link rel="icon" type="image/svg+xml" href="../assets/marca/favicon.svg">
+<script src="embed.js?v=4dc6aeee"></script>
+<link rel="preload" href="../assets/fontes/inter-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="prototipo.css?v=9b64351c">
+</head>
+<body>
+
+<svg class="simbolos" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="v-marca" viewBox="0 0 350.69 255.59">
+      <g transform="matrix(-1 0 -0.176327 1 350.687413 0)"><title>Vupth</title><path fill="currentColor" fill-rule="evenodd" d="M1.14 0.01 L0.00 1.15 L19.49 38.15 L76.80 152.15 L128.84 254.15 L130.14 255.59 L172.85 168.15 L175.14 165.78 L177.14 164.82 L189.14 163.46 L190.64 161.15 L190.54 159.15 L188.14 156.98 L165.14 156.47 L162.97 155.15 L162.48 152.15 L164.14 149.87 L168.14 148.85 L186.14 147.88 L187.89 147.15 L189.46 145.15 L188.64 142.15 L186.14 140.83 L168.14 140.58 L165.62 138.15 L166.14 135.27 L170.14 133.01 L217.14 132.91 L219.14 131.84 L220.32 130.15 L219.58 127.15 L217.14 125.65 L189.14 125.48 L186.14 124.29 L185.38 121.15 L187.14 118.80 L191.14 117.85 L200.14 117.66 L202.47 116.15 L203.27 114.15 L202.38 112.15 L200.14 110.75 L183.14 110.40 L180.90 109.15 L180.24 107.15 L180.66 105.15 L182.14 103.85 L184.14 103.48 L238.14 103.48 L240.45 102.15 L241.53 100.15 L240.48 97.15 L238.14 96.08 L192.14 95.33 L190.14 93.93 L189.46 92.15 L189.78 90.15 L192.14 88.26 L194.14 87.70 L217.14 87.51 L219.14 86.67 L220.53 85.15 L220.38 82.15 L219.14 80.81 L217.14 80.31 L186.14 79.94 L184.14 79.34 L182.98 78.15 L182.71 75.15 L185.14 72.86 L187.14 72.49 L252.14 72.49 L255.36 70.15 L255.45 67.15 L254.14 65.67 L252.14 64.98 L215.14 64.73 L213.14 64.16 L211.85 63.15 L211.32 61.15 L211.81 59.15 L213.14 57.97 L227.14 56.58 L229.25 54.15 L229.01 52.15 L228.14 50.80 L226.14 49.86 L206.14 49.55 L203.81 48.15 L203.17 46.15 L203.78 44.15 L205.14 42.90 L207.14 42.44 L302.14 42.43 L304.14 41.53 L305.62 39.15 L304.42 36.15 L302.14 35.12 L220.14 34.58 L216.14 33.45 L214.98 32.15 L214.58 30.15 L215.41 28.15 L217.14 26.66 L220.14 25.82 L255.14 25.68 L256.93 25.15 L258.38 24.15 L259.26 22.15 L258.14 19.40 L255.14 18.28 L243.14 17.58 L240.90 15.15 L240.90 13.15 L242.14 11.31 L246.14 9.59 L281.14 8.59 L283.29 7.15 L284.57 4.15 L283.14 1.21 L281.14 0.01 L217.14 0.00 L210.14 1.77 L204.14 4.75 L197.69 10.15 L192.86 17.15 L131.14 156.95 L129.84 156.15 L73.31 18.15 L69.37 11.15 L65.14 6.81 L61.14 3.90 L54.14 0.95 L49.14 0.03 Z M257.14 96.93 L255.77 98.15 L255.48 101.15 L258.14 103.51 L267.14 103.49 L269.63 101.15 L269.39 98.15 L267.14 96.64 Z"/></g>
+    </symbol>
+    <symbol id="i-seta-esq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-seta-dir" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 21v-7h6v7"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 11h6"/><path d="M9 15h4"/></symbol>
+    <symbol id="i-usuario" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-usuarios" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-compartilhar" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></symbol>
+    <symbol id="i-trocar" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 6h18"/><path d="m7 22-4-4 4-4"/><path d="M21 18H3"/></symbol>
+    <symbol id="i-final" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/><path d="m6 15 6 6 6-6"/></symbol>
+    <symbol id="i-sair" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-aparencia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/></symbol>
+    <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-navegador" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></symbol>
+    <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+  </defs>
+</svg>
+
+<p class="sr-only" aria-live="polite" id="anuncio"></p>
+
+<header class="barra-mobile">
+  <a class="barra-voltar" href="../index.html" aria-label="Voltar para o site">
+    <svg aria-hidden="true"><use href="#i-seta-esq"/></svg>
+    Site
+  </a>
+  <span class="barra-tag">dados de exemplo</span>
+</header>
+
+<div class="moldura">
+  <aside class="painel">
+    <a class="voltar" href="../index.html">
+      <svg aria-hidden="true"><use href="#i-seta-esq"/></svg>
+      Voltar para o site
+    </a>
+    <div class="painel-texto">
+      <p class="olho"><span class="ponto-vivo" aria-hidden="true"></span> Demonstração navegável</p>
+      <h1>O VUPTH por dentro.</h1>
+      <p class="painel-sub">Uma demonstração completa do app, com dados de exemplo. Escolha uma loja, monte o serviço, entre na fila e conclua o atendimento.</p>
+      <ol class="dicas">
+        <li><span>1</span> Escolha uma loja ou use Seu de sempre</li>
+        <li><span>2</span> Monte o serviço e entre na fila</li>
+        <li><span>3</span> Avance a fila e veja a sua vez chegar</li>
+        <li><span>4</span> Conclua e veja o histórico em Atendimentos</li>
+      </ol>
+
+      <div class="demo-controles" aria-label="Controles de teste da demonstração">
+        <p class="demo-titulo">Ver a fila</p>
+        <div class="demo-linha">
+          <button class="demo-botao" data-demo-avancar>Avançar fila</button>
+          <button class="demo-botao secundario" data-demo-reiniciar>Reiniciar</button>
+        </div>
+        <p class="demo-nota" data-demo-nota>Entre na fila para liberar o avanço.</p>
+      </div>
+      <div class="painel-acoes">
+        <a class="botao-painel" href="https://play.google.com/store/apps/details?id=com.vupth.client" data-baixar>
+          <svg aria-hidden="true"><use href="#i-baixar"/></svg>
+          Baixar o app
+        </a>
+        <a class="botao-painel secundario" href="https://app.vupth.com">
+          <svg aria-hidden="true"><use href="#i-navegador"/></svg>
+          Usar no navegador
+        </a>
+      </div>
+      <p class="aviso"><svg aria-hidden="true"><use href="#i-info"/></svg> Demonstração com dados de exemplo. Nada aqui entra numa fila de verdade.</p>
+    </div>
+  </aside>
+
+  <div class="palco">
+    <div class="celular-proto" id="celular">
+
+      <div class="status-proto" aria-hidden="true">
+        <span>9:41</span>
+        <span class="status-proto-icones"><i></i><i></i></span>
+      </div>
+
+      <!-- Início -->
+      <section class="tela-app ativa" data-tela="inicio" aria-labelledby="titulo-inicio">
+        <div class="conteudo home-conteudo">
+          <header class="app-cabecalho home-topo">
+            <h2 class="titulo-tela" id="titulo-inicio" tabindex="-1">Boa tarde, Ana</h2>
+            <button class="avatar-usuario" data-ir="perfil" aria-label="Abrir perfil">A</button>
+          </header>
+
+          <div class="campo-busca">
+            <svg aria-hidden="true"><use href="#i-busca"/></svg>
+            <input id="busca" type="search" placeholder="Buscar serviço ou lugar" aria-label="Buscar serviço ou lugar" autocomplete="off">
+            <button class="btn-filtro" data-abrir="folha-filtro" aria-label="Filtrar por categoria">
+              <svg aria-hidden="true"><use href="#i-filtro"/></svg>
+            </button>
+          </div>
+
+          <div class="faixa-categorias" role="group" aria-label="Tipos de lugar">
+            <button type="button" class="pilula-categoria" data-categoria="Barbearia">Barbearia</button>
+            <button type="button" class="pilula-categoria" data-categoria="Salão">Salão</button>
+            <button type="button" class="pilula-categoria" data-categoria="Unhas">Unhas</button>
+            <button type="button" class="pilula-categoria" data-categoria="Sobrancelha">Sobrancelha</button>
+            <button type="button" class="pilula-categoria" data-categoria="Estética">Estética</button>
+            <button type="button" class="pilula-categoria" data-categoria="Clínica">Clínica</button>
+          </div>
+
+          <button class="fila-ativa" id="fila-ativa" data-ir="fila" hidden>
+            <span class="fila-ativa-topo">
+              <span class="fila-ativa-tag"><span class="ponto-vivo" aria-hidden="true"></span> VOCÊ ESTÁ NA FILA</span>
+              <span class="fila-ativa-live">AO VIVO</span>
+            </span>
+            <span class="fila-ativa-corpo">
+              <span>
+                <span class="fila-ativa-numero" data-fila-ativa-numero>Faltam 2</span>
+                <span class="fila-ativa-sub" data-fila-ativa-sub>~12 min · Barbearia do Ricardo</span>
+              </span>
+              <svg class="chevron" aria-hidden="true"><use href="#i-seta-dir"/></svg>
+            </span>
+          </button>
+
+          <section class="secao-home">
+            <h3 class="titulo-secao-home">Seu de sempre</h3>
+            <button class="card-repetir" data-repetir="1">
+              <span class="avatar-loja">BR</span>
+              <span class="repetir-info">
+                <b>Ricardo · Corte + Barba</b>
+                <small>Última vez há 3 semanas</small>
+              </span>
+              <span class="pill-repetir">Repetir</span>
+            </button>
+          </section>
+
+          <section class="secao-home">
+            <div class="secao-home-topo">
+              <h3 class="titulo-secao-home">Livres agora</h3>
+              <button class="ver-todos" id="ver-todos" aria-expanded="false">Ver todos</button>
+            </div>
+            <div class="lista-lojas" id="lista-lojas">
+              <button class="card-loja" data-loja="ricardo" data-nome="Barbearia do Ricardo" data-tipo="Barbearia">
+                <span class="avatar-loja">BR</span>
+                <span class="loja-info">
+                  <b>Barbearia do Ricardo</b>
+                  <small>2 na fila · 12 min · 1,2 km</small>
+                </span>
+                <span class="pill-status vivo"><i aria-hidden="true"></i> Aberto</span>
+              </button>
+
+              <button class="card-loja" data-loja="studio" data-nome="Studio Beleza Total" data-tipo="Salão">
+                <span class="avatar-loja">SB</span>
+                <span class="loja-info">
+                  <b>Studio Beleza Total</b>
+                  <small>Sem fila · 2,0 km</small>
+                </span>
+                <span class="pill-status vivo"><i aria-hidden="true"></i> Aberto</span>
+              </button>
+
+              <button class="card-loja" data-loja="vila" data-nome="Barbearia Vila" data-tipo="Barbearia" data-extra="1" hidden>
+                <span class="avatar-loja">BV</span>
+                <span class="loja-info">
+                  <b>Barbearia Vila</b>
+                  <small>Abre amanhã às 9h · 2,8 km</small>
+                </span>
+                <span class="pill-status fechada">Fechada</span>
+              </button>
+
+              <button class="card-loja" data-loja="unhas" data-nome="Studio Unhas" data-tipo="Unhas" data-extra="1" hidden>
+                <span class="avatar-loja">SU</span>
+                <span class="loja-info">
+                  <b>Studio Unhas</b>
+                  <small>4 na fila · 40 min · 3,4 km</small>
+                </span>
+                <span class="pill-status vivo"><i aria-hidden="true"></i> Aberto</span>
+              </button>
+
+              <button class="card-loja" data-loja="cilios" data-nome="Studio Cílios e Sobrancelhas" data-tipo="Sobrancelha" data-extra="1" hidden>
+                <span class="avatar-loja">SC</span>
+                <span class="loja-info">
+                  <b>Studio Cílios</b>
+                  <small>Sem fila · 4,1 km</small>
+                </span>
+                <span class="pill-status vivo"><i aria-hidden="true"></i> Aberto</span>
+              </button>
+            </div>
+            <p class="busca-vazia" id="busca-vazia" hidden>Nenhum lugar encontrado. Tente outro nome.</p>
+          </section>
+        </div>
+
+        <nav class="abas" aria-label="Navegação principal">
+          <a class="aba ativa" href="#inicio" data-aba="inicio" aria-current="page">
+            <svg aria-hidden="true"><use href="#i-casa"/></svg><span>Início</span>
+          </a>
+          <a class="aba" href="#atendimentos" data-aba="atendimentos">
+            <svg aria-hidden="true"><use href="#i-prancheta"/></svg><span>Atendimentos</span>
+          </a>
+          <a class="aba" href="#perfil" data-aba="perfil">
+            <svg aria-hidden="true"><use href="#i-usuario"/></svg><span>Perfil</span>
+          </a>
+        </nav>
+      </section>
+
+      <!-- Loja -->
+      <section class="tela-app" data-tela="loja" aria-labelledby="titulo-loja">
+        <div class="conteudo">
+          <div class="barra-superior">
+            <button class="btn-icone" data-ir="inicio" aria-label="Voltar para o início">
+              <svg aria-hidden="true"><use href="#i-seta-esq"/></svg>
+            </button>
+            <button class="btn-icone" id="compartilhar-loja" aria-label="Compartilhar a loja">
+              <svg aria-hidden="true"><use href="#i-compartilhar"/></svg>
+            </button>
+          </div>
+
+          <div class="capa-loja">
+            <span class="capa-iniciais" id="loja-iniciais">BR</span>
+            <span class="selo-aberta" id="loja-status"><i aria-hidden="true"></i> Aberta agora</span>
+          </div>
+
+          <h2 class="titulo-tela" id="titulo-loja" tabindex="-1">Barbearia do Ricardo</h2>
+          <p class="meta-loja">★ <span id="loja-nota">4,8</span> <span>(<span id="loja-avaliacoes">128</span>)</span> · <span id="loja-tipo">Barbearia</span> · <span id="loja-distancia">1,2 km</span></p>
+          <p class="linha-endereco"><svg aria-hidden="true"><use href="#i-pin"/></svg> <span id="loja-endereco">Rua das Palmeiras, 42 · Centro</span></p>
+          <p class="linha-endereco"><svg aria-hidden="true"><use href="#i-relogio"/></svg> <span id="loja-horario">Aberto até 19:00</span></p>
+
+          <div class="secao-linha secao-linha-topo">
+            <h3>Quem está atendendo</h3>
+            <span class="ao-vivo"><i aria-hidden="true"></i> Ao vivo</span>
+          </div>
+
+          <button class="card-profissional" data-ir="servicos">
+            <span class="avatar-loja" id="loja-profissional-avatar">RA</span>
+            <span class="loja-info">
+              <b id="loja-profissional-nome">Ricardo Almeida</b>
+              <small id="loja-profissional-meta">Fila de 2 pessoas · ~25 min</small>
+            </span>
+            <svg class="chevron" aria-hidden="true"><use href="#i-seta-dir"/></svg>
+          </button>
+
+          <p class="dica">Você pode ver os preços sem criar conta.</p>
+        </div>
+        <div class="rodape-loja">
+          <button class="botao-app" id="loja-cta">Entrar na fila</button>
+        </div>
+      </section>
+
+      <!-- Serviços -->
+      <section class="tela-app" data-tela="servicos" aria-labelledby="titulo-servicos">
+        <div class="conteudo conteudo-servicos">
+          <div class="barra-superior">
+            <button class="btn-icone" data-ir="loja" aria-label="Voltar para a loja">
+              <svg aria-hidden="true"><use href="#i-seta-esq"/></svg>
+            </button>
+          </div>
+
+          <h2 class="titulo-tela" id="titulo-servicos" tabindex="-1">O que você quer?</h2>
+          <p class="subtitulo-servicos">Com <b id="servicos-profissional">Ricardo Almeida</b> · <span id="servicos-loja">Barbearia do Ricardo</span></p>
+
+          <div class="lista-servicos" id="lista-servicos">
+            <button class="servico" data-servico="Corte" data-preco="45" data-duracao="30" aria-pressed="false">
+              <span class="caixa" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+              <span class="servico-info"><b>Corte</b><small>30 min</small></span>
+              <b class="preco">R$ 45</b>
+            </button>
+            <button class="servico" data-servico="Barba" data-preco="35" data-duracao="20" aria-pressed="false">
+              <span class="caixa" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+              <span class="servico-info"><b>Barba</b><small>20 min</small></span>
+              <b class="preco">R$ 35</b>
+            </button>
+            <button class="servico" data-servico="Corte e barba" data-preco="70" data-duracao="50" aria-pressed="false">
+              <span class="caixa" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+              <span class="servico-info"><b>Corte e barba</b><small>50 min</small></span>
+              <b class="preco">R$ 70</b>
+            </button>
+            <button class="servico" data-servico="Sobrancelha" data-preco="20" data-duracao="10" aria-pressed="false">
+              <span class="caixa" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+              <span class="servico-info"><b>Sobrancelha</b><small>10 min</small></span>
+              <b class="preco">R$ 20</b>
+            </button>
+          </div>
+
+          <p class="dica">O preço e a duração aparecem antes de confirmar.</p>
+        </div>
+
+        <div class="rodape-servicos">
+          <div class="resumo" id="resumo" hidden>
+            <div><span>Duração estimada</span><b data-resumo-duracao>50 min</b></div>
+            <div><span>Sua posição</span><b>3º da fila</b></div>
+            <div><span>Começa por volta de</span><b data-resumo-inicio>15:20</b></div>
+            <div><span>Total dos serviços</span><b data-resumo-total>R$ 80,00</b></div>
+          </div>
+          <button class="botao-app" id="entrar-fila" disabled>Escolha um serviço</button>
+        </div>
+      </section>
+
+      <!-- Fila -->
+      <section class="tela-app tela-fila" data-tela="fila" aria-labelledby="titulo-fila">
+        <div class="fila-conteudo">
+          <div class="barra-superior barra-fila">
+            <button class="btn-icone" data-ir="inicio" aria-label="Voltar para o início">
+              <svg aria-hidden="true"><use href="#i-seta-esq"/></svg>
+            </button>
+            <button class="btn-icone" data-abrir="dialogo-tempo" aria-label="Sobre o tempo estimado">
+              <svg aria-hidden="true"><use href="#i-info"/></svg>
+            </button>
+          </div>
+
+          <div class="fila-topo">
+            <h2 class="titulo-tela" id="titulo-fila" tabindex="-1">Ricardo Almeida</h2>
+            <p><span id="fila-loja">Barbearia do Ricardo</span> · <span data-fila-duracao>50 min</span></p>
+          </div>
+
+          <div class="cronometro">
+            <p class="tempo" id="tempo-fila">17:42</p>
+            <p class="tempo-label" id="tempo-label">tempo estimado</p>
+            <p class="fila-progresso" id="fila-progresso" hidden></p>
+          </div>
+
+          <div class="fila-linhas">
+            <div><span>Pessoas à frente</span><b id="fila-pessoas">2</b></div>
+            <div><span>Início estimado</span><b id="inicio-estimado">15:40</b></div>
+            <div><span>Valor do serviço</span><b id="valor-fila">R$ 80,00</b></div>
+          </div>
+
+          <button class="botao-app botao-opcoes" data-abrir="folha-opcoes">Opções</button>
+          <p class="fila-nota"><span class="ponto-vivo" aria-hidden="true"></span> Atualiza sozinho</p>
+        </div>
+      </section>
+
+      <!-- Atendimentos -->
+      <section class="tela-app" data-tela="atendimentos" aria-labelledby="titulo-atendimentos">
+        <div class="conteudo">
+          <h2 class="titulo-tela titulo-aba" id="titulo-atendimentos" tabindex="-1">Atendimentos</h2>
+
+          <div class="estado-vazio" id="atendimentos-vazio">
+            <span class="estado-icone"><svg aria-hidden="true"><use href="#i-relogio"/></svg></span>
+            <h3>Nenhum atendimento ainda</h3>
+            <p>Quando você entrar na fila, ela aparece aqui.</p>
+            <button class="botao-app botao-estreito" data-ir="inicio">Ver filas</button>
+          </div>
+
+          <div id="atendimentos-ativo" hidden>
+            <button class="card-atendimento" data-ir="fila">
+              <div class="card-atendimento-topo">
+                <span class="selo-aguardando"><i aria-hidden="true"></i> Aguardando</span>
+                <span class="quando">hoje</span>
+              </div>
+              <b data-atendimento-profissional>Ricardo Almeida</b>
+              <small><span data-atendimento-loja>Barbearia do Ricardo</span> · <span data-fila-duracao>50 min</span></small>
+              <div class="card-atendimento-rodape">
+                <span>Faltam <b id="atendimento-tempo">17:42</b></span>
+                <em>Acompanhar <svg aria-hidden="true"><use href="#i-seta-dir"/></svg></em>
+              </div>
+            </button>
+          </div>
+
+          <div id="atendimentos-historico" hidden>
+            <h3 class="titulo-secao-home">Anteriores</h3>
+            <div id="historico-lista"></div>
+          </div>
+        </div>
+
+        <nav class="abas" aria-label="Navegação principal">
+          <a class="aba" href="#inicio" data-aba="inicio">
+            <svg aria-hidden="true"><use href="#i-casa"/></svg><span>Início</span>
+          </a>
+          <a class="aba ativa" href="#atendimentos" data-aba="atendimentos" aria-current="page">
+            <svg aria-hidden="true"><use href="#i-prancheta"/></svg><span>Atendimentos</span>
+          </a>
+          <a class="aba" href="#perfil" data-aba="perfil">
+            <svg aria-hidden="true"><use href="#i-usuario"/></svg><span>Perfil</span>
+          </a>
+        </nav>
+      </section>
+
+      <!-- Perfil -->
+      <section class="tela-app" data-tela="perfil" aria-labelledby="titulo-perfil">
+        <div class="conteudo">
+          <h2 class="titulo-tela titulo-aba" id="titulo-perfil" tabindex="-1">Perfil</h2>
+
+          <div class="perfil-cabecalho">
+            <span class="avatar-grande">A</span>
+            <div><b>Ana Souza</b><small>ana@exemplo.com</small></div>
+          </div>
+
+          <div class="lista-perfil">
+            <button data-abrir="folha-dados">
+              <span class="perfil-icone"><svg aria-hidden="true"><use href="#i-cadeado"/></svg></span>
+              <span>Dados pessoais</span>
+              <svg class="chevron" aria-hidden="true"><use href="#i-seta-dir"/></svg>
+            </button>
+            <button data-abrir="folha-aparencia">
+              <span class="perfil-icone"><svg aria-hidden="true"><use href="#i-aparencia"/></svg></span>
+              <span>Aparência</span>
+              <svg class="chevron" aria-hidden="true"><use href="#i-seta-dir"/></svg>
+            </button>
+            <a href="https://suporte.vupth.com/" target="_blank" rel="noopener">
+              <span class="perfil-icone"><svg aria-hidden="true"><use href="#i-ajuda"/></svg></span>
+              <span>Ajuda e suporte</span>
+              <svg class="chevron" aria-hidden="true"><use href="#i-seta-dir"/></svg>
+            </a>
+            <button data-abrir="dialogo-conta">
+              <span class="perfil-icone"><svg aria-hidden="true"><use href="#i-sair"/></svg></span>
+              <span>Sair da conta</span>
+              <svg class="chevron" aria-hidden="true"><use href="#i-seta-dir"/></svg>
+            </button>
+          </div>
+
+          <div class="card-prototipo">
+            <b>Esta é uma demonstração</b>
+            <p>As telas e os dados são de exemplo. Para usar de verdade, baixe o app.</p>
+            <a class="botao-app" href="https://play.google.com/store/apps/details?id=com.vupth.client" data-baixar>Baixar o app</a>
+            <a class="link-site" href="../index.html">Voltar para o site</a>
+          </div>
+        </div>
+
+        <nav class="abas" aria-label="Navegação principal">
+          <a class="aba" href="#inicio" data-aba="inicio">
+            <svg aria-hidden="true"><use href="#i-casa"/></svg><span>Início</span>
+          </a>
+          <a class="aba" href="#atendimentos" data-aba="atendimentos">
+            <svg aria-hidden="true"><use href="#i-prancheta"/></svg><span>Atendimentos</span>
+          </a>
+          <a class="aba ativa" href="#perfil" data-aba="perfil" aria-current="page">
+            <svg aria-hidden="true"><use href="#i-usuario"/></svg><span>Perfil</span>
+          </a>
+        </nav>
+      </section>
+
+      <!-- camadas -->
+      <div class="veu" id="veu" hidden></div>
+
+      <section class="folha" id="folha-opcoes" role="dialog" aria-modal="true" aria-labelledby="titulo-opcoes" tabindex="-1" hidden>
+        <div class="folha-alca" aria-hidden="true"></div>
+        <h2 id="titulo-opcoes">Opções</h2>
+        <p class="folha-sub" data-profissional-opcoes>Ricardo Almeida</p>
+        <button class="folha-item" data-abrir="folha-trocar">
+          <svg aria-hidden="true"><use href="#i-trocar"/></svg>
+          <span><b>Trocar de lugar</b><small>Escolha uma nova posição na fila</small></span>
+        </button>
+        <button class="folha-item" id="ir-para-final">
+          <svg aria-hidden="true"><use href="#i-final"/></svg>
+          <span><b>Ir para o final da fila</b><small>Você continua, no último lugar</small></span>
+        </button>
+        <button class="folha-item" id="concluir-fila" hidden>
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <span><b>Concluir atendimento</b><small>Encerra o atendimento e vai para Atendimentos</small></span>
+        </button>
+        <button class="folha-item perigo" id="abrir-sair">
+          <svg aria-hidden="true"><use href="#i-sair"/></svg>
+          <span><b>Sair da fila</b><small>Você perde a sua vez</small></span>
+        </button>
+        <button class="folha-cancelar" data-fechar>Cancelar</button>
+      </section>
+
+      <section class="folha" id="folha-trocar" role="dialog" aria-modal="true" aria-labelledby="titulo-trocar" tabindex="-1" hidden>
+        <div class="folha-alca" aria-hidden="true"></div>
+        <h2 id="titulo-trocar">Trocar de lugar</h2>
+        <p class="folha-sub" data-loja-opcoes>Barbearia do Ricardo</p>
+        <button class="folha-item" data-posicao="1">
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <span><b>1º lugar</b><small>É a sua vez</small></span>
+        </button>
+        <button class="folha-item" data-posicao="2">
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <span><b>2º lugar</b><small>~6 min de espera</small></span>
+        </button>
+        <button class="folha-item" data-posicao="4">
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <span><b>4º lugar</b><small>~18 min de espera</small></span>
+        </button>
+        <button class="folha-item" data-posicao="6">
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <span><b>6º lugar</b><small>~36 min de espera</small></span>
+        </button>
+        <button class="folha-cancelar" data-fechar>Cancelar</button>
+      </section>
+
+      <section class="folha" id="folha-filtro" role="dialog" aria-modal="true" aria-labelledby="titulo-filtro" tabindex="-1" hidden>
+        <div class="folha-alca" aria-hidden="true"></div>
+        <h2 id="titulo-filtro">Filtrar</h2>
+        <p class="folha-sub">Tipo de lugar</p>
+        <button class="folha-item" data-categoria="Tudo"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Tudo</b><small>Todos os tipos</small></span></button>
+        <button class="folha-item" data-categoria="Barbearia"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Barbearia</b></span></button>
+        <button class="folha-item" data-categoria="Salão"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Salão</b></span></button>
+        <button class="folha-item" data-categoria="Unhas"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Unhas</b></span></button>
+        <button class="folha-item" data-categoria="Sobrancelha"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Sobrancelha</b></span></button>
+        <button class="folha-item" data-categoria="Estética"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Estética</b></span></button>
+        <button class="folha-item" data-categoria="Clínica"><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Clínica</b></span></button>
+        <button class="folha-cancelar" data-fechar>Cancelar</button>
+      </section>
+
+      <section class="folha" id="folha-dados" role="dialog" aria-modal="true" aria-labelledby="titulo-dados" tabindex="-1" hidden>
+        <div class="folha-alca" aria-hidden="true"></div>
+        <h2 id="titulo-dados">Dados pessoais</h2>
+        <p class="folha-sub">Ana Souza</p>
+        <div class="dados-linha"><span>Nome</span><b>Ana Souza</b></div>
+        <div class="dados-linha"><span>E-mail</span><b>ana@exemplo.com</b></div>
+        <div class="dados-linha"><span>Telefone</span><b>(11) 99999-0000</b></div>
+        <button class="folha-cancelar" data-fechar>Fechar</button>
+      </section>
+
+      <section class="folha" id="folha-aparencia" role="dialog" aria-modal="true" aria-labelledby="titulo-aparencia" tabindex="-1" hidden>
+        <div class="folha-alca" aria-hidden="true"></div>
+        <h2 id="titulo-aparencia">Aparência</h2>
+        <p class="folha-sub">Tema da demonstração</p>
+        <div class="tema-opcao ativo"><span>Claro</span><b>Atual</b></div>
+        <div class="tema-opcao"><span>Escuro</span><small>No app</small></div>
+        <p class="folha-nota">O app também tem o tema escuro. Aqui a demonstração fica no claro.</p>
+        <button class="folha-cancelar" data-fechar>Fechar</button>
+      </section>
+
+      <section class="dialogo" id="dialogo-tempo" role="dialog" aria-modal="true" aria-labelledby="titulo-tempo" tabindex="-1" hidden>
+        <h2 id="titulo-tempo">O tempo é uma estimativa</h2>
+        <p>A posição e o tempo mudam conforme os atendimentos andam. O app atualiza sozinho enquanto você espera.</p>
+        <div class="dialogo-acoes">
+          <button class="botao-app" data-fechar>Entendi</button>
+        </div>
+      </section>
+
+      <section class="dialogo" id="dialogo-conta" role="alertdialog" aria-modal="true" aria-labelledby="titulo-conta" tabindex="-1" hidden>
+        <h2 id="titulo-conta">Sair da conta</h2>
+        <p>Você volta para o início da demonstração. Nenhum dado real é apagado.</p>
+        <div class="dialogo-acoes">
+          <button class="botao-app secundario" data-fechar>Cancelar</button>
+          <button class="botao-app perigo" id="confirmar-conta">Sair</button>
+        </div>
+      </section>
+
+      <section class="dialogo" id="dialogo-sair" role="alertdialog" aria-modal="true" aria-labelledby="titulo-sair" aria-describedby="texto-sair" tabindex="-1" hidden>
+        <h2 id="titulo-sair">Sair da fila</h2>
+        <p id="texto-sair">Sair agora gera uma multa de <b>R$ 5,00</b>, cobrada no seu próximo atendimento.</p>
+        <div class="dialogo-acoes">
+          <button class="botao-app secundario" data-fechar>Cancelar</button>
+          <button class="botao-app perigo" id="confirmar-sair">Sair</button>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    </div>
+  </div>
+</div>
+
+<script src="prototipo.js?v=32e6ff1c"></script>
+</body>
+</html>

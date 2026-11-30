@@ -3,172 +3,526 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vupth — Tempo sem fila. Tempo pra vida.</title>
+<title>VUPTH · Tempo sem fila. Tempo pra vida.</title>
 <meta name="description" content="Garanta sua vez na barbearia, no salão ou na manicure de onde estiver. O app avisa quando está quase na hora, e você chega sem esperar. Grátis para baixar e usar.">
-<meta name="theme-color" content="#163300">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#9FE870">
+<meta property="og:title" content="VUPTH · Tempo sem fila. Tempo pra vida.">
+<meta property="og:description" content="Garanta sua vez de onde estiver. O app avisa quando está quase na hora, e você chega sem esperar.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="Vupth">
-<meta property="og:title" content="Vupth — Tempo sem fila. Tempo pra vida.">
-<meta property="og:description" content="Garanta sua vez de onde estiver. O app avisa quando está quase na hora, e você chega sem esperar.">
-<meta property="og:image" content="https://apresentacao.vupth.com/clientes/og.png?v=0087b0bf">
-<meta property="og:url" content="https://apresentacao.vupth.com/clientes">
-<link rel="canonical" href="https://apresentacao.vupth.com/clientes">
+<meta property="og:site_name" content="VUPTH">
+<link rel="canonical" href="https://apresentacao.vupth.com/clientes/">
+<meta property="og:url" content="https://apresentacao.vupth.com/clientes/">
+<meta property="og:image" content="https://apresentacao.vupth.com/clientes/assets/marca/og-landing.png?v=caac2a54">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Vupth: Tempo sem fila. Tempo pra vida.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
-<link rel="preload" href="fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="landing.css?v=3934c13d">
-<script src="config.js?v=a42e1715"></script>
-<script src="landing.js?v=ed227c09" defer></script>
+<meta name="twitter:image" content="https://apresentacao.vupth.com/clientes/assets/marca/og-landing.png?v=caac2a54">
+<link rel="icon" type="image/svg+xml" href="assets/marca/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/marca/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/marca/apple-touch-icon-180.png">
+<link rel="preload" href="assets/fontes/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fontes/archivo-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fontes/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fontes/inter-600.woff2" as="font" type="font/woff2" crossorigin>
+<script src="config.js?v=1df238c0"></script>
+<link rel="stylesheet" href="estilo.css?v=7049b204">
+<script src="assets/motion.js?v=88f37284"></script>
+<script src="motion-live.js?v=10795934"></script>
 </head>
 <body>
-
-<header class="topo">
-  <div class="caixa topo__linha">
-    <a href="#topo" class="marca" aria-label="Vupth, início da página">
-      <img src="v.svg" alt="" width="34" height="28">
-      <span>Vupth</span>
-    </a>
-    <a href="/parceiros/" class="topo__parceiro js-parceiro">Sou profissional ou dono de loja</a>
+<div class="entrada" data-entrada role="dialog" aria-modal="true" aria-label="Entrada do VUPTH">
+  <div class="entrada-metade entrada-metade-esq" aria-hidden="true"></div>
+  <div class="entrada-metade entrada-metade-dir" aria-hidden="true"></div>
+  <div class="entrada-conteudo">
+    <div class="entrada-topo">
+      <img class="entrada-marca" src="assets/marca/vupth-wordmark.png" alt="VUPTH" width="371" height="138">
+      <button class="entrada-pular" type="button" data-entrada-pular>Pular</button>
+    </div>
+    <div class="entrada-centro">
+      <img class="entrada-v" src="assets/marca/v.svg" alt="" aria-hidden="true" width="351" height="256">
+      <p class="entrada-eyebrow">A sua vez está chegando</p>
+      <p class="entrada-numero" data-entrada-numero aria-live="polite">3</p>
+      <p class="entrada-label" data-entrada-label>pessoas à frente</p>
+      <p class="entrada-titulo" data-entrada-titulo hidden>Chegou a sua vez!</p>
+    </div>
+    <p class="entrada-dica" data-entrada-dica>Toque para avançar</p>
   </div>
+</div>
+
+<svg class="simbolos" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="v-marca" viewBox="0 0 350.69 255.59">
+      <g transform="matrix(-1 0 -0.176327 1 350.687413 0)"><title>Vupth</title><path fill="currentColor" fill-rule="evenodd" d="M1.14 0.01 L0.00 1.15 L19.49 38.15 L76.80 152.15 L128.84 254.15 L130.14 255.59 L172.85 168.15 L175.14 165.78 L177.14 164.82 L189.14 163.46 L190.64 161.15 L190.54 159.15 L188.14 156.98 L165.14 156.47 L162.97 155.15 L162.48 152.15 L164.14 149.87 L168.14 148.85 L186.14 147.88 L187.89 147.15 L189.46 145.15 L188.64 142.15 L186.14 140.83 L168.14 140.58 L165.62 138.15 L166.14 135.27 L170.14 133.01 L217.14 132.91 L219.14 131.84 L220.32 130.15 L219.58 127.15 L217.14 125.65 L189.14 125.48 L186.14 124.29 L185.38 121.15 L187.14 118.80 L191.14 117.85 L200.14 117.66 L202.47 116.15 L203.27 114.15 L202.38 112.15 L200.14 110.75 L183.14 110.40 L180.90 109.15 L180.24 107.15 L180.66 105.15 L182.14 103.85 L184.14 103.48 L238.14 103.48 L240.45 102.15 L241.53 100.15 L240.48 97.15 L238.14 96.08 L192.14 95.33 L190.14 93.93 L189.46 92.15 L189.78 90.15 L192.14 88.26 L194.14 87.70 L217.14 87.51 L219.14 86.67 L220.53 85.15 L220.38 82.15 L219.14 80.81 L217.14 80.31 L186.14 79.94 L184.14 79.34 L182.98 78.15 L182.71 75.15 L185.14 72.86 L187.14 72.49 L252.14 72.49 L255.36 70.15 L255.45 67.15 L254.14 65.67 L252.14 64.98 L215.14 64.73 L213.14 64.16 L211.85 63.15 L211.32 61.15 L211.81 59.15 L213.14 57.97 L227.14 56.58 L229.25 54.15 L229.01 52.15 L228.14 50.80 L226.14 49.86 L206.14 49.55 L203.81 48.15 L203.17 46.15 L203.78 44.15 L205.14 42.90 L207.14 42.44 L302.14 42.43 L304.14 41.53 L305.62 39.15 L304.42 36.15 L302.14 35.12 L220.14 34.58 L216.14 33.45 L214.98 32.15 L214.58 30.15 L215.41 28.15 L217.14 26.66 L220.14 25.82 L255.14 25.68 L256.93 25.15 L258.38 24.15 L259.26 22.15 L258.14 19.40 L255.14 18.28 L243.14 17.58 L240.90 15.15 L240.90 13.15 L242.14 11.31 L246.14 9.59 L281.14 8.59 L283.29 7.15 L284.57 4.15 L283.14 1.21 L281.14 0.01 L217.14 0.00 L210.14 1.77 L204.14 4.75 L197.69 10.15 L192.86 17.15 L131.14 156.95 L129.84 156.15 L73.31 18.15 L69.37 11.15 L65.14 6.81 L61.14 3.90 L54.14 0.95 L49.14 0.03 Z M257.14 96.93 L255.77 98.15 L255.48 101.15 L258.14 103.51 L267.14 103.49 L269.63 101.15 L269.39 98.15 L267.14 96.64 Z"/></g>
+    </symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-navegador" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-agenda" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 14h2"/><path d="M14 14h2"/><path d="M8 18h2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+    <symbol id="i-estrela" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2l-5-4.9 6.9-1L12 2Z"/></symbol>
+    <symbol id="i-seta-esq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-usuarios" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-grade" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  </defs>
+</svg>
+
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo" id="topo">
+  <div class="topo-interior">
+    <a class="marca" href="./" aria-label="VUPTH, início">
+      <svg class="logo-v" aria-hidden="true"><use href="#v-marca"/></svg>
+      <span>upth</span>
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a class="link-parceiros" href="https://parceiro.vupth.com/apresentacao" target="_blank" rel="noopener">Para profissionais</a>
+    </nav>
+    <a class="botao botao-primario botao-compacto" href="https://play.google.com/store/apps/details?id=com.vupth.client" data-baixar data-play>
+      <svg class="icone" aria-hidden="true"><use href="#i-baixar"/></svg>
+      Baixar
+    </a>
+    <a class="botao botao-primario botao-compacto" href="https://app.vupth.com" data-cta-web hidden>
+      <svg class="icone" aria-hidden="true"><use href="#i-navegador"/></svg>
+      Usar
+    </a>
+  </div>
+  <nav class="menu-mobile" aria-label="Atalhos">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#duvidas">Dúvidas</a>
+    <a class="link-parceiros" href="https://parceiro.vupth.com/apresentacao" target="_blank" rel="noopener">Para profissionais</a>
+  </nav>
 </header>
 
-<main>
-<section id="topo" class="hero">
-  <div class="caixa hero__linha">
-    <div class="hero__texto">
-      <p class="selo">Barbearia, salão, manicure e mais</p>
-      <h1>Tempo sem fila.<br>Tempo pra <span class="realce">vida</span>.</h1>
-      <p class="hero__sub">Garanta sua vez de onde estiver. O app avisa quando está quase na hora, e você chega sem esperar.</p>
-      <div class="botoes">
-        <a href="https://play.google.com/store/apps/details?id=com.vupth.client" class="selo-play js-play" data-evento="clique_baixar_android"><img src="google-play-pt-br.png" alt="Disponível no Google Play" width="207" height="80"></a>
-        <a href="https://app.vupth.com" class="link-navegador js-navegador" data-evento="clique_usar_no_navegador">Usar no navegador</a>
-      </div>
-      <p class="aviso-iphone">No iPhone, use o Vupth pelo navegador.</p>
-      <p class="hero__nota">Grátis para baixar e usar. No Android e no navegador.</p>
-    </div>
-    <div class="hero__celular">
-      <div class="celular" role="img" aria-label="Tela do app Vupth avisando: Sua vez chegou!">
-        <div class="celular__topo">
-          <span class="celular__nome">Seu profissional</span>
-          <span class="celular__loja">Loja perto de você</span>
-        </div>
-        <div class="celular__meio">
-          <span class="celular__tempo">0:00</span>
-          <span class="celular__titulo">Sua vez chegou!</span>
-        </div>
-        <div class="celular__rodape">
-          <div class="celular__linha"><span>Pessoas à frente</span><span class="mono">0</span></div>
-          <div class="celular__linha"><span>Início estimado</span><span class="mono">14:12</span></div>
-          <div class="celular__botao">Opções</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<main id="conteudo" tabindex="-1">
 
-<section class="bloco">
-  <div class="caixa bloco__coluna">
-    <div class="bloco__cabeca">
-      <h2>Como funciona</h2>
-      <p>Três passos, do sofá até a cadeira.</p>
-    </div>
-    <ol class="grade passos">
-      <li class="cartao cartao--surface">
-        <span class="passo__num" aria-hidden="true">1</span>
-        <h3>Encontre a loja</h3>
-        <p>Veja as lojas perto de você, os profissionais e os preços. Para olhar, nem precisa de conta.</p>
-      </li>
-      <li class="cartao cartao--surface">
-        <span class="passo__num" aria-hidden="true">2</span>
-        <h3>Garanta sua vez ou agende</h3>
-        <p>Escolha o profissional e garanta sua vez agora, ou marque um horário.</p>
-      </li>
-      <li class="cartao cartao--surface">
-        <span class="passo__num" aria-hidden="true">3</span>
-        <h3>Receba o aviso</h3>
-        <p>Acompanhe o horário previsto e receba no celular: "É quase a sua vez!". Saia de casa na hora certa.</p>
-      </li>
-    </ol>
-  </div>
-</section>
+  <section class="heroi">
+    <div class="heroi-texto" data-revelar-grupo>
+      <p class="olho" data-revelar><span class="ponto-vivo" aria-hidden="true"></span> A fila em tempo real</p>
+      <h1 data-revelar>Tempo sem fila.<br>Tempo pra <span class="marca-texto">vida</span>.</h1>
+      <p class="heroi-sub" data-revelar>Veja a fila das barbearias e salões perto de você. Escolha o serviço, entre pelo celular e saia de casa na hora certa.</p>
 
-<section class="bloco bloco--surface">
-  <div class="caixa bloco__coluna">
-    <h2 class="bloco__titulo">Menos espera, mais controle do seu tempo</h2>
-    <div class="grade">
-      <div class="cartao cartao--branco cartao--vantagem">
-        <div class="chips-espera">
-          <span class="chip chip--verde">Sem espera</span>
-          <span class="chip chip--tint">Espera de 40 min</span>
-        </div>
-        <h3>Veja a espera antes de sair</h3>
-        <p>Cada loja mostra quanto tempo de espera tem agora.</p>
+      <div class="acoes" data-acoes data-revelar>
+        <a class="botao botao-play" href="https://play.google.com/store/apps/details?id=com.vupth.client" data-baixar data-play aria-label="Baixar o VUPTH no Google Play">
+          <img class="icone-play" src="assets/marca/google-play-icone.png?v=20261129f" alt="" width="20" height="20">
+          Baixar no Google Play
+        </a>
+        <a class="botao botao-secundario" href="https://app.vupth.com" data-usar>
+          <svg class="icone" aria-hidden="true"><use href="#i-navegador"/></svg>
+          Usar no navegador
+        </a>
       </div>
-      <div class="cartao cartao--branco cartao--vantagem">
-        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
-        <h3>Escolha quem vai te atender</h3>
-        <p>Veja quem está atendendo agora e escolha o profissional que preferir.</p>
-      </div>
-      <div class="cartao cartao--branco cartao--vantagem">
-        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
-        <h3>Vai atrasar? Peça troca</h3>
-        <p>Em Opções, peça para trocar de lugar e os outros clientes recebem o aviso.</p>
-      </div>
-      <div class="cartao cartao--branco cartao--vantagem">
-        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12"></path><path d="M12 6l6 6-6 6"></path><path d="M20 4v16"></path></svg>
-        <h3>Loja fechada? Peça um horário</h3>
-        <p>Mesmo fora do horário de funcionamento, você pede um horário pelo app e a loja responde.</p>
-      </div>
-    </div>
-    <div class="categorias">
-      <span class="categorias__rotulo">Encontre:</span>
-      <ul class="categorias__lista">
-        <li class="chip chip--categoria">Barbearia</li>
-        <li class="chip chip--categoria">Salão</li>
-        <li class="chip chip--categoria">Manicure</li>
-        <li class="chip chip--categoria">Sobrancelha</li>
-        <li class="chip chip--categoria">Spa</li>
+
+      <p class="nota" data-nota-ios data-revelar>Grátis para usar. No iPhone, use pelo navegador.</p>
+
+      <ul class="garantias" data-revelar>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg> Preço na tela antes de escolher</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg> O aviso chega quando a vez está perto</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg> A fila atualiza sozinha</li>
       </ul>
     </div>
-  </div>
-</section>
 
-<section id="baixar" class="final">
-  <div class="caixa final__coluna">
-    <h2>Sua próxima ida à loja, sem esperar.</h2>
-    <div class="botoes botoes--centro">
-      <a href="https://play.google.com/store/apps/details?id=com.vupth.client" class="selo-play js-play" data-evento="clique_baixar_android"><img src="google-play-pt-br.png" alt="Disponível no Google Play" width="207" height="80"></a>
-      <a href="https://app.vupth.com" class="link-navegador link-navegador--escuro js-navegador" data-evento="clique_usar_no_navegador">Usar no navegador</a>
+    <div class="heroi-visual" data-revelar="phone">
+      <div class="celular-embed">
+        <div class="celular">
+          <div class="celular-tela">
+            <iframe
+              class="prototipo-embed"
+              src="prototipo/index.html?v=ed2508a0#fila"
+              title="Demonstração interativa do app VUPTH"
+              loading="lazy"></iframe>
+            <div class="demo-reserva" data-demo-reserva>
+              <span class="demo-reserva-tag">Prévia navegável</span>
+              <p class="demo-reserva-prof">Ricardo Almeida</p>
+              <p class="demo-reserva-loja">Barbearia do Ricardo · 50 min</p>
+              <p class="demo-reserva-tempo" data-reserva-tempo>17:42</p>
+              <p class="demo-reserva-label" data-reserva-label>tempo estimado</p>
+              <div class="demo-reserva-linhas">
+                <div><span>Pessoas à frente</span><b data-reserva-pessoas>2</b></div>
+                <div><span>Início estimado</span><b data-reserva-inicio>15:40</b></div>
+                <div><span>Valor do serviço</span><b>R$ 80,00</b></div>
+              </div>
+              <button class="demo-reserva-opcoes" type="button" data-reserva-opcoes>Opções</button>
+              <div class="demo-reserva-folha" data-reserva-folha hidden>
+                <span class="demo-reserva-folha-alca" aria-hidden="true"></span>
+                <p class="demo-reserva-folha-titulo">Opções</p>
+                <p class="demo-reserva-folha-sub">Ricardo Almeida</p>
+                <button type="button" data-reserva-acao="trocar"><b>Trocar de lugar</b><small>Escolha uma nova posição na fila</small></button>
+                <button type="button" data-reserva-acao="final"><b>Ir para o final da fila</b><small>Você continua, no último lugar</small></button>
+                <button type="button" data-reserva-acao="concluir" data-reserva-concluir hidden><b>Concluir atendimento</b><small>Encerra o atendimento e vai para Atendimentos</small></button>
+                <button type="button" class="perigo" data-reserva-acao="sair"><b>Sair da fila</b><small>Você perde a sua vez</small></button>
+                <button type="button" data-reserva-acao="fechar">Cancelar</button>
+              </div>
+              <p class="demo-reserva-atualiza"><span aria-hidden="true"></span> Atualiza sozinho</p>
+            </div>
+            <div class="app-status app-status-embed" aria-hidden="true">
+              <span>9:41</span>
+              <span class="app-status-icones"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="heroi-demo-barra">
+          <span class="heroi-demo"><span class="ponto-vivo" aria-hidden="true"></span> <span data-demo-legenda>Prévia do app. Toque para explorar.</span></span>
+          <a class="abrir-prototipo" href="prototipo/index.html?v=ed2508a0" target="_blank" rel="noopener">Ver o app <svg aria-hidden="true"><use href="#i-seta"/></svg></a>
+        </div>
+      </div>
+      <div class="selo selo-a" aria-hidden="true">
+        <span class="selo-icone"><svg><use href="#i-pin"/></svg></span>
+        <span><b>Perto de você</b><small>1,2 km · aberta agora</small></span>
+      </div>
     </div>
-    <p class="aviso-iphone aviso-iphone--escuro">No iPhone, use o Vupth pelo navegador.</p>
-  </div>
-</section>
+  </section>
+
+  <section class="faixa-tipos" data-revelar aria-label="Tipos de lugar no VUPTH">
+    <p>Feito para barbearias, salões e estúdios de beleza</p>
+    <ul>
+      <li>Barbearia</li>
+      <li>Salão</li>
+      <li>Unhas</li>
+      <li>Sobrancelha</li>
+      <li>Estética</li>
+      <li>Clínica</li>
+    </ul>
+  </section>
+
+  <section class="vantagens" aria-labelledby="titulo-vantagens">
+    <div class="secao-cabecalho" data-revelar>
+      <p class="olho">Por que usar</p>
+      <h2 id="titulo-vantagens">Sua vez, sem sala de espera.</h2>
+      <p class="secao-sub">O VUPTH mostra o que você precisa saber antes de sair de casa. O resto da espera fica no celular.</p>
+    </div>
+    <div class="cartoes" data-revelar-grupo>
+      <article class="cartao" data-revelar>
+        <span class="cartao-icone"><svg aria-hidden="true"><use href="#i-relogio"/></svg></span>
+        <h3>Saia na hora certa</h3>
+        <p>A posição na fila e o tempo estimado ficam na tela, atualizando sozinhos. Você acompanha de onde estiver.</p>
+      </article>
+      <article class="cartao" data-revelar>
+        <span class="cartao-icone"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+        <h3>Preço antes de entrar</h3>
+        <p>Cada serviço mostra valor e duração. Você monta o atendimento e vê o total antes de confirmar.</p>
+      </article>
+      <article class="cartao" data-revelar>
+        <span class="cartao-icone"><svg aria-hidden="true"><use href="#i-raio"/></svg></span>
+        <h3>Mudou o plano?</h3>
+        <p>Dá para trocar de lugar ou sair da fila pela tela. O app avisa antes de confirmar.</p>
+      </article>
+      <article class="cartao" data-revelar>
+        <span class="cartao-icone"><svg aria-hidden="true"><use href="#i-agenda"/></svg></span>
+        <h3>Precisa de horário?</h3>
+        <p>Dá para pedir um horário pelo app, mesmo fora do horário de funcionamento. A loja responde quando puder.</p>
+      </article>
+    </div>
+  </section>
+
+
+  <section class="comparativo" aria-labelledby="titulo-comparativo">
+    <div class="comparativo-interior" data-revelar-grupo>
+      <div class="secao-cabecalho" data-revelar>
+        <p class="olho">A diferença</p>
+        <h2 id="titulo-comparativo">A espera fica no celular, não em você.</h2>
+        <p class="secao-sub">O que muda quando a fila passa a ser acompanhada em tempo real.</p>
+      </div>
+      <div class="comparativo-caixa" data-revelar>
+        <table class="comparativo-tabela">
+          <caption class="sr-only">Comparação entre entrar na fila sem o VUPTH e com o VUPTH</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">O que muda</span></th>
+              <th scope="col">Sem o VUPTH</th>
+              <th scope="col" class="com">Com o VUPTH</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Saber quanto falta</th>
+              <td><span class="comparativo-rotulo">Sem o VUPTH</span>Ligar e perguntar</td>
+              <td class="com"><span class="comparativo-rotulo">Com o VUPTH</span>Ver na tela, ao vivo</td>
+            </tr>
+            <tr>
+              <th scope="row">Escolher o serviço</th>
+              <td><span class="comparativo-rotulo">Sem o VUPTH</span>Chegar e decidir</td>
+              <td class="com"><span class="comparativo-rotulo">Com o VUPTH</span>Preço e duração antes</td>
+            </tr>
+            <tr>
+              <th scope="row">Sair de casa</th>
+              <td><span class="comparativo-rotulo">Sem o VUPTH</span>Esperar na sala</td>
+              <td class="com"><span class="comparativo-rotulo">Com o VUPTH</span>Sair na hora certa</td>
+            </tr>
+            <tr>
+              <th scope="row">Mudar de plano</th>
+              <td><span class="comparativo-rotulo">Sem o VUPTH</span>Falar com a loja</td>
+              <td class="com"><span class="comparativo-rotulo">Com o VUPTH</span>Trocar de lugar pelo app</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="comparativo-nota" data-revelar>Comparação de experiência, não de preço. Tempos e regras variam por loja. <a href="https://suporte.vupth.com/artigos/cliente/como-a-fila-funciona">Como a fila funciona</a>.</p>
+    </div>
+  </section>
+
+  <section class="transparencia" aria-labelledby="titulo-transparencia">
+    <div class="transparencia-interior" data-revelar-grupo>
+      <div class="transparencia-texto" data-revelar>
+        <p class="olho">Sem surpresa</p>
+        <h2 id="titulo-transparencia">Você sabe o que vai pagar antes de entrar.</h2>
+        <p>Cada serviço mostra preço e duração. Entrar na fila é grátis. Se precisar sair, o app mostra as regras da loja antes de confirmar.</p>
+        <ul class="transparencia-links">
+          <li>
+            <a href="https://suporte.vupth.com/artigos/cliente/como-a-fila-funciona">Como a fila funciona
+              <svg aria-hidden="true"><use href="#i-seta"/></svg>
+            </a>
+          </li>
+        </ul>
+        <p class="nota">Valores de exemplo. O preço é definido pela loja.</p>
+      </div>
+      <div class="recibo" data-revelar role="group" aria-label="Exemplo de resumo de serviços">
+        <div class="recibo-topo">
+          <span class="recibo-tag">Exemplo</span>
+          <span>Barbearia do Ricardo</span>
+        </div>
+        <div class="recibo-linha"><span>Corte</span><b>R$ 45,00</b></div>
+        <div class="recibo-linha"><span>Barba</span><b>R$ 35,00</b></div>
+        <div class="recibo-total"><span>Total dos serviços</span><b>R$ 80,00</b></div>
+        <div class="recibo-linha recibo-suave"><span>Duração estimada</span><b>50 min</b></div>
+        <div class="recibo-linha recibo-suave"><span>Entrada na fila</span><b>R$ 0,00</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="como-funciona" id="como-funciona" aria-labelledby="titulo-como">
+    <div class="como-interior" data-revelar-grupo>
+      <div class="secao-cabecalho" data-revelar>
+        <p class="olho">Simples assim</p>
+        <h2 id="titulo-como">Três toques até a sua vez.</h2>
+      </div>
+      <ol class="passos" data-revelar-grupo>
+        <li data-revelar>
+          <span class="passo-numero">01</span>
+          <h3>Encontre a loja</h3>
+          <p>Veja as lojas perto de você, os profissionais e os preços. Para olhar, nem precisa de conta.</p>
+        </li>
+        <li data-revelar>
+          <span class="passo-numero">02</span>
+          <h3>Garanta sua vez ou agende</h3>
+          <p>Escolha o profissional e entre na fila agora, ou marque um horário.</p>
+        </li>
+        <li data-revelar>
+          <span class="passo-numero">03</span>
+          <h3>Receba o aviso</h3>
+          <p>Acompanhe a posição e o horário previsto. O app avisa quando estiver quase na hora.</p>
+        </li>
+      </ol>
+      <p class="como-nota" data-revelar>Para ver lojas, serviços e preços, não precisa de cadastro. A conta entra só na hora de entrar na fila.</p>
+    </div>
+  </section>
+
+  <section class="prototipo" id="prototipo" aria-labelledby="titulo-prototipo">
+    <div class="bento" data-revelar-grupo>
+      <article class="bento-card bento-intro" data-revelar>
+        <div class="bento-intro-texto">
+          <p class="bento-tag">O app por dentro</p>
+          <h2 id="titulo-prototipo">Baixe e teste de verdade.</h2>
+          <p>As telas abaixo são do app. Baixe no Google Play e use na sua próxima visita.</p>
+          <a class="botao botao-floresta" href="https://play.google.com/store/apps/details?id=com.vupth.client" data-play>
+            <img class="icone-play" src="assets/marca/google-play-icone.png?v=20261129f" alt="" width="20" height="20">
+            Baixar no Google Play
+          </a>
+          <p class="bento-nota">Grátis para usar. No iPhone, use pelo navegador.</p>
+        </div>
+        <img class="bento-marca" src="assets/marca/vupth-wordmark.png?v=20261129a" alt="VUPTH" width="371" height="138">
+      </article>
+
+      <article class="bento-card bento-home" data-revelar>
+        <p class="bento-tag">01 · Início</p>
+        <h3>Encontre a loja</h3>
+        <p>Veja quem está aberto, a fila e os preços. Para olhar, nem precisa de conta.</p>
+        <div class="bento-print">
+          <img src="assets/app/home.webp?v=20261129e" alt="Tela inicial do VUPTH com a busca e o Seu de sempre" width="1170" height="594" loading="lazy">
+        </div>
+      </article>
+
+      <article class="bento-card bento-store" data-revelar>
+        <p class="bento-tag">02 · Loja</p>
+        <h3>Escolha o profissional</h3>
+        <p>Veja a nota, o endereço e quem está atendendo agora.</p>
+        <div class="bento-print">
+          <img src="assets/app/loja.webp?v=20261129c" alt="Tela da Barbearia do Ricardo com o banner e a nota" width="1170" height="594" loading="lazy">
+        </div>
+      </article>
+
+      <article class="bento-card bento-services" data-revelar>
+        <p class="bento-tag">03 · Serviço</p>
+        <h3>Monte o corte</h3>
+        <p>Escolha os serviços e veja preço, duração e total antes de confirmar.</p>
+        <div class="bento-print">
+          <img src="assets/app/servicos.webp?v=20261129c" alt="Tela de serviços com corte e barba selecionados" width="1170" height="594" loading="lazy">
+        </div>
+      </article>
+
+
+      <article class="bento-card bento-history" data-revelar>
+        <div class="bento-history-texto">
+          <p class="bento-tag">04 · Atendimentos</p>
+          <h3>Conclua e repita</h3>
+          <p>O atendimento fica no histórico, com Repetir em um toque.</p>
+        </div>
+        <div class="bento-print">
+          <img src="assets/app/atendimentos.webp?v=20261129c" alt="Tela de Atendimentos com um atendimento concluído" width="1170" height="594" loading="lazy">
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="duvidas" id="duvidas" aria-labelledby="titulo-duvidas">
+    <div class="secao-cabecalho" data-revelar>
+      <p class="olho">Dúvidas</p>
+      <h2 id="titulo-duvidas">Antes de baixar.</h2>
+    </div>
+    <div class="lista-duvidas" data-revelar-grupo>
+      <details data-revelar>
+        <summary>Como funciona a fila?</summary>
+        <p>Escolha a loja e o serviço, veja a estimativa e confirme. A tela mostra quantas pessoas faltam e o início previsto; quando chega a zero, você é o próximo.</p>
+      </details>
+      <details data-revelar>
+        <summary>Preciso instalar o app para usar?</summary>
+        <p>Não. O VUPTH funciona no navegador. O app é para quem quer receber os avisos da fila e acompanhar tudo pelo celular.</p>
+      </details>
+      <details data-revelar>
+        <summary>Preciso criar conta?</summary>
+        <p>Para ver lojas, serviços e preços, não. Para entrar na fila, sim: o cadastro é com e-mail e senha e leva menos de um minuto.</p>
+      </details>
+      <details data-revelar>
+        <summary>É grátis?</summary>
+        <p>Sim. Para quem entra na fila, o VUPTH é grátis. Você paga só o serviço na loja, pelo preço que aparece antes de entrar.</p>
+      </details>
+      <details data-revelar>
+        <summary>O tempo estimado é confiável?</summary>
+        <p>É uma estimativa que muda conforme os atendimentos andam. A tela se atualiza sozinha; o número grande mostra quantas pessoas faltam.</p>
+      </details>
+      <details data-revelar>
+        <summary>Como recebo o aviso da minha vez?</summary>
+        <p>Na primeira fila, o app pede para ativar as notificações. Com elas ligadas, chega o aviso “É quase a sua vez!” quando estiver perto; tocar nele abre a fila. Você pode fechar o app.</p>
+      </details>
+      <details data-revelar>
+        <summary>Posso mudar de lugar ou sair?</summary>
+        <p>Sim. Na tela da fila, você pode ir para o fim, pedir para trocar com alguém que está atrás ou sair. Se a loja tiver alguma regra de saída, o app mostra o valor e pergunta antes.</p>
+      </details>
+      <details data-revelar>
+        <summary>Tem app para iPhone?</summary>
+        <p>Ainda não. No iPhone, use o VUPTH pelo navegador. O app para Android já está disponível no Google Play.</p>
+      </details>
+      <details data-revelar>
+        <summary>Como apago minha conta e meus dados?</summary>
+        <p>No Perfil, no fim da tela, toque em Deletar minha conta. O app pede a senha e apaga a conta; a exclusão não pode ser desfeita. Se estiver numa fila ou com agendamento, saia ou cancele antes.</p>
+      </details>
+    </div>
+    <p class="duvidas-suporte" data-revelar>Ainda com dúvida? <a href="https://suporte.vupth.com/">O Suporte tem o passo a passo.</a></p>  </section>
+
+  <section class="chamada" aria-labelledby="titulo-chamada">
+    <div class="chamada-interior" data-revelar-grupo>
+      <h2 id="titulo-chamada" data-revelar>Tempo sem fila.<br>Tempo pra vida.</h2>
+      <p class="chamada-sub" data-revelar>Sua próxima vez não precisa de sala de espera.</p>
+      <div class="acoes acoes-centro" data-acoes data-revelar>
+        <a class="botao botao-play botao-play-final" href="https://play.google.com/store/apps/details?id=com.vupth.client" data-baixar data-play aria-label="Baixar o VUPTH no Google Play">
+          <img class="icone-play" src="assets/marca/google-play-icone.png?v=20261129f" alt="" width="20" height="20">
+          Baixar no Google Play
+        </a>
+        <a class="botao botao-contorno" href="https://app.vupth.com" data-usar>
+          <svg class="icone" aria-hidden="true"><use href="#i-navegador"/></svg>
+          Usar no navegador
+        </a>
+      </div>
+      <p class="nota" data-nota-ios data-revelar>Android · grátis. No iPhone, use pelo navegador.</p>
+      <div class="qr-baixar" data-baixar data-revelar>
+        <img src="assets/marca/qr-baixar.png" alt="QR code para baixar o VUPTH no Android" width="100" height="100" loading="lazy">
+        <div><b>Aponte a câmera do celular</b><span>e baixe o app no Android.</span></div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="rodape">
-  <div class="caixa rodape__linha">
-    <div class="marca marca--rodape">
-      <img src="v.svg" alt="" width="24" height="20">
-      <span>Vupth</span>
+  <div class="rodape-interior">
+    <div class="rodape-marca">
+      <a class="marca" href="./" aria-label="VUPTH, início">
+        <svg class="logo-v" aria-hidden="true"><use href="#v-marca"/></svg>
+        <span>upth</span>
+      </a>
+      <p>A fila em tempo real para barbearias, salões e estúdios.</p>
+      <p class="rodape-negocio">Tem uma barbearia ou salão? <a href="https://parceiro.vupth.com/apresentacao" target="_blank" rel="noopener">Conheça o VUPTH para o seu negócio</a>. Sem mensalidade: a taxa só vem com o atendimento.</p>
     </div>
-    <nav class="rodape__links" aria-label="Links do rodapé">
-      <a href="/parceiros/" class="js-parceiro">Para profissionais e donos de loja</a>
-      <a href="https://suporte.vupth.com">Suporte</a>
-      <a href="https://suporte.vupth.com/termos">Termos de uso</a>
-      <a href="https://suporte.vupth.com/privacidade">Política de privacidade</a>
-      <a href="mailto:contato@vupth.com" class="rodape__email">contato@vupth.com</a>
+    <nav class="rodape-links" aria-label="Rodapé">
+      <div>
+        <h3>App</h3>
+        <a href="https://play.google.com/store/apps/details?id=com.vupth.client" data-baixar data-play>Baixar o app</a>
+        <a href="https://app.vupth.com">Usar no navegador</a>
+        <a href="https://play.google.com/store/apps/details?id=com.vupth.client" data-play>Baixar no Google Play</a>
+      </div>
+      <div>
+        <h3>Ajuda</h3>
+        <a href="https://suporte.vupth.com/">Suporte</a>
+        <a href="https://suporte.vupth.com/artigos/cliente/dados-pessoais">Dados pessoais</a>
+        <a href="https://suporte.vupth.com/artigos/cliente/como-a-fila-funciona">Como a fila funciona</a>
+        <a href="https://suporte.vupth.com/termos">Termos de uso</a>
+        <a href="https://suporte.vupth.com/privacidade">Política de privacidade</a>
+      </div>
     </nav>
+  </div>
+  <div class="rodape-base">
+    <p>© <span data-ano>2026</span> VUPTH. Feito para quem não quer perder a vez.</p>
   </div>
 </footer>
 
+<div class="cta-fixo oculto" data-cta-fixo>
+  <a class="botao botao-primario" href="https://play.google.com/store/apps/details?id=com.vupth.client" data-baixar data-play>
+    <svg class="icone" aria-hidden="true"><use href="#i-baixar"/></svg>
+    Baixar o app
+  </a>
+  <a class="botao botao-primario" href="https://app.vupth.com" data-cta-web hidden>
+    <svg class="icone" aria-hidden="true"><use href="#i-navegador"/></svg>
+    Usar no navegador
+  </a>
+  <a class="cta-fixo-link" href="https://app.vupth.com" data-usar>ou usar no navegador</a>
+</div>
+
+
+<div class="assistente" data-assistente>
+  <div class="assistente-teaser" data-assistente-teaser hidden>
+    <button class="assistente-teaser-x" type="button" data-assistente-dispensar aria-label="Dispensar">×</button>
+    <p><b>Ficou com alguma dúvida?</b><span>Posso responder em segundos.</span></p>
+    <button class="assistente-teaser-acao" type="button" data-assistente-abrir>Perguntar</button>
+  </div>
+  <button class="assistente-botao" type="button" data-assistente-abrir aria-label="Abrir assistente de dúvidas" aria-expanded="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Dúvidas?</span>
+  </button>
+  <section class="assistente-painel" data-assistente-painel role="dialog" aria-modal="false" aria-labelledby="assistente-titulo" hidden>
+    <header class="assistente-topo">
+      <span class="assistente-avatar" aria-hidden="true">V</span>
+      <div><b id="assistente-titulo">Assistente VUPTH</b><small><i aria-hidden="true"></i> Online</small></div>
+      <button class="assistente-fechar" type="button" data-assistente-fechar aria-label="Fechar">×</button>
+    </header>
+    <div class="assistente-mensagens" data-assistente-mensagens aria-live="polite"></div>
+    <div class="assistente-rapidas" data-assistente-rapidas></div>
+    <form class="assistente-form" data-assistente-form>
+      <label class="sr-only" for="assistente-campo">Escreva sua dúvida</label>
+      <input id="assistente-campo" data-assistente-campo type="text" placeholder="Escreva sua dúvida" autocomplete="off">
+      <button type="submit" aria-label="Enviar">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+      </button>
+    </form>
+    <p class="assistente-nota">Respostas gerais. Para detalhes, fale com o Suporte.</p>
+  </section>
+</div>
+
+<script src="lp.js?v=73b8efd9"></script>
 </body>
 </html>
