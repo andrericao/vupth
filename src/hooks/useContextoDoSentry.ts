@@ -14,7 +14,12 @@ export function useContextoDoSentry(): void {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    const marcar = () => marcarContexto({ tela: (navigationRef.getCurrentRoute() as { name?: string } | undefined)?.name ?? null });
+    // app-web-rapido (29/11): perguntar a rota antes do navegador montar escrevia um erro no console
+    // ("The 'navigation' object hasn't been initialized yet"), que derrubava as Boas práticas do PageSpeed.
+    const marcar = () => {
+      const rota = navigationRef.isReady() ? (navigationRef.getCurrentRoute() as { name?: string } | undefined) : undefined;
+      marcarContexto({ tela: rota?.name ?? null });
+    };
     marcar();
     return navigationRef.addListener("state", marcar);
   }, []);

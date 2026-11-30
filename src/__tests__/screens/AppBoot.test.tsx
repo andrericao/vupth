@@ -10,7 +10,7 @@ import App, { queryClient } from '../../../App';
 jest.mock('expo-secure-store');
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@routes/index', () => ({ Routes: () => null }));
-jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], FontDisplay: { SWAP: 'swap' } }));
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
   getCurrentPositionAsync: jest.fn(),

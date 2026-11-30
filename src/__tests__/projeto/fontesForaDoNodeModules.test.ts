@@ -44,7 +44,11 @@ describe("fontes da marca sobrevivem ao deploy web", () => {
   });
 
   it.each(FONTES)("o App carrega %s por require de assets/fonts/", (fonte) => {
-    expect(APP).toContain(`${fonte}: require("./assets/fonts/${fonte}.ttf")`);
+    expect(APP).toContain(`${fonte}: { uri: require("./assets/fonts/${fonte}.ttf"), display: FontDisplay.SWAP }`);
+  });
+
+  it("no navegador o texto nao some esperando a fonte (font-display: swap, app-web-rapido)", () => {
+    expect(APP).toMatch(/import \{ FontDisplay, useFonts \} from "expo-font"/);
   });
 
   it("o portao considera o ERRO, e nao so o carregado", () => {

@@ -30,6 +30,12 @@ describe('a sessão na web sobrevive ao fechar a aba', () => {
     expect(headers).toMatch(/Content-Security-Policy:/);
     expect(headers).toMatch(/script-src 'self'/);
   });
+
+  it("app-web-rapido: o script de fora é só o beacon do Cloudflare Web Analytics", () => {
+    const script = /script-src ([^;]+);/.exec(headers)?.[1];
+    expect(script).toBe("'self' https://static.cloudflareinsights.com");
+    expect(headers).toMatch(/connect-src 'self' https:\/\/cloudflareinsights\.com /);
+  });
 });
 
 describe('os cabeçalhos da web (melhorias de 02/10)', () => {

@@ -3,7 +3,7 @@ import { Alert, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import Constants from "expo-constants";
 
-import { useFonts } from "expo-font";
+import { FontDisplay, useFonts } from "expo-font";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // Os TTFs vivem em `assets/fonts/`, NAO em `@expo-google-fonts/*`. O motivo e
@@ -122,13 +122,15 @@ export default function App() {
   // transforma qualquer falha de fonte em spinner eterno — foi exatamente o
   // que derrubou o app publicado do parceiro. Fonte que nao carrega deve
   // degradar para a do sistema, nao prender o app.
+  // app-web-rapido (29/11): `display: SWAP` no navegador o texto aparece já com a fonte do sistema e troca
+  // quando a da marca chega (o PageSpeed contava 160 ms de texto invisível). No celular não muda nada.
   const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular: require("./assets/fonts/Inter_400Regular.ttf"),
-    Inter_500Medium: require("./assets/fonts/Inter_500Medium.ttf"),
-    Inter_700Bold: require("./assets/fonts/Inter_700Bold.ttf"),
-    Archivo_700Bold: require("./assets/fonts/Archivo_700Bold.ttf"),
-    Archivo_800ExtraBold: require("./assets/fonts/Archivo_800ExtraBold.ttf"),
-    DMMono_500Medium: require("./assets/fonts/DMMono_500Medium.ttf"),
+    Inter_400Regular: { uri: require("./assets/fonts/Inter_400Regular.ttf"), display: FontDisplay.SWAP },
+    Inter_500Medium: { uri: require("./assets/fonts/Inter_500Medium.ttf"), display: FontDisplay.SWAP },
+    Inter_700Bold: { uri: require("./assets/fonts/Inter_700Bold.ttf"), display: FontDisplay.SWAP },
+    Archivo_700Bold: { uri: require("./assets/fonts/Archivo_700Bold.ttf"), display: FontDisplay.SWAP },
+    Archivo_800ExtraBold: { uri: require("./assets/fonts/Archivo_800ExtraBold.ttf"), display: FontDisplay.SWAP },
+    DMMono_500Medium: { uri: require("./assets/fonts/DMMono_500Medium.ttf"), display: FontDisplay.SWAP },
   });
   const fontGateOpen = fontsLoaded || Boolean(fontError);
   const restoreSession = useAuthStore((s) => s.restoreSession);
