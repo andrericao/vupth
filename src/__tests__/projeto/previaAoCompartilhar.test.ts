@@ -184,9 +184,9 @@ describe('prévia ao compartilhar (DEC-259)', () => {
     const html = fs.readFileSync(path.join(raiz, 'site/public/clientes/index.html'), 'utf8');
     for (const p of ['og:title', 'og:description', 'og:url', 'og:site_name', 'og:locale']) expect(html).toContain(`property="${p}"`);
     // DEC-268: o ?v= é o hash da capa — capa nova, endereço novo, e o WhatsApp busca de novo
-    expect(html).toContain(`<meta property="og:image" content="https://apresentacao.vupth.com/clientes/og.png?v=${versao('site/public/clientes/og.png')}">`);
+    expect(html).toContain(`<meta property="og:image" content="https://apresentacao.vupth.com/clientes/assets/marca/og-landing.png?v=${versao('site/public/clientes/assets/marca/og-landing.png')}">`);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
-    const capa = fs.readFileSync(path.join(raiz, 'site/public/clientes/og.png'));
+    const capa = fs.readFileSync(path.join(raiz, 'site/public/clientes/assets/marca/og-landing.png'));
     expect(capa.length).toBeLessThan(300 * 1024);
     expect([capa.readUInt32BE(16), capa.readUInt32BE(20)]).toEqual([1200, 630]);
   });

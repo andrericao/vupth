@@ -63,21 +63,21 @@
     <div class="painel-texto">
       <p class="olho"><span class="ponto-vivo" aria-hidden="true"></span> Demonstração navegável</p>
       <h1>O VUPTH por dentro.</h1>
-      <p class="painel-sub">Uma demonstração completa do app, com dados de exemplo. Escolha uma loja, monte o serviço, entre na fila e conclua o atendimento.</p>
+      <p class="painel-sub">Uma demonstração completa do app, com dados de exemplo. Escolha uma loja, monte o serviço, pegue a sua vez e conclua o atendimento.</p>
       <ol class="dicas">
         <li><span>1</span> Escolha uma loja ou use Seu de sempre</li>
-        <li><span>2</span> Monte o serviço e entre na fila</li>
-        <li><span>3</span> Avance a fila e veja a sua vez chegar</li>
+        <li><span>2</span> Monte o serviço e pegue a sua vez</li>
+        <li><span>3</span> Avance a espera e veja a sua vez chegar</li>
         <li><span>4</span> Conclua e veja o histórico em Atendimentos</li>
       </ol>
 
       <div class="demo-controles" aria-label="Controles de teste da demonstração">
-        <p class="demo-titulo">Ver a fila</p>
+        <p class="demo-titulo">Ver a espera</p>
         <div class="demo-linha">
-          <button class="demo-botao" data-demo-avancar>Avançar fila</button>
+          <button class="demo-botao" data-demo-avancar>Avançar a vez</button>
           <button class="demo-botao secundario" data-demo-reiniciar>Reiniciar</button>
         </div>
-        <p class="demo-nota" data-demo-nota>Entre na fila para liberar o avanço.</p>
+        <p class="demo-nota" data-demo-nota>Pegue a sua vez para liberar o avanço.</p>
       </div>
       <div class="painel-acoes">
         <a class="botao-painel" href="https://play.google.com/store/apps/details?id=com.vupth.client" data-baixar>
@@ -89,7 +89,7 @@
           Usar no navegador
         </a>
       </div>
-      <p class="aviso"><svg aria-hidden="true"><use href="#i-info"/></svg> Demonstração com dados de exemplo. Nada aqui entra numa fila de verdade.</p>
+      <p class="aviso"><svg aria-hidden="true"><use href="#i-info"/></svg> Demonstração com dados de exemplo. Nada aqui vale como vez de verdade.</p>
     </div>
   </aside>
 
@@ -128,7 +128,7 @@
 
           <button class="fila-ativa" id="fila-ativa" data-ir="fila" hidden>
             <span class="fila-ativa-topo">
-              <span class="fila-ativa-tag"><span class="ponto-vivo" aria-hidden="true"></span> VOCÊ ESTÁ NA FILA</span>
+              <span class="fila-ativa-tag"><span class="ponto-vivo" aria-hidden="true"></span> A SUA VEZ ESTÁ GUARDADA</span>
               <span class="fila-ativa-live">AO VIVO</span>
             </span>
             <span class="fila-ativa-corpo">
@@ -162,7 +162,7 @@
                 <span class="avatar-loja">BR</span>
                 <span class="loja-info">
                   <b>Barbearia do Ricardo</b>
-                  <small>2 na fila · 12 min · 1,2 km</small>
+                  <small>2 na frente · 12 min · 1,2 km</small>
                 </span>
                 <span class="pill-status vivo"><i aria-hidden="true"></i> Aberto</span>
               </button>
@@ -171,7 +171,7 @@
                 <span class="avatar-loja">SB</span>
                 <span class="loja-info">
                   <b>Studio Beleza Total</b>
-                  <small>Sem fila · 2,0 km</small>
+                  <small>Sem espera · 2,0 km</small>
                 </span>
                 <span class="pill-status vivo"><i aria-hidden="true"></i> Aberto</span>
               </button>
@@ -189,7 +189,7 @@
                 <span class="avatar-loja">SU</span>
                 <span class="loja-info">
                   <b>Studio Unhas</b>
-                  <small>4 na fila · 40 min · 3,4 km</small>
+                  <small>4 na frente · 40 min · 3,4 km</small>
                 </span>
                 <span class="pill-status vivo"><i aria-hidden="true"></i> Aberto</span>
               </button>
@@ -198,7 +198,7 @@
                 <span class="avatar-loja">SC</span>
                 <span class="loja-info">
                   <b>Studio Cílios</b>
-                  <small>Sem fila · 4,1 km</small>
+                  <small>Sem espera · 4,1 km</small>
                 </span>
                 <span class="pill-status vivo"><i aria-hidden="true"></i> Aberto</span>
               </button>
@@ -251,7 +251,7 @@
             <span class="avatar-loja" id="loja-profissional-avatar">RA</span>
             <span class="loja-info">
               <b id="loja-profissional-nome">Ricardo Almeida</b>
-              <small id="loja-profissional-meta">Fila de 2 pessoas · ~25 min</small>
+              <small id="loja-profissional-meta">2 pessoas na frente · ~25 min</small>
             </span>
             <svg class="chevron" aria-hidden="true"><use href="#i-seta-dir"/></svg>
           </button>
@@ -259,7 +259,7 @@
           <p class="dica">Você pode ver os preços sem criar conta.</p>
         </div>
         <div class="rodape-loja">
-          <button class="botao-app" id="loja-cta">Entrar na fila</button>
+          <button class="botao-app" id="loja-cta">Pegar a minha vez</button>
         </div>
       </section>
 
@@ -304,7 +304,7 @@
         <div class="rodape-servicos">
           <div class="resumo" id="resumo" hidden>
             <div><span>Duração estimada</span><b data-resumo-duracao>50 min</b></div>
-            <div><span>Sua posição</span><b>3º da fila</b></div>
+            <div><span>Sua posição</span><b>3º a ser atendido</b></div>
             <div><span>Começa por volta de</span><b data-resumo-inicio>15:20</b></div>
             <div><span>Total dos serviços</span><b data-resumo-total>R$ 80,00</b></div>
           </div>
@@ -354,8 +354,8 @@
           <div class="estado-vazio" id="atendimentos-vazio">
             <span class="estado-icone"><svg aria-hidden="true"><use href="#i-relogio"/></svg></span>
             <h3>Nenhum atendimento ainda</h3>
-            <p>Quando você entrar na fila, ela aparece aqui.</p>
-            <button class="botao-app botao-estreito" data-ir="inicio">Ver filas</button>
+            <p>Quando você pegar a sua vez, ela aparece aqui.</p>
+            <button class="botao-app botao-estreito" data-ir="inicio">Ver lojas</button>
           </div>
 
           <div id="atendimentos-ativo" hidden>
@@ -455,11 +455,11 @@
         <p class="folha-sub" data-profissional-opcoes>Ricardo Almeida</p>
         <button class="folha-item" data-abrir="folha-trocar">
           <svg aria-hidden="true"><use href="#i-trocar"/></svg>
-          <span><b>Trocar de lugar</b><small>Escolha uma nova posição na fila</small></span>
+          <span><b>Trocar de lugar</b><small>Escolha uma nova posição</small></span>
         </button>
         <button class="folha-item" id="ir-para-final">
           <svg aria-hidden="true"><use href="#i-final"/></svg>
-          <span><b>Ir para o final da fila</b><small>Você continua, no último lugar</small></span>
+          <span><b>Ir para o final</b><small>Você continua, no último lugar</small></span>
         </button>
         <button class="folha-item" id="concluir-fila" hidden>
           <svg aria-hidden="true"><use href="#i-check"/></svg>
@@ -467,7 +467,7 @@
         </button>
         <button class="folha-item perigo" id="abrir-sair">
           <svg aria-hidden="true"><use href="#i-sair"/></svg>
-          <span><b>Sair da fila</b><small>Você perde a sua vez</small></span>
+          <span><b>Desistir da vez</b><small>Você perde a sua vez</small></span>
         </button>
         <button class="folha-cancelar" data-fechar>Cancelar</button>
       </section>
@@ -547,7 +547,7 @@
       </section>
 
       <section class="dialogo" id="dialogo-sair" role="alertdialog" aria-modal="true" aria-labelledby="titulo-sair" aria-describedby="texto-sair" tabindex="-1" hidden>
-        <h2 id="titulo-sair">Sair da fila</h2>
+        <h2 id="titulo-sair">Desistir da vez</h2>
         <p id="texto-sair">Sair agora gera uma multa de <b>R$ 5,00</b>, cobrada no seu próximo atendimento.</p>
         <div class="dialogo-acoes">
           <button class="botao-app secundario" data-fechar>Cancelar</button>
@@ -561,6 +561,6 @@
   </div>
 </div>
 
-<script src="prototipo.js?v=32e6ff1c"></script>
+<script src="prototipo.js?v=50d0da77"></script>
 </body>
 </html>

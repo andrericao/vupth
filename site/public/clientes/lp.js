@@ -384,7 +384,7 @@
           }
           if (reservaLabel) {
             reservaLabel.textContent =
-              acao === "concluir" ? "Atendimento concluído." : "Você saiu da fila.";
+              acao === "concluir" ? "Atendimento concluído." : "Você desistiu da vez.";
           }
           if (reservaTag) {
             reservaTag.textContent = acao === "concluir" ? "Concluído" : "Encerrado";
@@ -438,10 +438,10 @@
     let TOPICOS = [
       {
         id: "fila",
-        rotulo: "Como funciona a fila",
+        rotulo: "Como funciona a espera",
         termos: ["fila", "funciona", "entrar", "espera", "estimativa", "tempo"],
         texto:
-          "Escolha a loja e o serviço, veja a estimativa e confirme. A tela mostra quantas pessoas faltam e o início previsto. Quando a fila anda, o número atualiza sozinho.",
+          "Escolha a loja e o serviço, veja a estimativa e confirme. A tela mostra quantas pessoas faltam e o início previsto. Quando a vez anda, o número atualiza sozinho.",
       },
       {
         id: "preco",
@@ -455,21 +455,21 @@
         rotulo: "Preciso de conta?",
         termos: ["conta", "cadastro", "cadastrar", "login"],
         texto:
-          "Para ver lojas, serviços e preços, não precisa. Para entrar na fila, sim: o cadastro é com e-mail e senha e leva menos de um minuto.",
+          "Para ver lojas, serviços e preços, não precisa. Para pegar a sua vez, sim: o cadastro é com e-mail e senha e leva menos de um minuto.",
       },
       {
         id: "aviso",
         rotulo: "Como recebo o aviso?",
         termos: ["aviso", "notificacao", "notificar", "quase"],
         texto:
-          "Na primeira fila, o app pede para ativar as notificações. Com elas ligadas, chega o aviso quando a sua vez está perto. Pode fechar o app.",
+          "Na primeira vez, o app pede para ativar as notificações. Com elas ligadas, chega o aviso quando a sua vez está perto. Pode fechar o app.",
       },
       {
         id: "sair",
         rotulo: "Posso sair ou mudar?",
         termos: ["sair", "mudar", "trocar", "desistir", "cancelar", "multa"],
         texto:
-          "Na tela da fila, dá para ir para o fim, trocar de lugar ou sair. Se a loja tiver alguma regra, o app mostra o valor e pede confirmação antes.",
+          "Na tela da sua vez, dá para ir para o fim, trocar de lugar ou sair. Se a loja tiver alguma regra, o app mostra o valor e pede confirmação antes.",
       },
       {
         id: "iphone",
@@ -509,9 +509,9 @@
       },
     ];
     let QUICK = ["fila", "preco", "conta", "aviso", "iphone", "suporte"];
-    let INTRO = "Oi! Sou o assistente do VUPTH. Posso tirar dúvidas sobre a fila, conta, preço e avisos.";
+    let INTRO = "Oi! Sou o assistente do VUPTH. Posso tirar dúvidas sobre a espera, conta, preço e avisos.";
     let FALLBACK =
-      "Ainda não entendi. Posso te ajudar com fila, conta, preço, aviso, sair ou iPhone. Se preferir, fale com o Suporte.";
+      "Ainda não entendi. Posso te ajudar com espera, conta, preço, aviso, sair ou iPhone. Se preferir, fale com o Suporte.";
 
     let asBotoes = assistente.querySelectorAll("[data-assistente-abrir]");
     let asBotao = assistente.querySelector(".assistente-botao");

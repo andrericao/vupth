@@ -34,7 +34,7 @@
       horario: "Aberto até 19:00",
       profissional: "Ricardo Almeida",
       profissionalIniciais: "RA",
-      fila: "2 pessoas na fila · ~12 min",
+      fila: "2 pessoas na frente · ~12 min",
       fechada: false,
     },
     studio: {
@@ -48,7 +48,7 @@
       horario: "Aberto até 18:00",
       profissional: "Bianca Souza",
       profissionalIniciais: "BS",
-      fila: "Sem fila · atende agora",
+      fila: "Sem espera · atende agora",
       fechada: false,
     },
     vila: {
@@ -76,7 +76,7 @@
       horario: "Aberto até 20:00",
       profissional: "Camila Reis",
       profissionalIniciais: "CR",
-      fila: "4 pessoas na fila · ~40 min",
+      fila: "4 pessoas na frente · ~40 min",
       fechada: false,
     },
     cilios: {
@@ -90,7 +90,7 @@
       horario: "Aberto até 19:30",
       profissional: "Sofia Alves",
       profissionalIniciais: "SA",
-      fila: "Sem fila · atende agora",
+      fila: "Sem espera · atende agora",
       fechada: false,
     },
   };
@@ -144,7 +144,7 @@
         '<i aria-hidden="true"></i> ' + (loja.fechada ? "Fechada" : "Aberta agora");
     }
     let cta = $("#loja-cta");
-    if (cta) cta.textContent = loja.fechada ? "Pedir horário" : "Entrar na fila";
+    if (cta) cta.textContent = loja.fechada ? "Pedir horário" : "Pegar a minha vez";
     $$("[data-loja-opcoes]").forEach(function (el) {
       el.textContent = loja.nome;
     });
@@ -379,7 +379,7 @@
     let botao = $("#entrar-fila");
     if (botao) {
       botao.disabled = quantidade === 0;
-      botao.textContent = quantidade === 0 ? "Escolha um serviço" : "Entrar na fila";
+      botao.textContent = quantidade === 0 ? "Escolha um serviço" : "Pegar a minha vez";
     }
   }
 
@@ -552,10 +552,10 @@
     let nota = $("[data-demo-nota]");
     if (nota) {
       nota.textContent = !estado.inQueue
-        ? "Entre na fila para liberar o avanço."
+        ? "Pegue a sua vez para liberar o avanço."
         : estado.segundos === 0
         ? "Sua vez chegou. Abra Opções para concluir."
-        : "Um toque leva a fila a 00:00.";
+        : "Um toque leva a espera a 00:00.";
     }
   }
 
@@ -686,7 +686,7 @@
         renderHome();
         renderAtendimentos();
         irPara("inicio");
-        toast("Você saiu da fila.");
+        toast("Você desistiu da vez.");
       });
     }
 
@@ -804,7 +804,7 @@
         if (!estado.selecionados.length) return;
         prepararFilaParaEntrada();
         irPara("fila");
-        toast("Você entrou na fila.");
+        toast("A sua vez está guardada.");
       });
     }
 
@@ -889,7 +889,7 @@
 
   function avancarFila() {
     if (!estado.inQueue) {
-      toast("Entre na fila para testar o avanço.");
+      toast("Pegue a sua vez para testar o avanço.");
       return;
     }
     if (estado.segundos <= 0) {
@@ -916,7 +916,7 @@
     toast(
       posicao === 1
         ? "Sua vez chegou. Abra Opções para concluir."
-        : "Agora você é o " + posicao + "º da fila."
+        : "Agora você é o " + posicao + "º a ser atendido."
     );
   }
 
@@ -928,7 +928,7 @@
     atualizarTimer();
     renderHome();
     renderAtendimentos();
-    toast("Você foi para o final da fila.");
+    toast("Você foi para o final.");
   }
 
   function concluirAtendimento() {
