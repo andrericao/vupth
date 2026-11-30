@@ -34,6 +34,23 @@ const versao = (f: string) =>
   crypto.createHash('sha256').update(fs.readFileSync(path.join(raiz, f))).digest('hex').slice(0, 8);
 
 describe('prévia ao compartilhar (DEC-259)', () => {
+  it('app-web-rapido: a meta description sai em toda página; na loja, a frase da loja', async () => {
+    const { html } = await rodar('https://app.vupth.com/');
+    expect(meta(html, 'description')).toBe(mw.DESCRICAO);
+    const loja = await rodar(`https://app.vupth.com/loja/${LOJA}`, {
+      api: async () => new Response(JSON.stringify({ name: 'Barbearia X' }), { status: 200 }),
+    });
+    expect(meta(loja.html, 'description')).toBe(`${mw.FRASE} Garanta sua vez pelo Vupth.`);
+  });
+
+  it('app-web-rapido: /robots.txt é um arquivo de verdade, fora da função e do fallback do SPA', () => {
+    const robots = fs.readFileSync(path.join(raiz, 'public/robots.txt'), 'utf8');
+    const linhas = robots.split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+    expect(linhas).toEqual(['User-agent: *', 'Allow: /']);
+    const rotas = JSON.parse(fs.readFileSync(path.join(raiz, 'public/_routes.json'), 'utf8'));
+    expect(rotas.exclude).toContain('/robots.txt');
+  });
+
   it('frase da prévia (DEC-268): "de onde estiver"', () => {
     expect(mw.DESCRICAO).toBe('Garanta sua vez de onde estiver. O app avisa quando está quase na hora, e você chega sem esperar.');
   });
@@ -80,6 +97,59 @@ describe('prévia ao compartilhar (DEC-259)', () => {
     expect(meta(html, 'og:title')).toBe(mw.TITULO_PADRAO);
     const r404 = await rodar(`https://app.vupth.com/loja/${LOJA}`, { api: async () => new Response('', { status: 404 }) });
     expect(meta(r404.html, 'og:title')).toBe(mw.TITULO_PADRAO);
+  });
+
+  it('previa-da-loja-igual: o link exato que o app compartilha (loja, profissional, ref) casa a rota da prévia', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { linkParaCompartilhar, raizDoSite } = require('../../routes/linking');
+    for (const link of [
+      linkParaCompartilhar(raizDoSite('prod'), LOJA),
+      linkParaCompartilhar(raizDoSite('prod'), LOJA, 'prof-1'),
+      linkParaCompartilhar(raizDoSite('prod'), LOJA, 'prof-1', 'REF9'),
+    ]) {
+      expect(link.startsWith(`https://app.vupth.com/loja/${LOJA}`)).toBe(true);
+      const { html, r } = await rodar(link, {
+        api: async () => new Response(JSON.stringify({ name: 'Rei Do Corte' }), { status: 200 }),
+      });
+      expect(meta(html, 'og:title')).toBe('Rei Do Corte no Vupth');
+      expect(r.headers.get('x-vupth-previa')).toBe('loja:api');
+    }
+  });
+
+  it('previa-da-loja-igual: o cabeçalho de depuração diz por que caiu na capa padrão', async () => {
+    expect((await rodar('https://app.vupth.com/')).r.headers.get('x-vupth-previa')).toBe('padrao');
+    const r429 = await rodar(`https://app.vupth.com/loja/${LOJA}`, { api: async () => new Response('', { status: 429 }) });
+    expect(r429.r.headers.get('x-vupth-previa')).toBe('capa-padrao:api-429');
+    const fora = await rodar(`https://app.vupth.com/loja/${LOJA}`, { api: async () => { throw new Error('x'); } });
+    expect(fora.r.headers.get('x-vupth-previa')).toBe('capa-padrao:erro');
+    const semNome = await rodar(`https://app.vupth.com/loja/${LOJA}`, { api: async () => new Response('{}', { status: 200 }) });
+    expect(semNome.r.headers.get('x-vupth-previa')).toBe('capa-padrao:sem-nome');
+    const abortada = Object.assign(new Error('abort'), { name: 'AbortError' });
+    const lenta = await rodar(`https://app.vupth.com/loja/${LOJA}`, { api: async () => { throw abortada; } });
+    expect(lenta.r.headers.get('x-vupth-previa')).toBe('capa-padrao:tempo');
+  });
+
+  it('previa-da-loja-igual: a loja achada fica 1 h na borda; o segundo compartilhamento não chama a API', async () => {
+    const guardado = new Map<string, Response>();
+    const cache = {
+      match: jest.fn(async (k: string) => guardado.get(k)?.clone()),
+      put: jest.fn(async (k: string, r: Response) => { guardado.set(k, r); }),
+    };
+    let chamadas = 0;
+    global.fetch = jest.fn(async () => { chamadas++; return new Response(JSON.stringify({ name: 'Rei Do Corte', urlImage: null }), { status: 200 }); }) as unknown as typeof fetch;
+    const api = 'https://api.vupth.com';
+    expect(await mw.buscarLoja(api, LOJA, cache)).toEqual({ loja: { name: 'Rei Do Corte', urlImage: null }, motivo: 'api' });
+    expect(cache.put.mock.calls[0][1].headers.get('cache-control')).toBe('max-age=3600');
+    expect(await mw.buscarLoja(api, LOJA, cache)).toEqual({ loja: { name: 'Rei Do Corte', urlImage: null }, motivo: 'cache' });
+    expect(chamadas).toBe(1);
+    // Cache quebrado não derruba a prévia.
+    const quebrado = { match: async () => { throw new Error('x'); }, put: async () => { throw new Error('x'); } };
+    expect((await mw.buscarLoja(api, LOJA, quebrado)).motivo).toBe('api');
+    // Erro da API não vai para o cache.
+    global.fetch = jest.fn(async () => new Response('', { status: 503 })) as unknown as typeof fetch;
+    const vazio = { match: jest.fn(async () => undefined), put: jest.fn() };
+    expect((await mw.buscarLoja(api, LOJA, vazio)).motivo).toBe('api-503');
+    expect(vazio.put).not.toHaveBeenCalled();
   });
 
   it('id que não é de loja não chama a API', async () => {

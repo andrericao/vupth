@@ -40,6 +40,8 @@ export function metatags(origem, pathname, loja) {
   const descricao = loja && loja.name ? `${FRASE} Garanta sua vez pelo Vupth.` : DESCRICAO;
   const imagem = comFoto ? loja.urlImage : `${origem}${CAPA}`;
   const t = [
+    // app-web-rapido (29/11): o PageSpeed pedia a meta description (SEO 82).
+    ['name', 'description', descricao],
     ['property', 'og:type', 'website'],
     ['property', 'og:site_name', 'Vupth'],
     ['property', 'og:locale', 'pt_BR'],
@@ -64,17 +66,44 @@ export function injetar(html, tags, titulo) {
   return out;
 }
 
-async function buscarLoja(api, id) {
+const GUARDA_DA_LOJA_S = 3600; // previa-da-loja-igual (29/11): nome e foto ficam 1 h na borda
+
+/**
+ * Nome e foto da loja, e o motivo quando não vem (previa-da-loja-igual, 29/11: o fallback escondia o erro).
+ * Motivo: 'cache' | 'api' | 'api-<status>' | 'tempo' | 'erro' | 'sem-nome'. A loja achada fica guardada na
+ * borda por 1 h, para o segundo compartilhamento não depender da API acordada.
+ */
+export async function buscarLoja(api, id, cache) {
+  const chave = `${api}/establishment/id/${id}`;
+  if (cache) {
+    try {
+      const guardada = await cache.match(chave);
+      if (guardada) return { loja: await guardada.json(), motivo: 'cache' };
+    } catch {
+      // cache fora: segue para a API
+    }
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ESPERA_DA_API_MS);
   try {
-    const r = await fetch(`${api}/establishment/id/${id}`, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
-    if (!r.ok) return null;
+    const r = await fetch(chave, { signal: ctrl.signal, headers: { Accept: 'application/json', 'User-Agent': 'vupth-previa' } });
+    if (!r.ok) return { loja: null, motivo: `api-${r.status}` };
     const j = await r.json();
     // Só o que é público da loja: nome e foto.
-    return j && j.name ? { name: String(j.name).slice(0, 80), urlImage: j.urlImage || null } : null;
-  } catch {
-    return null; // API dormindo ou fora: a prévia sai com a capa padrão
+    if (!j || !j.name) return { loja: null, motivo: 'sem-nome' };
+    const loja = { name: String(j.name).slice(0, 80), urlImage: j.urlImage || null };
+    if (cache) {
+      try {
+        await cache.put(chave, new Response(JSON.stringify(loja), {
+          headers: { 'content-type': 'application/json', 'cache-control': `max-age=${GUARDA_DA_LOJA_S}` },
+        }));
+      } catch {
+        // sem cache, só não guarda
+      }
+    }
+    return { loja, motivo: 'api' };
+  } catch (e) {
+    return { loja: null, motivo: e && e.name === 'AbortError' ? 'tempo' : 'erro' }; // API dormindo ou fora
   } finally {
     clearTimeout(timer);
   }
@@ -88,9 +117,12 @@ export async function onRequest(context) {
 
   const u = new URL(request.url);
   const id = idDaLoja(u.pathname);
-  const loja = id ? await buscarLoja(apiDoHost(u.hostname, env), id) : null;
+  const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+  const { loja, motivo } = id ? await buscarLoja(apiDoHost(u.hostname, env), id, cache) : { loja: null, motivo: null };
   const html = injetar(await resp.text(), metatags(u.origin, u.pathname, loja), loja ? `${loja.name} no Vupth` : null);
   const headers = new Headers(resp.headers);
   headers.delete('content-length');
+  // Depuração sem dado pessoal: 'padrao' fora da loja; na loja, 'loja:<motivo>' ou 'capa-padrao:<motivo>'.
+  headers.set('x-vupth-previa', !id ? 'padrao' : `${loja ? 'loja' : 'capa-padrao'}:${motivo}`);
   return new Response(html, { status: 200, headers });
 }
