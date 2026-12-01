@@ -9,7 +9,9 @@ const SCRIPT = path.resolve(__dirname, "../../../tools/app-de-teste.sh");
 
 // Dentro do pre-push o git exporta GIT_DIR, GIT_INDEX_FILE e outros: sem limpar, os comandos daqui iriam
 // para o repositório de verdade, e não para a pasta temporária.
-const ambiente = Object.fromEntries(Object.entries(process.env).filter(([nome]) => !nome.startsWith("GIT_")));
+const ambiente = Object.fromEntries(
+  Object.entries(process.env).filter(([nome]) => !nome.startsWith("GIT_")),
+) as NodeJS.ProcessEnv;
 
 function git(cwd: string, ...args: string[]) {
   const r = spawnSync("git", args, { cwd, encoding: "utf8", env: ambiente });
