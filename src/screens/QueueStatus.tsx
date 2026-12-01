@@ -66,6 +66,7 @@ import { waitForBackend } from "@services/healthService";
 import { useQueueCountdown } from "@hooks/useQueueCountdown";
 import { useMostraPosicao } from "@hooks/useMostraPosicao";
 import { NumeroComSalto } from "@components/NumeroComSalto";
+import { TextoQueCabe } from "@components/TextoQueCabe";
 import { alertaTipado } from "@utils/alertaTipado";
 import { posicaoVisivel } from "@domain/queue/posicao";
 import { fs } from "@stores/fonteStore";
@@ -943,19 +944,18 @@ export function QueueStatus() {
               {/* Faixa do meio: o cronômetro mm:ss com "tempo estimado" (DEC-149, mockup 2). Conta os segundos também com o
                   número de pessoas oculto. No 0:00, "Sua vez chegou!" ocupa o lugar do rótulo. */}
               <VStack alignItems="center" py="$1.5" testID="cronometro-da-vez">
-                <Text
+                {/* O ajuste de fonte do React Native a web ignora (cortava o cronometro em tela estreita): o TextoQueCabe faz nas duas. */}
+                <TextoQueCabe
                   fontFamily="$display"
                   fontSize={fs(segundosAteAVez == null ? 30 : 84)}
                   lineHeight={fs(segundosAteAVez == null ? 34 : 88)}
                   letterSpacing={-3}
                   color={cores.onGreen}
+                  textAlign="center"
                   testID="queue-time"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.5}
                 >
                   {segundosAteAVez == null ? "Calculando..." : formatElapsed(segundosAteAVez)}
-                </Text>
+                </TextoQueCabe>
                 {segundosAteAVez === 0 ? (
                   <SuaVezChegou cor={cores.onGreen} />
                 ) : (
