@@ -30,6 +30,7 @@ import { formatarReais } from "@utils/formatarReais";
 import { useTabBarInset } from "@hooks/useTabBarInset";
 import { avisoDeChegada } from "@domain/queue/avisoDeChegada";
 import { alertaTipado } from "@utils/alertaTipado";
+import { AVISO_CONSIGO_MESMO, ehOProprioProfissional } from "@domain/professional/proprio";
 import { useSnapshotDaLoja } from "@hooks/useEstablishments";
 import { cutRequestService } from "@services/cutRequestService";
 import { swapOfferService } from "@services/swapOfferService";
@@ -128,6 +129,7 @@ export function ServiceSelection() {
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const accessToken = useAuthStore((s) => s.accessToken);
+  const usuario = useAuthStore((s) => s.user);
   const addPendingSwap = usePendingSwapStore((s) => s.addPending);
   const guardarPedidoDeCorte = usePedidoDeCorteStore((s) => s.adicionar);
 
@@ -188,6 +190,13 @@ export function ServiceSelection() {
   // Pagamento pendente (CLI-35): avisa ja no toque, com o "Pagar".
   const pagamentosPendentes = usePendenciasAoEscolher();
   function semPendencia(): boolean {
+    // sem-agendar-consigo-mesmo (André, 01/12): redundância da lista da loja — se o
+    // profissional escolhido é o próprio usuário (id ou e-mail), nada é marcado.
+    if (ehOProprioProfissional(usuario, professionalId)) {
+      setShowMoreOptions(false);
+      alertaTipado(AVISO_CONSIGO_MESMO.titulo, AVISO_CONSIGO_MESMO.mensagem, [{ text: "Ok" }], { tipo: "atencao" });
+      return false;
+    }
     if (pagamentosPendentes.length === 0) return true;
     setShowMoreOptions(false);
     usePendenciaStore.getState().avisar(pagamentosPendentes);

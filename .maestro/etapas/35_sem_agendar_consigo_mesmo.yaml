@@ -1,0 +1,43 @@
+# sem-agendar-consigo-mesmo (CLI-2, André 01/12): logado com a conta do profissional, a loja
+# dele abre sem a linha dele (professional-<id>). O resto da lista segue (os outros, se houver).
+# env: TAG, LOJA, PROF_ID
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Início"
+    retryTapIfNoChange: true
+    label: "35.01 · vai ao Início"
+- extendedWaitUntil:
+    visible:
+      id: "busca-home"
+    timeout: ${20000 * LENTO}
+    label: "35.02 · vê a busca"
+- tapOn:
+    id: "busca-home"
+    label: "35.03 · toca na busca"
+- eraseText: 30
+- inputText: "C${TAG}"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ${LOJA}
+    timeout: ${30000 * LENTO}
+    label: "35.04 · acha a própria loja"
+- tapOn:
+    text: ${LOJA}
+    label: "35.05 · abre a própria loja"
+- extendedWaitUntil:
+    visible: ${LOJA}
+    timeout: ${30000 * LENTO}
+    label: "35.06 · a tela da loja abriu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    id: "professional-${PROF_ID}"
+    label: "35.07 · o próprio profissional não aparece na lista"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "35_loja_sem_o_proprio"
+      O_QUE: "a própria loja aberta com a conta do profissional, sem a linha dele"
+    optional: true
+    label: "35.08 · print da loja sem o próprio profissional"

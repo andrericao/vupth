@@ -233,6 +233,20 @@ describe('ServiceSelection — portão de auth (modo visitante)', () => {
     );
     expect(mockNavigate).not.toHaveBeenCalledWith('login', expect.anything());
   });
+
+  it('sem-agendar-consigo-mesmo: o profissional escolhido é o próprio usuário — avisa e não marca', async () => {
+    useAuthStore.setState({ isAuthenticated: true, user: { id: 'p1', email: 'eu@vupth.com', roles: [] } });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const { getByTestId, findByTestId } = renderWithProviders(<ServiceSelection />);
+
+    fireEvent.press(await findByTestId('service-s1', {}, { timeout: 15000 }));
+    fireEvent.press(getByTestId('primary-queue'));
+
+    expect(alerta).toHaveBeenCalledWith('Este profissional é você', expect.stringMatching(/outro profissional/), expect.anything(), expect.anything());
+    expect(mockNavigate).not.toHaveBeenCalledWith('queueStatus', expect.anything());
+    alerta.mockRestore();
+    useAuthStore.setState({ user: null });
+  });
 });
 
 // F8 fatia 2 — a tela principal fica só com a ação primária; corte e troca vão

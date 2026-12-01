@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SectionList, TouchableOpacity, Alert, Linking, Share, Pressable, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,6 +25,8 @@ import { SkeletonList } from "@components/Skeleton";
 import { PlaceAvatar } from "@components/PlaceAvatar";
 import { LiveDot } from "@components/LiveDot";
 import { ProfessionalWithQueue } from "@domain/professional/types";
+import { semOProprio } from "@domain/professional/proprio";
+import { useAuthStore } from "@stores/authStore";
 import { agruparPorExpediente, emIntervalo, estaNoExpediente, filaFechada } from "@domain/professional/expediente";
 import { resolveRating } from "@domain/establishment/rating";
 import { NotaDaLoja } from "@components/NotaDaLoja";
@@ -189,7 +191,10 @@ export function EstablishmentDetail() {
   // agendar (modelo de 04/09) ficava sem sentido.
   const { data: horarios } = useEstablishmentHours(establishmentId);
   const [mostrarSemana, setMostrarSemana] = useState(false);
-  const { data: professionals = [] } = useProfessionalsWithQueue(establishmentId);
+  const { data: todosOsProfissionais = [] } = useProfessionalsWithQueue(establishmentId);
+  // sem-agendar-consigo-mesmo (André, 01/12): o profissional que entra como cliente não se vê na lista.
+  const usuario = useAuthStore((s) => s.user);
+  const professionals = useMemo(() => semOProprio(todosOsProfissionais, usuario), [todosOsProfissionais, usuario]);
 
   // Tempo real: atualiza a fila via WebSocket; o polling vira fallback (backend 18b)
   useQueueSocket(establishmentId);

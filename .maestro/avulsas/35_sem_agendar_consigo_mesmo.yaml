@@ -1,0 +1,30 @@
+# Etapa avulsa 35 (sem-agendar-consigo-mesmo, CLI-2, André 01/12): o dono da loja de teste
+# (que também é o profissional dela) entra no Client e não se vê na lista da própria loja.
+appId: ${APP_ID}
+env:
+  APP_ID: com.vupth.client.preview
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "35"
+      LOJA: "1"
+      CONTA: "0"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+      PROF_FORA: "0"
+    label: "35.P0 · prepara a etapa (loja de teste, sem cliente)"
+- runFlow:
+    file: ../apoio/entrar.yaml
+    env:
+      EMAIL_CLIENTE: ${output.EMAIL_PROF}
+    label: "35.PA · entra no Client com a conta do profissional"
+- runFlow:
+    file: ../etapas/35_sem_agendar_consigo_mesmo.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF_ID: ${output.PROF_ID}
+    label: "35.E1 · roda 35_sem_agendar_consigo_mesmo"
