@@ -65,6 +65,9 @@ export function useQueueNotifications(enabled: boolean) {
       ? assinar(`/topic/establishment/${establishmentId}/queue`, "personal", (message) => {
           try {
             const payload = JSON.parse(message.body) as QueueBroadcast;
+            // ciclo-do-pedido-de-troca (DEC-282, regra final): a fila mudou, e um pedido de troca pode ter
+            // morrido (a vez de quem pediu chegou) ou mudado de quem o ve (servico trocado). As listas buscam de novo.
+            useConviteDeTrocaStore.getState().pedirBusca();
             const mine = findMyPosition(payload, useQueueStore.getState().activeQueue?.attendanceId);
             // Nao estou na lista: pode ser transicao — quem conclui saida da
             // fila e o poll do /attendances/client/me (le o status real).
