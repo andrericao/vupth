@@ -35,5 +35,5 @@ export function semOProprio<T extends ProfissionalComId>(lista: T[], usuario: Qu
 
 export const AVISO_CONSIGO_MESMO = {
   titulo: "Este profissional é você",
-  mensagem: "Não dá para marcar um atendimento com você mesmo. Escolha outro profissional.",
+  mensagem: "Você não pode marcar um horário com você mesmo. Escolha outro profissional.",
 } as const;

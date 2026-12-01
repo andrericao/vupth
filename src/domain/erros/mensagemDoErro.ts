@@ -35,6 +35,8 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   // loja-e-profissional-indisponivel (DEC-273): a trava do CPF.
   STORE_UNAVAILABLE: 'Loja indisponível no momento.',
   PROFESSIONAL_UNAVAILABLE: 'Este profissional não está disponível. Escolha outro.',
+  // sem-agendar-consigo-mesmo (BAK-1, 8e9effb9): 422 em fila, agendar, pedir corte e encaixe.
+  SELF_BOOKING_NOT_ALLOWED: 'Você não pode marcar um horário com você mesmo. Escolha outro profissional.',
   ESTABLISHMENT_NOT_OPEN: 'A loja está fechada agora.',
   ESTABLISHMENT_NOBODY_WORKING: 'Nenhum profissional está atendendo agora.',
   PROFESSIONAL_NOT_FOUND: 'Não encontramos este profissional.',

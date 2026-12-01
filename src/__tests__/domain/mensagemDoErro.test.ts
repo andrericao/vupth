@@ -22,6 +22,12 @@ describe('mensagemDoErro', () => {
     expect(mensagemDoErro(api({ code: 'STORE_UNAVAILABLE', message: 'Store unavailable' }), 'x')).toBe('Loja indisponível no momento.');
   });
 
+  it('sem-agendar-consigo-mesmo (BAK-1): o 422 SELF_BOOKING_NOT_ALLOWED em português', () => {
+    expect(mensagemDoErro(api({ code: 'SELF_BOOKING_NOT_ALLOWED', message: 'Self booking' }), 'x')).toBe(
+      'Você não pode marcar um horário com você mesmo. Escolha outro profissional.',
+    );
+  });
+
   it('sem codigo conhecido, traduz os textos em ingles que conhecemos', () => {
     expect(mensagemDoErro(api({ message: 'E-mail not registered' }), 'x')).toBe(MENSAGEM_POR_CODIGO.EMAIL_NOT_FOUND);
     expect(mensagemDoErro({ message: 'Network Error' }, 'x')).toBe('Sem conexão com o servidor. Confira a sua internet.');
