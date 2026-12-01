@@ -4,9 +4,19 @@
 # Versionado em .githooks/ e ativado via `git config core.hooksPath .githooks`
 # (feito automaticamente pelo script "prepare" do package.json no npm install).
 #
-# Para pular em emergencia: git push --no-verify  (NAO recomendado)
+# Nunca pular com --no-verify (DEC-284): falhou, conserte e rode de novo.
 
 set -e
+
+# bloquear-push-na-main (DEC-284, André 01/12): a main só recebe por PR do André. O git passa os destinos
+# pela entrada padrão (<ref local> <sha local> <ref remota> <sha remoto>, uma linha por ref); qualquer um
+# em refs/heads/main recusa o push inteiro, antes dos testes. Push de branch e da dev seguem iguais.
+while read -r _ref_local _sha_local ref_remota _sha_remoto; do
+  if [ "$ref_remota" = "refs/heads/main" ]; then
+    echo "❌ a main só recebe por PR do André" >&2
+    exit 1
+  fi
+done
 
 # Node >= 20.19.4 antes de tudo (o do sistema pode ser o 18) — o mesmo do
 # Partner (bateria-alinhada, C28).
