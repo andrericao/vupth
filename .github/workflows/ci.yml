@@ -65,14 +65,10 @@ jobs:
           restore-keys: |
             jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      - name: Lint
-        run: npx eslint . --max-warnings 0
-
-      - name: TypeScript check
-        run: npx tsc --noEmit
-
-      - name: Tests
-        run: npm test -- --ci --cacheDirectory /tmp/jest-cache
+      # teste-igual-ao-github (DEC-286): o mesmo script do pre-push do PC (lint, typecheck, jest com
+      # cobertura e expo-doctor, em UTC e sem o .env local).
+      - name: Testes (os mesmos do PC)
+        run: sh tools/testes-ci.sh --cacheDirectory /tmp/jest-cache
 
   # EAS Update (OTA): publica a camada JavaScript pela internet, sem rebuild de loja.
   # push em dev  -> branch/canal "preview"     (testers, APK preview)  | API: staging (Render)
