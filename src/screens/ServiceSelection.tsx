@@ -62,12 +62,15 @@ import { useQueueStore } from "@stores/queueStore";
 import { encaixeService } from "@services/encaixeService";
 import { queueService } from "@services/queueService";
 import { useEncaixeStore } from "@stores/encaixeStore";
+import { useTema } from "@hooks/useTema";
+import { veuDoTema } from "@domain/tema";
 
 // Sombra do card de resumo (verde escuro sobre fundo claro). Este e um dos
 // POUCOS lugares com sombra legitima: no Pencil o "Resumo" sobre `forest` e um
 // dos 13 elementos que a tem. Nao usa a `floatingShadow` compartilhada porque
 // aquela e calibrada p/ superficie clara e some sobre o forest.
 const summaryShadow = {
+  // tema-fixo: a sombra e do resumo forest, o mesmo nos dois temas.
   shadowColor: "#163300",
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: 0.15,
@@ -101,6 +104,7 @@ const agora = () => Date.now();
 const BRANCO_SOBRE_O_RESUMO = "#FFFFFFB3";
 
 export function ServiceSelection() {
+  const { cores, tema } = useTema();
   const insets = useSafeAreaInsets();
   // mais-opcoes-cortado (André, 22/10): os botões do rodapé sobem acima da barra de abas.
   const tabBarInset = useTabBarInset();
@@ -600,12 +604,12 @@ export function ServiceSelection() {
           <HStack alignItems="center" gap="$1.5">
             <Text size="sm" color="$brandTextSecondary" numberOfLines={2} flexShrink={1}>
               Com{" "}
-              <Text size="sm" color="$forest" fontFamily="$heading" textDecorationLine="underline">
+              <Text size="sm" color="$brandTextPrimary" fontFamily="$heading" textDecorationLine="underline">
                 {professionalName}
               </Text>
               {` · ${establishmentName}`}
             </Text>
-            <Info size={14} color="#163300" />
+            <Info size={14} color={cores.textPrimary} />
           </HStack>
         </TouchableOpacity>
       </Box>
@@ -637,7 +641,7 @@ export function ServiceSelection() {
                       p="$4"
                       borderRadius={16}
                       borderWidth={isSelected ? 1.5 : 0}
-                      borderColor="$forest"
+                      borderColor="$onGreenTint"
                       gap="$3"
                       alignItems="center"
                     >
@@ -647,21 +651,21 @@ export function ServiceSelection() {
                         width={22}
                         height={22}
                         borderRadius={6}
-                        bg={isSelected ? "$forest" : "transparent"}
+                        bg={isSelected ? "$selecionado" : "transparent"}
                         borderWidth={isSelected ? 0 : 1.5}
                         borderColor="$brandBorder"
                       >
-                        {isSelected && <Check size={14} color="#FFFFFF" />}
+                        {isSelected && <Check size={14} color={cores.onSelecionadoBranco} />}
                       </Center>
                       <VStack flex={1} gap="$0.5">
-                        <Text fontFamily="$heading" fontSize="$sm" color="$forest">
+                        <Text fontFamily="$heading" fontSize="$sm" color="$brandTextPrimary">
                           {service.customName}
                         </Text>
                         <Text size="xs" color="$brandTextSecondary">
                           {duracaoDoServico(service)} min
                         </Text>
                       </VStack>
-                      <Text fontFamily="$heading" fontSize="$sm" color="$forest">
+                      <Text fontFamily="$heading" fontSize="$sm" color="$brandTextPrimary">
                         {formatarReais(service.price)}
                       </Text>
                     </HStack>
@@ -675,6 +679,7 @@ export function ServiceSelection() {
                 nao ha duracao nem preco a resumir. */}
             {selectedIds.length > 0 && (
               <VStack
+                // tema-fixo: o resumo e o forest com texto branco, igual nos dois temas.
                 bg="$forest"
                 borderRadius={18}
                 gap="$2.5"
@@ -683,7 +688,7 @@ export function ServiceSelection() {
                 style={summaryShadow}
               >
                 <HStack justifyContent="space-between" alignItems="center">
-                  <Text size="sm" color="#FFFFFFB3">
+                  <Text size="sm" color={BRANCO_SOBRE_O_RESUMO}>
                     Duração estimada
                   </Text>
                   <Text fontFamily="$heading" fontSize="$sm" color="$brandGreen">
@@ -695,7 +700,7 @@ export function ServiceSelection() {
                     dado — melhor omitir a linha do que chutar um numero. */}
                 {queueCount != null && vaiPraFila && mostraPosicao(snapshot, professionalId) && (
                   <HStack justifyContent="space-between" alignItems="center">
-                    <Text size="sm" color="#FFFFFFB3">
+                    <Text size="sm" color={BRANCO_SOBRE_O_RESUMO}>
                       Sua posição
                     </Text>
                     <Text fontFamily="$heading" fontSize="$sm" color="$brandGreen">
@@ -705,7 +710,7 @@ export function ServiceSelection() {
                 )}
                 {vaiPraFila && (
                   <HStack justifyContent="space-between" alignItems="center">
-                    <Text size="sm" color="#FFFFFFB3">
+                    <Text size="sm" color={BRANCO_SOBRE_O_RESUMO}>
                       Começa por volta de
                     </Text>
                     <Text fontFamily="$heading" fontSize="$sm" color="$brandGreen">
@@ -746,7 +751,7 @@ export function ServiceSelection() {
                 {multas.length > 0 && (
                   <HStack justifyContent="space-between" alignItems="center" testID="multas-pendentes">
                     <TouchableOpacity onPress={() => setShowMultas(true)} testID="ver-multas">
-                      <Text size="sm" color="#FFFFFFB3" textDecorationLine="underline">
+                      <Text size="sm" color={BRANCO_SOBRE_O_RESUMO} textDecorationLine="underline">
                         Multa pendente · entenda
                       </Text>
                     </TouchableOpacity>
@@ -757,7 +762,7 @@ export function ServiceSelection() {
                     "Saiba mais" explica a taxa e que abatimento em multa nao conta em campanha,
                     com o artigo do Suporte (DEC-96) a um toque. */}
                 <HStack justifyContent="space-between" alignItems="center" gap="$3" testID="preco-explicacao">
-                  <Text size="xs" color="#FFFFFFB3" flex={1}>
+                  <Text size="xs" color={BRANCO_SOBRE_O_RESUMO} flex={1}>
                     Detalhes do pagamento
                   </Text>
                   <SaibaMaisDoPreco color="$brandGreen" detalhado />
@@ -821,16 +826,16 @@ export function ServiceSelection() {
 
       {/* A explicacao das multas que entram no total (DEC-1). */}
       <Modal visible={showMultas} transparent animationType="fade" onRequestClose={() => setShowMultas(false)}>
-        <Box flex={1} bg="rgba(0,0,0,0.45)" justifyContent="center" px={24}>
-          <VStack bg="$white" borderRadius="$card" p="$6" gap="$3" testID="explicacao-multas">
-            <Text fontFamily="$heading" fontSize="$lg" color="$forest">Multa pendente</Text>
+        <Box flex={1} bg={veuDoTema(tema)} justifyContent="center" px={24}>
+          <VStack bg="$painel" borderRadius="$card" p="$6" gap="$3" testID="explicacao-multas">
+            <Text fontFamily="$heading" fontSize="$lg" color="$brandTextPrimary">Multa pendente</Text>
             <Text size="sm" color="$brandTextSecondary">
               Entra no valor do seu próximo atendimento, separada do serviço.
             </Text>
             {multas.map((m) => (
               <HStack key={m.penaltyId} justifyContent="space-between" alignItems="flex-start" gap="$2">
                 <Text size="sm" color="$brandTextPrimary" flex={1}>{origemDaMulta(m)}</Text>
-                <Text fontFamily="$heading" fontSize="$sm" color="$forest">{reais(Number(m.amount) || 0)}</Text>
+                <Text fontFamily="$heading" fontSize="$sm" color="$brandTextPrimary">{reais(Number(m.amount) || 0)}</Text>
               </HStack>
             ))}
             {/* pagar-multa-avulso (DEC-83): pagar a multa a qualquer momento. */}
