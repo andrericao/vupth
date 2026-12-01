@@ -36,8 +36,14 @@ jobs:
   #     branch (Dependabot, feature) roda normal.
   # (b) node_modules em cache pela chave do lockfile: com o mesmo lockfile, pula o `npm ci` (51 s).
   # (c) o cache do jest (a transformacao do babel do React Native) passa de uma rodada para a outra.
+  #
+  # fluxo-pr-por-item (DEC-276, André 01/12): cada item chega a dev por PR (feat/… ou fix/…) com merge por squash.
+  # O CI completo roda no PR para a dev; o push da dev (o squash) so faz o que o PR nao faz: o OTA. Na main
+  # (merge do André, dev -> main) o verify roda de novo antes do OTA de producao.
   verify:
-    if: github.event_name == 'push' || github.head_ref != 'dev'
+    if: >-
+      (github.event_name == 'pull_request' && github.head_ref != 'dev') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -86,7 +92,11 @@ jobs:
   # exigem um novo build (o runtimeVersion muda e o update deixa de casar).
   ota:
     needs: verify
-    if: github.event_name == 'push'
+    # Na dev o verify e pulado (ja rodou no PR): sem o always(), o job dependente seria pulado junto.
+    # Verify vermelho (main) ou cancelado continua barrando o OTA.
+    if: >-
+      always() && github.event_name == 'push' &&
+      (needs.verify.result == 'success' || (github.ref == 'refs/heads/dev' && needs.verify.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
