@@ -152,3 +152,20 @@ jobs:
           # ota-producao-preso-no-rollout: o rollout de 10% do PR #170 (antes da DEC-243) ficou aberto e o eas recusava
           # todo OTA novo ("Cannot supersede the rollout in progress"). A flag encerra rollout aberto e sobe a 100%.
           eas update --branch production --environment production --platform android --force-end-active-rollout --message "$SUBJECT" --non-interactive
+
+      # sentry-sourcemaps-ota (DEC-277): todo OTA (preview e producao) manda os source maps que o `eas update`
+      # deixou em dist/ ao Sentry; o Debug ID do metro.config.js casa o erro com o arquivo e a linha. A release
+      # segue = commit (src/utils/sentry.ts). Org e projeto vem do plugin no app.json. O token so existe como
+      # secret do repositorio (nunca no codigo). Sem o secret, ou se o envio falhar, o passo so avisa: vermelho
+      # num push da dev/main aciona o auto-rollback, que reverteria um OTA bom por causa do mapa.
+      - name: Source maps do OTA para o Sentry
+        if: steps.guarda.outcome == 'success'
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::warning title=Source maps nao enviados::Falta o secret SENTRY_AUTH_TOKEN no repositorio."
+            exit 0
+          fi
+          npx sentry-expo-upload-sourcemaps dist

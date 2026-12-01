@@ -1,6 +1,9 @@
-const { getDefaultConfig } = require("expo/metro-config");
+// sentry-sourcemaps-ota (DEC-277): o serializer do Sentry grava o Debug ID em cada bundle e mapa, que e o
+// que o upload do OTA (sentry-expo-upload-sourcemaps no ci.yml) usa para casar o erro com o arquivo e a linha.
+// E o getDefaultConfig do Expo com o serializer do Sentry por cima; o resto (SVG, web) segue igual.
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 
-const config = getDefaultConfig(__dirname);
+const config = getSentryExpoConfig(__dirname);
 
 config.transformer.babelTransformerPath = require.resolve(
   "react-native-svg-transformer/expo"
