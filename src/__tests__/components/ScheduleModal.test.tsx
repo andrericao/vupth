@@ -242,7 +242,7 @@ describe('ScheduleModal — modo corte', () => {
     const onEscolher = jest.fn();
     const { getByTestId, getByText, props } = abrir({ corte: { onEscolher } });
     await act(async () => {});
-    expect(getByText('Pedir corte')).toBeTruthy();
+    expect(getByText('Pedir atendimento')).toBeTruthy();
     expect(getByText('O profissional responde em 5 min.')).toBeTruthy();
     fireEvent.press(getByTestId('corte-assim-que-abrir'));
     expect(onEscolher).toHaveBeenCalledWith(null);
@@ -274,7 +274,7 @@ describe('ScheduleModal — modo corte', () => {
     expect(rodape.getByText('Pedir')).toBeTruthy();
     expect(rodape.getByTestId('confirmar-agendamento')).toBeTruthy();
     // O miolo (título, "Assim que abrir", dias) é o que rola.
-    expect(rolagem.getByText('Pedir corte')).toBeTruthy();
+    expect(rolagem.getByText('Pedir atendimento')).toBeTruthy();
     expect(rolagem.getByTestId('corte-assim-que-abrir')).toBeTruthy();
   });
 

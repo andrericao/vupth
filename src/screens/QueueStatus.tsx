@@ -711,7 +711,7 @@ export function QueueStatus() {
           </Text>
           {canRequestCut && (
             <Button
-              title="Pedir corte"
+              title="Pedir atendimento"
               mt="$4"
               isLoading={isRequestingCut}
               onPress={async () => {
@@ -742,7 +742,7 @@ export function QueueStatus() {
                   const msg =
                     code === "CUT_REQUEST_NOT_ALLOWED"
                       ? "A loja está aberta agora — tente entrar na fila normalmente."
-                      : mensagemDoErro(error, "Erro ao enviar o pedido de corte");
+                      : mensagemDoErro(error, "Erro ao enviar o pedido de atendimento");
                   Alert.alert("Erro", msg);
                 } finally {
                   setIsRequestingCut(false);

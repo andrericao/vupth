@@ -486,7 +486,7 @@ export function ServiceSelection() {
           ? // Desde o Backend d8039b5 (DEC-27) o servidor aceita o pedido com o
             // profissional em Fora; o codigo so volta de backend anterior.
             `${professionalName || "Este profissional"} não está recebendo pedidos agora. Escolha outro horário, ou agende.`
-          : mensagemDoErro(error, "Erro ao enviar o pedido de corte");
+          : mensagemDoErro(error, "Erro ao enviar o pedido de atendimento");
       Alert.alert("Erro", msg);
     } finally {
       setIsRequestingCut(false);
@@ -510,11 +510,11 @@ export function ServiceSelection() {
     cut: {
       key: "cut",
       icon: Scissors,
-      title: "Pedir corte",
+      title: "Pedir atendimento",
       // DEC-27: o cliente sempre pode pedir; quem decide e o profissional.
       description: profissionalFora
-        ? "A fila está fechada — peça o corte e o profissional decide."
-        : "A loja está fechada — peça o corte e o profissional decide.",
+        ? "A fila está fechada — peça o atendimento e o profissional decide."
+        : "A loja está fechada — peça o atendimento e o profissional decide.",
       disabled: isRequestingCut,
       onPress: abrirPedidoDeCorte,
     },

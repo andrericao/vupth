@@ -210,7 +210,7 @@ export function ScheduleModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <CaixaDeModal testID="agenda-caixa" rolagemTestID="agenda-rolagem" rodapeTestID="agenda-rodape-caixa" rodape={rodape}>
         <Heading fontFamily="$heading" fontSize="$lg">
-          {corte ? "Pedir corte" : solicitar ? "Solicitar agendamento" : "Agendar"}
+          {corte ? "Pedir atendimento" : solicitar ? "Solicitar agendamento" : "Agendar"}
         </Heading>
         <Text size="sm" color="$brandTextSecondary" mt="$1">
           {corte
