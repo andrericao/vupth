@@ -42,6 +42,7 @@ import { ClientAttendance } from "@services/attendanceService";
 import { intentionsService } from "@services/intentionsService";
 import { swapOfferService } from "@services/swapOfferService";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
+import { tempoRestanteDoPedido } from "@domain/queue/esperaDoPedido";
 import { useQueueStore } from "@stores/queueStore";
 import { atendimentoAtivo, atendimentoSemAvaliar, filaDoAtendimento, podeAvaliar } from "@domain/queue/reconciliar";
 import { useOutOfQueueSwap } from "@hooks/useOutOfQueueSwap";
@@ -107,6 +108,14 @@ export function Attendances() {
   // Pedidos de troca publicados de FORA da fila (F8 fatia 2): o hook vigia o
   // aceite (poll) e este card deixa acompanhar/cancelar enquanto está aberto.
   const { pending: pendingSwaps, refetchMyOffers } = useOutOfQueueSwap();
+  // pedido-de-fora-da-fila (DEC-289): o "faltam N min" anda sozinho enquanto há pedido com prazo.
+  const comPrazo = pendingSwaps.some((s) => !!s.expiresAt);
+  const [agoraDoCard, setAgoraDoCard] = useState(() => Date.now());
+  useEffect(() => {
+    if (!comPrazo) return;
+    const id = setInterval(() => setAgoraDoCard(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, [comPrazo]);
   const removePendingSwap = usePendingSwapStore((s) => s.removePending);
 
   // REDE DE SEGURANCA: o servidor sabe da fila e o aparelho pode nao saber.
@@ -492,6 +501,12 @@ export function Attendances() {
                       <Text size="xs" color="$brandTextSecondary" mt="$1">
                         Aguardando alguém da fila ceder o lugar
                       </Text>
+                      {/* pedido-de-fora-da-fila (DEC-289): quanto falta da espera escolhida. */}
+                      {tempoRestanteDoPedido(s.expiresAt, agoraDoCard) && (
+                        <Text size="xs" color="$brandTextSecondary" testID={`pedido-de-troca-restante-${s.offerId}`}>
+                          {tempoRestanteDoPedido(s.expiresAt, agoraDoCard)}
+                        </Text>
+                      )}
                     </VStack>
                     <TouchableOpacity
                       onPress={() => handleCancelSwap(s.offerId, s.professionalName)}
