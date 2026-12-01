@@ -216,7 +216,8 @@ export function Attendances() {
               await swapOfferService.cancel(offerId, accessToken);
               await removePendingSwap(offerId);
             } catch (error: any) {
-              if (error.response?.status === 422 || error.response?.status === 404) {
+              // 409 SWAP_UNAVAILABLE (DEC-282): o pedido ja encerrou do lado do servidor.
+              if (error.response?.status === 422 || error.response?.status === 404 || error.response?.status === 409) {
                 await removePendingSwap(offerId);
               } else {
                 Alert.alert("Erro", "Não foi possível cancelar o pedido. Tente de novo.");

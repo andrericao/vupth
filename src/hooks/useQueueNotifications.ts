@@ -4,6 +4,7 @@ import { Alert } from "react-native";
 import { assinar } from "@services/stompCompartilhado";
 import { useQueueStore } from "@stores/queueStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
+import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { useVagaStore } from "@stores/vagaStore";
 import { mostrarVaga } from "@utils/mostrarVaga";
 import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
@@ -44,6 +45,10 @@ export function useQueueNotifications(enabled: boolean) {
           activeAttendanceId: useQueueStore.getState().activeQueue?.attendanceId,
           oferecerVezAdiantada,
           novoPedidoDeTroca: () => useConviteDeTrocaStore.getState().pedirBusca(),
+          pedidoDeTrocaEncerrado: (swapId) => {
+            useConviteDeTrocaStore.getState().encerrar(swapId);
+            void usePendingSwapStore.getState().removePending(swapId);
+          },
           vagaAberta: () => void mostrarVaga(null),
           vagaPreenchida: () => {
             useVagaStore.getState().preencher(null);

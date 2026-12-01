@@ -69,6 +69,8 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   PIX_KEY_NOT_SET: 'O Pix deste profissional ainda não está disponível.',
   QUEUE_SWAP_ALREADY_PENDING: 'Já existe uma troca pendente.',
   QUEUE_SWAP_NOT_ALLOWED: 'A troca não é possível agora.',
+  // ciclo-do-pedido-de-troca (DEC-282): 409 de quem age sobre um pedido encerrado.
+  SWAP_UNAVAILABLE: 'Este pedido não está mais disponível.',
   QUEUE_SWAP_NOT_FOUND: 'Não encontramos esta troca.',
   QUEUE_SWAP_OFFER_NOT_ALLOWED: 'Esta oferta de troca não é possível agora.',
   QUEUE_SWAP_OFFER_NOT_FOUND: 'Não encontramos esta oferta de troca.',
