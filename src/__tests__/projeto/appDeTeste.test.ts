@@ -7,8 +7,12 @@ import path from "path";
 // depois do "sim"; instala só com exatamente um aparelho no adb. Aqui o eas e o adb são scripts falsos.
 const SCRIPT = path.resolve(__dirname, "../../../tools/app-de-teste.sh");
 
+// Dentro do pre-push o git exporta GIT_DIR, GIT_INDEX_FILE e outros: sem limpar, os comandos daqui iriam
+// para o repositório de verdade, e não para a pasta temporária.
+const ambiente = Object.fromEntries(Object.entries(process.env).filter(([nome]) => !nome.startsWith("GIT_")));
+
 function git(cwd: string, ...args: string[]) {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", env: ambiente });
   if (r.status !== 0) throw new Error(r.stderr);
   return r.stdout.trim();
 }
@@ -48,7 +52,7 @@ function montar({ aparelhos = 1, buildFalha = false } = {}) {
       cwd: repo,
       input: resposta,
       encoding: "utf8",
-      env: { ...process.env, VUPTH_EAS: eas, VUPTH_ADB: adb },
+      env: { ...ambiente, VUPTH_EAS: eas, VUPTH_ADB: adb },
     });
   const lidas = () => (fs.existsSync(chamadas) ? fs.readFileSync(chamadas, "utf8") : "");
   return { repo, rodar, lidas };
@@ -128,6 +132,10 @@ describe("tools/app-de-teste.sh (DEC-285)", () => {
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("build no EAS falhou");
     expect(t.lidas()).not.toMatch(/adb install/);
+  });
+
+  it("os comandos git do teste não vazam para o repositório de verdade (GIT_* limpos)", () => {
+    expect(Object.keys(ambiente).some((nome) => nome.startsWith("GIT_"))).toBe(false);
   });
 
   it("nenhum token ou login gravado no script", () => {
