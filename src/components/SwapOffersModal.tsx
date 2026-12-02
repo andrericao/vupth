@@ -87,8 +87,8 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
     if (!accessToken || busyId) return;
     setBusyId(id);
     try {
-      await swapOfferService.accept(id, accessToken);
-      avisarTrocaAceitaAqui(Alert.alert);
+      const r = await swapOfferService.accept(id, accessToken);
+      avisarTrocaAceitaAqui(Alert.alert, undefined, acceptable.find((o) => o.id === id), r?.data);
       onChanged();
       onClose();
     } catch (error: any) {
