@@ -41,7 +41,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # testes-da-noite (DEC-293): o PR para a dev roda so o afetado e precisa da historia para achar a base.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -67,8 +70,13 @@ jobs:
 
       # teste-igual-ao-github (DEC-286): o mesmo script do pre-push do PC (lint, typecheck, jest com
       # cobertura e expo-doctor, em UTC e sem o .env local).
+      # testes-da-noite (DEC-293): PR para a dev, so o afetado (como o pre-push); dev -> main e push, tudo, com a
+      # cobertura minima. A noite (noite.yml) roda tudo na dev.
       - name: Testes (os mesmos do PC)
-        run: sh tools/testes-ci.sh --cacheDirectory /tmp/jest-cache
+        env:
+          MODO: ${{ (github.event_name == 'pull_request' && github.base_ref == 'dev') && '--afetado' || '--tudo' }}
+          TESTES_BASE: origin/${{ github.base_ref || 'dev' }}
+        run: sh tools/testes-ci.sh $MODO --cacheDirectory /tmp/jest-cache
 
   # EAS Update (OTA): publica a camada JavaScript pela internet, sem rebuild de loja.
   # push em dev  -> branch/canal "preview"     (testers, APK preview)  | API: staging (Render)

@@ -12,6 +12,6 @@ set -e
 # Partner (bateria-alinhada, C28).
 . "$(dirname "$0")/node-certo.sh"
 
-# teste-igual-ao-github (DEC-286): os mesmos passos do GitHub, no mesmo script.
-sh tools/testes-ci.sh
+# teste-igual-ao-github (DEC-286): os mesmos passos do GitHub, no mesmo script. Só o afetado (DEC-293), como no PR.
+sh tools/testes-ci.sh --afetado
 echo "Push liberado."
