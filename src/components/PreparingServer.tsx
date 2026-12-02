@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, Text, useWindowDimensions } from "react-native";
 import { partesDaDica, sortearDicaDaAbertura, type DicaDaAbertura } from "@domain/frasesDaAbertura";
 import { useTema } from "@hooks/useTema";
+import { coresDoTema } from "@domain/tema";
 import { EASE, MS, movimentoReduzido } from "@utils/motion";
 
 // Abertura do app enquanto o portão de readiness (PRD_BACKEND 18c) espera o
@@ -9,8 +10,8 @@ import { EASE, MS, movimentoReduzido } from "@utils/motion";
 //
 // abertura-dicas (CLI-23, André 21/11, DEC-232 e DEC-234): a opção 3 do mockup
 // aprovado, na versão VERDE (vupth-docs, fontes/client/mockups-abertura-verde).
-// Só tokens do tokens.json (tema claro): fundo forest (o do splash nativo), V e
-// título em `background` (branco), corpo em `greenTint`, marca-texto branco com a
+// Só tokens do tokens.json: fundo forest (o do splash nativo) e V e título no branco do
+// tema claro, os mesmos nos dois temas (ver BRANCO_DO_SPLASH), corpo em `greenTint`, marca-texto branco com a
 // palavra em forest na última palavra do título (sem barra de carregamento, DEC-237).
 // O V fica PARADO na metade de cima; a dica fica no meio e RESPIRA (variação B):
 // ciclo de 3,6 s, escala 1 a 1,025 e opacidade até 90%, ease in-out, em laço.
@@ -20,6 +21,10 @@ import { EASE, MS, movimentoReduzido } from "@utils/motion";
 // começa a sair passados 4 s; vale o maior dos dois tempos.
 const LOGO_V = require("../../assets/logo-v-branco.png");
 const PROPORCAO_DO_LOGO = 256 / 306;
+// tema-fixo: o fundo da abertura e o forest do splash NATIVO, igual nos dois temas. O branco do V, do titulo e do
+// marca-texto tem de ser igual tambem, entao vem do tema CLARO. `cores.background` e branco so no claro: no escuro
+// e #0E0E0E, e o V e o titulo saiam quase pretos sobre o forest (1,39:1).
+const BRANCO_DO_SPLASH = coresDoTema("claro").background;
 // DEC-238: ninguem via a respiracao com 1 a 1,025 e 90% (mexia ~0,6 px no texto e 10% de opacidade, e o
 // fade-in da dica, de 1,8 s, escondia a primeira meia volta; agora ele dura 450 ms). Subiu um degrau: escala 1 a 1,04 e opacidade ate 80%.
 export const RESPIRACAO = { cicloMs: 3600, escalaMaxima: 1.04, opacidadeMinima: 0.8 };
@@ -194,7 +199,7 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
         testID="abertura-v"
         source={LOGO_V}
         resizeMode="contain"
-        style={[v, { position: "absolute", top: Math.round(height * LAYOUT_DA_ABERTURA.centroDoV - v.height / 2), tintColor: cores.background }]}
+        style={[v, { position: "absolute", top: Math.round(height * LAYOUT_DA_ABERTURA.centroDoV - v.height / 2), tintColor: BRANCO_DO_SPLASH }]}
       />
       {dica ? (
         <Animated.View
@@ -212,14 +217,14 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
           }}
         >
           {/* lineHeight folgado: a caixa do marca-texto cobre a linha inteira e a palavra sozinha na 2ª linha, com acento, não corta. */}
-          <Text testID="abertura-titulo" style={{ fontFamily: LAYOUT_DA_ABERTURA.fonteDoTitulo, fontSize: LAYOUT_DA_ABERTURA.tamanhoDoTitulo, lineHeight: LAYOUT_DA_ABERTURA.alturaDaLinhaDoTitulo, color: cores.background }}>
+          <Text testID="abertura-titulo" style={{ fontFamily: LAYOUT_DA_ABERTURA.fonteDoTitulo, fontSize: LAYOUT_DA_ABERTURA.tamanhoDoTitulo, lineHeight: LAYOUT_DA_ABERTURA.alturaDaLinhaDoTitulo, color: BRANCO_DO_SPLASH }}>
             {partes?.antes}
             <Text testID="abertura-marca">
               {pecasDaMarca.map((peca, i) => (
                 <Text
                   key={i}
                   testID={`abertura-marca-${i}`}
-                  style={i < marcadas ? { backgroundColor: cores.background, color: cores.forest } : undefined}
+                  style={i < marcadas ? { backgroundColor: BRANCO_DO_SPLASH, color: cores.forest } : undefined}
                 >
                   {peca}
                 </Text>
