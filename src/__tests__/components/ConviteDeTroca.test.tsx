@@ -5,16 +5,21 @@ import { ConviteDeTroca } from '@components/ConviteDeTroca';
 import { swapOfferService, SwapOfferResponse } from '@services/swapOfferService';
 import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
 import { useAuthStore } from '@stores/authStore';
-import { ofertasNovas, textoDoConvite, DURACAO_DO_CONVITE_MS } from '@domain/queue/conviteDeTroca';
+import { desenhoDaTroca, ofertasNovas, textoDoConvite } from '@domain/queue/conviteDeTroca';
+import { useQueueStore } from '@stores/queueStore';
 
 // D16 (Andre, 24/09) e o teste de 25/09: "pedi pra mudar minha vez, mas logado
 // com outro cliente não consigo encontrar a solicitação".
 
 jest.mock('expo-secure-store');
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
-jest.mock('@services/swapOfferService', () => ({ swapOfferService: { accept: jest.fn() } }));
+jest.mock('@services/swapOfferService', () => ({
+  swapOfferService: { accept: jest.fn(), refuse: jest.fn(), markSeen: jest.fn(() => Promise.resolve()) },
+}));
 
 const mockAccept = swapOfferService.accept as jest.Mock;
+const mockRefuse = swapOfferService.refuse as jest.Mock;
+const mockSeen = swapOfferService.markSeen as jest.Mock;
 
 const oferta = (over: Partial<SwapOfferResponse> = {}): SwapOfferResponse => ({
   id: 'of1', status: 'OPEN', direction: 'LATER', requesterClientId: null, requesterAttendanceId: 'x',
@@ -32,41 +37,82 @@ describe('o convite de troca (D16)', () => {
   });
   afterEach(() => jest.useRealTimers());
 
-  it('aparece com Aceitar, e some sozinho em 5 segundos', () => {
+  // pedido-unico-de-troca (DEC-294): é uma pergunta; não some sozinha.
+  it('aparece com Aceitar e Recusar, não some sozinha e avisa o servidor que foi vista', () => {
     act(() => useConviteDeTrocaStore.getState().mostrar(oferta()));
-    const { getByTestId, queryByTestId } = render(<ConviteDeTroca />);
+    const { getByTestId } = render(<ConviteDeTroca />);
     expect(getByTestId('convite-aceitar')).toBeTruthy();
-    act(() => jest.advanceTimersByTime(DURACAO_DO_CONVITE_MS));
-    expect(queryByTestId('convite-de-troca')).toBeNull();
+    expect(getByTestId('convite-recusar')).toBeTruthy();
+    act(() => jest.advanceTimersByTime(60000));
+    expect(getByTestId('convite-de-troca')).toBeTruthy();
+    expect(mockSeen).toHaveBeenCalledWith('of1', 'tk');
   });
 
-  // pedido-de-troca-mostra-horario (André, 08/11): o convite diz o horário que quem aceita passa a ter.
-  it('com o horário do Backend, o convite mostra o horário; sem ele, nada', () => {
+  // DEC-294 (5): o desenho da troca, o horário de hoje e o horário com a troca.
+  it('com o horário do Backend e a previsão da fila, mostra hoje → com a troca; sem o horário, nada', () => {
+    useQueueStore.setState({ activeQueue: { estimatedMinutes: 40 } as never });
     act(() => useConviteDeTrocaStore.getState().mostrar({ ...oferta(), offeredTime: '2026-11-08T14:30:00-03:00' }));
     const { getByTestId, unmount } = render(<ConviteDeTroca />);
-    expect(getByTestId('convite-horario').props.children).toMatch(/^Você passa a ser atendido por volta de \d{2}:\d{2}$/);
+    expect(getByTestId('convite-horario').props.children).toMatch(/^\d{2}:\d{2}$/);
+    expect(getByTestId('convite-hoje').props.children).toMatch(/^\d{2}:\d{2}$/);
     unmount();
     act(() => useConviteDeTrocaStore.setState({ atual: null, jaMostradas: [] }));
     act(() => useConviteDeTrocaStore.getState().mostrar(oferta()));
     const segundo = render(<ConviteDeTroca />);
-    expect(segundo.queryByTestId('convite-horario')).toBeNull();
+    expect(segundo.queryByTestId('convite-desenho')).toBeNull();
+    segundo.unmount();
+    useQueueStore.setState({ activeQueue: null });
   });
 
-  // Andre, 26/09: "algo visual que demonstre os 5 segundos sendo contados".
-  it('a barra do tempo começa cheia e esvazia junto com os 5 segundos', () => {
+  it('sem a previsão da fila, só o horário com a troca', () => {
+    useQueueStore.setState({ activeQueue: null });
+    act(() => useConviteDeTrocaStore.getState().mostrar({ ...oferta(), offeredTime: '2026-11-08T14:30:00-03:00' }));
+    const { getByTestId, queryByTestId } = render(<ConviteDeTroca />);
+    expect(getByTestId('convite-horario')).toBeTruthy();
+    expect(queryByTestId('convite-hoje')).toBeNull();
+  });
+
+  it('Recusar chama o servidor, fecha e tira o pedido das listas', async () => {
+    mockRefuse.mockResolvedValue({});
+    act(() => useConviteDeTrocaStore.getState().mostrar(oferta()));
+    const { getByTestId, queryByTestId } = render(<ConviteDeTroca />);
+    await act(async () => {
+      fireEvent.press(getByTestId('convite-recusar'));
+    });
+    expect(mockRefuse).toHaveBeenCalledWith('of1', 'tk');
+    expect(queryByTestId('convite-de-troca')).toBeNull();
+    expect(useConviteDeTrocaStore.getState().encerrados).toContain('of1');
+    expect(Alert.alert).not.toHaveBeenCalled();
+  });
+
+  it('Recusar um pedido já encerrado avisa; outra falha só tira o pedido', async () => {
+    mockRefuse.mockRejectedValueOnce({ response: { status: 409, data: { code: 'SWAP_UNAVAILABLE' } } });
+    act(() => useConviteDeTrocaStore.getState().mostrar(oferta()));
+    const { getByTestId, rerender, queryByTestId } = render(<ConviteDeTroca />);
+    await act(async () => {
+      fireEvent.press(getByTestId('convite-recusar'));
+    });
+    expect(Alert.alert).toHaveBeenCalledWith('Pedido de troca', 'Este pedido não está mais disponível.');
+
+    (Alert.alert as jest.Mock).mockClear();
+    mockRefuse.mockRejectedValueOnce(new Error('rede'));
+    act(() => useConviteDeTrocaStore.getState().mostrar(oferta({ id: 'of2' })));
+    rerender(<ConviteDeTroca />);
+    await act(async () => {
+      fireEvent.press(getByTestId('convite-recusar'));
+    });
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(queryByTestId('convite-de-troca')).toBeNull();
+    expect(useConviteDeTrocaStore.getState().encerrados).toContain('of2');
+  });
+
+  it('sem sessão, Recusar não chama o servidor', () => {
+    useAuthStore.setState({ accessToken: null });
     act(() => useConviteDeTrocaStore.getState().mostrar(oferta()));
     const { getByTestId } = render(<ConviteDeTroca />);
-    const barra = () => getByTestId('convite-tempo').props.children;
-    const largura = () => {
-      const { StyleSheet } = jest.requireActual('react-native');
-      const w = StyleSheet.flatten(barra().props.style).width;
-      // Animado: a largura é uma interpolação; o valor corrente sai de __getValue.
-      return typeof w === 'string' ? w : String(w.__getValue());
-    };
-    expect(getByTestId('convite-tempo')).toBeTruthy();
-    expect(largura()).toBe('100%');
-    act(() => jest.advanceTimersByTime(DURACAO_DO_CONVITE_MS / 2));
-    expect(parseFloat(largura())).toBeLessThan(100);
+    fireEvent.press(getByTestId('convite-recusar'));
+    expect(mockRefuse).not.toHaveBeenCalled();
+    expect(mockSeen).not.toHaveBeenCalled();
   });
 
   it('o X e o toque fora fecham', () => {
@@ -100,6 +146,17 @@ describe('o convite de troca (D16)', () => {
   });
 });
 
+describe('o desenho da troca', () => {
+  it('hoje vem da previsão; com a troca, do offeredTime; o que falta fica nulo', () => {
+    const agora = new Date('2026-11-08T13:00:00-03:00').getTime();
+    const d = desenhoDaTroca(30, '2026-11-08T14:30:00-03:00', agora);
+    expect(d.hoje).toMatch(/^\d{2}:\d{2}$/);
+    expect(d.comATroca).toMatch(/^\d{2}:\d{2}$/);
+    expect(desenhoDaTroca(null, 'lixo', agora)).toEqual({ hoje: null, comATroca: null });
+    expect(desenhoDaTroca(-1, null, agora)).toEqual({ hoje: null, comATroca: null });
+  });
+});
+
 describe('o texto do convite', () => {
   it('diz o que acontece com quem aceita — e não quem pediu', () => {
     expect(textoDoConvite('LATER').mensagem).toMatch(/você passa à frente/);
@@ -117,7 +174,7 @@ describe('o convite de troca — aceitando (cobertura-98)', () => {
   });
   afterEach(() => jest.useRealTimers());
 
-  it('aceitando: o tempo não fecha, o segundo toque não repete, e a recusa do servidor avisa', async () => {
+  it('aceitando: o segundo toque não repete, Recusar espera, e a recusa do servidor avisa', async () => {
     let recusar: (e: unknown) => void = () => {};
     mockAccept.mockImplementationOnce(() => new Promise((_res, rej) => (recusar = rej)));
     act(() => useConviteDeTrocaStore.getState().mostrar(oferta()));
@@ -131,9 +188,9 @@ describe('o convite de troca — aceitando (cobertura-98)', () => {
     });
     expect(getByText('Aceitando...')).toBeTruthy();
     fireEvent.press(getByTestId('convite-aceitar'));
+    fireEvent.press(getByTestId('convite-recusar'));
     expect(mockAccept).toHaveBeenCalledTimes(1);
-    act(() => jest.advanceTimersByTime(DURACAO_DO_CONVITE_MS));
-    expect(getByTestId('convite-de-troca')).toBeTruthy();
+    expect(mockRefuse).not.toHaveBeenCalled();
 
     await act(async () => {
       recusar({ response: { data: { code: 'OFFER_NOT_OPEN' } } });

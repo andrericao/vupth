@@ -43,6 +43,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
   const [fila, setFila] = useState<QueueResponse | null>(null);
   const [lidoEm, setLidoEm] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [recusandoId, setRecusandoId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!accessToken || !professionalId) return;
@@ -95,6 +96,25 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
       load();
     } finally {
       setBusyId(null);
+    }
+  }
+
+  // pedido-unico-de-troca (DEC-294, 7): recusar tira o pedido da lista na hora; ele segue aberto aos outros. Se o
+  // servidor falhar, some daqui do mesmo jeito (a pessoa disse nao). Encerrado antes: o aviso de sempre.
+  const encerrar = useConviteDeTrocaStore((s) => s.encerrar);
+  async function refuse(id: string) {
+    if (!accessToken || busyId) return;
+    setBusyId(id);
+    setRecusandoId(id);
+    try {
+      await swapOfferService.refuse(id, accessToken);
+    } catch (error) {
+      if (pedidoEncerrado(error)) Alert.alert("Pedido de troca", PEDIDO_INDISPONIVEL);
+    } finally {
+      encerrar(id);
+      setAcceptable((lista) => lista.filter((o) => o.id !== id));
+      setBusyId(null);
+      setRecusandoId(null);
     }
   }
 
@@ -168,10 +188,18 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
                   ) : null;
                 })()}
                 <Button
-                  title={busyId === o.id ? "Aceitando..." : "Aceitar troca"}
+                  title={busyId === o.id && recusandoId !== o.id ? "Aceitando..." : "Aceitar troca"}
                   mt="$2"
                   isDisabled={!!busyId}
                   onPress={() => accept(o.id)}
+                />
+                <Button
+                  title={recusandoId === o.id ? "Recusando..." : "Recusar"}
+                  variant="outline"
+                  mt="$2"
+                  isDisabled={!!busyId}
+                  onPress={() => refuse(o.id)}
+                  testID={`recusar-${o.id}`}
                 />
               </Box>
             ))}
