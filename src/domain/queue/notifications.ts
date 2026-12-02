@@ -14,6 +14,8 @@ export interface QueueNotificationEffects {
   novoPedidoDeTroca?: () => void;
   // SWAP_OFFER_CLOSED / SWAP_REQUEST_CLOSED (DEC-282): o pedido encerrou; sai das telas e da bolinha.
   pedidoDeTrocaEncerrado?: (swapId: string) => void;
+  // SWAP_OFFER_REFUSED (DEC-294, 7): alguem recusou o meu pedido; o aviso sai uma vez por pedido.
+  pedidoDeTrocaRecusado?: (swapId: string) => void;
   // VACANCY_OPEN (DEC-191): busca as vagas oferecidas e abre o convite. O WS nao traz o id da vaga.
   vagaAberta?: () => void;
   // VACANCY_FILLED: quem nao levou ve "vaga preenchida".
@@ -78,6 +80,9 @@ export function handleQueueNotification(
     case 'SWAP_OFFER_CLOSED':
     case 'SWAP_REQUEST_CLOSED':
       if (notif.swapId) fx.pedidoDeTrocaEncerrado?.(notif.swapId);
+      break;
+    case 'SWAP_OFFER_REFUSED':
+      if (notif.swapId) fx.pedidoDeTrocaRecusado?.(notif.swapId);
       break;
     case 'VACANCY_OPEN':
       fx.vagaAberta?.();

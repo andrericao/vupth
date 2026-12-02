@@ -3,6 +3,7 @@ import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { Alert, Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
+import { esquecerRecusas } from '@domain/queue/recusaDoPedido';
 import { usePushRegistration } from '@hooks/usePushRegistration';
 import { useAuthStore } from '@stores/authStore';
 import { useFirstRunStore } from '@stores/firstRunStore';
@@ -290,6 +291,18 @@ describe('usePushRegistration — com o app aberto', () => {
     tocou?.(resposta('n-cheia', undefined, { type: 'VACANCY_FILLED', vacancyId: 'v2' }));
     expect(mockMostrarVaga).toHaveBeenCalledTimes(1);
     expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-cheia');
+  });
+
+  // pedido-unico-de-troca (DEC-294, 7): a recusa do meu pedido, com o app aberto e pelo toque, avisa uma vez.
+  it('SWAP_OFFER_REFUSED: o aviso de recusa sai uma vez por pedido, recebido ou tocado', () => {
+    esquecerRecusas();
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    renderHook(() => usePushRegistration());
+    recebido?.({ request: { content: { title: 'Pedido recusado', body: 'x', data: { type: 'SWAP_OFFER_REFUSED', swapOfferId: 'of9' } } } });
+    tocou?.(resposta('n-recusa', undefined, { type: 'SWAP_OFFER_REFUSED', swapOfferId: 'of9' }));
+    expect(alerta).toHaveBeenCalledTimes(1);
+    expect(alerta).toHaveBeenCalledWith('Pedido recusado', expect.any(String), [{ text: 'Oferecer a qualquer um da fila' }]);
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-recusa');
   });
 
   // pedido-unico-de-troca (DEC-294): o toque no push do pedido de troca abre a tela da troca de novo.
