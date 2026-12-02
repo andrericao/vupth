@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react-native';
 
 import { useQueueNotifications } from '@hooks/useQueueNotifications';
 import { useQueueStore } from '@stores/queueStore';
+import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
 
 // cobertura-98 (08/10): as duas assinaturas STOMP — a pessoal e a fila da loja.
 
@@ -84,6 +85,23 @@ describe('useQueueNotifications', () => {
     mockAssinaturas[FILA](broadcast('SCHEDULED'));
     expect(updateQueue).not.toHaveBeenCalled();
     expect(reanchorQueue).toHaveBeenCalled();
+  });
+
+  it('a fila mudou: as listas de pedidos de troca buscam de novo (DEC-282), mesmo fora da lista', () => {
+    useConviteDeTrocaStore.setState({ buscasPedidas: 0 });
+    renderHook(() => useQueueNotifications(true));
+    mockAssinaturas[FILA](broadcast('SCHEDULED'));
+    mockAssinaturas[FILA]({ body: JSON.stringify({ professionals: [] }) });
+    expect(useConviteDeTrocaStore.getState().buscasPedidas).toBe(2);
+  });
+
+  it('o pedido encerrado pelo WS pessoal sai do convite e dos pedidos guardados', () => {
+    renderHook(() => useQueueNotifications(true));
+    mockAssinaturas['/user/queue/notifications']({ body: JSON.stringify({ type: 'SWAP_OFFER_CLOSED', swapId: 's1' }) });
+    const fx = mockHandle.mock.calls[mockHandle.mock.calls.length - 1][1];
+    useConviteDeTrocaStore.setState({ encerrados: [] });
+    fx.pedidoDeTrocaEncerrado('s1');
+    expect(useConviteDeTrocaStore.getState().encerrados).toEqual(['s1']);
   });
 
   it('fora da lista: nada', () => {
