@@ -49,16 +49,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # teste-no-pc (DEC-278): a mesma versao do Node do PC (o .nvmrc), para o resultado do PC e o do GitHub baterem.
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version-file: .nvmrc
 
       - name: Cache do node_modules
         id: deps
         uses: actions/cache@v6
         with:
           path: node_modules
-          key: deps-node20-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: deps-node-${{ hashFiles('.nvmrc') }}-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci
@@ -104,14 +105,14 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
       - name: Cache do node_modules
         id: deps
         uses: actions/cache@v6
         with:
           path: node_modules
-          key: deps-node22-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: deps-node-${{ hashFiles('.nvmrc') }}-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci
