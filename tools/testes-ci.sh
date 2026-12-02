@@ -4,8 +4,39 @@
 # que cada lado fazia: lint, typecheck, jest com cobertura e expo-doctor. Um teste trava isso
 # (src/__tests__/projeto/testesCi.test.ts).
 #
-#   sh tools/testes-ci.sh [argumentos extras do jest]
+# testes-da-noite (DEC-293, André 02/12): dois modos.
+#   --tudo     (padrão) lint, typecheck, jest inteiro com a cobertura mínima e expo-doctor. A noite (noite.yml)
+#              e o PR dev → main.
+#   --afetado  lint e typecheck inteiros; o jest só dos testes ligados ao que mudou desde a base
+#              (TESTES_BASE, padrão origin/dev), sem a cobertura (rodada parcial não mede os 80%); o
+#              expo-doctor só se mudou dependência ou o app.json. O pre-push e o PR para a dev.
+#              Volta sozinho para o --tudo quando mudou o que o grafo de imports não pega (dependências,
+#              config do jest, do babel ou do TypeScript, __mocks__, este script) ou quando não acha a base.
+#
+#   sh tools/testes-ci.sh [--tudo|--afetado] [argumentos extras do jest]
 set -e
+
+MODO=tudo
+case "${1:-}" in
+  --tudo) shift ;;
+  --afetado) MODO=afetado; shift ;;
+esac
+
+BASE="${TESTES_BASE:-origin/dev}"
+MUDOU=""
+if [ "$MODO" = afetado ]; then
+  if PONTO=$(git merge-base HEAD "$BASE" 2>/dev/null); then
+    MUDOU=$(git diff --name-only "$PONTO" HEAD)
+    if printf '%s\n' "$MUDOU" | grep -qE '^(package(-lock)?\.json|babel\.config\.js|tsconfig\.json|jest\.[^/]*|__mocks__/|tools/testes-ci\.sh)'; then
+      echo "ℹ️  Mudou dependência ou configuração de teste: roda tudo."
+      MODO=tudo
+    fi
+  else
+    echo "ℹ️  Sem a base $BASE: roda tudo."
+    MODO=tudo
+  fi
+fi
+echo "🧭 Modo: $MODO"
 
 # O mesmo fuso das máquinas do GitHub (DEC-286).
 export TZ=UTC
@@ -19,7 +50,7 @@ npx eslint . --max-warnings 0
 echo "🧠 [2/4] Typecheck..."
 npx tsc --noEmit
 
-echo "🧪 [3/4] Testes + cobertura..."
+if [ "$MODO" = tudo ]; then echo "🧪 [3/4] Testes + cobertura..."; else echo "🧪 [3/4] Testes do que mudou desde $BASE..."; fi
 # DEC-22: a falha do jest fica em .logs-teste/<data>_jest_FALHA.txt (o hook do vupth-docs acorda a equipe
 # com ela); verde apaga as falhas antigas do jest.
 LOGS=.logs-teste
@@ -30,7 +61,11 @@ CODIGO=$(mktemp)
 # no GitHub (CI) não há com quem dividir: roda direto.
 TRAVA=""
 [ -z "$VUPTH_TRAVA" ] && [ -z "$CI" ] && command -v flock >/dev/null && TRAVA="flock /tmp/vupth-maestro.lock"
-{ $TRAVA npx jest --ci --coverage "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
+if [ "$MODO" = tudo ]; then
+  { $TRAVA npx jest --ci --coverage "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
+else
+  { $TRAVA npx jest --ci --changedSince="$BASE" --passWithNoTests "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
+fi
 RC=$(cat "$CODIGO" 2>/dev/null); RC=${RC:-1}
 rm -f "$CODIGO"
 if [ "$RC" != "0" ]; then
@@ -40,6 +75,12 @@ if [ "$RC" != "0" ]; then
   exit "$RC"
 fi
 rm -f "$SAIDA" "$LOGS"/*_jest_FALHA.txt
+
+if [ "$MODO" = afetado ] && ! printf '%s\n' "$MUDOU" | grep -qE '^(app\.json|app\.config\.js|eas\.json)$'; then
+  echo "🩺 [4/4] expo-doctor: nada de dependência nem do app.json mudou; pulado."
+  echo "✅ Lint + Typecheck + Testes afetados OK."
+  exit 0
+fi
 
 echo "🩺 [4/4] Config (expo-doctor)..."
 # Atrás de proxy (o cloud), o fetch do Node só o usa com NODE_USE_ENV_PROXY.

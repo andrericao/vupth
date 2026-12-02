@@ -23,15 +23,48 @@ describe("tools/testes-ci.sh: um script para o PC e o GitHub (DEC-286)", () => {
 
   it("o pre-push chama o script (depois do Node certo) e não repete os passos", () => {
     const hook = ler(".githooks/pre-push");
-    expect(hook).toMatch(/^sh tools\/testes-ci\.sh$/m);
+    expect(hook).toMatch(/^sh tools\/testes-ci\.sh --afetado$/m);
     expect(hook.indexOf("node-certo.sh")).toBeLessThan(hook.indexOf("sh tools/testes-ci.sh"));
     expect(hook).not.toMatch(/npx eslint|npm run --silent lint|npm test|expo-doctor$/m);
   });
 
   it("o verify do GitHub chama o mesmo script e não repete os passos", () => {
     const ci = ler(".github/workflows/ci.yml");
-    expect(ci).toMatch(/run: sh tools\/testes-ci\.sh/);
+    expect(ci).toMatch(/run: sh tools\/testes-ci\.sh \$MODO/);
     expect(ci).not.toMatch(/run: npx eslint|run: npx tsc|run: npm test/);
+  });
+
+  // testes-da-noite (DEC-293, André 02/12): PR e pre-push só o afetado; a noite e a dev -> main, tudo com a cobertura.
+  it("dois modos: --tudo com a cobertura; --afetado com o jest do que mudou, sem a cobertura", () => {
+    expect(script).toMatch(/--afetado\) MODO=afetado/);
+    expect(script).toMatch(/npx jest --ci --changedSince="\$BASE" --passWithNoTests/);
+    expect(script).toMatch(/TESTES_BASE:-origin\/dev/);
+    const afetado = script.slice(script.indexOf("--changedSince"), script.indexOf("--changedSince") + 80);
+    expect(afetado).not.toMatch(/--coverage/);
+  });
+
+  it("o --afetado volta para o --tudo quando muda o que o grafo de imports não pega", () => {
+    const linha = script.split("\n").find((l) => l.includes("grep -qE '^(package")) ?? "";
+    for (const arquivo of ["package(-lock)?", "babel\\.config", "tsconfig", "jest", "__mocks__", "tools/testes-ci"]) {
+      expect(linha).toContain(arquivo);
+    }
+    expect(script).toMatch(/Sem a base \$BASE: roda tudo/);
+  });
+
+  it("o CI: PR para a dev só o afetado, com a história para achar a base; o resto, tudo", () => {
+    const ci = ler(".github/workflows/ci.yml");
+    expect(ci).toMatch(/github\.event_name == 'pull_request' && github\.base_ref == 'dev'\) && '--afetado' \|\| '--tudo'/);
+    expect(ci).toMatch(/fetch-depth: 0/);
+  });
+
+  it("a noite: às 03h de Brasília, na dev, com o --tudo, e pula a sha que já passou", () => {
+    const noite = ler(".github/workflows/noite.yml");
+    expect(noite).toMatch(/cron: '0 6 \* \* \*'/);
+    expect(noite).toMatch(/workflow_dispatch:/);
+    expect(noite).toMatch(/ref: dev/);
+    expect(noite).toMatch(/run: sh tools\/testes-ci\.sh --tudo/);
+    expect(noite).toMatch(/noite-verde-\$\{\{ steps\.dev\.outputs\.sha \}\}/);
+    expect(noite).not.toMatch(/\$\{\{ github\.sha/);
   });
 
   it("o script é executável", () => {
