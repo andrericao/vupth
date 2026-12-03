@@ -317,7 +317,7 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     );
   });
 
-  it('LOJA FECHADA: primária é agendar e o "Pedir corte" mora no menu', async () => {
+  it('LOJA FECHADA: primária é agendar e o "Pedir atendimento" mora no menu', async () => {
     useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
     setRouteParams({ ...OPEN_PARAMS, establishmentOpen: false });
     mockCreateCut.mockResolvedValue({ data: { id: 'cut-1' } });

@@ -43,5 +43,5 @@ appId: ${APP_ID}
     id: "encaixes"
     label: "06.09b · chave desligada: nenhum card de encaixe"
 - assertVisible:
-    text: "Cobradas junto do seu próximo corte."
+    text: "Cobradas junto do seu próximo atendimento."
     label: "06.0A · a multa diz que vai junto do próximo corte"

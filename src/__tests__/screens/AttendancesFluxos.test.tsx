@@ -182,7 +182,7 @@ describe('Atendimentos — multas pendentes', () => {
     expect(getByTestId('multas-em-atendimentos')).toBeTruthy();
     expect(getByText(/Multas pendentes · R\$ 3,00/)).toBeTruthy();
     expect(getByText(/Saiu da fila · Carlos/)).toBeTruthy();
-    expect(getByText('Cobradas junto do seu próximo corte.')).toBeTruthy();
+    expect(getByText('Cobradas junto do seu próximo atendimento.')).toBeTruthy();
     expect(mockRefetchMultas).toHaveBeenCalled();
   });
 

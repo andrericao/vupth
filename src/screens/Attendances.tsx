@@ -349,7 +349,7 @@ export function Attendances() {
               );
             })}
             <Text size="xs" color="$brandTextSecondary">
-              Cobradas junto do seu próximo corte.
+              Cobradas junto do seu próximo atendimento.
             </Text>
           </VStack>
         )}
