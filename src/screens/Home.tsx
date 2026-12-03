@@ -35,10 +35,14 @@ import { FilterSheet } from "@components/FilterSheet";
 import { useFavoritesStore } from "@stores/favoritesStore";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
+import { TextoQueCabe } from "@components/TextoQueCabe";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
 import { formatWaitTime, formatClockTime } from "@domain/queue/types";
 import { fs } from "@stores/fonteStore";
 import { marcarPosicaoNaLista } from "@domain/establishment/posicaoNaLista";
+
+/** Largura que o nome do "Recentes" pede antes de "Repetir" e o X passarem para a linha de baixo. */
+const LARGURA_MINIMA_DO_NOME = 135;
 
 // [marca-vupth] Saudacao por horario do dia (Pencil CLIENT · 06 Home).
 function greetingForHour(hour: number): string {
@@ -98,7 +102,7 @@ function PilulaDeFiltro({
       testID={testID}
     >
       <HStack
-        bg={ativa ? (escuro ? "$brandGreen" : "$forest") : "$brandSurface"}
+        bg={ativa ? "$selecionado" : "$brandSurface"}
         borderWidth={!ativa && escuro ? 1 : 0}
         borderColor="$brandBorder"
         borderRadius="$full"
@@ -393,14 +397,14 @@ export function Home() {
             testID="open-filter"
           >
             <Box
-              bg={selectedFilter === "ALL" ? "transparent" : "$forest"}
+              bg={selectedFilter === "ALL" ? "transparent" : "$selecionado"}
               borderRadius="$full"
               px={selectedFilter === "ALL" ? 0 : 8}
               py={selectedFilter === "ALL" ? 0 : 6}
             >
               <SlidersHorizontal
                 size={18}
-                color={selectedFilter === "ALL" ? cores.textPrimary : cores.green}
+                color={selectedFilter === "ALL" ? cores.textPrimary : cores.onSelecionado}
               />
             </Box>
           </TouchableOpacity>
@@ -465,11 +469,12 @@ export function Home() {
                   fontSize={fs(12)}
                   fontWeight="$bold"
                   letterSpacing={0.8}
-                  color="$forest"
+                  color="$onGreen"
                 >
                   {isLate ? "VOCÊ FOI CHAMADO" : "VOCÊ ESTÁ NA FILA"}
                 </Text>
                 <HStack
+                  // tema-fixo: a pilula e o forest sobre o card verde, igual nos dois temas.
                   bg="$forest"
                   borderRadius="$full"
                   gap={6}
@@ -485,13 +490,14 @@ export function Home() {
               </HStack>
               <HStack gap={16} alignItems="center">
                 <VStack flex={1}>
-                  <Text
+                  {/* Uma linha que ENCOLHE em tela estreita: quebrava no meio da palavra ("Calculand" / "o..."). */}
+                  <TextoQueCabe
                     fontFamily="$display"
                     fontSize={fs(46)}
                     fontWeight="$extrabold"
                     letterSpacing={-2}
                     lineHeight={fs(46)}
-                    color="$forest"
+                    color="$onGreen"
                   >
                     {/* Posicao real (GET wait-time). Ate o 1o poll chegar, cai no
                         tempo — nunca inventa um numero de pessoas. */}
@@ -502,13 +508,13 @@ export function Home() {
                       : remaining == null
                         ? "Calculando..."
                         : formatWaitTime(remaining)}
-                  </Text>
-                  <Text fontFamily="$body" fontSize={fs(14)} color="$forest">
+                  </TextoQueCabe>
+                  <Text fontFamily="$body" fontSize={fs(14)} color="$onGreen">
                     {remaining == null ? "" : `~${formatWaitTime(remaining)} · `}
                     {activeQueue.establishmentName}
                   </Text>
                 </VStack>
-                <ChevronRight size={24} color={cores.textPrimary} />
+                <ChevronRight size={24} color={cores.onGreen} />
               </HStack>
             </VStack>
           </TouchableOpacity>
@@ -526,11 +532,11 @@ export function Home() {
               fontSize={fs(12)}
               fontWeight="$bold"
               letterSpacing={0.8}
-              color="$forest"
+              color="$brandTextPrimary"
             >
               PEDIDO DE CORTE ENVIADO
             </Text>
-            <Text fontFamily="$display" fontSize={fs(18)} letterSpacing={-0.4} color="$forest">
+            <Text fontFamily="$display" fontSize={fs(18)} letterSpacing={-0.4} color="$brandTextPrimary">
               Aguardando {p.professionalName || "o profissional"} responder
             </Text>
             <Text fontFamily="$body" fontSize={fs(14)} color="$brandTextSecondary">
@@ -561,9 +567,12 @@ export function Home() {
               })
             }
           >
-            <HStack bg="$brandSurface" borderRadius={18} gap={14} p={14} alignItems="center">
+            {/* Em tela estreita a linha QUEBRA: o nome pede ao menos LARGURA_MINIMA_DO_NOME e "Repetir" e o X (um grupo so)
+                descem para a linha de baixo. Antes o nome dividia a linha (`flex={1}`, base 0) com a pilula e o X e, a 360 px,
+                ficava numa coluna de ~100 px, quebrando em 4 linhas curtas. */}
+            <HStack bg="$brandSurface" borderRadius={18} gap={14} p={14} alignItems="center" flexWrap="wrap">
               <PlaceAvatar name={lastVisit.professionalName} bg="$accentPeach" />
-              <VStack flex={1} gap={3}>
+              <VStack flexGrow={1} flexShrink={1} flexBasis={LARGURA_MINIMA_DO_NOME} gap={3}>
                 <Text fontFamily="$display" fontSize={fs(15)} fontWeight="$bold" color="$brandTextPrimary">
                   {lastVisit.professionalName}
                   {lastVisit.services?.length
@@ -576,19 +585,27 @@ export function Home() {
                   </Text>
                 )}
               </VStack>
-              <Box bg="$forest" borderRadius="$full" px={14} py={9}>
-                <Text fontFamily="$display" fontSize={fs(13)} fontWeight="$bold" color="$brandGreen">
-                  Repetir
-                </Text>
-              </Box>
-              <TouchableOpacity
-                onPress={repetirFechado.fechar}
-                hitSlop={8}
-                accessibilityLabel="Fechar"
-                testID="repetir-fechar"
-              >
-                <X size={16} color={cores.textSecondary} />
-              </TouchableOpacity>
+              <HStack gap={14} alignItems="center" marginLeft="auto">
+                <Box
+                  // tema-fixo: o "Repetir" e a pilula forest com texto verde, igual nos dois temas.
+                  bg="$forest"
+                  borderRadius="$full"
+                  px={14}
+                  py={9}
+                >
+                  <Text fontFamily="$display" fontSize={fs(13)} fontWeight="$bold" color="$brandGreen">
+                    Repetir
+                  </Text>
+                </Box>
+                <TouchableOpacity
+                  onPress={repetirFechado.fechar}
+                  hitSlop={8}
+                  accessibilityLabel="Fechar"
+                  testID="repetir-fechar"
+                >
+                  <X size={16} color={cores.textSecondary} />
+                </TouchableOpacity>
+              </HStack>
             </HStack>
           </TouchableOpacity>
         </VStack>
