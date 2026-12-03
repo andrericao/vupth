@@ -22,6 +22,8 @@ export interface OutOfQueueSwapOfferRequest {
   professionalId: string;
   serviceItemIds: string[];
   direction: 'EARLIER';
+  /** pedido-de-fora-da-fila (DEC-289): quanto espera, 30, 60 ou 120 minutos (sem o campo: até o fim do dia). */
+  waitMinutes?: 30 | 60 | 120;
 }
 
 export type CreateSwapOfferRequest = InQueueSwapOfferRequest | OutOfQueueSwapOfferRequest;
@@ -46,6 +48,8 @@ export interface SwapOfferResponse {
    * `null`/ausente quando nao ha como estimar (ou no Backend antigo).
    */
   offeredTime?: string | null;
+  /** pedido-de-fora-da-fila (DEC-289, Backend 64bad8e7): o fim da espera; nulo dentro da fila. */
+  expiresAt?: string | null;
 }
 
 export const swapOfferService = {
