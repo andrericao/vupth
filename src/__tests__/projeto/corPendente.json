@@ -3,10 +3,6 @@
     "hex": 22,
     "forest": 4
   },
-  "src/screens/CompleteProfile.tsx": {
-    "hex": 1,
-    "forest": 2
-  },
   "src/screens/DadosCadastrais.tsx": {
     "hex": 4
   },
@@ -26,23 +22,12 @@
   "src/screens/ExcluirConta.tsx": {
     "forest": 1
   },
-  "src/screens/ForgotPassword.tsx": {
-    "forest": 2
-  },
   "src/screens/Home.tsx": {
     "forest": 9
-  },
-  "src/screens/Login.tsx": {
-    "hex": 1,
-    "forest": 2
   },
   "src/screens/ProfessionalInfo.tsx": {
     "hex": 2,
     "forest": 5
-  },
-  "src/screens/PushPermission.tsx": {
-    "hex": 2,
-    "forest": 1
   },
   "src/screens/QueueStatus.tsx": {
     "hex": 14,
@@ -58,15 +43,8 @@
     "forest": 2,
     "branco": 1
   },
-  "src/screens/SignUp.tsx": {
-    "hex": 4,
-    "forest": 4
-  },
   "src/screens/Sistema.tsx": {
     "hex": 1,
     "forest": 2
-  },
-  "src/screens/Terms.tsx": {
-    "forest": 1
   }
 }
