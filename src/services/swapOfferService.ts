@@ -46,6 +46,16 @@ export interface SwapOfferResponse {
    * `null`/ausente quando nao ha como estimar (ou no Backend antigo).
    */
   offeredTime?: string | null;
+  /**
+   * pedido-unico-de-troca (DEC-294, BAK-18): `true` so para quem pediu. Para quem recebe, os campos de quem pediu
+   * (`requesterClientId`, `requesterAttendanceId`) vem nulos: um cliente nao sabe quem e o outro.
+   */
+  mine?: boolean | null;
+  /**
+   * DEC-294 (6 e 8): o N do "Esteja na loja em N minutos" (minutos ate o `offeredTime` menos 5). Nulo quando a
+   * previsao de quem recebe e de 60 minutos ou mais, ou no pedido de fora da fila: entao nao ha esse aviso.
+   */
+  arrivalNoticeMinutes?: number | null;
 }
 
 export const swapOfferService = {
@@ -101,6 +111,21 @@ export const swapOfferService = {
     return api.patch<void>(`/swap-requests/${swapRequestId}`, null, {
       headers: { Authorization: `Bearer ${accessToken}` },
       params: { accept: false },
+    });
+  },
+
+  // pedido-unico-de-troca (DEC-294, BAK-18): quem recebe recusa. Deixa de ver o pedido, que segue aberto aos
+  // outros; quem pediu recebe o push SWAP_OFFER_REFUSED (uma vez por pedido).
+  refuse(offerId: string, accessToken: string) {
+    return api.patch<void>(`/swap-offers/${offerId}/refuse`, null, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  },
+
+  // DEC-294 (4), envio gradual: a tela da troca abriu. O Backend tira este cliente das proximas ondas de push.
+  markSeen(offerId: string, accessToken: string) {
+    return api.post<void>(`/swap-offers/${offerId}/seen`, null, {
+      headers: { Authorization: `Bearer ${accessToken}` },
     });
   },
 
