@@ -374,6 +374,8 @@ export function usePushRegistration() {
         abrirAvaliacao(avaliar);
         return;
       }
+      // pedido-unico-de-troca (DEC-294): o toque no push de um pedido de troca abre a tela da troca de novo.
+      if ((data as { type?: unknown } | null)?.type === "SWAP_OFFER_CREATED") useConviteDeTrocaStore.getState().reabrir();
       navigateFromNotification(notificationRoute(data));
     };
     try {
