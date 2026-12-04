@@ -22,9 +22,8 @@ describe("CI do fluxo de PR por item (DEC-276)", () => {
     expect(verify).toMatch(/github\.event_name == 'pull_request' && github\.head_ref != 'dev'/);
     expect(verify).toMatch(/github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
     expect(verify).not.toMatch(/github\.event_name == 'push' \|\|/);
-    expect(verify).toMatch(/npx eslint \. --max-warnings 0/);
-    expect(verify).toMatch(/npx tsc --noEmit/);
-    expect(verify).toMatch(/npm test/);
+    // teste-igual-ao-github (DEC-286): lint, typecheck e jest moram no tools/testes-ci.sh, o mesmo do pre-push.
+    expect(verify).toMatch(/sh tools\/testes-ci\.sh/);
   });
 
   it("o OTA só sai no push: na dev com o verify pulado, na main só com o verify verde", () => {
