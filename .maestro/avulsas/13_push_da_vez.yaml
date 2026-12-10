@@ -22,13 +22,16 @@ onFlowComplete:
       CONTA: "1"
       ABERTURA: "1"
       FILA_FECHADA: "0"
-      NOTIFICACOES: "unset"
+      NOTIFICACOES: "allow"
     label: "13.P0 · prepara a etapa"
 
-# A permissao vem pelo caminho do app (bateria 10/10 08:06, 13.T3: o "allow"
-# do launchApp nao valia no aparelho e o app, que so pede depois da tela 10,
-# ficava sem token). Entra na fila pelo app, a tela 10 vem, "Avisar"
-# e permitir na caixa do sistema; depois sai pela API, na tolerancia.
+# Notificacoes PERMITIDAS ja na abertura (bateria 2026-12-09_190117, Xiaomi,
+# 13.T3): com o "unset", o Xiaomi guardava a recusa das etapas anteriores
+# (deny) como "nao perguntar de novo" — a caixa do sistema abria e fechava
+# sozinha (GrantPermissionsActivity em ~50 ms no logcat) e o app ficava sem
+# token. Com a permissao dada, o app pega o token sem pedir (acquireExpoPushToken
+# so pede quando ainda nao ha permissao). O caminho do app segue abaixo, com os
+# passos da caixa opcionais: entra na fila, Entendi, e sai pela API na tolerancia.
 - runFlow:
     file: ../apoio/abrir_a_loja.yaml
     env:
