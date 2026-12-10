@@ -74,9 +74,12 @@ export const intentionsService = {
   },
 
   // Cancela a intenção (INTENTION → CANCELLED). Erros: 403, 404, 400 (já promovido/cancelado).
-  cancel(intentionId: string, accessToken: string) {
+  // multa-ao-cancelar-agendamento (BAK-20, DEC-211): `acknowledgedPenalty` = a multa que o aviso mostrou; sem ela
+  // (ou menor), 409 EXIT_PENALTY_NOT_ACKNOWLEDGED com exitPenaltyValue e o agendamento continua.
+  cancel(intentionId: string, accessToken: string, acknowledgedPenalty?: number) {
     return api.delete<void>(`/attendances/intentions/${intentionId}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
+      ...(acknowledgedPenalty ? { params: { acknowledgedPenalty: acknowledgedPenalty.toFixed(2) } } : {}),
     });
   },
 

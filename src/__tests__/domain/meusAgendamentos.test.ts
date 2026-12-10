@@ -27,9 +27,10 @@ describe('filtrarAgendamentos (CLI-30)', () => {
 
 describe('multaDoCancelamento (DEC-211)', () => {
   const min = (m: number) => new Date(AGORA.getTime() + m * 60_000).toISOString();
-  it('mais de 1 h: sem multa; 1 h ou menos: R$ 3; 30 min ou menos: R$ 5', () => {
-    expect(multaDoCancelamento(ag('a', min(61)), AGORA)).toBe(0);
-    expect(multaDoCancelamento(ag('a', min(60)), AGORA)).toBe(3);
+  it('1 h ou mais: sem multa; menos de 1 h: R$ 3; 30 min ou menos (ou passado): R$ 5', () => {
+    expect(multaDoCancelamento(ag('a', min(60)), AGORA)).toBe(0);
+    expect(multaDoCancelamento(ag('a', min(59)), AGORA)).toBe(3);
+    expect(multaDoCancelamento(ag('a', min(-5)), AGORA)).toBe(5);
     expect(multaDoCancelamento(ag('a', min(31)), AGORA)).toBe(3);
     expect(multaDoCancelamento(ag('a', min(30)), AGORA)).toBe(5);
   });

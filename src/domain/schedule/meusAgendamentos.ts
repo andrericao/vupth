@@ -3,7 +3,7 @@ import { CANCELLATION_PENALTY_VALUE, LATE_PENALTY_THRESHOLD_MINUTES } from '@dom
 import { reais } from '@domain/pagamento/pendencia';
 
 // ver-meus-agendamentos (CLI-30, André 01/12; DEC-306): os agendamentos do cliente com os filtros Hoje, 7 dias e
-// 30 dias, e o Cancelar avisando a multa antes (DEC-211: R$ 3,00 com 1 h ou menos; R$ 5,00 com 30 min ou menos).
+// 30 dias, e o Cancelar avisando a multa antes (DEC-211 e o contrato do BAK-20: R$ 3,00 com menos de 1 h; R$ 5,00 com 30 min ou menos, ou já passado).
 
 export type FiltroDeAgendamentos = 'HOJE' | 'SEMANA' | 'MES';
 
@@ -40,7 +40,7 @@ export function multaDoCancelamento(agendamento: Pick<IntentionResponse, 'desire
   if (Number.isNaN(t)) return 0;
   const faltam = (t - agora.getTime()) / 60_000;
   if (faltam <= PERTO_DO_HORARIO_MIN) return MULTA_PERTO_DO_HORARIO;
-  if (faltam <= LATE_PENALTY_THRESHOLD_MINUTES) return CANCELLATION_PENALTY_VALUE;
+  if (faltam < LATE_PENALTY_THRESHOLD_MINUTES) return CANCELLATION_PENALTY_VALUE;
   return 0;
 }
 

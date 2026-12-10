@@ -338,7 +338,7 @@ describe('Atendimentos — meus agendamentos', () => {
     expect(getByText('Salão')).toBeTruthy();
     fireEvent.press(getAllByText('Cancelar')[0]);
     await tocarNoAlerta('Cancelar agendamento');
-    expect(mockCancelIntention).toHaveBeenCalledWith('i1', 'tk');
+    expect(mockCancelIntention).toHaveBeenCalledWith('i1', 'tk', undefined);
     expect(mockRefetchIntentions).toHaveBeenCalled();
   });
 
@@ -398,6 +398,22 @@ describe('Atendimentos — meus agendamentos: filtros e multa (CLI-30)', () => {
     fireEvent.press(getByTestId('cancelar-agendamento-p1'));
     await waitFor(() => expect(alertSpy.mock.calls.at(-1)?.[0]).toBe('Cancelar agendamento'));
     expect(alertSpy.mock.calls.at(-1)?.[1]).toContain('gera multa de R$ 5,00');
+    await tocarNoAlerta('Cancelar agendamento');
+    expect(mockCancelIntention).toHaveBeenLastCalledWith('p1', 'tk', 5);
+  });
+
+  it('409 com outro valor: o aviso volta com a multa do servidor e repete com ela', async () => {
+    mockIntentions = [
+      { id: 'p2', desiredTime: daqui(DOIS_DIAS), professionalName: 'Ana', establishmentName: 'Salão', status: 'INTENTION', services: [] },
+    ];
+    mockCancelIntention.mockRejectedValueOnce({ response: { status: 409, data: { code: 'EXIT_PENALTY_NOT_ACKNOWLEDGED', exitPenaltyValue: 3 } } });
+    const { getByTestId } = renderWithProviders(<Attendances />);
+    fireEvent.press(getByTestId('cancelar-agendamento-p2'));
+    await tocarNoAlerta('Cancelar agendamento');
+    expect(mockCancelIntention).toHaveBeenLastCalledWith('p2', 'tk', undefined);
+    expect(alertSpy.mock.calls.at(-1)?.[1]).toContain('gera multa de R$ 3,00');
+    await tocarNoAlerta('Cancelar agendamento');
+    expect(mockCancelIntention).toHaveBeenLastCalledWith('p2', 'tk', 3);
   });
 });
 

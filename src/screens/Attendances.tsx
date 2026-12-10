@@ -61,6 +61,7 @@ import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
 import { fs } from "@stores/fonteStore";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
+import { multaSemCiencia } from "@domain/queue/leave";
 
 // [marca-vupth] Cada status e um PAR (fundo, texto). Antes era so uma cor de
 // FUNDO com texto branco fixo por cima, e "Atrasado" (#F59E0B + branco) dava
@@ -178,9 +179,9 @@ export function Attendances() {
   );
 
   // Cancela uma intenção (meus agendamentos) com confirmação; perto do horário, avisa a multa (DEC-211, CLI-30).
-  function handleCancelIntention(intencao: IntentionResponse) {
+  // A multa confirmada vai junto (BAK-20); se o servidor cobra outra (409), o aviso volta com o valor dele.
+  function handleCancelIntention(intencao: IntentionResponse, multa: number = multaDoCancelamento(intencao)) {
     const { id, professionalName } = intencao;
-    const multa = multaDoCancelamento(intencao);
     alertaTipado(
       "Cancelar agendamento",
       perguntaDoCancelamento(professionalName, multa),
@@ -193,9 +194,14 @@ export function Attendances() {
             if (!accessToken) return;
             setCancellingId(id);
             try {
-              await intentionsService.cancel(id, accessToken);
+              await intentionsService.cancel(id, accessToken, multa > 0 ? multa : undefined);
               await refetchIntentions();
             } catch (error: any) {
+              const doServidor = multaSemCiencia(error);
+              if (doServidor !== null) {
+                handleCancelIntention(intencao, doServidor);
+                return;
+              }
               const msg =
                 error.response?.status === 400
                   ? "Este agendamento já virou fila (ou já foi cancelado)."
