@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 
 import { MOTIVO_DA_CONTESTACAO_MAX, Pagamento, mensagemDaContestacao } from "@domain/pagamento/pendencia";
 import { paymentService } from "@services/paymentService";
-import { escolherComprovante } from "@services/comprovante";
+import { escolherArquivo, escolherComprovante, type Anexo } from "@services/comprovante";
 import { fs } from "@stores/fonteStore";
 import { useTema } from "@hooks/useTema";
 
@@ -20,7 +20,7 @@ export function ContestarNaoRecebi({ attendanceId, accessToken, onContestado, Bo
   const { cores } = useTema();
   const [aberto, setAberto] = useState(false);
   const [motivo, setMotivo] = useState("");
-  const [comprovante, setComprovante] = useState<string | null>(null);
+  const [comprovante, setComprovante] = useState<Anexo | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -28,13 +28,13 @@ export function ContestarNaoRecebi({ attendanceId, accessToken, onContestado, Bo
     return <Botao titulo="Eu paguei: contestar" claro testID="contestar-nao-recebi" onPress={() => setAberto(true)} />;
   }
 
-  async function anexar() {
+  async function anexar(escolher: () => Promise<Anexo | null>, falha: string) {
     setErro(null);
     try {
-      const uri = await escolherComprovante();
-      if (uri) setComprovante(uri);
+      const anexo = await escolher();
+      if (anexo) setComprovante(anexo);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível abrir a galeria.");
+      setErro(e instanceof Error ? e.message : falha);
     }
   }
 
@@ -43,7 +43,7 @@ export function ContestarNaoRecebi({ attendanceId, accessToken, onContestado, Bo
     setEnviando(true);
     setErro(null);
     try {
-      const { data } = await paymentService.contestarNaoRecebi(attendanceId, accessToken, { motivo, comprovanteUri: comprovante });
+      const { data } = await paymentService.contestarNaoRecebi(attendanceId, accessToken, { motivo, comprovante });
       onContestado({ ...data, contested: true });
     } catch (e) {
       setErro(mensagemDaContestacao(e));
@@ -67,9 +67,29 @@ export function ContestarNaoRecebi({ attendanceId, accessToken, onContestado, Bo
         placeholderTextColor={cores.textPlaceholder}
         style={{ minHeight: 80, textAlignVertical: "top", color: cores.textPrimary, borderWidth: 1, borderColor: cores.textSecondary, borderRadius: 12, padding: 10 }}
       />
-      <Pressable onPress={anexar} accessibilityRole="button" testID="contestar-nao-recebi-anexar" hitSlop={8}>
+      {comprovante ? (
+        <Text testID="contestar-nao-recebi-anexo" style={{ color: cores.textPrimary, fontSize: fs(14) }}>
+          Anexado: {comprovante.nome}
+        </Text>
+      ) : null}
+      <Pressable
+        onPress={() => anexar(escolherComprovante, "Não foi possível abrir a galeria.")}
+        accessibilityRole="button"
+        testID="contestar-nao-recebi-anexar"
+        hitSlop={8}
+      >
         <Text style={{ color: cores.textPrimary, fontSize: fs(14), textDecorationLine: "underline" }}>
-          {comprovante ? "Comprovante anexado. Trocar" : "Anexar comprovante (opcional)"}
+          {comprovante ? "Trocar por uma foto" : "Anexar foto do comprovante (opcional)"}
+        </Text>
+      </Pressable>
+      <Pressable
+        onPress={() => anexar(escolherArquivo, "Não foi possível abrir os arquivos.")}
+        accessibilityRole="button"
+        testID="contestar-nao-recebi-arquivo"
+        hitSlop={8}
+      >
+        <Text style={{ color: cores.textPrimary, fontSize: fs(14), textDecorationLine: "underline" }}>
+          {comprovante ? "Trocar por um arquivo" : "Anexar arquivo, como PDF (opcional)"}
         </Text>
       </Pressable>
       {erro ? (
