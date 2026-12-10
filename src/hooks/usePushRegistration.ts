@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Alert, Platform } from "react-native";
+import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
@@ -12,8 +12,6 @@ import {
   avisoDeAberturaDoPush,
   pagamentoDoPush,
   recebiDoPush,
-  avisoDoPush,
-  avisaQuaseASuaVez,
   ACAO_OK,
   CANAL_ALERTAS,
   CATEGORIA_CIENCIA,
@@ -24,7 +22,7 @@ import {
   tocouNoOk,
 } from "@domain/push";
 import { pushService } from "@services/pushService";
-import { oferecerVezAdiantada } from "@utils/vezAdiantada";
+import { mostrarAvisoComAppAberto } from "@utils/avisoComAppAberto";
 import { responderPeloPush } from "@utils/trocaPeloPush";
 import {
   ACAO_ACEITAR,
@@ -41,15 +39,10 @@ import {
 import { abrirAvaliacao, abrirLoja, navigateFromNotification } from "@routes/navigationRef";
 import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
-import { useQueueStore } from "@stores/queueStore";
-import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
-import { useVagaStore } from "@stores/vagaStore";
 import { avisoDaVaga } from "@domain/vaga/vaga";
 import { mostrarVaga } from "@utils/mostrarVaga";
-import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
-import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
 import { useModoSeguroStore } from "@stores/modoSeguroStore";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { PUSH_PERGUNTADO_KEY } from "@hooks/ofertaDePush";
@@ -242,59 +235,7 @@ export function usePushRegistration() {
   useEffect(() => {
     try {
       const sub = Notifications.addNotificationReceivedListener((notificacao) => {
-        const conteudo = notificacao.request.content;
-        // A vez adiantou: a pergunta com "Topo", e nao um aviso com OK.
-        const dados = (conteudo.data ?? {}) as { type?: string; attendanceId?: string };
-        if (dados.type === "EARLIER_TURN_OFFERED" && dados.attendanceId) {
-          oferecerVezAdiantada(dados.attendanceId, conteudo.body ?? "");
-          return;
-        }
-        // queda-brusca-aviso-popup-e-opcoes (DEC-128): o aviso "sua vez adiantou" abre o popup do horário, sem aviso com OK.
-        const queda = quedaBruscaDoPush(dados);
-        if (queda) {
-          useQuedaBruscaStore.getState().abrir(queda);
-          return;
-        }
-        // quase-a-sua-vez-so-em-1h-e-30min: sozinho na fila e a poucos minutos da vez, o aviso nao abre.
-        if (dados.type === "QUEUE_NEXT_IN_LINE" && !avisaQuaseASuaVez(useQueueStore.getState().activeQueue?.estimatedMinutes)) return;
-        // troca-um-modal-so: a troca aceita vira um aviso so, com o texto do app (o WS e o aceite local tambem avisam).
-        if (dados.type === "SWAP_OFFER_ACCEPTED") {
-          avisarTrocaFeitaDoServidor(Alert.alert);
-          return;
-        }
-        // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): alguem pediu para trocar com voce.
-        // Com o app aberto, a lista busca na hora e o convite de troca abre (um popup so, sem o aviso com OK).
-        if (dados.type === "SWAP_OFFER_CREATED") {
-          useConviteDeTrocaStore.getState().pedirBusca();
-          return;
-        }
-        // vagas-e-monitoramento (DEC-191): a vaga abre o convite (sem aviso com OK); quem perdeu ve "preenchida".
-        const avisoDeVaga = avisoDaVaga(dados);
-        if (avisoDeVaga) {
-          if (avisoDeVaga.tipo === "aberta") void mostrarVaga(avisoDeVaga.vacancyId);
-          else {
-            useVagaStore.getState().preencher(avisoDeVaga.vacancyId);
-            void limparAvisoDaVaga(avisoDeVaga.vacancyId);
-          }
-          return;
-        }
-        const aviso = avisoDoPush(conteudo);
-        // pagamento-ja-paguei: o profissional recusou o "Já paguei"; o aviso leva ao pagamento.
-        const pagamento = pagamentoDoPush(dados);
-        // pagar-ao-finalizar-corte: o corte foi finalizado com pagamento pendente (PAYMENT_PENDING, categoria
-        // PAGAR) e o app esta aberto: o modal de pagar abre sozinho, sem aviso com OK.
-        if (pagamento && !pagamento.recusado) {
-          usePendenciaStore.getState().pagar(pagamento.attendanceId);
-          return;
-        }
-        if (aviso && pagamento?.recusado) {
-          Alert.alert(aviso.titulo, aviso.mensagem, [
-            { text: "Agora não", style: "cancel" },
-            { text: "Pagar", onPress: () => usePendenciaStore.getState().pagar(pagamento.attendanceId, true) },
-          ]);
-          return;
-        }
-        if (aviso) Alert.alert(aviso.titulo, aviso.mensagem, [{ text: "OK" }]);
+        mostrarAvisoComAppAberto(notificacao.request.content);
       });
       return () => sub.remove();
     } catch {

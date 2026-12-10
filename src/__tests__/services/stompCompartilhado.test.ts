@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { assinar, estadoDaConexao } from '@services/stompCompartilhado';
+import { assinar, estadoDaConexao, publicar } from '@services/stompCompartilhado';
 
 // C17 (reportado pelo Partner): o Client abria DUAS conexões STOMP — uma do
 // tópico da loja e outra do canal pessoal. Agora é uma só, com as assinaturas
@@ -15,6 +15,7 @@ type MockClient = {
   subscribe: jest.Mock;
   activate: jest.Mock;
   deactivate: jest.Mock;
+  publish: jest.Mock;
 };
 
 jest.mock('@stomp/stompjs', () => ({
@@ -25,6 +26,7 @@ jest.mock('@stomp/stompjs', () => ({
       subscribe: jest.fn(() => ({ unsubscribe: jest.fn() })),
       activate: jest.fn(),
       deactivate: jest.fn(() => Promise.resolve()),
+      publish: jest.fn(),
     };
     mockClientes.push(c);
     return c;
@@ -158,6 +160,21 @@ describe('o token do CONNECT', () => {
     const c = mockClientes[0];
     await c.config.beforeConnect();
     expect(c.connectHeaders).toEqual({ Authorization: `Bearer ${vencido}` });
+    sair();
+  });
+
+  it('o recibo do aviso (DEC-305) só sai com a conexão de pé', () => {
+    expect(publicar('/app/alerts/ack', { id: 'x' })).toBe(false);
+    const sair = assinar('/user/queue/alerts', 'personal', jest.fn());
+    const c = mockClientes[mockClientes.length - 1];
+    expect(publicar('/app/alerts/ack', { id: 'x' })).toBe(false);
+    conectou(c);
+    expect(publicar('/app/alerts/ack', { id: 'x' })).toBe(true);
+    expect(c.publish).toHaveBeenCalledWith({ destination: '/app/alerts/ack', body: '{"id":"x"}' });
+    c.publish.mockImplementation(() => {
+      throw new Error('caiu');
+    });
+    expect(publicar('/app/alerts/ack', { id: 'y' })).toBe(false);
     sair();
   });
 });
