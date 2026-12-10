@@ -60,3 +60,13 @@ appId: ${APP_ID}
     visible: ${PROF}
     timeout: ${30000 * LENTO}
     label: "07.08 · espera ${PROF}"
+# ver-meus-agendamentos (CLI-30): a lista tem os filtros; o agendamento de hoje fica no filtro Hoje.
+- assertVisible:
+    id: "filtros-agendamentos"
+    label: "07.09 · Meus agendamentos com os filtros"
+- tapOn:
+    id: "filtro-agendamentos-HOJE"
+    label: "07.10 · toca em Hoje"
+- assertVisible:
+    text: ${PROF}
+    label: "07.11 · o agendamento de hoje continua no filtro Hoje"

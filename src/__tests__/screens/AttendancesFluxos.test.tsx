@@ -19,6 +19,9 @@ const mockCancelIntention = jest.fn();
 const mockCancelSwap = jest.fn();
 const mockJoin = jest.fn();
 let mockIntentions: unknown[] | undefined = [];
+// ver-meus-agendamentos (CLI-30): o filtro padrão mostra os próximos 30 dias; as datas são relativas a hoje.
+const daqui = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
+const DOIS_DIAS = 2 * 24 * 60;
 let mockPending: unknown[] = [];
 let mockRouteParams: Record<string, unknown> | undefined;
 const mockSetParams = jest.fn();
@@ -311,16 +314,16 @@ describe('Atendimentos — meus agendamentos', () => {
     mockIntentions = [
       {
         id: 'i1',
-        desiredTime: '2030-01-10T15:00:00Z',
+        desiredTime: daqui(DOIS_DIAS),
         professionalName: 'Bia',
         establishmentName: 'Salão',
         status: 'INTENTION',
         services: [{ customName: 'Corte' }],
-        estimatedStartTime: '2030-01-10T15:20:00Z',
+        estimatedStartTime: daqui(DOIS_DIAS + 20),
       },
       {
         id: 'i2',
-        desiredTime: '2030-01-10T17:00:00Z',
+        desiredTime: daqui(DOIS_DIAS + 120),
         professionalName: 'Bia',
         establishmentName: 'Salão',
         status: 'INTENTION',
@@ -358,6 +361,43 @@ describe('Atendimentos — meus agendamentos', () => {
     fireEvent.press(getAllByText('Cancelar')[0]);
     await tocarNoAlerta('Cancelar agendamento');
     expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'Erro ao cancelar o agendamento');
+  });
+});
+
+describe('Atendimentos — meus agendamentos: filtros e multa (CLI-30)', () => {
+  it('Hoje, 7 dias e 30 dias filtram; vazio diz o período', () => {
+    mockIntentions = [
+      { id: 'h1', desiredTime: daqui(5), professionalName: 'Ana', establishmentName: 'Salão', status: 'INTENTION', services: [] },
+      { id: 'd10', desiredTime: daqui(10 * 24 * 60), professionalName: 'Bia', establishmentName: 'Salão', status: 'INTENTION', services: [] },
+    ];
+    const { getByTestId, queryByTestId, getByText } = renderWithProviders(<Attendances />);
+    expect(getByTestId('cancelar-agendamento-d10')).toBeTruthy();
+    fireEvent.press(getByTestId('filtro-agendamentos-SEMANA'));
+    expect(queryByTestId('cancelar-agendamento-d10')).toBeNull();
+    fireEvent.press(getByTestId('filtro-agendamentos-HOJE'));
+    const hojeVazio = queryByTestId('cancelar-agendamento-h1') === null;
+    if (hojeVazio) expect(getByText('Nenhum agendamento para hoje.')).toBeTruthy();
+    else expect(getByTestId('cancelar-agendamento-h1')).toBeTruthy();
+  });
+
+  it('sem agendamento no período: a frase do vazio', () => {
+    mockIntentions = [
+      { id: 'd10', desiredTime: daqui(10 * 24 * 60), professionalName: 'Bia', establishmentName: 'Salão', status: 'INTENTION', services: [] },
+    ];
+    const { getByTestId, getByText } = renderWithProviders(<Attendances />);
+    fireEvent.press(getByTestId('filtro-agendamentos-SEMANA'));
+    expect(getByText('Nenhum agendamento nos próximos 7 dias.')).toBeTruthy();
+  });
+
+  it('perto do horário, o Cancelar avisa a multa', async () => {
+    mockIntentions = [
+      { id: 'p1', desiredTime: daqui(20), professionalName: 'Ana', establishmentName: 'Salão', status: 'INTENTION', services: [] },
+    ];
+    const { getByTestId } = renderWithProviders(<Attendances />);
+    fireEvent.press(getByTestId('filtro-agendamentos-MES'));
+    fireEvent.press(getByTestId('cancelar-agendamento-p1'));
+    await waitFor(() => expect(alertSpy.mock.calls.at(-1)?.[0]).toBe('Cancelar agendamento'));
+    expect(alertSpy.mock.calls.at(-1)?.[1]).toContain('gera multa de R$ 5,00');
   });
 });
 
@@ -465,7 +505,7 @@ describe('Atendimentos — o que sobra (cobertura-98)', () => {
   it('"Cancelando..." enquanto o pedido de troca e o agendamento cancelam', async () => {
     mockPending = [{ offerId: 'o1', professionalName: 'Ana', establishmentName: 'Studio' }];
     mockIntentions = [
-      { id: 'i1', desiredTime: '2030-01-10T15:00:00Z', professionalName: 'Bia', establishmentName: 'Salão', status: 'INTENTION', services: [] },
+      { id: 'i1', desiredTime: daqui(DOIS_DIAS), professionalName: 'Bia', establishmentName: 'Salão', status: 'INTENTION', services: [] },
     ];
     mockCancelSwap.mockReturnValue(new Promise(() => {}));
     mockCancelIntention.mockReturnValue(new Promise(() => {}));
