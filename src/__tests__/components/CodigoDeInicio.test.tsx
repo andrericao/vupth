@@ -35,13 +35,17 @@ describe('CodigoDeInicio', () => {
     expect(mockBuscar).not.toHaveBeenCalled();
   });
 
-  it('sem o código no servidor (antes do BAK-2) ou sem atendimento, nada aparece', async () => {
+  it('sem o código no servidor (antes do BAK-2), nada aparece', async () => {
     mockBuscar.mockRejectedValue({ response: { status: 404 } });
-    const { queryByTestId, rerender } = renderWithProviders(<CodigoDeInicio attendanceId="a1" cor="cor-de-teste" />);
+    const { queryByTestId } = renderWithProviders(<CodigoDeInicio attendanceId="a1" cor="cor-de-teste" />);
     await waitFor(() => expect(mockBuscar).toHaveBeenCalled());
     expect(queryByTestId('codigo-de-inicio')).toBeNull();
-    rerender(<CodigoDeInicio attendanceId={null} cor="cor-de-teste" />);
+  });
+
+  it('sem atendimento, nada aparece e nada é buscado', () => {
+    const { queryByTestId } = renderWithProviders(<CodigoDeInicio attendanceId={null} cor="cor-de-teste" />);
     expect(queryByTestId('codigo-de-inicio')).toBeNull();
+    expect(mockBuscar).not.toHaveBeenCalled();
   });
 
   it('sem login, não busca', () => {
