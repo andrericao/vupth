@@ -100,4 +100,13 @@ describe('handleQueueNotification', () => {
     expect(() => handleQueueNotification(notif('VACANCY_OPEN'), fx())).not.toThrow();
     expect(() => handleQueueNotification(notif('VACANCY_FILLED'), fx())).not.toThrow();
   });
+
+  // codigo-de-inicio (DEC-303): o inicio sem codigo pergunta "Foi você?", sem alerta com OK.
+  it('START_WITHOUT_CODE → pergunta pelo atendimento; sem o efeito, não quebra', () => {
+    const f = { ...fx(), inicioSemCodigo: jest.fn() };
+    handleQueueNotification(notif('START_WITHOUT_CODE'), f);
+    expect(f.inicioSemCodigo).toHaveBeenCalledWith(notif('START_WITHOUT_CODE').attendanceId);
+    expect(f.alert).not.toHaveBeenCalled();
+    expect(() => handleQueueNotification(notif('START_WITHOUT_CODE'), fx())).not.toThrow();
+  });
 });

@@ -42,6 +42,8 @@ jest.mock('@services/pushService', () => ({
 }));
 const mockOferecer = jest.fn();
 jest.mock('@utils/vezAdiantada', () => ({ oferecerVezAdiantada: (...a: unknown[]) => mockOferecer(...a) }));
+const mockPerguntarSemCodigo = jest.fn();
+jest.mock('@utils/inicioSemCodigo', () => ({ perguntarInicioSemCodigo: (...a: unknown[]) => mockPerguntarSemCodigo(...a) }));
 const mockResponder = jest.fn();
 jest.mock('@utils/trocaPeloPush', () => ({
   responderPeloPush: (...a: unknown[]) => mockResponder(...a),
@@ -319,6 +321,15 @@ describe('usePushRegistration — com o app aberto', () => {
     usePendenciaStore.getState().fechar();
   });
 
+  // codigo-de-inicio (DEC-303): iniciou sem o código; a pergunta no lugar do aviso com OK.
+  it('START_WITHOUT_CODE abre o "Foi você?", sem aviso com OK', () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    renderHook(() => usePushRegistration());
+    recebido?.({ request: { content: { title: 'Foi você?', body: 'x', data: { type: 'START_WITHOUT_CODE', attendanceId: 'a5' } } } });
+    expect(mockPerguntarSemCodigo).toHaveBeenCalledWith('a5');
+    expect(alerta).not.toHaveBeenCalled();
+  });
+
   it('a vez adiantada sem corpo manda texto vazio', () => {
     renderHook(() => usePushRegistration());
     recebido?.({ request: { content: { data: { type: 'EARLIER_TURN_OFFERED', attendanceId: 'a1' } } } });
@@ -346,6 +357,14 @@ describe('usePushRegistration — toque na notificação', () => {
     await act(async () => {});
     tocou?.(resposta('n1'));
     expect(mockNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('o toque no START_WITHOUT_CODE fecha a notificação e abre o "Foi você?"', () => {
+    renderHook(() => usePushRegistration());
+    tocou?.(resposta('n7', undefined, { type: 'START_WITHOUT_CODE', attendanceId: 'a5' }));
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n7');
+    expect(mockPerguntarSemCodigo).toHaveBeenCalledWith('a5');
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('o OK só fecha a notificação', () => {

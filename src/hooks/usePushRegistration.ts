@@ -13,6 +13,7 @@ import {
   pagamentoDoPush,
   recebiDoPush,
   avisoDoPush,
+  inicioSemCodigoDoPush,
   avisaQuaseASuaVez,
   ACAO_OK,
   CANAL_ALERTAS,
@@ -25,6 +26,7 @@ import {
 } from "@domain/push";
 import { pushService } from "@services/pushService";
 import { oferecerVezAdiantada } from "@utils/vezAdiantada";
+import { perguntarInicioSemCodigo } from "@utils/inicioSemCodigo";
 import { responderPeloPush } from "@utils/trocaPeloPush";
 import {
   ACAO_ACEITAR,
@@ -249,6 +251,12 @@ export function usePushRegistration() {
           oferecerVezAdiantada(dados.attendanceId, conteudo.body ?? "");
           return;
         }
+        // codigo-de-inicio (DEC-303): iniciou sem o codigo; a pergunta "Foi você?", no lugar do aviso com OK.
+        const semCodigo = inicioSemCodigoDoPush(dados);
+        if (semCodigo) {
+          perguntarInicioSemCodigo(semCodigo);
+          return;
+        }
         // queda-brusca-aviso-popup-e-opcoes (DEC-128): o aviso "sua vez adiantou" abre o popup do horário, sem aviso com OK.
         const queda = quedaBruscaDoPush(dados);
         if (queda) {
@@ -366,6 +374,13 @@ export function usePushRegistration() {
       if (recebi) {
         Notifications.dismissNotificationAsync(id).catch(() => {});
         usePendenciaStore.getState().pagar(recebi.attendanceId);
+        return;
+      }
+      // START_WITHOUT_CODE (DEC-303): o toque abre a pergunta "Foi você?".
+      const semCodigoDoToque = inicioSemCodigoDoPush(data);
+      if (semCodigoDoToque) {
+        Notifications.dismissNotificationAsync(id).catch(() => {});
+        perguntarInicioSemCodigo(semCodigoDoToque);
         return;
       }
       // Concluido (notificacao-avaliar): o toque abre a avaliacao dele.
