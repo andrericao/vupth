@@ -36,6 +36,10 @@ appId: ${APP_ID}
     id: "horario-.*"
     index: 0
     label: "07.03 · toca em horario-.*"
+# tolerancia-do-agendamento (DEC-313): com o horario escolhido, a tolerancia aparece (30 min marcado).
+- assertVisible:
+    id: "tolerancia-30"
+    label: "07.03b · a tolerância aparece"
 - tapOn:
     id: "confirmar-agendamento"
     label: "07.04 · toca em confirmar-agendamento"

@@ -15,6 +15,8 @@ export interface CreateIntentionRequest {
   desiredTime: string;
   // Cupom ativado (Backend 5de02e0): um so por corte; 422 COUPON_NOT_ACTIVE se nao vale.
   coupon_campaign_id?: string;
+  // DEC-313: quanto o cliente aceita comecar depois da hora (0 a 180; sem o campo, 30).
+  tolerance_minutes?: number;
 }
 
 export interface UpdateIntentionRequest {
