@@ -99,6 +99,9 @@ export function horariosDoDia(p: {
 }
 
 /** A mensagem de cada recusa do servidor ao criar o agendamento. */
+/** 409 AGENDA_SLOT_TAKEN: o texto do contrato do Backend (BAK-15). */
+export const MENSAGEM_HORARIO_OCUPADO = 'Este horário já está ocupado. Escolha outro.';
+
 export function mensagemDoAgendamento(status?: number, code?: string): string {
   switch (code) {
     case 'INTENTION_OUTSIDE_BUSINESS_HOURS':
@@ -109,6 +112,9 @@ export function mensagemDoAgendamento(status?: number, code?: string): string {
       return 'A fila de hoje já vai além desse horário. Escolha um mais tarde.';
     case 'PROFESSIONAL_AGENDA_FULL':
       return 'Esse horário acabou de ser ocupado. Escolha outro.';
+    // horario-marcado-pelo-profissional (DEC-299, Backend BAK-15): o profissional marcou alguém nesse horário.
+    case 'AGENDA_SLOT_TAKEN':
+      return MENSAGEM_HORARIO_OCUPADO;
   }
   if (status === 400) return 'Esse horário já passou. Escolha outro.';
   return 'Não foi possível agendar. Tente de novo.';
