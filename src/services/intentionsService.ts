@@ -35,6 +35,10 @@ export interface IntentionResponse {
   estimatedMinutes: number;
   desiredTime: string; // o que o cliente pediu
   estimatedStartTime: string; // o que o sistema projeta (encaixe cronológico)
+  // multa-do-agendamento (BAK-20, DEC-314): até quando cancelar é de graça e quanto custa cancelar agora
+  // (0.00 sem multa ou isento). O app mostra como vem, sem calcular.
+  toleranceUntil?: string | null;
+  exitPenaltyValue?: number | string | null;
 }
 
 // "Quadro" da barra de encaixe por profissional (visão de agenda, backend 2026-07-22):

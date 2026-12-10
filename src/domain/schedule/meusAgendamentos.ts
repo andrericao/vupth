@@ -1,9 +1,8 @@
 import type { IntentionResponse } from '@services/intentionsService';
-import { CANCELLATION_PENALTY_VALUE, LATE_PENALTY_THRESHOLD_MINUTES } from '@domain/queue/types';
 import { reais } from '@domain/pagamento/pendencia';
 
 // ver-meus-agendamentos (CLI-30, André 01/12; DEC-306): os agendamentos do cliente com os filtros Hoje, 7 dias e
-// 30 dias, e o Cancelar avisando a multa antes (DEC-211 e o contrato do BAK-20: R$ 3,00 com menos de 1 h; R$ 5,00 com 30 min ou menos, ou já passado).
+// 30 dias, e o Cancelar avisando a multa antes, com o valor do servidor (DEC-314, BAK-20).
 
 export type FiltroDeAgendamentos = 'HOJE' | 'SEMANA' | 'MES';
 
@@ -31,17 +30,21 @@ export function filtrarAgendamentos(
   });
 }
 
-export const MULTA_PERTO_DO_HORARIO = 5;
-const PERTO_DO_HORARIO_MIN = 30;
+/** A multa de cancelar agora, como o servidor manda (DEC-314: o app não calcula); 0 = sem multa. */
+export function multaDoCancelamento(agendamento: Pick<IntentionResponse, 'exitPenaltyValue'>): number {
+  const v = Number(agendamento.exitPenaltyValue ?? 0);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
 
-/** A multa de cancelar agora (0 = sem multa), pelo horário previsto do atendimento. */
-export function multaDoCancelamento(agendamento: Pick<IntentionResponse, 'desiredTime' | 'estimatedStartTime'>, agora: Date = new Date()): number {
-  const t = Date.parse(agendamento.estimatedStartTime || agendamento.desiredTime);
-  if (Number.isNaN(t)) return 0;
-  const faltam = (t - agora.getTime()) / 60_000;
-  if (faltam <= PERTO_DO_HORARIO_MIN) return MULTA_PERTO_DO_HORARIO;
-  if (faltam < LATE_PENALTY_THRESHOLD_MINUTES) return CANCELLATION_PENALTY_VALUE;
-  return 0;
+/** "Cancele grátis até HH:MM" enquanto vale a tolerância (D15: sem preço); null fora dela. */
+export function faixaDaTolerancia(
+  agendamento: Pick<IntentionResponse, 'toleranceUntil'>,
+  agora: Date = new Date(),
+): string | null {
+  const t = agendamento.toleranceUntil ? Date.parse(agendamento.toleranceUntil) : NaN;
+  if (Number.isNaN(t) || t <= agora.getTime()) return null;
+  const d = new Date(t);
+  return `Cancele grátis até ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 /** A pergunta do Cancelar, com a multa quando houver. */

@@ -389,11 +389,13 @@ describe('Atendimentos — meus agendamentos: filtros e multa (CLI-30)', () => {
     expect(getByText('Nenhum agendamento nos próximos 7 dias.')).toBeTruthy();
   });
 
-  it('perto do horário, o Cancelar avisa a multa', async () => {
+  it('o Cancelar avisa a multa do servidor; na tolerância, a faixa grátis até', async () => {
     mockIntentions = [
-      { id: 'p1', desiredTime: daqui(20), professionalName: 'Ana', establishmentName: 'Salão', status: 'INTENTION', services: [] },
+      { id: 'p1', desiredTime: daqui(20), professionalName: 'Ana', establishmentName: 'Salão', status: 'INTENTION', services: [], exitPenaltyValue: '5.00' },
+      { id: 'p3', desiredTime: daqui(50), professionalName: 'Bia', establishmentName: 'Salão', status: 'INTENTION', services: [], exitPenaltyValue: '0.00', toleranceUntil: daqui(8) },
     ];
     const { getByTestId } = renderWithProviders(<Attendances />);
+    expect(getByTestId('tolerancia-agendamento-p3')).toBeTruthy();
     fireEvent.press(getByTestId('filtro-agendamentos-MES'));
     fireEvent.press(getByTestId('cancelar-agendamento-p1'));
     await waitFor(() => expect(alertSpy.mock.calls.at(-1)?.[0]).toBe('Cancelar agendamento'));

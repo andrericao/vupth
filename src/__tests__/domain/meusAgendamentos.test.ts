@@ -1,4 +1,5 @@
 import {
+  faixaDaTolerancia,
   filtrarAgendamentos,
   multaDoCancelamento,
   perguntaDoCancelamento,
@@ -25,18 +26,21 @@ describe('filtrarAgendamentos (CLI-30)', () => {
   });
 });
 
-describe('multaDoCancelamento (DEC-211)', () => {
-  const min = (m: number) => new Date(AGORA.getTime() + m * 60_000).toISOString();
-  it('1 h ou mais: sem multa; menos de 1 h: R$ 3; 30 min ou menos (ou passado): R$ 5', () => {
-    expect(multaDoCancelamento(ag('a', min(60)), AGORA)).toBe(0);
-    expect(multaDoCancelamento(ag('a', min(59)), AGORA)).toBe(3);
-    expect(multaDoCancelamento(ag('a', min(-5)), AGORA)).toBe(5);
-    expect(multaDoCancelamento(ag('a', min(31)), AGORA)).toBe(3);
-    expect(multaDoCancelamento(ag('a', min(30)), AGORA)).toBe(5);
+describe('multaDoCancelamento (DEC-314: o valor do servidor)', () => {
+  it('usa o exitPenaltyValue como vem; sem ele, ou zero, sem multa', () => {
+    expect(multaDoCancelamento({ exitPenaltyValue: '3.00' })).toBe(3);
+    expect(multaDoCancelamento({ exitPenaltyValue: 5 })).toBe(5);
+    expect(multaDoCancelamento({ exitPenaltyValue: '0.00' })).toBe(0);
+    expect(multaDoCancelamento({})).toBe(0);
+    expect(multaDoCancelamento({ exitPenaltyValue: 'x' })).toBe(0);
   });
-  it('vale o horário previsto quando há; data ruim, sem multa', () => {
-    expect(multaDoCancelamento(ag('a', min(90), min(45)), AGORA)).toBe(3);
-    expect(multaDoCancelamento(ag('a', 'x'), AGORA)).toBe(0);
+});
+
+describe('faixaDaTolerancia (D15)', () => {
+  it('grátis até HH:MM só enquanto vale', () => {
+    expect(faixaDaTolerancia({ toleranceUntil: new Date(2026, 11, 10, 10, 7).toISOString() }, AGORA)).toBe('Cancele grátis até 10:07');
+    expect(faixaDaTolerancia({ toleranceUntil: new Date(2026, 11, 10, 9, 59).toISOString() }, AGORA)).toBeNull();
+    expect(faixaDaTolerancia({ toleranceUntil: null }, AGORA)).toBeNull();
   });
 });
 

@@ -49,6 +49,7 @@ import { groupIntentionsByDay } from "@domain/schedule/agenda";
 import {
   FILTRO_PADRAO,
   FILTROS_DE_AGENDAMENTOS,
+  faixaDaTolerancia,
   filtrarAgendamentos,
   multaDoCancelamento,
   perguntaDoCancelamento,
@@ -598,6 +599,11 @@ export function Attendances() {
                               ? ` · previsto ~${formatClockTime(new Date(i.estimatedStartTime))}`
                               : ""}
                           </Text>
+                          {faixaDaTolerancia(i) ? (
+                            <Text size="xs" color="$brandTextSecondary" mt="$1" testID={`tolerancia-agendamento-${i.id}`}>
+                              {faixaDaTolerancia(i)}
+                            </Text>
+                          ) : null}
                         </VStack>
                         <TouchableOpacity
                           onPress={() => handleCancelIntention(i)}
