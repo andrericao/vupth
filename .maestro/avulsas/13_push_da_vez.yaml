@@ -219,6 +219,16 @@ onFlowComplete:
     visible: "É quase a sua vez!"
     timeout: ${90000 * LENTO}
     label: "13.0B · espera o push de novo"
+# DEC-326 (André 11/12): o recurso novo confere por print. A notificação da vez chega sem o "Ver minha vez".
+- assertNotVisible:
+    text: "Ver minha vez"
+    label: "13.0Bn · a notificação da vez não tem mais o botão Ver minha vez"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "13_notificacao_sem_botao"
+      O_QUE: "A notificação É quase a sua vez! na gaveta, sem o botão Ver minha vez: o toque no corpo abre a fila (botoes-na-notificacao)."
+    label: "13.0Bp · print da notificação sem botão"
 # botoes-na-notificacao (DEC-321, André 11/12): o "Ver minha vez" saiu (o toque no corpo ja abre a fila);
 # botao so onde a notificacao pede resposta. Toca no texto do push.
 - tapOn:
@@ -228,5 +238,12 @@ onFlowComplete:
     visible:
       id: "(queue-position|card-da-fila)"
     timeout: ${60000 * LENTO}
-    label: "13.0D · o botão abriu a fila ou o cartão da fila"
+    label: "13.0D · o toque abriu a fila ou o cartão da fila"
+# DEC-326: print do que o toque no corpo abriu.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "13_toque_abre_a_fila"
+      O_QUE: "O toque no corpo da notificação abriu a fila ou o cartão da fila (botoes-na-notificacao)."
+    label: "13.0Dp · print da fila aberta pelo toque"
 - pressKey: Back
