@@ -29,6 +29,13 @@ appId: ${APP_ID}
       id: "barra-de-encaixe"
     timeout: ${30000 * LENTO}
     label: "07.02 · espera barra-de-encaixe"
+# conferencia-por-print (CLI-11): cancelar-cortado-no-agendar.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "07_modal_agendar"
+      O_QUE: "O modal Agendar com a barra de horários: o botão Cancelar inteiro, sem corte na borda de baixo (cancelar-cortado-no-agendar)."
+    label: "07.02p · print do modal Agendar"
 - assertNotVisible:
     id: "horarios-ocupados"
     label: "07.02b · chave desligada: sem os horários ocupados"
