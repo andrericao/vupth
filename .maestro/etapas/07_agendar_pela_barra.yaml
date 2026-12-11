@@ -71,9 +71,22 @@ appId: ${APP_ID}
 - assertVisible:
     id: "filtros-agendamentos"
     label: "07.09 · Meus agendamentos com os filtros"
+# DEC-326 (André 11/12): o recurso novo confere por print.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "07_meus_agendamentos_filtros"
+      O_QUE: "Meus agendamentos com os filtros no topo e o agendamento recém-feito na lista (ver-meus-agendamentos)."
+    label: "07.09p · print de Meus agendamentos com os filtros"
 - tapOn:
     id: "filtro-agendamentos-HOJE"
     label: "07.10 · toca em Hoje"
 - assertVisible:
     text: ${PROF}
     label: "07.11 · o agendamento de hoje continua no filtro Hoje"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "07_filtro_hoje"
+      O_QUE: "O filtro Hoje marcado, com o agendamento de hoje na lista (ver-meus-agendamentos)."
+    label: "07.11p · print do filtro Hoje"
