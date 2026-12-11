@@ -219,14 +219,11 @@ onFlowComplete:
     visible: "É quase a sua vez!"
     timeout: ${90000 * LENTO}
     label: "13.0B · espera o push de novo"
-# O botao de acao da notificacao. O QUEUE_NEXT_IN_LINE vem com a categoria VER_FILA (DEC-43, 7b5276bf;
-# Backend ExpoPushSender.CATEGORY_BY_TYPE): "Ver minha vez", que abre o app na fila. Ate 13/11 a etapa
-# esperava o "OK" da CIENCIA, que este push nao leva mais.
-# bateria 2026-11-13_131809 (13.0C, celular): o push chegou SEM botao nenhum (so titulo e texto). Pedido
-# registrado em Solicitadas; a etapa segue cobrando o botao (regra do Andre: toda notificacao tem botao).
+# botoes-na-notificacao (DEC-321, André 11/12): o "Ver minha vez" saiu (o toque no corpo ja abre a fila);
+# botao so onde a notificacao pede resposta. Toca no texto do push.
 - tapOn:
-    text: "Ver minha vez"
-    label: "13.0C · toca no botão Ver minha vez da notificação"
+    text: "É quase a sua vez!"
+    label: "13.0C · toca na notificação"
 - extendedWaitUntil:
     visible:
       id: "(queue-position|card-da-fila)"
