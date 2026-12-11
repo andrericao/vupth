@@ -71,3 +71,10 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: "Agendado para [0-9]{2}/[0-9]{2} às [0-9]{2}:[0-9]{2}.*"
     label: "07.09 · o card diz Agendado para dd/MM às HH:mm"
+# DEC-326 (André 11/12): o recurso novo confere por print.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "07_agendado_para"
+      O_QUE: "O card do agendamento em Atendimentos diz Agendado para dd/MM às HH:mm, com o dia e a hora certos (aceite-agendado)."
+    label: "07.09p · print do card Agendado para"
