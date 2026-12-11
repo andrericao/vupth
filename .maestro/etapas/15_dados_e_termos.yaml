@@ -99,5 +99,12 @@ appId: ${APP_ID}
       id: "cupom-campo"
     timeout: ${10000 * LENTO}
     label: "15.0M · vê o campo do cupom"
+# conferencia-por-print (CLI-11, lote 3).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "15_tela_do_cupom"
+      O_QUE: "Perfil → Cupom: o campo para ativar um cupom e o que já está ativo ou usado (cupom-em-configuracoes)."
+    label: "15.0Mp · print da tela do Cupom"
 - back:
     label: "15.0N · volta ao Perfil"
