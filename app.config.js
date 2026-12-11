@@ -26,7 +26,9 @@ const VARIANTES = {
   development: { sufixo: ".dev", nome: "VUPTH dev" },
   preview: { sufixo: ".preview", nome: "VUPTH preview" },
   // app-de-teste (piloto, 11/12): a branch de um item no aparelho, antes do merge.
-  teste: { sufixo: ".teste", nome: "VUPTH teste" },
+  // O google-services dele e um arquivo a parte: mexer no google-services.json muda o fingerprint do preview
+  // instalado e o guarda do OTA (DEC-152) pararia de publicar a dev.
+  teste: { sufixo: ".teste", nome: "VUPTH teste", googleServicesFile: "./google-services-teste.json" },
 };
 
 // O commit do JS que vai no bundle (Andre, 03/10 — a bateria confere a versao
@@ -77,6 +79,7 @@ module.exports = ({ config: base }) => {
     android: {
       ...config.android,
       package: `${config.android.package}${variante.sufixo}`,
+      ...(variante.googleServicesFile ? { googleServicesFile: variante.googleServicesFile } : {}),
     },
     ios: {
       ...config.ios,

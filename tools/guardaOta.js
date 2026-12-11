@@ -32,6 +32,10 @@ function diferencas(base, atual) {
   return mudou.sort();
 }
 
+// O que muda sem tocar no app instalado: o eas.json so configura os PROXIMOS builds (perfis, canais). Sem isto,
+// acrescentar um perfil (app-de-teste, 11/12) parava o OTA da dev ate um build novo do preview.
+const FORA_DO_BINARIO = ['file:eas.json'];
+
 /** Decide: { ok, motivo, mudancas }. Falha fechado em qualquer entrada invalida. */
 function decidir(base, atualFingerprint) {
   if (!base || typeof base.hash !== 'string' || !base.fontes) {
@@ -42,6 +46,9 @@ function decidir(base, atualFingerprint) {
   }
   if (atualFingerprint.hash === base.hash) return { ok: true, codigo: 0, motivo: 'o nativo e o mesmo do build instalado', mudancas: [] };
   const mudancas = diferencas(base.fontes, mapaDeFontes(atualFingerprint.sources));
+  if (mudancas.length > 0 && mudancas.every((m) => FORA_DO_BINARIO.includes(m.replace(/^\w+: /, '')))) {
+    return { ok: true, codigo: 0, motivo: `so mudou o que nao vai no app instalado (${mudancas.join(', ')})`, mudancas };
+  }
   return {
     ok: false,
     codigo: 1,
