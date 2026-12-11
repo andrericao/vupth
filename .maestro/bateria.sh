@@ -5,6 +5,7 @@
 #   bash .maestro/bateria.sh --sem-atualizacao   # pula a 00 (ou --com-atualizacao); sem a flag, pergunta
 #   bash .maestro/bateria.sh --fumaca     # SO a versao (00) e a fumaca (00b, teto de 10 min); a 1a fase
 #   bash .maestro/bateria.sh --regressao  # a regressao completa; recusa se a fumaca nao passou neste commit
+#   VUPTH_APP=teste bash .maestro/bateria.sh   # no app "VUPTH teste": o commit esperado e o da branch do item
 #   bash .maestro/bateria.sh --completa   # roda todas, sem perguntar
 #   bash .maestro/bateria.sh --falhas     # so as que nao passaram, sem perguntar
 #   bash .maestro/bateria.sh --completa --publicar-ota  # publica o OTA da dev antes (publicar-ota.sh)
@@ -26,7 +27,10 @@
 DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(dirname "$DIR")"
 export PATH="$PATH:$HOME/Android/Sdk/platform-tools:$HOME/.maestro/bin"
-APP_ID="com.vupth.client.preview"
+CANAL="${VUPTH_APP:-preview}"
+case "$CANAL" in preview | teste) ;; *) echo "ERRO: VUPTH_APP aceita preview ou teste (veio '$CANAL')"; exit 2 ;; esac
+export VUPTH_APP="$CANAL"
+APP_ID="com.vupth.client.$CANAL"
 API="https://vupth-backend-ia.onrender.com"
 
 # Uma bateria por vez (DEC-17). A trava unica da DEC-33 (flock -n /tmp/vupth-maestro.lock) mora aqui dentro:
@@ -140,7 +144,7 @@ echo "Commit esperado no app: $COMMIT (origin/$BRANCH, sem chore(logs))"
 AVISO_OTA=""
 NODE_BIN="$(command -v node)"; [ -n "$NODE_BIN" ] || NODE_BIN="$(ls -1 "$HOME"/.nvm/versions/node/*/bin/node 2>/dev/null | tail -1)"
 if [ "$BRANCH" = dev ] && [ -n "$NODE_BIN" ] && ! (cd "$REPO" && "$NODE_BIN" tools/guardaOta.js >/dev/null 2>&1); then
-  OTA=$(bash "$DIR/ultimo-ota.sh" preview)
+  OTA=$(bash "$DIR/ultimo-ota.sh" "$CANAL")
   if [ -z "$OTA" ]; then
     echo "⛔ O guarda do OTA bloqueia (falta build novo) e nao consegui ler o ultimo OTA no EAS (eas login?). A 00 nao tem o que conferir."
     exit 4
@@ -557,6 +561,8 @@ fi
 # deixa de fora o que mais estiver mudado na pasta). O push so sai se o que sobe
 # for so os logs — codigo sem push espera o push do Andre.
 cd "$REPO" || exit "$STATUS"
+# app-de-teste: na branch do item os logs ficam so no PC, para nao entrarem no PR.
+[ "$CANAL" = teste ] && exit "$STATUS"
 git add -A .maestro/logs/
 if ! git diff --cached --quiet -- .maestro/logs/; then
   git commit -q -m "chore(logs): bateria Maestro $(basename "$RODADA") — $([ "$STATUS" -eq 0 ] && echo verde || echo FALHA)" -- .maestro/logs/

@@ -5,7 +5,7 @@
 # fechado ou em segundo plano. Notificacoes PERMITIDAS so nesta etapa.
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 # Roda mesmo se a etapa falhar: a gaveta aberta (13.03/13.0A) nao pode ficar

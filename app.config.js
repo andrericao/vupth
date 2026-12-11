@@ -25,6 +25,8 @@
 const VARIANTES = {
   development: { sufixo: ".dev", nome: "VUPTH dev" },
   preview: { sufixo: ".preview", nome: "VUPTH preview" },
+  // app-de-teste (piloto, 11/12): a branch de um item no aparelho, antes do merge.
+  teste: { sufixo: ".teste", nome: "VUPTH teste" },
 };
 
 // O commit do JS que vai no bundle (Andre, 03/10 — a bateria confere a versao
