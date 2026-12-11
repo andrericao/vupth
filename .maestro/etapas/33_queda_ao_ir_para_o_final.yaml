@@ -22,6 +22,14 @@ appId: ${APP_ID}
 - runFlow:
     file: ../apoio/fechar_aviso.yaml
     label: "33.05 · fecha as caixas"
+# conferencia-por-print (CLI-11, lote 2): aqui o cliente e o 2º, Aguardando. Na 05 ele estava sozinho e o print
+# saia em "Sua vez chegou!" (Xiaomi, 11/12).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "33_fila_aguardando"
+      O_QUE: "A fila do cliente Aguardando: o carrossel em cima, compacto, como o mockup 2 (fila-aguardando-do-mockup)."
+    label: "33.05p · print da fila Aguardando"
 - runScript:
     file: ../scripts/fila_pela_api.js
     env:

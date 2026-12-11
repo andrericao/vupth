@@ -9,7 +9,7 @@ const ler = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
 const PRINTS: [string, string, string][] = [
   [".maestro/etapas/03_loja.yaml", "03_tela_da_loja", "horario-de-funcionamento-visivel"],
-  [".maestro/etapas/05_entra_e_sai_com_multa.yaml", "05_fila_aguardando", "fila-aguardando-do-mockup"],
+  [".maestro/etapas/33_queda_ao_ir_para_o_final.yaml", "33_fila_aguardando", "fila-aguardando-do-mockup"],
   [".maestro/etapas/28_exclusao_de_conta.yaml", "28_modal_excluir_conta", "excluir-conta-codigo-aleatorio"],
   [".maestro/etapas/28_exclusao_de_conta.yaml", "28_entrar_depois_de_excluir", "destino-ao-excluir-conta"],
 ];
