@@ -1,7 +1,7 @@
 # Etapa avulsa 36 (status-bar-visivel, CLI-6): roda num maestro test proprio.
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 ---

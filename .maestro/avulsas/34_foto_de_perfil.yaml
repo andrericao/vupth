@@ -1,7 +1,7 @@
 # Etapa avulsa 34 (foto-de-perfil, CLI-2, DEC-218): roda num maestro test proprio.
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 ---
