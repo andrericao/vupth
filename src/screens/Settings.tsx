@@ -14,6 +14,7 @@ import { User, Smartphone, Palette, LifeBuoy, Ticket, Bug, MessageSquare } from 
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { ScreenHeader } from "@components/ScreenHeader";
+import { useBarraDeStatusClaraNaTela } from "@components/BarraDeStatusClara";
 import { nomeDeExibicao } from "@domain/auth/displayName";
 import { Button } from "@components/Button";
 import { MenuItem, Grupo } from "@components/MenuDoPerfil";
@@ -35,6 +36,8 @@ export function Settings() {
   const navigation = useNavigation<AppNavigatorRoutesProps>();
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  // Com conta, o topo e o cabecalho forest: icones claros na barra de status.
+  useBarraDeStatusClaraNaTela(isAuthenticated);
   const logout = useAuthStore((s) => s.logout);
   const [reportando, setReportando] = useState(false);
   const [feedback, setFeedback] = useState(false);
