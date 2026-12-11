@@ -3,7 +3,7 @@
 # atualizacao" e confere o commit. Se nao bater, a bateria para aqui.
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 ---
