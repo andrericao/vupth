@@ -5,6 +5,8 @@ import path from "path";
 // CI completo no PR para a dev; no push da dev só o OTA (o que o PR não faz); na main o verify roda de novo.
 const ROOT = path.resolve(__dirname, "../../..");
 const ci = fs.readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+// teste-igual-ao-github (DEC-286): o verify chama o mesmo script do pre-push; o lint, o typecheck e o jest moram nele.
+const testesCi = fs.readFileSync(path.join(ROOT, "tools/testes-ci.sh"), "utf8");
 const job = (nome: string) => {
   const inicio = ci.indexOf(`\n  ${nome}:\n`);
   const fim = ci.slice(inicio + 1).search(/\n  [a-z][a-z-]*:\n/);
@@ -22,8 +24,10 @@ describe("CI do fluxo de PR por item (DEC-276)", () => {
     expect(verify).toMatch(/github\.event_name == 'pull_request' && github\.head_ref != 'dev'/);
     expect(verify).toMatch(/github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
     expect(verify).not.toMatch(/github\.event_name == 'push' \|\|/);
-    // teste-igual-ao-github (DEC-286): lint, typecheck e jest moram no tools/testes-ci.sh, o mesmo do pre-push.
     expect(verify).toMatch(/sh tools\/testes-ci\.sh/);
+    expect(testesCi).toMatch(/npx eslint \. --max-warnings 0/);
+    expect(testesCi).toMatch(/npx tsc --noEmit/);
+    expect(testesCi).toMatch(/npx jest --ci/);
   });
 
   it("o OTA só sai no push: na dev com o verify pulado, na main só com o verify verde", () => {
