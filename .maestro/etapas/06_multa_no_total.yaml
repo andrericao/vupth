@@ -14,6 +14,14 @@ appId: ${APP_ID}
       id: "multas-pendentes"
     timeout: ${30000 * LENTO}
     label: "06.03 · espera multas-pendentes"
+# contas-na-tela (DEC-315): o total dos servicos sem a multa (R$ 42,90) e a linha da multa somada (+ R$ 5,00, a da 05).
+- assertVisible:
+    id: "servicos-valor-cheio"
+    text: "R\\$.42,90"
+    label: "06.03a · total dos serviços R$ 42,90"
+- assertVisible:
+    text: "\\+ R\\$.5,00"
+    label: "06.03b · a multa pendente soma + R$ 5,00"
 - tapOn:
     id: "ver-multas"
     label: "06.04 · toca em ver-multas"
