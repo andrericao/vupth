@@ -67,3 +67,14 @@ appId: ${APP_ID}
     visible: ${PROF}
     timeout: ${30000 * LENTO}
     label: "07.08 · espera ${PROF}"
+# aceite-agendado (CLI-10): o card diz o dia e a hora do agendamento (o mesmo texto do pedido de outro dia aceito).
+- scrollUntilVisible:
+    element: "Agendado para [0-9]{2}/[0-9]{2} às [0-9]{2}:[0-9]{2}.*"
+    label: "07.09 · o card diz Agendado para dd/MM às HH:mm"
+# DEC-326 (André 11/12): o recurso novo confere por print.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "07_agendado_para"
+      O_QUE: "O card do agendamento em Atendimentos diz Agendado para dd/MM às HH:mm, com o dia e a hora certos (aceite-agendado)."
+    label: "07.09p · print do card Agendado para"
