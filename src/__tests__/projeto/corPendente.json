@@ -14,10 +14,6 @@
     "hex": 6,
     "forest": 1
   },
-  "src/screens/EstablishmentDetail.tsx": {
-    "hex": 10,
-    "forest": 6
-  },
   "src/screens/EstablishmentList.tsx": {
     "hex": 7,
     "forest": 3,
@@ -31,10 +27,6 @@
   },
   "src/screens/Home.tsx": {
     "forest": 9
-  },
-  "src/screens/Login.tsx": {
-    "hex": 1,
-    "forest": 2
   },
   "src/screens/ProfessionalInfo.tsx": {
     "hex": 2,

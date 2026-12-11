@@ -5,6 +5,11 @@ import { useTema } from "@hooks/useTema";
 import { EASE, MS, movimentoReduzido } from "@utils/motion";
 import { BarraDeStatusClara } from "@components/BarraDeStatusClara";
 
+// contraste-no-escuro (prints de 11/12): o V e a frase sao brancos sobre o forest nos dois temas. Com o
+// `background`, no escuro saiam quase pretos sobre o verde-escuro.
+// tema-fixo: branco sobre o forest, o mesmo hex nos dois temas
+const BRANCO_DA_ABERTURA = "#FFFFFF";
+
 // Abertura do app enquanto o portão de readiness (PRD_BACKEND 18c) espera o
 // backend. Tela da marca, sem citar servidor, API ou demora.
 //
@@ -197,7 +202,7 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
         testID="abertura-v"
         source={LOGO_V}
         resizeMode="contain"
-        style={[v, { position: "absolute", top: Math.round(height * LAYOUT_DA_ABERTURA.centroDoV - v.height / 2), tintColor: cores.background }]}
+        style={[v, { position: "absolute", top: Math.round(height * LAYOUT_DA_ABERTURA.centroDoV - v.height / 2), tintColor: BRANCO_DA_ABERTURA }]}
       />
       {dica ? (
         <Animated.View
@@ -215,14 +220,14 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
           }}
         >
           {/* lineHeight folgado: a caixa do marca-texto cobre a linha inteira e a palavra sozinha na 2ª linha, com acento, não corta. */}
-          <Text testID="abertura-titulo" style={{ fontFamily: LAYOUT_DA_ABERTURA.fonteDoTitulo, fontSize: LAYOUT_DA_ABERTURA.tamanhoDoTitulo, lineHeight: LAYOUT_DA_ABERTURA.alturaDaLinhaDoTitulo, color: cores.background }}>
+          <Text testID="abertura-titulo" style={{ fontFamily: LAYOUT_DA_ABERTURA.fonteDoTitulo, fontSize: LAYOUT_DA_ABERTURA.tamanhoDoTitulo, lineHeight: LAYOUT_DA_ABERTURA.alturaDaLinhaDoTitulo, color: BRANCO_DA_ABERTURA }}>
             {partes?.antes}
             <Text testID="abertura-marca">
               {pecasDaMarca.map((peca, i) => (
                 <Text
                   key={i}
                   testID={`abertura-marca-${i}`}
-                  style={i < marcadas ? { backgroundColor: cores.background, color: cores.forest } : undefined}
+                  style={i < marcadas ? { backgroundColor: BRANCO_DA_ABERTURA, color: cores.forest } : undefined}
                 >
                   {peca}
                 </Text>
