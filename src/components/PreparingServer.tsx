@@ -3,6 +3,7 @@ import { Animated, Easing, StyleSheet, Text, useWindowDimensions } from "react-n
 import { partesDaDica, sortearDicaDaAbertura, type DicaDaAbertura } from "@domain/frasesDaAbertura";
 import { useTema } from "@hooks/useTema";
 import { EASE, MS, movimentoReduzido } from "@utils/motion";
+import { BarraDeStatusClara } from "@components/BarraDeStatusClara";
 
 // Abertura do app enquanto o portão de readiness (PRD_BACKEND 18c) espera o
 // backend. Tela da marca, sem citar servidor, API ou demora.
@@ -189,6 +190,8 @@ export function PreparingServer({ pronto = false, onSaiu }: Props) {
         },
       ]}
     >
+      {/* Topo forest: icones claros na barra de status (status-bar-visivel). */}
+      <BarraDeStatusClara />
       {/* O V, parado, na metade de cima (centro a 22% da altura). */}
       <Animated.Image
         testID="abertura-v"
