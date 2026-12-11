@@ -36,6 +36,13 @@ appId: ${APP_ID}
       - assertVisible:
           id: "contestar-multa"
           label: "32.06 · vê o modal"
+      # conferencia-por-print (CLI-11): contestar-multa.
+      - runFlow:
+          file: ../apoio/para_o_andre.yaml
+          env:
+            NOME: "32_modal_contestar_multa"
+            O_QUE: "O modal Contestar a multa: o campo do motivo (até 300) e o prazo de 7 dias; os botões inteiros (contestar-multa)."
+          label: "32.06p · print do modal Contestar"
       - tapOn:
           id: "contestar-multa-motivo"
       - setClipboard: "Cheguei no horário e o atendimento não aconteceu."

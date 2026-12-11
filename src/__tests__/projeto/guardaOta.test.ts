@@ -35,6 +35,16 @@ describe('guardaOta.decidir', () => {
     expect(r.mudancas).toEqual(['mudou: file:node_modules/expo-camera/package.json', 'saiu: dir:node_modules/expo-notifications/android']);
   });
 
+  it('so o eas.json mudou (perfil novo, nada no app instalado): pode publicar', () => {
+    const r = decidir(base({ 'eas.json': 'e1' }), { hash: 'H4', sources: fontes({ 'eas.json': 'e2' }) });
+    expect(r).toMatchObject({ ok: true, codigo: 0 });
+    const junto = decidir(base({ 'eas.json': 'e1' }), {
+      hash: 'H5',
+      sources: fontes({ 'eas.json': 'e2', 'node_modules/react-native-mmkv/package.json': 'ddd' }),
+    });
+    expect(junto.codigo).toBe(1);
+  });
+
   it('falha fechado: sem base ou sem fingerprint, nao publica (codigo 2)', () => {
     expect(decidir(null, { hash: 'H1', sources: fontes() })).toMatchObject({ ok: false, codigo: 2 });
     expect(decidir({ hash: 'H1' }, { hash: 'H1', sources: fontes() })).toMatchObject({ ok: false, codigo: 2 });

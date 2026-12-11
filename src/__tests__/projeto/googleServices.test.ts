@@ -18,12 +18,20 @@ import path from 'path';
 
 const RAIZ = path.resolve(__dirname, '../../..');
 
-function packagesDoArquivo(): string[] {
-  const bruto = JSON.parse(fs.readFileSync(path.join(RAIZ, 'google-services.json'), 'utf8'));
+// app-de-teste (11/12): o VUPTH teste le o seu, google-services-teste.json (o app.config.js troca o arquivo no perfil).
+// O google-services.json fica como o do build instalado, para nao mudar o fingerprint do preview.
+const ARQUIVOS = ['google-services.json', 'google-services-teste.json'];
+
+function packagesDe(arquivo: string): string[] {
+  const bruto = JSON.parse(fs.readFileSync(path.join(RAIZ, arquivo), 'utf8'));
   return bruto.client.map(
     (c: { client_info: { android_client_info: { package_name: string } } }) =>
       c.client_info.android_client_info.package_name,
   );
+}
+
+function packagesDoArquivo(): string[] {
+  return ARQUIVOS.flatMap(packagesDe);
 }
 
 function packagesEsperados(): string[] {
@@ -57,6 +65,21 @@ describe('o google-services.json cobre todos os apps deste repo', () => {
     // `com.vutph.partner.dev` passou por aqui em 11/09.
     const suspeitos = packagesDoArquivo().filter((p) => !p.startsWith('com.vupth.'));
     expect(suspeitos).toEqual([]);
+  });
+
+  it('o perfil teste usa o google-services-teste.json, e ele traz o pacote do teste', () => {
+    const antes = process.env.EAS_BUILD_PROFILE;
+    process.env.EAS_BUILD_PROFILE = 'teste';
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const appConfig = require(path.join(RAIZ, 'app.config.js'));
+      const app = JSON.parse(fs.readFileSync(path.join(RAIZ, 'app.json'), 'utf8')).expo;
+      expect(appConfig({ config: app }).android.googleServicesFile).toBe('./google-services-teste.json');
+    } finally {
+      if (antes === undefined) delete process.env.EAS_BUILD_PROFILE;
+      else process.env.EAS_BUILD_PROFILE = antes;
+    }
+    expect(packagesDe('google-services-teste.json')).toContain('com.vupth.client.teste');
   });
 
   it('o projeto do Firebase e o mesmo para todos', () => {

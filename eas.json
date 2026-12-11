@@ -26,6 +26,10 @@
         "EXPO_PUBLIC_API_ENV": "staging"
       }
     },
+    "teste": {
+      "extends": "preview",
+      "channel": "teste"
+    },
     "production": {
       "autoIncrement": true,
       "environment": "production",
