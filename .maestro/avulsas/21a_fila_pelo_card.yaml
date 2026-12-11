@@ -2,7 +2,7 @@
 # pela API e abre a fila pelo card. So o Client, sem a espera de relogio.
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 ---

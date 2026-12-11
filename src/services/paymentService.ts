@@ -1,5 +1,7 @@
+import { Platform } from 'react-native';
+
 import { api } from './api';
-import { Pagamento, PagamentoPendente } from '@domain/pagamento/pendencia';
+import { MOTIVO_DA_CONTESTACAO_MAX, Pagamento, PagamentoPendente } from '@domain/pagamento/pendencia';
 
 // Pagamento por Pix (Backend 2a2b0ec + adendos): o valor, o copia-e-cola e o
 // "Já paguei" (claim). Quem confirma o "Recebi" e o profissional.
@@ -22,6 +24,28 @@ export const paymentService = {
       reason?.trim() ? { reason: reason.trim().slice(0, 300) } : undefined,
       auth(accessToken),
     );
+  },
+  // contestar-nao-recebi (DEC-304, BAK-16): multipart com o motivo e o comprovante, os dois opcionais.
+  async contestarNaoRecebi(
+    attendanceId: string,
+    accessToken: string,
+    dados: { motivo?: string; comprovanteUri?: string | null },
+    plataforma: typeof Platform.OS = Platform.OS,
+  ) {
+    const corpo = new FormData();
+    const motivo = dados.motivo?.trim();
+    if (motivo) corpo.append('reason', motivo.slice(0, MOTIVO_DA_CONTESTACAO_MAX));
+    if (dados.comprovanteUri) {
+      if (plataforma === 'web') {
+        const blob = await (await fetch(dados.comprovanteUri)).blob();
+        corpo.append('file', blob, 'comprovante.jpg');
+      } else {
+        corpo.append('file', { uri: dados.comprovanteUri, name: 'comprovante.jpg', type: 'image/jpeg' } as never);
+      }
+    }
+    return api.post<Pagamento>(`/attendances/${attendanceId}/payment/not-received-contest`, corpo, {
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'multipart/form-data' },
+    });
   },
   pendentes(accessToken: string) {
     return api.get<{ count: number; total: number | string; items: PagamentoPendente[] }>(
