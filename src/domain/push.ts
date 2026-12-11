@@ -223,6 +223,9 @@ export const ACAO_OK = 'OK';
 export const CATEGORIAS_COM_BOTAO: { categoria: string; acao: string; titulo: string }[] = [
   // pagamento-ja-paguei (24/10): o PAYMENT_REFUSED chega com a categoria PAGAR e abre o pagamento.
   { categoria: 'PAGAR', acao: 'PAGAR', titulo: 'Pagar' },
+  // DEC-322 (André 11/12): a vaga aberta (VACANCY_OPEN) ganha o "Quero"; abre o app no convite da vaga,
+  // o mesmo caminho do toque no corpo. O Backend manda a categoria VAGA (BAK-17).
+  { categoria: 'VAGA', acao: 'QUERO', titulo: 'Quero' },
 ];
 
 /**

@@ -217,6 +217,10 @@ describe('usePushRegistration — canais e categoria', () => {
     expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('PAGAR', [
       { identifier: 'PAGAR', buttonTitle: 'Pagar', options: { opensAppToForeground: true } },
     ]);
+    // DEC-322: a vaga aberta ganha o Quero, que abre o app.
+    expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('VAGA', [
+      { identifier: 'QUERO', buttonTitle: 'Quero', options: { opensAppToForeground: true } },
+    ]);
   });
 
   it('apagar uma categoria que falha não derruba o app', async () => {
@@ -289,6 +293,13 @@ describe('usePushRegistration — com o app aberto', () => {
     tocou?.(resposta('n-cheia', undefined, { type: 'VACANCY_FILLED', vacancyId: 'v2' }));
     expect(mockMostrarVaga).toHaveBeenCalledTimes(1);
     expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-cheia');
+  });
+
+  it('vaga: o botão Quero abre o convite, como o toque no corpo (DEC-322)', () => {
+    mockMostrarVaga.mockClear();
+    renderHook(() => usePushRegistration());
+    tocou?.(resposta('n-quero', 'QUERO', { type: 'VACANCY_OPEN', vacancyId: 'v3' }));
+    expect(mockMostrarVaga).toHaveBeenCalledWith('v3');
   });
 
   it('push sem texto não mostra nada', () => {
