@@ -52,7 +52,8 @@ describe("Maestro 21b e 13 — o que a bateria de 13/11 ensinou", () => {
   it("a 13 toca no corpo do push da vez: sem o Ver minha vez e sem o OK", () => {
     const avulsa = ler(".maestro/avulsas/13_push_da_vez.yaml");
     expect(avulsa).toContain('label: "13.0C · toca na notificação"');
-    expect(avulsa).not.toContain('text: "Ver minha vez"');
+    // DEC-326: o assertNotVisible confere que o botão sumiu; o que não pode é tocar nele.
+    expect(avulsa).not.toMatch(/tapOn:\s*\n\s*text: "Ver minha vez"/);
     expect(avulsa).not.toMatch(/text: "OK"/);
     expect(ler("src/domain/push.ts")).not.toContain("titulo: 'Ver minha vez'");
   });
