@@ -3,7 +3,8 @@ import { Linking, TouchableOpacity } from "react-native";
 import { HStack, Text } from "@gluestack-ui/themed";
 
 import { ehNavegador } from "@utils/ehNavegador";
-import { APK_NO_AR, ehIOS, linkDeBaixar } from "@domain/divulgacao";
+import { APK_NO_AR, ehAndroid, ehIOS, linkDeAbrirNoApp, linkDeBaixar, lojaDoLink } from "@domain/divulgacao";
+import { copiarTexto } from "@utils/copiar";
 import { raizDoSite } from "@routes/linking";
 import { API_ENV } from "@services/api";
 import { fs } from "@stores/fonteStore";
@@ -44,12 +45,22 @@ export function FaixaBaixarApp({ apkNoAr = APK_NO_AR }: { apkNoAr?: boolean }) {
     setFechada(true);
   }
 
+  // Com o app instalado, abre nele; so o app de producao recebe estes links.
+  const podeAbrir = API_ENV === "prod" && ehAndroid(globalThis.navigator?.userAgent);
+
+  // O link da loja segue na area de transferencia para o app recem-instalado.
+  async function levarOLink(destino: string) {
+    const pagina = globalThis.location?.href ?? "";
+    if (lojaDoLink(pagina, raizDoSite(API_ENV))) await copiarTexto(pagina);
+    await Linking.openURL(destino);
+  }
+
   // A faixa e uma peca de divulgacao da marca: forest com texto branco e o botao
   // green, os mesmos nos dois temas. Nao e a surface do escuro nem o textPrimary
   // dele: o texto branco sobre o forest nao troca com o tema.
   return (
     // tema-fixo: faixa forest da divulgacao, a mesma nos dois temas
-    <HStack bg="$forest" px={16} py={10} gap="$3" alignItems="center" testID="faixa-baixar-app">
+    <HStack bg="$forest" px={16} py={10} gap="$3" alignItems="center" flexWrap="wrap" testID="faixa-baixar-app">
       {/* tema-fixo: branco sobre a faixa forest, nos dois temas */}
       <Text flex={1} color="$white" fontSize={fs(13)}>
         O VUPTH é melhor no app.
@@ -60,8 +71,20 @@ export function FaixaBaixarApp({ apkNoAr = APK_NO_AR }: { apkNoAr?: boolean }) {
           Continuar na web
         </Text>
       </TouchableOpacity>
+      {podeAbrir && (
+        <TouchableOpacity
+          onPress={() => levarOLink(linkDeAbrirNoApp(globalThis.location?.href ?? "", raizDoSite(API_ENV)))}
+          accessibilityRole="button"
+          testID="abrir-no-app"
+        >
+          {/* tema-fixo: branco sobre a faixa forest, nos dois temas */}
+          <Text color="$white" fontSize={fs(13)}>
+            Abrir no app
+          </Text>
+        </TouchableOpacity>
+      )}
       <TouchableOpacity
-        onPress={() => Linking.openURL(linkDeBaixar(raizDoSite(API_ENV)))}
+        onPress={() => levarOLink(linkDeBaixar(raizDoSite(API_ENV)))}
         accessibilityRole="button"
         testID="baixar-o-app"
       >
