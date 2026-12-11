@@ -140,6 +140,13 @@ appId: ${APP_ID}
       id: "queue-position"
     timeout: ${30000 * LENTO}
     label: "05.10 · espera queue-position"
+# conferencia-por-print (CLI-11, lote 2).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "05_fila_aguardando"
+      O_QUE: "A fila do cliente Aguardando: o carrossel em cima, compacto, como o mockup 2 (fila-aguardando-do-mockup)."
+    label: "05.10p · print da fila Aguardando"
 
 # A etapa e de SAIR COM MULTA (Andre, 04/10): dentro da tolerancia ("Voce pode
 # sair da fila sem custo ate HH:MM") a saida e de graca. Espera a faixa sumir —
