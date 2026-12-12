@@ -32,6 +32,22 @@ describe('os horários do dia', () => {
     expect(horas(r)).toEqual(['10:30', '11:00', '11:30']);
   });
 
+  it('agenda-so-no-expediente (CLI-18): vale o horário do dia (loja ∩ profissional) e a refeição sai', () => {
+    const agenda = {
+      frame: null,
+      blocks: [{ start: new Date(local(10)).toISOString(), durationMinutes: 30, type: 'BREAK' }],
+      days: [{ date: '2026-10-01', closed: false, opens: '09:30:00', closes: '11:30:00', store_open: true, agenda_released: true }],
+    };
+    const r = horariosDoDia({ dia: new Date(2026, 9, 1), agoraMs: local(7, 0, 0), horarios: horarios(), agenda, minutosDoServico: 30 });
+    expect(horas(r)).toEqual(['09:30', '10:30', '11:00']);
+  });
+
+  it('dia sem o horário na agenda: o da loja, como antes', () => {
+    const agenda = { frame: null, blocks: [], days: [{ date: '2026-10-01', closed: false, store_open: true, agenda_released: true }] };
+    const r = horariosDoDia({ dia: new Date(2026, 9, 1), agoraMs: local(7, 0, 0), horarios: horarios(), agenda, minutosDoServico: 60 });
+    expect(horas(r)).toEqual(['09:00', '09:30', '10:00', '10:30', '11:00']);
+  });
+
   it('loja fechada, sem horário informado, ou sem vaga', () => {
     expect(horariosDoDia({ dia: new Date(2026, 9, 2), agoraMs: local(7), horarios: horarios(), agenda: null, minutosDoServico: 30 }).tipo).toBe('fechada');
     expect(horariosDoDia({ dia: new Date(2026, 9, 1), agoraMs: local(7), horarios: { ...horarios(), configured: false }, agenda: null, minutosDoServico: 30 }).tipo).toBe('sem-horario');
