@@ -421,7 +421,7 @@ export function Home() {
           accessibilityLabel={
             praOntem
               ? "Pra ontem ligado: só lojas abertas e livres. Tocar para ver todas"
-              : "Pra ontem: tenho um compromisso e preciso cortar já"
+              : "Pra ontem: tenho um compromisso e preciso ser atendido já"
           }
           testID="pra-ontem"
           icone={<Zap size={13} color={praOntem ? (escuro ? cores.onGreen : cores.green) : cores.textSecondary} />}
@@ -528,7 +528,7 @@ export function Home() {
               letterSpacing={0.8}
               color="$forest"
             >
-              PEDIDO DE CORTE ENVIADO
+              PEDIDO DE ATENDIMENTO ENVIADO
             </Text>
             <Text fontFamily="$display" fontSize={fs(18)} letterSpacing={-0.4} color="$forest">
               Aguardando {p.professionalName || "o profissional"} responder

@@ -58,7 +58,9 @@ export type QueueNotificationType =
   | 'VACANCY_FILLED'
   // ciclo-do-pedido-de-troca (DEC-282, Backend 6cc995ba): o pedido encerrou; sai da lista pelo swapId. Sem push.
   | 'SWAP_OFFER_CLOSED'
-  | 'SWAP_REQUEST_CLOSED';
+  | 'SWAP_REQUEST_CLOSED'
+  // codigo-de-inicio (DEC-303, Backend BAK-2): o profissional iniciou sem o codigo; o cliente confirma ou contesta.
+  | 'START_WITHOUT_CODE';
 
 export interface QueueNotification {
   type: QueueNotificationType;
@@ -218,6 +220,8 @@ export function validateRescheduleTime(
 
 /** Mensagem amigável para os erros do reschedule (Item 16). */
 export function rescheduleErrorMessage(status?: number, code?: string): string {
+  // horario-marcado-pelo-profissional (DEC-299): o horario escolhido e de um agendamento feito pelo profissional.
+  if (code === 'AGENDA_SLOT_TAKEN') return 'Este horário já está ocupado. Escolha outro.';
   if (status === 422 || code === 'QUEUE_TARGET_NOT_FEASIBLE') {
     return 'A fila já prevê te atender nesse horário ou depois. Escolha um horário mais adiante.';
   }

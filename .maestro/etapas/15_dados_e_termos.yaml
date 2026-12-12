@@ -6,6 +6,20 @@ appId: ${APP_ID}
 - tapOn:
     text: "Perfil"
     label: "15.01 · toca em Perfil"
+# perfil-em-menus (CLI-12): Recentes com as faltas, as multas e as atividades.
+- tapOn:
+    id: "perfil-recentes"
+    label: "15.01r1 · toca em Recentes"
+- extendedWaitUntil:
+    visible:
+      id: "recentes-faltas-texto"
+    timeout: ${15000 * LENTO}
+    label: "15.01r2 · espera as faltas"
+- assertVisible:
+    id: "recentes-multas"
+    label: "15.01r3 · a parte das multas"
+- back:
+    label: "15.01r4 · volta ao Perfil"
 - tapOn:
     text: "Dados cadastrais"
     label: "15.01a · toca em Dados cadastrais (o submenu do Perfil)"

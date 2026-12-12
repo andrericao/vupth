@@ -46,7 +46,7 @@ export function lembreteDaMulta(multas: PendingPenalty[]): { titulo: string; men
   const { totalMultas } = contaComMultas(0, multas);
   return {
     titulo: 'Multa pendente',
-    mensagem: `Você tem ${reais(totalMultas)} em multa. Ela entra no valor deste corte.`,
+    mensagem: `Você tem ${reais(totalMultas)} em multa. Ela entra no valor deste atendimento.`,
     continuar: 'Continuar',
     cancelar: 'Cancelar',
   };

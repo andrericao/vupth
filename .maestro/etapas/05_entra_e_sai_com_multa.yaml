@@ -140,6 +140,10 @@ appId: ${APP_ID}
       id: "queue-position"
     timeout: ${30000 * LENTO}
     label: "05.10 · espera queue-position"
+# contas-na-tela (DEC-315): o valor do servico na fila e o da loja de teste (R$ 40 ao profissional -> R$ 42,90).
+- assertVisible:
+    text: "R\\$.42,90"
+    label: "05.10c · a fila mostra o valor do serviço, R$ 42,90"
 
 # A etapa e de SAIR COM MULTA (Andre, 04/10): dentro da tolerancia ("Voce pode
 # sair da fila sem custo ate HH:MM") a saida e de graca. Espera a faixa sumir —
@@ -297,6 +301,10 @@ appId: ${APP_ID}
           visible: ".*de multa no próximo atendimento.*"
           timeout: ${5000 * LENTO}
           label: "05.13 · espera a caixa Sair da fila (a linha da multa)"
+# contas-na-tela (DEC-315; Backend #155: 0 a 30 min para comecar -> R$ 5): sozinho na fila, a vez ja chegou.
+- assertVisible:
+    text: "R\\$.5,00 de multa no próximo atendimento\\."
+    label: "05.13a · a caixa diz R$ 5,00 de multa"
 - assertVisible:
     text: "Cancelar"
     label: "05.13b · a caixa oferece Cancelar"

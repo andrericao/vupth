@@ -56,7 +56,7 @@ describe('o lembrete da multa ao entrar na fila', () => {
   it('com multa, diz o valor somado e que ela entra neste corte', () => {
     const l = lembreteDaMulta([multa(5), multa(5, 'm2')])!;
     expect(l.titulo).toBe('Multa pendente');
-    expect(l.mensagem).toBe('Você tem R$ 10,00 em multa. Ela entra no valor deste corte.');
+    expect(l.mensagem).toBe('Você tem R$ 10,00 em multa. Ela entra no valor deste atendimento.');
     expect([l.cancelar, l.continuar]).toEqual(['Cancelar', 'Continuar']);
   });
 });

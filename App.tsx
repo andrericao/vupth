@@ -48,6 +48,7 @@ import { useLocationStore } from "@stores/locationStore";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { useQueueNotifications } from "@hooks/useQueueNotifications";
 import { usePushRegistration } from "@hooks/usePushRegistration";
+import { useAvisosAoVivo } from "@hooks/useAvisosAoVivo";
 import { useOutOfQueueSwap } from "@hooks/useOutOfQueueSwap";
 import { usePedidoDeCorte } from "@hooks/usePedidoDeCorte";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
@@ -257,6 +258,8 @@ export default function App() {
   // e trata o toque. Best-effort/guardado — inerte ate um build COM o modulo
   // nativo de push (expo-notifications).
   usePushRegistration();
+  // modal-antes-de-push (DEC-305): com o app aberto, o aviso vem ao vivo e vira modal.
+  useAvisosAoVivo();
 
   // GPS (Fase 3): na 1a abertura pede a localizacao e deriva bairro/cidade por
   // reverse geocode, para a Home ja abrir com as lojas perto. Guardado com

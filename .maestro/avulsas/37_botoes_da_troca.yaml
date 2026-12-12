@@ -1,0 +1,171 @@
+# Etapa avulsa 37 (botoes-na-notificacao, DEC-321 e DEC-333, André 11/12): o pedido de troca chega na gaveta
+# com Trocar e Recusar, e os dois funcionam dali. O cliente do app entra na fila pela API; um segundo cliente,
+# de FORA da fila, pede para entrar por troca (POST /swap-offers, EARLIER): o Backend manda o SWAP_OFFER_CREATED
+# com offerId e a categoria TROCA (BAK-17). Recusar só fecha a notificação; Trocar abre o app e aceita.
+# Depende do BAK-17 no staging: sem a categoria, o push chega sem botão e a 37.05 reprova.
+# Notificações PERMITIDAS nesta etapa, como na 13.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  - runFlow:
+      file: ../apoio/fechar_cortina.yaml
+  - runScript:
+      file: ../scripts/fila_pela_api.js
+      env:
+        ACAO: "cancelar-oferta"
+        EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+        OFERTA_ID: ${output.OFERTA_ID}
+  - runScript:
+      file: ../scripts/fila_pela_api.js
+      env:
+        ACAO: "sair-da-ativa"
+        EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "37"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+      NOTIFICACOES: "allow"
+    label: "37.P0 · prepara a etapa"
+
+# O backend precisa do token de push antes de o app ir para o segundo plano (a mesma espera da 13.T1 a 13.T3).
+- tapOn:
+    text: "Perfil"
+    label: "37.T0 · toca em Perfil"
+- runFlow:
+    when:
+      notVisible:
+        id: "version-line"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Versão do app"
+      - tapOn:
+          text: "Versão do app"
+    label: "37.T0b · abre a tela Sistema, se ainda não estiver nela"
+- repeat:
+    times: 7
+    commands:
+      - tapOn:
+          id: "version-line"
+    label: "37.T1 · abre o diagnóstico de push (7 toques na versão)"
+- scrollUntilVisible:
+    element:
+      text: "backend sabe\\?"
+    label: "37.T2 · rola até o painel de push"
+- extendedWaitUntil:
+    visible: "sim \\(POST /devices\\)"
+    timeout: ${90000 * LENTO}
+    label: "37.T3 · o backend tem o token de push (POST /devices)"
+
+# O cliente do app na fila (pela API) e o app em segundo plano.
+- pressKey: Home
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "37.01 · o cliente do app entra na fila pela API"
+- evalScript:
+    script: "${output.EMAIL_OUTRO = 'client_o' + output.TAG + '@teste.com'}"
+    label: "37.02 · e-mail do segundo cliente"
+- runScript:
+    file: ../scripts/cliente.js
+    env:
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      NOME_CLIENTE: "Outro${output.TAG}"
+    label: "37.03 · cria o segundo cliente"
+
+# 1) Recusar: só fecha a notificação; o cliente segue na fila.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "oferta-de-fora"
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "37.04 · o segundo cliente pede para entrar por troca"
+- swipe:
+    start: "50%, 0%"
+    end: "50%, 80%"
+    label: "37.04b · abre a gaveta de notificações"
+- extendedWaitUntil:
+    visible: "Recusar"
+    timeout: ${90000 * LENTO}
+    label: "37.05 · o pedido de troca chega com o botão Recusar"
+- assertVisible:
+    text: "Trocar"
+    label: "37.06 · e com o botão Trocar"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "37_troca_trocar_recusar"
+      O_QUE: "O pedido de troca na gaveta com os botões Trocar e Recusar (botoes-na-notificacao)."
+    label: "37.06p · print do pedido de troca com os dois botões"
+- tapOn:
+    text: "Recusar"
+    label: "37.07 · toca em Recusar"
+- extendedWaitUntil:
+    notVisible: "Recusar"
+    timeout: ${15000 * LENTO}
+    label: "37.08 · a notificação some, sem abrir o app"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "37_troca_recusada"
+      O_QUE: "Depois do Recusar: a gaveta sem o pedido de troca e o app ainda em segundo plano (botoes-na-notificacao)."
+    label: "37.08p · print da gaveta depois do Recusar"
+- runFlow:
+    file: ../apoio/fechar_cortina.yaml
+    label: "37.08b · fecha a gaveta"
+
+# 2) Trocar: um pedido novo; o Trocar abre o app e aceita (aviso "Troca feita").
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "cancelar-oferta"
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      OFERTA_ID: ${output.OFERTA_ID}
+    label: "37.09 · desfaz o primeiro pedido"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "oferta-de-fora"
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "37.10 · o segundo cliente pede de novo"
+- swipe:
+    start: "50%, 0%"
+    end: "50%, 80%"
+    label: "37.10b · abre a gaveta de notificações"
+- extendedWaitUntil:
+    visible: "Trocar"
+    timeout: ${90000 * LENTO}
+    label: "37.11 · o pedido novo chega com o Trocar"
+- tapOn:
+    text: "Trocar"
+    label: "37.12 · toca em Trocar"
+- extendedWaitUntil:
+    visible: "Troca feita"
+    timeout: ${60000 * LENTO}
+    label: "37.13 · o app abre e avisa Troca feita"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "37_troca_feita"
+      O_QUE: "O Trocar da notificação abriu o app e aceitou: aviso Troca feita (botoes-na-notificacao)."
+    label: "37.13p · print do Troca feita"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "37.14 · fecha o aviso"

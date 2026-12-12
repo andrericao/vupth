@@ -28,6 +28,12 @@ interface ConviteDeTrocaState {
    */
   encerrados: string[];
   encerrar: (swapId: string) => void;
+  /**
+   * pedido-unico-de-troca (DEC-294): o toque no push do pedido abre a tela da troca de novo, mesmo que ela ja
+   * tenha aparecido nesta sessao (quem fechou sem responder). O push nao diz qual pedido (so o atendimento de quem
+   * recebe): esquece as ja mostradas e pede a busca, e a primeira que da para aceitar abre.
+   */
+  reabrir: () => void;
 }
 
 export const useConviteDeTrocaStore = create<ConviteDeTrocaState>((set, get) => ({
@@ -55,6 +61,7 @@ export const useConviteDeTrocaStore = create<ConviteDeTrocaState>((set, get) => 
       buscasPedidas: buscasPedidas + 1,
     });
   },
+  reabrir: () => set({ jaMostradas: [], buscasPedidas: get().buscasPedidas + 1 }),
 }));
 
 /** Tira das listas os pedidos que o servidor ja disse que encerraram. */

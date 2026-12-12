@@ -15,8 +15,8 @@ describe('limite de multas (DEC-83)', () => {
   });
 
   it('a mensagem diz quantas multas e o valor, e pede para pagar', () => {
-    expect(mensagemDoLimiteDeMultas(2, 8)).toBe('Você tem 2 multas pendentes (R$ 8,00). Pague para marcar um corte.');
-    expect(mensagemDoLimiteDeMultas(2, 0)).toBe('Você tem 2 multas pendentes. Pague para marcar um corte.');
+    expect(mensagemDoLimiteDeMultas(2, 8)).toBe('Você tem 2 multas pendentes (R$ 8,00). Pague para marcar um atendimento.');
+    expect(mensagemDoLimiteDeMultas(2, 0)).toBe('Você tem 2 multas pendentes. Pague para marcar um atendimento.');
   });
 
   it('o aviso leva ao "Pagar multa" e devolve true; outro erro não é tratado', () => {

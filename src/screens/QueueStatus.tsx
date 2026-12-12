@@ -28,6 +28,7 @@ import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { recusaAoEntrar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
 import { filaDoAtendimento } from "@domain/queue/reconciliar";
 import { avisoDepoisDoIntervalo, avisoDoReagendamento } from "@domain/queue/horarioPedido";
+import { CodigoDeInicio } from "@components/CodigoDeInicio";
 import { AtualizarNoNavegador } from "@components/AtualizarNoNavegador";
 import { ehNavegador } from "@utils/ehNavegador";
 import { formatarReais } from "@utils/formatarReais";
@@ -36,6 +37,8 @@ import { useCronometroDaVez } from "@hooks/useCronometroDaVez";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { ChangeTurnModal } from "@components/ChangeTurnModal";
 import { SwapOffersModal } from "@components/SwapOffersModal";
+import { AvisoDaWebModal } from "@components/AvisoDaWebModal";
+import { deveMostrarAvisoDaWeb, ehWeb } from "@domain/platform/avisoDaWeb";
 import { useMeusPedidosDeTroca, useSwapOffers } from "@hooks/useSwapOffers";
 import { inQueueOfferErrorMessage, temPedidoDeTrocaAberto } from "@domain/queue/swap";
 import {
@@ -190,6 +193,18 @@ export function QueueStatus() {
       active = false;
     };
   }, []);
+
+  // aviso-da-web (CLI-19): no navegador, ao entrar na fila, o convite a baixar o app (uma vez por aba).
+  const webNoticeSeen = useFirstRunStore((s) => s.webNoticeSeen);
+  const firstRunRestored = useFirstRunStore((s) => s.restored);
+  const markWebNoticeSeen = useFirstRunStore((s) => s.markWebNoticeSeen);
+  const mostrarAvisoDaWeb = deveMostrarAvisoDaWeb({
+    web: ehWeb(),
+    restaurado: firstRunRestored,
+    jaViu: webNoticeSeen,
+    naFila: isInQueue,
+    outroAvisoAberto: showDisclaimer,
+  });
 
   async function handleCloseDisclaimer(dontShowAgain: boolean) {
     setShowDisclaimer(false);
@@ -391,8 +406,8 @@ export function QueueStatus() {
   const { data: meusPedidos = [], refetch: refetchMeusPedidos } = useMeusPedidosDeTroca(canReshuffle);
   const pedidoAberto = temPedidoDeTrocaAberto(meusPedidos);
 
-  const borderColor = isInQueue ? color : "#163300";
-  const timeColor = isInQueue ? color : "#163300";
+  const borderColor = isInQueue ? color : cores.textPrimary;
+  const timeColor = isInQueue ? color : cores.textPrimary;
   // Finalizado: "Finalizado". Em atendimento: tempo decorrido rolando (m:ss).
   // Na fila: countdown ("Aguardando" quando zera).
   const timeLabel = isFinished
@@ -688,7 +703,7 @@ export function QueueStatus() {
   if (isCreating) {
     return (
       <Center flex={1} bg="$brandBackground" px={16}>
-        <ActivityIndicator size="large" color="#163300" />
+        <ActivityIndicator size="large" color={cores.textPrimary} />
         <Text mt="$2" color="$brandTextSecondary">{createMsg}</Text>
       </Center>
     );
@@ -711,7 +726,7 @@ export function QueueStatus() {
           </Text>
           {canRequestCut && (
             <Button
-              title="Pedir corte"
+              title="Pedir atendimento"
               mt="$4"
               isLoading={isRequestingCut}
               onPress={async () => {
@@ -742,7 +757,7 @@ export function QueueStatus() {
                   const msg =
                     code === "CUT_REQUEST_NOT_ALLOWED"
                       ? "A loja está aberta agora — tente entrar na fila normalmente."
-                      : mensagemDoErro(error, "Erro ao enviar o pedido de corte");
+                      : mensagemDoErro(error, "Erro ao enviar o pedido de atendimento");
                   Alert.alert("Erro", msg);
                 } finally {
                   setIsRequestingCut(false);
@@ -788,7 +803,7 @@ export function QueueStatus() {
 
     return (
       <ScrollView
-        style={{ flex: 1, backgroundColor: "#FFFFFF" }}
+        style={{ flex: 1, backgroundColor: cores.background }}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
       >
@@ -797,13 +812,13 @@ export function QueueStatus() {
               do safe-area, nao de um 56 chutado. */}
           <VStack style={{ paddingTop: insets.top + 12 }} px={16} gap="$4" alignItems="center">
             <Center width={96} height={96} borderRadius={48} bg="$brandGreen">
-              <Check size={48} color="#163300" />
+              <Check size={48} color={cores.onGreen} />
             </Center>
             <Text
               fontFamily="$display"
               fontSize={fs(32)}
               letterSpacing={-1.4}
-              color="$forest"
+              color="$brandTextPrimary"
               textAlign="center"
             >
               PRONTO!
@@ -853,14 +868,14 @@ export function QueueStatus() {
                     bg="$brandGreen"
                   />
                   <VStack flex={1} gap="$0.5">
-                    <Text fontFamily="$heading" fontSize={fs(15)} color="$forest">
+                    <Text fontFamily="$heading" fontSize={fs(15)} color="$onGreenTint">
                       Marcar de novo com {activeQueue.professionalName ?? "o profissional"}
                     </Text>
-                    <Text size="xs" color="$forest">
+                    <Text size="xs" color="$onGreenTint">
                       {activeQueue.establishmentName ?? ""}
                     </Text>
                   </VStack>
-                  <ChevronRight size={20} color="#163300" />
+                  <ChevronRight size={20} color={cores.onGreenTint} />
                 </HStack>
               </TouchableOpacity>
             )}
@@ -905,7 +920,7 @@ export function QueueStatus() {
                 testID="queue-info"
                 accessibilityLabel="Sobre o tempo estimado"
               >
-                <Info size={20} color="#163300" />
+                <Info size={20} color={cores.onGreen} />
               </HeaderIconButton>
             }
           />
@@ -915,7 +930,7 @@ export function QueueStatus() {
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#163300" colors={["#163300"]} />
+            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={cores.onGreen} colors={[cores.onGreen]} />
           }
         >
           {/* fila-aguardando-do-mockup (André, 29/10, mockup 2): o carrossel em cima, no card padrão; o aviso
@@ -931,7 +946,7 @@ export function QueueStatus() {
               <Text fontFamily="$display" fontSize={fs(20)} letterSpacing={-0.5} color={cores.onGreen} testID="queue-professional">
                 {activeQueue?.professionalName ?? paramProfName ?? "Atendimento"}
               </Text>
-              <Text fontFamily="$body" fontSize={fs(13)} color="#163300CC">
+              <Text fontFamily="$body" fontSize={fs(13)} color={`${cores.onGreen}CC`}>
                 {activeQueue?.establishmentName ?? ""}
                 {activeQueue?.serviceMinutes != null ? ` · ${formatWaitTime(activeQueue.serviceMinutes)}` : ""}
               </Text>
@@ -966,7 +981,7 @@ export function QueueStatus() {
               </VStack>
 
               {passed > 0 && initial != null && (
-                <Text fontFamily="$body" fontSize={fs(13)} fontWeight="$semibold" color="#163300CC" textAlign="center">
+                <Text fontFamily="$body" fontSize={fs(13)} fontWeight="$semibold" color={`${cores.onGreen}CC`} textAlign="center">
                   Você já passou {passed} {passed === 1 ? "pessoa" : "pessoas"}
                 </Text>
               )}
@@ -976,6 +991,8 @@ export function QueueStatus() {
             {/* Informações embaixo, nesta ordem: pessoas à frente (some se o profissional ocultar), início estimado
                 (hora do cálculo, sem segundos) e valor do serviço. A ~44 px do botão Opções. */}
             <VStack gap="$2.5" style={{ marginBottom: 44 }} testID="faixa-das-informacoes">
+              {/* codigo-de-inicio (DEC-303): o cliente diz o codigo ao profissional para comecar. */}
+              <CodigoDeInicio attendanceId={attendanceId} cor={cores.onGreen} />
               {peopleAhead != null && (
                 <HStack justifyContent="space-between" alignItems="baseline">
                   <Text fontFamily="$body" fontSize={fs(13)} color={cores.onGreen}>Pessoas à frente</Text>
@@ -1136,6 +1153,7 @@ export function QueueStatus() {
           onChanged={refresh}
         />
         <QueueDisclaimerModal visible={showDisclaimer} onClose={handleCloseDisclaimer} />
+        <AvisoDaWebModal visible={mostrarAvisoDaWeb} onClose={markWebNoticeSeen} />
       </VStack>
     );
   }
@@ -1148,7 +1166,7 @@ export function QueueStatus() {
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#163300" colors={["#163300"]} />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={cores.textPrimary} colors={[cores.textPrimary]} />
         }
       >
       <Center flex={1}>
@@ -1188,7 +1206,7 @@ export function QueueStatus() {
                   hitSlop={8}
                 >
                   {/* #9CA3AF da 2,85:1 no claro e reprova no AA. */}
-                  <Info size={16} color="#454745" />
+                  <Info size={16} color={cores.textSecondary} />
                 </TouchableOpacity>
               )}
             </HStack>
@@ -1211,6 +1229,12 @@ export function QueueStatus() {
                 {semPrevisao ? "Calculando..." : remaining! <= 0 ? "A qualquer momento" : startTimeLabel}
               </Text>
             </HStack>
+          )}
+
+          {isInQueue && !isBeingAttended && !isPaused && !isFinished && (
+            <Box w="$full" mb="$3">
+              <CodigoDeInicio attendanceId={attendanceId} cor={cores.textPrimary} />
+            </Box>
           )}
 
           {isBeingAttended && activeQueue?.serviceMinutes != null && (
@@ -1340,6 +1364,7 @@ export function QueueStatus() {
         onChanged={refresh}
       />
       <QueueDisclaimerModal visible={showDisclaimer} onClose={handleCloseDisclaimer} />
+      <AvisoDaWebModal visible={mostrarAvisoDaWeb} onClose={markWebNoticeSeen} />
     </VStack>
   );
 }

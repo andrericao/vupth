@@ -3,6 +3,11 @@ import {
   pedidoDaResposta,
   avisoDoPedidoEnviado,
   avisoDoPedidoNaoAceito,
+  HORARIO_ESTIMADO,
+  horarioDoPedido,
+  textoDoAguardando,
+  mensagemDoCancelamentoDoPedido,
+  pedidoJaEncerrado,
   FOLGA_DO_PRAZO_MS,
   PedidoDeCorte,
 } from '@domain/queue/pedidoDeCorte';
@@ -119,5 +124,48 @@ describe('avisoDoPedidoNaoAceito', () => {
       agendar: 'Agendar',
     });
     expect(avisoDoPedidoNaoAceito({ professionalName: '' }).mensagem).toBe('O profissional não respondeu a tempo.');
+  });
+});
+
+// agenda-liberada-e-solicitacao (DEC-302, contrato BAK-1 de 10/12).
+describe('pedido em dia sem agenda', () => {
+  it('o aviso diz que o horário é estimado só quando há horário e o dia não está liberado', () => {
+    const p = { professionalName: 'Ana', expiraEm: null };
+    expect(avisoDoPedidoEnviado(p, 'amanhã às 09:40', true).mensagem).toBe(
+      `Você pediu para amanhã às 09:40. Ana responde quando abrir a agenda desse dia. ${HORARIO_ESTIMADO}`,
+    );
+    expect(avisoDoPedidoEnviado(p, undefined, true).mensagem).toBe('Ana responde quando abrir a agenda desse dia.');
+    expect(avisoDoPedidoEnviado(p, 'amanhã às 09:40').mensagem).not.toContain('estimado');
+  });
+
+  it('vale o horário da resposta (ajustado pelo servidor); sem ele, o escolhido', () => {
+    const escolhido = new Date('2030-01-10T12:30:00Z');
+    expect(horarioDoPedido({ desired_time: '2030-01-10T12:40:00Z' }, escolhido)?.toISOString()).toBe(
+      '2030-01-10T12:40:00.000Z',
+    );
+    expect(horarioDoPedido({ desired_time: null }, escolhido)).toBe(escolhido);
+    expect(horarioDoPedido({}, null)).toBeNull();
+  });
+
+  it('a linha do aguardando: quando, com "(estimado)" no dia sem agenda; sem horário, "assim que abrir"', () => {
+    const agora = new Date(2030, 0, 9, 10, 0).getTime();
+    const amanha = new Date(2030, 0, 10, 9, 40).toISOString();
+    expect(textoDoAguardando({ desired_time: amanha, agenda_requested: true }, agora)).toBe(
+      'Aguardando resposta · amanhã às 09:40 (estimado)',
+    );
+    expect(textoDoAguardando({ desired_time: amanha, agenda_requested: false }, agora)).toBe(
+      'Aguardando resposta · amanhã às 09:40',
+    );
+    expect(textoDoAguardando({ desired_time: null }, agora)).toBe('Aguardando resposta · assim que abrir');
+  });
+
+  it('o erro do cancelamento', () => {
+    const naoPendente = { response: { status: 409, data: { code: 'CUT_REQUEST_NOT_PENDING' } } };
+    expect(mensagemDoCancelamentoDoPedido(naoPendente)).toBe('Este pedido já foi respondido ou venceu.');
+    expect(mensagemDoCancelamentoDoPedido(new Error('rede'))).toBe('Não foi possível cancelar o pedido. Tente de novo.');
+    expect(pedidoJaEncerrado(naoPendente)).toBe(true);
+    expect(pedidoJaEncerrado({ response: { status: 404 } })).toBe(true);
+    expect(pedidoJaEncerrado({ response: { status: 500 } })).toBe(false);
+    expect(pedidoJaEncerrado(undefined)).toBe(false);
   });
 });

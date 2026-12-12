@@ -208,6 +208,7 @@ describe('Queue Domain', () => {
   describe('rescheduleErrorMessage (Item 16)', () => {
     it('422 ou QUEUE_TARGET_NOT_FEASIBLE → alvo inviável', () => {
       expect(rescheduleErrorMessage(422)).toMatch(/horário mais adiante/i);
+      expect(rescheduleErrorMessage(409, 'AGENDA_SLOT_TAKEN')).toBe('Este horário já está ocupado. Escolha outro.');
       expect(rescheduleErrorMessage(undefined, 'QUEUE_TARGET_NOT_FEASIBLE')).toMatch(/horário mais adiante/i);
     });
 

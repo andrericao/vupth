@@ -15,6 +15,8 @@ export interface PendingSwapContext {
   establishmentId: string;
   establishmentName: string;
   estimatedWaitMinutes: number;
+  /** pedido-de-fora-da-fila (DEC-289): o fim da espera escolhida (o card mostra quanto falta). */
+  expiresAt?: string | null;
 }
 
 interface PendingSwapState {

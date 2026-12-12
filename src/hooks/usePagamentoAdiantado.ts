@@ -21,4 +21,4 @@ export function usePagamentoAdiantado(aberto: boolean): boolean {
 
 /** O motivo em uma linha e o que fazer (guia de texto). */
 export const AVISO_DE_PAGAMENTO_ADIANTADO =
-  "Você tem 3 faltas. Pague o corte ao profissional (Pix) e mostre a ele.";
+  "Você tem 3 faltas. Pague o atendimento ao profissional (Pix) e mostre a ele.";

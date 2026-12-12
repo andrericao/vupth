@@ -1,0 +1,109 @@
+# Etapa avulsa 38 (maestro-asaas-real, CLI-32, DEC-332 e DEC-337, André 12/12): roda quando o André ligar o botão
+# do Asaas, no teste acompanhado. Pede o atendimento, o profissional finaliza sem receber e o modal de pagamento
+# mostra a cobrança Pix do gateway (QR e "Copiar Pix"), sem o Pix do profissional. PARA ANTES DE PAGAR: o Pix real
+# é do André, depois; estorno e conferência são da equipe. Fora da bateria padrão: ETAPAS="38" bash .maestro/bateria.sh
+# Conjunta (o Partner finaliza), como a 00b.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "38"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "38.P0 · prepara a etapa"
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "38.L1 · abre a loja de teste"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "38.L2 · escolhe o serviço"
+- tapOn:
+    id: "primary-queue"
+    label: "38.01 · pede: entra na fila"
+- runFlow:
+    file: ../apoio/confirmar_chegada.yaml
+    label: "38.02 · confirma o aviso 'Esteja na loja', se vier"
+- runFlow:
+    file: ../apoio/esperar_a_fila.yaml
+    label: "38.03 · a fila abre"
+- runFlow:
+    file: ../apoio/abrir_partner.yaml
+    label: "38.04 · abre o Partner como o profissional"
+- runFlow:
+    file: ../../../vupth-partner/.maestro/conjunta/prof_finalizar.yaml
+    env:
+      APP_ID: com.vupth.partner.preview
+      CLIENTE: ${output.NOME_CLIENTE}
+      PAGAMENTO: "Não recebi"
+    label: "38.05 · no Partner, atende e finaliza sem receber"
+- launchApp:
+    appId: ${APP_ID}
+    label: "38.06 · volta ao Client"
+- extendedWaitUntil:
+    visible:
+      id: "(aviso-de-pendencia|pix-do-atendimento)"
+    timeout: ${60000 * LENTO}
+    label: "38.07 · o aviso de pagamento (ou o Pix) abre"
+- runFlow:
+    when:
+      visible:
+        id: "pendencia-pagar"
+    commands:
+      - tapOn:
+          id: "pendencia-pagar"
+    label: "38.08 · toca em Pagar"
+- extendedWaitUntil:
+    visible:
+      id: "pix-do-gateway"
+    timeout: ${30000 * LENTO}
+    label: "38.09 · o modal mostra a cobrança Pix do gateway"
+- assertNotVisible:
+    id: "pagamento-de-teste"
+    label: "38.10 · sem a faixa Pagamento de teste: é o Asaas real"
+- assertVisible:
+    text: "A confirmação é automática."
+    label: "38.11 · a confirmação é automática"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "38_cobranca_pix_real"
+      O_QUE: "O modal de pagamento com o QR e o Copiar Pix do Asaas real, o total e a confirmação automática, sem o Pix do profissional (maestro-asaas-real)."
+    label: "38.11p · print da cobrança Pix"
+- tapOn:
+    id: "pix-copiar"
+    label: "38.12 · toca em Copiar Pix"
+- extendedWaitUntil:
+    visible: "Copiado"
+    timeout: ${10000 * LENTO}
+    label: "38.13 · diz Copiado"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "38_pix_copiado"
+      O_QUE: "O Copiar Pix virou Copiado; o código está na área de transferência para o André pagar depois (maestro-asaas-real)."
+    label: "38.13p · print do Copiado"
+# Para antes de pagar (DEC-332): fecha o modal; o atendimento segue pendente para o Pix real do André.
+- tapOn:
+    id: "pix-ok"
+    label: "38.14 · fecha o modal, sem pagar"

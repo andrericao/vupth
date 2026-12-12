@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react-native';
 import { useQueueNotifications } from '@hooks/useQueueNotifications';
 import { useQueueStore } from '@stores/queueStore';
 import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
+import { usePedidoDeCorteStore } from '@stores/pedidoDeCorteStore';
 
 // cobertura-98 (08/10): as duas assinaturas STOMP — a pessoal e a fila da loja.
 
@@ -102,6 +103,17 @@ describe('useQueueNotifications', () => {
     useConviteDeTrocaStore.setState({ encerrados: [] });
     fx.pedidoDeTrocaEncerrado('s1');
     expect(useConviteDeTrocaStore.getState().encerrados).toEqual(['s1']);
+  });
+
+  it('a resposta do pedido de corte tira o pedido guardado (aceite-agendado)', async () => {
+    usePedidoDeCorteStore.setState({
+      pedidos: [{ id: 'c1', professionalId: 'p1', professionalName: '', establishmentId: 'e1', establishmentName: '', criadoEm: 0, expiraEm: null }],
+    });
+    renderHook(() => useQueueNotifications(true));
+    mockAssinaturas['/user/queue/notifications']({ body: JSON.stringify({ type: 'CUT_ACCEPTED', cutRequestId: 'c1' }) });
+    const fx = mockHandle.mock.calls[mockHandle.mock.calls.length - 1][1];
+    await fx.pedidoDeCorteRespondido('c1');
+    expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
   });
 
   it('fora da lista: nada', () => {

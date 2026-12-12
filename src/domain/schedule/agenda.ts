@@ -51,3 +51,10 @@ export function groupIntentionsByDay(
 
   return groups;
 }
+
+/** "Agendado para dd/MM às HH:mm": o agendamento, marcado direto ou nascido de um pedido aceito. */
+export function textoDoAgendamento(desiredTime: string): string {
+  const date = new Date(desiredTime);
+  const dois = (n: number) => String(n).padStart(2, '0');
+  return `Agendado para ${dois(date.getDate())}/${dois(date.getMonth() + 1)} às ${dois(date.getHours())}:${dois(date.getMinutes())}`;
+}

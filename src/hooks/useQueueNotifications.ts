@@ -6,11 +6,13 @@ import { useQueueStore } from "@stores/queueStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { useVagaStore } from "@stores/vagaStore";
+import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { mostrarVaga } from "@utils/mostrarVaga";
 import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { QueueNotification, AttendanceStatus } from "@domain/queue/types";
 import { handleQueueNotification } from "@domain/queue/notifications";
 import { oferecerVezAdiantada } from "@utils/vezAdiantada";
+import { perguntarInicioSemCodigo } from "@utils/inicioSemCodigo";
 import { findMyPosition, QueueBroadcast } from "@domain/queue/broadcast";
 
 /**
@@ -45,6 +47,7 @@ export function useQueueNotifications(enabled: boolean) {
           activeAttendanceId: useQueueStore.getState().activeQueue?.attendanceId,
           oferecerVezAdiantada,
           novoPedidoDeTroca: () => useConviteDeTrocaStore.getState().pedirBusca(),
+          pedidoDeCorteRespondido: (cutRequestId) => void usePedidoDeCorteStore.getState().remover(cutRequestId),
           pedidoDeTrocaEncerrado: (swapId) => {
             useConviteDeTrocaStore.getState().encerrar(swapId);
             void usePendingSwapStore.getState().removePending(swapId);
@@ -54,6 +57,7 @@ export function useQueueNotifications(enabled: boolean) {
             useVagaStore.getState().preencher(null);
             void limparAvisoDaVaga(null);
           },
+          inicioSemCodigo: perguntarInicioSemCodigo,
         });
       } catch (e) {
         if (__DEV__) console.log("[ws] erro ao processar notificacao", e);

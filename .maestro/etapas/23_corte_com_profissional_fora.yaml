@@ -9,7 +9,7 @@ appId: ${APP_ID}
     id: "more-options"
     label: "23.01 · toca em more-options"
 - assertVisible:
-    text: ".*A fila está fechada — peça o corte e o profissional decide.*"
+    text: ".*A fila está fechada — peça o atendimento e o profissional decide.*"
     label: "23.02 · o menu diz que quem decide é o profissional"
 - tapOn:
     id: "more-option-cut"
@@ -35,5 +35,5 @@ appId: ${APP_ID}
     file: ../apoio/para_o_andre.yaml
     env:
       NOME: "23_pedido_com_prof_fora"
-      O_QUE: "O pedido de corte no Início, com o prazo de 5 min, com o profissional em Fora"
+      O_QUE: "O pedido de atendimento no Início, com o prazo de 5 min, com o profissional em Fora"
     label: "23.10 · print para o André"

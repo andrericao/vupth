@@ -6,6 +6,7 @@ import { establishmentService } from '@services/establishmentService';
 import { swapOfferService } from '@services/swapOfferService';
 import { cutRequestService } from '@services/cutRequestService';
 import { useAuthStore } from '@stores/authStore';
+import { usePendingSwapStore } from '@stores/pendingSwapStore';
 import { useQueueStore } from '@stores/queueStore';
 import { dataISO } from '@domain/establishment/horarios';
 
@@ -272,13 +273,34 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
     mockCreateOffer.mockResolvedValue({ data: { id: 'off-1' } });
 
-    const { getByTestId } = await selectServiceAndOpenMenu();
+    const { getByTestId, getByText, queryByTestId } = await selectServiceAndOpenMenu();
     fireEvent.press(getByTestId('more-option-swap'));
+
+    // pedido-de-fora-da-fila (DEC-289): primeiro, quanto espera; sem agendar nem entrar no fim.
+    expect(mockCreateOffer).not.toHaveBeenCalled();
+    expect(getByText('Quanto você espera?')).toBeTruthy();
+    expect(getByTestId('more-option-espera-30')).toBeTruthy();
+    expect(getByTestId('more-option-espera-120')).toBeTruthy();
+    expect(queryByTestId('more-option-schedule')).toBeNull();
+    fireEvent.press(getByTestId('more-option-espera-60'));
 
     await waitFor(() =>
       expect(mockCreateOffer).toHaveBeenCalledWith(
-        { professionalId: 'p1', serviceItemIds: ['s1'], direction: 'EARLIER' },
+        { professionalId: 'p1', serviceItemIds: ['s1'], direction: 'EARLIER', waitMinutes: 60 },
         'tok',
+      ),
+    );
+  });
+
+  it('pedido-de-fora-da-fila: o pedido guarda o fim da espera para o card', async () => {
+    useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
+    mockCreateOffer.mockResolvedValue({ data: { id: 'off-2', expiresAt: '2026-12-01T18:30:00Z' } });
+    const { getByTestId } = await selectServiceAndOpenMenu();
+    fireEvent.press(getByTestId('more-option-swap'));
+    fireEvent.press(getByTestId('more-option-espera-30'));
+    await waitFor(() =>
+      expect(usePendingSwapStore.getState().offers).toEqual(
+        expect.arrayContaining([expect.objectContaining({ offerId: 'off-2', expiresAt: '2026-12-01T18:30:00Z' })]),
       ),
     );
   });
@@ -291,6 +313,7 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
 
     const { getByTestId } = await selectServiceAndOpenMenu();
     fireEvent.press(getByTestId('more-option-swap'));
+    fireEvent.press(getByTestId('more-option-espera-30'));
 
     await waitFor(() =>
       expect(Alert.alert).toHaveBeenCalledWith(
@@ -317,7 +340,7 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     );
   });
 
-  it('LOJA FECHADA: primária é agendar e o "Pedir corte" mora no menu', async () => {
+  it('LOJA FECHADA: primária é agendar e o "Pedir atendimento" mora no menu', async () => {
     useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
     setRouteParams({ ...OPEN_PARAMS, establishmentOpen: false });
     mockCreateCut.mockResolvedValue({ data: { id: 'cut-1' } });
@@ -497,6 +520,7 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     // Sem tocar em nenhum serviço: o rodapé já aparece com a seleção restaurada.
     fireEvent.press(await findByTestId('more-options', {}, { timeout: 15000 }));
     fireEvent.press(getByTestId('more-option-swap'));
+    fireEvent.press(getByTestId('more-option-espera-30'));
 
     await waitFor(() =>
       expect(mockCreateOffer).toHaveBeenCalledWith(
@@ -829,6 +853,31 @@ describe('ServiceSelection — pedido de corte com dia e horário', () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await escolherAmanhaAs0930();
     expect(alerta).toHaveBeenCalledWith('Erro', 'Esse horário já passou. Escolha outro.');
+    alerta.mockRestore();
+  });
+
+  // agenda-liberada-e-solicitacao (DEC-302): em dia sem agenda o pedido segura o horário.
+  it('dia sem agenda: mostra o horário ajustado pelo servidor e diz que é estimado', async () => {
+    const ajustado = amanha();
+    ajustado.setHours(9, 40, 0, 0);
+    mockCreateCut.mockResolvedValue({
+      data: { id: 'cut-2', expires_at: null, desired_time: ajustado.toISOString(), agenda_requested: true },
+    });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await escolherAmanhaAs0930();
+    expect(alerta).toHaveBeenCalledWith(
+      'Pedido enviado',
+      expect.stringMatching(/^Você pediu para amanhã às 09:40\. .* O horário é estimado e pode variar até 10 min\.$/),
+      [{ text: 'Ok' }],
+    );
+    alerta.mockRestore();
+  });
+
+  it('horário já pedido por outra pessoa (409 AGENDA_SLOT_REQUESTED): pede outro', async () => {
+    mockCreateCut.mockRejectedValue({ response: { status: 409, data: { code: 'AGENDA_SLOT_REQUESTED' } } });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await escolherAmanhaAs0930();
+    expect(alerta).toHaveBeenCalledWith('Erro', 'Outra pessoa já pediu um horário próximo deste. Escolha outro.');
     alerta.mockRestore();
   });
 
