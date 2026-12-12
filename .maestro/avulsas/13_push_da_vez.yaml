@@ -5,7 +5,7 @@
 # fechado ou em segundo plano. Notificacoes PERMITIDAS so nesta etapa.
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 # Roda mesmo se a etapa falhar: a gaveta aberta (13.03/13.0A) nao pode ficar
@@ -22,13 +22,16 @@ onFlowComplete:
       CONTA: "1"
       ABERTURA: "1"
       FILA_FECHADA: "0"
-      NOTIFICACOES: "unset"
+      NOTIFICACOES: "allow"
     label: "13.P0 · prepara a etapa"
 
-# A permissao vem pelo caminho do app (bateria 10/10 08:06, 13.T3: o "allow"
-# do launchApp nao valia no aparelho e o app, que so pede depois da tela 10,
-# ficava sem token). Entra na fila pelo app, a tela 10 vem, "Avisar"
-# e permitir na caixa do sistema; depois sai pela API, na tolerancia.
+# Notificacoes PERMITIDAS ja na abertura (bateria 2026-12-09_190117, Xiaomi,
+# 13.T3): com o "unset", o Xiaomi guardava a recusa das etapas anteriores
+# (deny) como "nao perguntar de novo" — a caixa do sistema abria e fechava
+# sozinha (GrantPermissionsActivity em ~50 ms no logcat) e o app ficava sem
+# token. Com a permissao dada, o app pega o token sem pedir (acquireExpoPushToken
+# so pede quando ainda nao ha permissao). O caminho do app segue abaixo, com os
+# passos da caixa opcionais: entra na fila, Entendi, e sai pela API na tolerancia.
 - runFlow:
     file: ../apoio/abrir_a_loja.yaml
     env:
@@ -216,17 +219,31 @@ onFlowComplete:
     visible: "É quase a sua vez!"
     timeout: ${90000 * LENTO}
     label: "13.0B · espera o push de novo"
-# O botao de acao da notificacao. O QUEUE_NEXT_IN_LINE vem com a categoria VER_FILA (DEC-43, 7b5276bf;
-# Backend ExpoPushSender.CATEGORY_BY_TYPE): "Ver minha vez", que abre o app na fila. Ate 13/11 a etapa
-# esperava o "OK" da CIENCIA, que este push nao leva mais.
-# bateria 2026-11-13_131809 (13.0C, celular): o push chegou SEM botao nenhum (so titulo e texto). Pedido
-# registrado em Solicitadas; a etapa segue cobrando o botao (regra do Andre: toda notificacao tem botao).
-- tapOn:
+# DEC-326 (André 11/12): o recurso novo confere por print. A notificação da vez chega sem o "Ver minha vez".
+- assertNotVisible:
     text: "Ver minha vez"
-    label: "13.0C · toca no botão Ver minha vez da notificação"
+    label: "13.0Bn · a notificação da vez não tem mais o botão Ver minha vez"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "13_notificacao_sem_botao"
+      O_QUE: "A notificação É quase a sua vez! na gaveta, sem o botão Ver minha vez: o toque no corpo abre a fila (botoes-na-notificacao)."
+    label: "13.0Bp · print da notificação sem botão"
+# botoes-na-notificacao (DEC-321, André 11/12): o "Ver minha vez" saiu (o toque no corpo ja abre a fila);
+# botao so onde a notificacao pede resposta. Toca no texto do push.
+- tapOn:
+    text: "É quase a sua vez!"
+    label: "13.0C · toca na notificação"
 - extendedWaitUntil:
     visible:
       id: "(queue-position|card-da-fila)"
     timeout: ${60000 * LENTO}
-    label: "13.0D · o botão abriu a fila ou o cartão da fila"
+    label: "13.0D · o toque abriu a fila ou o cartão da fila"
+# DEC-326: print do que o toque no corpo abriu.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "13_toque_abre_a_fila"
+      O_QUE: "O toque no corpo da notificação abriu a fila ou o cartão da fila (botoes-na-notificacao)."
+    label: "13.0Dp · print da fila aberta pelo toque"
 - pressKey: Back

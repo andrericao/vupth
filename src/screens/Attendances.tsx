@@ -45,7 +45,7 @@ import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { useQueueStore } from "@stores/queueStore";
 import { atendimentoAtivo, atendimentoSemAvaliar, filaDoAtendimento, podeAvaliar } from "@domain/queue/reconciliar";
 import { useOutOfQueueSwap } from "@hooks/useOutOfQueueSwap";
-import { groupIntentionsByDay } from "@domain/schedule/agenda";
+import { groupIntentionsByDay, textoDoAgendamento } from "@domain/schedule/agenda";
 import { formatWaitTime, formatClockTime, STATUS_DESCONHECIDO, filaEncerrada } from "@domain/queue/types";
 import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
@@ -216,7 +216,8 @@ export function Attendances() {
               await swapOfferService.cancel(offerId, accessToken);
               await removePendingSwap(offerId);
             } catch (error: any) {
-              if (error.response?.status === 422 || error.response?.status === 404) {
+              // 409 SWAP_UNAVAILABLE (DEC-282): o pedido ja encerrou do lado do servidor.
+              if (error.response?.status === 422 || error.response?.status === 404 || error.response?.status === 409) {
                 await removePendingSwap(offerId);
               } else {
                 Alert.alert("Erro", "Não foi possível cancelar o pedido. Tente de novo.");
@@ -539,7 +540,7 @@ export function Attendances() {
                             {i.services.map((s) => s.customName).join(", ") || i.establishmentName}
                           </Text>
                           <Text size="xs" color="$brandTextSecondary" mt="$1">
-                            Pedido para às {formatClockTime(new Date(i.desiredTime))}
+                            {textoDoAgendamento(i.desiredTime)}
                             {i.estimatedStartTime && i.estimatedStartTime !== i.desiredTime
                               ? ` · previsto ~${formatClockTime(new Date(i.estimatedStartTime))}`
                               : ""}
