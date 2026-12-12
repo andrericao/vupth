@@ -84,7 +84,13 @@ export function ExcluirConta() {
           accessibilityRole="button"
           testID="ir-para-o-perfil"
         >
-          <Box bg="$forest" borderRadius="$full" py={14} alignItems="center">
+          <Box
+            // tema-fixo: o botao e a pilula forest com texto verde, igual nos dois temas.
+            bg="$forest"
+            borderRadius="$full"
+            py={14}
+            alignItems="center"
+          >
             <Text fontFamily="$heading" fontSize={fs(14)} color="$brandGreen">
               Ir para o Perfil
             </Text>
