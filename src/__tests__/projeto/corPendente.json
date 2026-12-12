@@ -1,22 +1,22 @@
 {
   "src/screens/Attendances.tsx": {
-    "forest": 4,
-    "hex": 22
+    "hex": 22,
+    "forest": 4
   },
   "src/screens/CompleteProfile.tsx": {
-    "forest": 2,
-    "hex": 1
+    "hex": 1,
+    "forest": 2
   },
   "src/screens/DadosCadastrais.tsx": {
     "hex": 4
   },
   "src/screens/EditAddress.tsx": {
-    "forest": 1,
-    "hex": 6
+    "hex": 6,
+    "forest": 1
   },
   "src/screens/EstablishmentList.tsx": {
-    "branco": 1,
     "forest": 3,
+    "branco": 1,
     "hex": 7
   },
   "src/screens/ExcluirConta.tsx": {
@@ -29,34 +29,34 @@
     "forest": 9
   },
   "src/screens/ProfessionalInfo.tsx": {
-    "forest": 5,
-    "hex": 2
+    "hex": 2,
+    "forest": 5
   },
   "src/screens/PushPermission.tsx": {
-    "forest": 1,
-    "hex": 2
+    "hex": 2,
+    "forest": 1
   },
   "src/screens/QueueStatus.tsx": {
-    "forest": 3,
-    "hex": 14
+    "hex": 14,
+    "forest": 3
   },
   "src/screens/ServiceSelection.tsx": {
-    "branco": 1,
     "forest": 8,
+    "branco": 1,
     "hex": 8
   },
   "src/screens/Settings.tsx": {
-    "branco": 1,
+    "hex": 5,
     "forest": 2,
-    "hex": 5
+    "branco": 1
   },
   "src/screens/SignUp.tsx": {
-    "forest": 4,
-    "hex": 4
+    "hex": 4,
+    "forest": 4
   },
   "src/screens/Sistema.tsx": {
-    "forest": 2,
-    "hex": 1
+    "hex": 1,
+    "forest": 2
   },
   "src/screens/Terms.tsx": {
     "forest": 1
