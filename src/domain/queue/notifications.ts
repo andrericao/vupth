@@ -18,6 +18,8 @@ export interface QueueNotificationEffects {
   vagaAberta?: () => void;
   // VACANCY_FILLED: quem nao levou ve "vaga preenchida".
   vagaPreenchida?: () => void;
+  // START_WITHOUT_CODE (DEC-303): pergunta "Foi você?" (confirma ou contesta o inicio sem codigo).
+  inicioSemCodigo?: (attendanceId: string) => void;
   // CUT_* (aceite-agendado): o pedido teve resposta; sai do aparelho (o de outro dia ficava guardado para sempre).
   pedidoDeCorteRespondido?: (cutRequestId: string) => void;
 }
@@ -91,6 +93,9 @@ export function handleQueueNotification(
       break;
     case 'VACANCY_FILLED':
       fx.vagaPreenchida?.();
+      break;
+    case 'START_WITHOUT_CODE':
+      fx.inicioSemCodigo?.(notif.attendanceId);
       break;
     case 'EARLIER_TURN_OFFERED':
       if (fx.oferecerVezAdiantada) fx.oferecerVezAdiantada(notif.attendanceId, notif.message);
