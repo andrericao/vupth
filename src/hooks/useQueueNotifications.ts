@@ -13,6 +13,7 @@ import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { QueueNotification, AttendanceStatus } from "@domain/queue/types";
 import { handleQueueNotification } from "@domain/queue/notifications";
 import { oferecerVezAdiantada } from "@utils/vezAdiantada";
+import { perguntarInicioSemCodigo } from "@utils/inicioSemCodigo";
 import { findMyPosition, QueueBroadcast } from "@domain/queue/broadcast";
 
 /**
@@ -58,6 +59,7 @@ export function useQueueNotifications(enabled: boolean) {
             useVagaStore.getState().preencher(null);
             void limparAvisoDaVaga(null);
           },
+          inicioSemCodigo: perguntarInicioSemCodigo,
         });
       } catch (e) {
         if (__DEV__) console.log("[ws] erro ao processar notificacao", e);
