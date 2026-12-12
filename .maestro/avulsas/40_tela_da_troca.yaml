@@ -1,0 +1,169 @@
+# Etapa avulsa 40 (conferencia-por-print, DEC-333, André 11/12): a tela da troca com o app ABERTO, que hoje se
+# conferia à mão (#207 tela-da-troca, #208 aviso-de-chegada). O cliente do app entra na fila pela API; um segundo
+# cliente, de FORA da fila, pede para entrar por troca (POST /swap-offers, EARLIER). Com o app aberto, a tela da
+# troca abre com o horário de hoje e o horário com a troca, Aceitar e Recusar. Recusar fecha a tela; Aceitar
+# faz a troca e avisa "Troca feita" (com o "Esteja na loja em N minutos" quando o novo horário é em menos de 1 h).
+# Fora da bateria padrão como a 37: roda com ETAPAS="40". Notificações PERMITIDAS (o aviso chega por push e WS).
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  - runScript:
+      file: ../scripts/fila_pela_api.js
+      env:
+        ACAO: "cancelar-oferta"
+        EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+        OFERTA_ID: ${output.OFERTA_ID}
+  - runScript:
+      file: ../scripts/fila_pela_api.js
+      env:
+        ACAO: "sair-da-ativa"
+        EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "40"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+      NOTIFICACOES: "allow"
+    label: "40.P0 · prepara a etapa"
+
+# O backend precisa do token de push antes do pedido de troca (a mesma espera da 13.T1 a 13.T3).
+- tapOn:
+    text: "Perfil"
+    label: "40.T0 · toca em Perfil"
+- runFlow:
+    when:
+      notVisible:
+        id: "version-line"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Versão do app"
+      - tapOn:
+          text: "Versão do app"
+    label: "40.T0b · abre a tela Sistema, se ainda não estiver nela"
+- repeat:
+    times: 7
+    commands:
+      - tapOn:
+          id: "version-line"
+    label: "40.T1 · abre o diagnóstico de push (7 toques na versão)"
+- scrollUntilVisible:
+    element:
+      text: "backend sabe\\?"
+    label: "40.T2 · rola até o painel de push"
+- extendedWaitUntil:
+    visible: "sim \\(POST /devices\\)"
+    timeout: ${90000 * LENTO}
+    label: "40.T3 · o backend tem o token de push (POST /devices)"
+
+# O cliente do app na fila (pela API), com o app aberto.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "40.01 · o cliente do app entra na fila pela API"
+- evalScript:
+    script: "${output.EMAIL_OUTRO = 'client_t' + output.TAG + '@teste.com'}"
+    label: "40.02 · e-mail do segundo cliente"
+- runScript:
+    file: ../scripts/cliente.js
+    env:
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      NOME_CLIENTE: "Troca${output.TAG}"
+    label: "40.03 · cria o segundo cliente"
+
+# 1) Recusar: a tela da troca fecha e o cliente segue no lugar.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "oferta-de-fora"
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "40.04 · o segundo cliente pede para entrar por troca"
+- extendedWaitUntil:
+    visible:
+      id: "convite-de-troca"
+    timeout: ${90000 * LENTO}
+    label: "40.05 · com o app aberto, a tela da troca abre"
+- assertVisible:
+    id: "convite-hoje"
+    label: "40.06 · mostra o horário de hoje"
+- assertVisible:
+    id: "convite-horario"
+    label: "40.07 · e o horário com a troca"
+- assertVisible:
+    id: "convite-aceitar"
+    label: "40.08 · com Aceitar"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "40_tela_da_troca"
+      O_QUE: "Com o app aberto, a tela da troca: o horário de hoje, o horário com a troca, Aceitar e Recusar (tela-da-troca)."
+    label: "40.08p · print da tela da troca"
+- tapOn:
+    id: "convite-recusar"
+    label: "40.09 · toca em Recusar"
+- extendedWaitUntil:
+    notVisible:
+      id: "convite-de-troca"
+    timeout: ${20000 * LENTO}
+    label: "40.10 · a tela da troca fecha"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "40.10b · fecha um aviso, se vier"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "40_troca_recusada"
+      O_QUE: "Depois do Recusar: a tela da troca fechou e o app segue onde estava (tela-da-troca)."
+    label: "40.10p · print depois do Recusar"
+
+# 2) Aceitar: um pedido novo; o Aceitar faz a troca e avisa.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "cancelar-oferta"
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      OFERTA_ID: ${output.OFERTA_ID}
+    label: "40.11 · desfaz o primeiro pedido"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "oferta-de-fora"
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "40.12 · o segundo cliente pede de novo"
+- extendedWaitUntil:
+    visible:
+      id: "convite-de-troca"
+    timeout: ${90000 * LENTO}
+    label: "40.13 · a tela da troca abre de novo"
+- tapOn:
+    id: "convite-aceitar"
+    label: "40.14 · toca em Aceitar"
+- extendedWaitUntil:
+    visible: "Troca feita"
+    timeout: ${60000 * LENTO}
+    label: "40.15 · avisa Troca feita"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "40_troca_aceita"
+      O_QUE: "O Aceitar da tela da troca: aviso Troca feita, com o Esteja na loja em N minutos quando o novo horário é em menos de 1 h (aviso-de-chegada)."
+    label: "40.15p · print do Troca feita"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "40.16 · fecha o aviso"
