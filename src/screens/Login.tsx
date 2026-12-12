@@ -17,7 +17,6 @@ import { useTabBarInset } from "@hooks/useTabBarInset";
 import { useTema } from "@hooks/useTema";
 import { useLimparAoSair } from "@hooks/useLimparAoSair";
 import { fs } from "@stores/fonteStore";
-import { useTema } from "@hooks/useTema";
 
 type RouteParams = {
   redirectTo?: string;
