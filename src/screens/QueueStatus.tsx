@@ -28,6 +28,7 @@ import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { recusaAoEntrar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
 import { filaDoAtendimento } from "@domain/queue/reconciliar";
 import { avisoDepoisDoIntervalo, avisoDoReagendamento } from "@domain/queue/horarioPedido";
+import { CodigoDeInicio } from "@components/CodigoDeInicio";
 import { AtualizarNoNavegador } from "@components/AtualizarNoNavegador";
 import { ehNavegador } from "@utils/ehNavegador";
 import { formatarReais } from "@utils/formatarReais";
@@ -990,6 +991,8 @@ export function QueueStatus() {
             {/* Informações embaixo, nesta ordem: pessoas à frente (some se o profissional ocultar), início estimado
                 (hora do cálculo, sem segundos) e valor do serviço. A ~44 px do botão Opções. */}
             <VStack gap="$2.5" style={{ marginBottom: 44 }} testID="faixa-das-informacoes">
+              {/* codigo-de-inicio (DEC-303): o cliente diz o codigo ao profissional para comecar. */}
+              <CodigoDeInicio attendanceId={attendanceId} cor={cores.onGreen} />
               {peopleAhead != null && (
                 <HStack justifyContent="space-between" alignItems="baseline">
                   <Text fontFamily="$body" fontSize={fs(13)} color={cores.onGreen}>Pessoas à frente</Text>
@@ -1226,6 +1229,12 @@ export function QueueStatus() {
                 {semPrevisao ? "Calculando..." : remaining! <= 0 ? "A qualquer momento" : startTimeLabel}
               </Text>
             </HStack>
+          )}
+
+          {isInQueue && !isBeingAttended && !isPaused && !isFinished && (
+            <Box w="$full" mb="$3">
+              <CodigoDeInicio attendanceId={attendanceId} cor={cores.textPrimary} />
+            </Box>
           )}
 
           {isBeingAttended && activeQueue?.serviceMinutes != null && (
