@@ -50,6 +50,19 @@ jest.mock('@components/AvisosDeHoje', () => ({ AvisosDeHoje: () => null }));
 jest.mock('@components/AvisosDeVaga', () => ({ AvisosDeVaga: () => null }));
 jest.mock('@components/WsDiagnostics', () => ({ WsDiagnostics: () => null }));
 jest.mock('@components/PushDiagnostics', () => ({ PushDiagnostics: () => null }));
+// tema-e-texto-que-cabe: sem isto, uma chamada real ao servidor (a renovação da sessão) terminava depois do fim do
+// teste e o jest saía com erro ("import after the Jest environment has been torn down"), mesmo com tudo verde.
+jest.mock('@services/api', () => {
+  const pendente = () => new Promise(() => {});
+  return {
+    API_ENV: 'dev',
+    API_BASE_URL: 'http://localhost',
+    WS_URL: 'ws://localhost',
+    registerAuthStore: jest.fn(),
+    renovarSessao: pendente,
+    api: { get: pendente, post: pendente, put: pendente, patch: pendente, delete: pendente, interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } } },
+  };
+});
 jest.mock('@services/addressService', () => ({
   addressService: { getMain: jest.fn(), list: jest.fn(), create: jest.fn(), update: jest.fn(), remove: jest.fn(), setMain: jest.fn() },
 }));
