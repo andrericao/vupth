@@ -96,13 +96,22 @@ export function Settings() {
           loja. Sem conta, o cabecalho e o mesmo da aba Atendimentos: titulo
           em Archivo sobre o fundo claro. */}
       {isAuthenticated ? (
-        <VStack bg="$forest" style={{ paddingTop: insets.top + 24 }} pb={32} px={16} gap="$3" alignItems="center">
+        <VStack
+          // tema-fixo: o cabecalho do perfil e o forest com texto branco, igual nos dois temas (hero verde).
+          bg="$forest"
+          style={{ paddingTop: insets.top + 24 }}
+          pb={32}
+          px={16}
+          gap="$3"
+          alignItems="center"
+        >
           <Center width={88} height={88} borderRadius={44} bg="$brandGreen">
-            <Text fontFamily="$display" fontSize={fs(32)} color="$forest">
+            <Text fontFamily="$display" fontSize={fs(32)} color="$onGreen">
               {initials}
             </Text>
           </Center>
           <VStack gap="$1" alignItems="center">
+            {/* tema-fixo: o nome e branco sobre o forest do cabecalho, nos dois temas. */}
             <Text fontFamily="$display" fontSize={fs(24)} letterSpacing={-0.8} color="$white">
               {nomeDoTopo}
             </Text>
@@ -129,7 +138,7 @@ export function Settings() {
               {/* dados-cadastrais-no-submenu (17/10): nome e e-mail como resumo; Dados
                   pessoais, E-mail, Senha e Endereços moram na tela que isto abre. */}
               <MenuItem
-                icon={<User size={20} color="#163300" />}
+                icon={<User size={20} color={cores.textPrimary} />}
                 label="Dados cadastrais"
                 value={[nomeDoTopo, user?.email].filter(Boolean).join(" · ")}
                 onPress={() => navigation.navigate("dadosCadastrais")}
@@ -185,7 +194,7 @@ export function Settings() {
         <VStack mt="$6">
           <Grupo label="Aparência">
             <MenuItem
-              icon={<Palette size={20} color="#163300" />}
+              icon={<Palette size={20} color={cores.textPrimary} />}
               label={ESCURO_LIBERADO ? "Tema e tamanho da fonte" : "Tamanho da fonte"}
               onPress={() => navigation.navigate("aparencia")}
               last
@@ -199,7 +208,7 @@ export function Settings() {
         <VStack mt="$6">
           <Grupo label="Promoções">
             <MenuItem
-              icon={<Ticket size={20} color="#163300" />}
+              icon={<Ticket size={20} color={cores.textPrimary} />}
               label="Cupom"
               onPress={() => navigation.navigate("promocoes")}
               last
@@ -217,7 +226,7 @@ export function Settings() {
         <VStack mt="$6">
           <Grupo label="Ajuda">
             <MenuItem
-              icon={<LifeBuoy size={20} color="#163300" />}
+              icon={<LifeBuoy size={20} color={cores.textPrimary} />}
               label="Suporte"
               onPress={() => Linking.openURL(SUPORTE_URL)}
             />
@@ -248,7 +257,7 @@ export function Settings() {
               />
             )}
             <MenuItem
-              icon={<Smartphone size={20} color="#163300" />}
+              icon={<Smartphone size={20} color={cores.textPrimary} />}
               label="Versão do app"
               onPress={() => navigation.navigate("sistema")}
               last
