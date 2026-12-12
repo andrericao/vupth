@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Platform } from "react-native";
+import { PortaoDosTermos } from "@components/PortaoDosTermos";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
@@ -71,6 +72,9 @@ export function Routes(){
 			onStateChange={guardarEstadoDaNavegacao}
 		>
 			{restored && !onboardingSeen ? <Entrada /> : <AuthRoutes />}
+			{/* leitura-obrigatoria-dos-termos (CLI-25, DEC-324): termos novos e nao lidos -> a tela sem saida ate o "Li".
+			    Dentro do NavigationContainer: o cabecalho da tela dos termos usa a navegacao. */}
+			<PortaoDosTermos />
 		</NavigationContainer>
 		{/* Tela 10 (ligar-push-permission): por cima, sem desmontar a fila. */}
 		{pushOferta && (
