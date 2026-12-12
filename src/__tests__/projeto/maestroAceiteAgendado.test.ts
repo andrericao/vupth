@@ -12,6 +12,6 @@ describe("aceite-agendado no Maestro (DEC-326)", () => {
   });
 
   it("o print vem depois do card", () => {
-    expect(etapa.indexOf("07_agendado_para")).toBeGreaterThan(etapa.indexOf("07.09 ·"));
+    expect(etapa.indexOf("07_agendado_para")).toBeGreaterThan(etapa.indexOf("07.12 ·"));
   });
 });

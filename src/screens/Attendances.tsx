@@ -55,11 +55,23 @@ import { useQueueStore } from "@stores/queueStore";
 import { atendimentoAtivo, atendimentoSemAvaliar, filaDoAtendimento, podeAvaliar } from "@domain/queue/reconciliar";
 import { useOutOfQueueSwap } from "@hooks/useOutOfQueueSwap";
 import { groupIntentionsByDay, textoDoAgendamento } from "@domain/schedule/agenda";
+import {
+  FILTRO_PADRAO,
+  FILTROS_DE_AGENDAMENTOS,
+  faixaDaTolerancia,
+  filtrarAgendamentos,
+  multaDoCancelamento,
+  perguntaDoCancelamento,
+  vazioDoFiltro,
+  type FiltroDeAgendamentos,
+} from "@domain/schedule/meusAgendamentos";
+import type { IntentionResponse } from "@services/intentionsService";
 import { formatWaitTime, formatClockTime, STATUS_DESCONHECIDO, filaEncerrada } from "@domain/queue/types";
 import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
 import { fs } from "@stores/fonteStore";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
+import { multaSemCiencia } from "@domain/queue/leave";
 
 // [marca-vupth] Cada status e um PAR (fundo, texto). Antes era so uma cor de
 // FUNDO com texto branco fixo por cima, e "Atrasado" (#F59E0B + branco) dava
@@ -113,6 +125,8 @@ export function Attendances() {
   const [detailFor, setDetailFor] = useState<ClientAttendance | null>(null);
   const [contestandoId, setContestandoId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  // ver-meus-agendamentos (CLI-30): Hoje, 7 dias ou 30 dias.
+  const [filtroDosAgendamentos, setFiltroDosAgendamentos] = useState<FiltroDeAgendamentos>(FILTRO_PADRAO);
   // Pedidos de troca publicados de FORA da fila (F8 fatia 2): o hook vigia o
   // aceite (poll) e este card deixa acompanhar/cancelar enquanto está aberto.
   const { pending: pendingSwaps, refetchMyOffers } = useOutOfQueueSwap();
@@ -178,7 +192,7 @@ export function Attendances() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [avaliarPeloPush, history]);
 
-  const intentionGroups = groupIntentionsByDay(agenda?.intentions ?? []);
+  const intentionGroups = groupIntentionsByDay(filtrarAgendamentos(agenda?.intentions ?? [], filtroDosAgendamentos));
 
   // Atualiza ao focar a aba (sem precisar fechar/reabrir o app).
   useFocusEffect(
@@ -192,11 +206,13 @@ export function Attendances() {
     }, [refetch, refetchIntentions, refetchPendentes, refetchMultas, refetchAguardando]),
   );
 
-  // Cancela uma intenção (meus agendamentos) com confirmação.
-  function handleCancelIntention(id: string, professionalName: string) {
+  // Cancela uma intenção (meus agendamentos) com confirmação; perto do horário, avisa a multa (DEC-211, CLI-30).
+  // A multa confirmada vai junto (BAK-20); se o servidor cobra outra (409), o aviso volta com o valor dele.
+  function handleCancelIntention(intencao: IntentionResponse, multa: number = multaDoCancelamento(intencao)) {
+    const { id, professionalName } = intencao;
     alertaTipado(
       "Cancelar agendamento",
-      `Cancelar o agendamento com ${professionalName}?`,
+      perguntaDoCancelamento(professionalName, multa),
       [
         { text: "Voltar", style: "cancel" },
         {
@@ -206,9 +222,14 @@ export function Attendances() {
             if (!accessToken) return;
             setCancellingId(id);
             try {
-              await intentionsService.cancel(id, accessToken);
+              await intentionsService.cancel(id, accessToken, multa > 0 ? multa : undefined);
               await refetchIntentions();
             } catch (error: any) {
+              const doServidor = multaSemCiencia(error);
+              if (doServidor !== null) {
+                handleCancelIntention(intencao, doServidor);
+                return;
+              }
               const msg =
                 error.response?.status === 400
                   ? "Este agendamento já virou fila (ou já foi cancelado)."
@@ -221,7 +242,7 @@ export function Attendances() {
           },
         },
       ],
-      { tipo: "atencao" },
+      multa > 0 ? { tipo: "dinheiro", selo: "Multa" } : { tipo: "atencao" },
     );
   }
 
@@ -624,8 +645,8 @@ export function Attendances() {
           </VStack>
         )}
 
-        {intentionGroups.length > 0 && (
-          <VStack mt="$6" px={16}>
+        {(agenda?.intentions?.length ?? 0) > 0 && (
+          <VStack mt="$6" px={16} testID="meus-agendamentos">
             <Text
               fontFamily="$body"
               fontSize={fs(11)}
@@ -634,8 +655,41 @@ export function Attendances() {
               color="$brandTextSecondary"
               mb="$2.5"
             >
-              AGENDAMENTOS
+              MEUS AGENDAMENTOS
             </Text>
+
+            <HStack gap="$2" mb="$3" testID="filtros-agendamentos">
+              {FILTROS_DE_AGENDAMENTOS.map((f) => {
+                const ativo = f.key === filtroDosAgendamentos;
+                return (
+                  <TouchableOpacity
+                    key={f.key}
+                    onPress={() => setFiltroDosAgendamentos(f.key)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: ativo }}
+                    testID={`filtro-agendamentos-${f.key}`}
+                  >
+                    <Box
+                      px="$3"
+                      py="$1.5"
+                      borderRadius="$full"
+                      borderWidth={1}
+                      style={{ backgroundColor: ativo ? cores.green : "transparent", borderColor: ativo ? cores.green : cores.border }}
+                    >
+                      <Text size="xs" fontFamily="$heading" style={{ color: ativo ? cores.onGreen : cores.textPrimary }}>
+                        {f.rotulo}
+                      </Text>
+                    </Box>
+                  </TouchableOpacity>
+                );
+              })}
+            </HStack>
+
+            {intentionGroups.length === 0 ? (
+              <Text size="sm" color="$brandTextSecondary" testID="agendamentos-vazio">
+                {vazioDoFiltro(filtroDosAgendamentos)}
+              </Text>
+            ) : null}
 
             <VStack gap="$3">
               {intentionGroups.map((group) => (
@@ -660,9 +714,15 @@ export function Attendances() {
                               ? ` · previsto ~${formatClockTime(new Date(i.estimatedStartTime))}`
                               : ""}
                           </Text>
+                          {faixaDaTolerancia(i) ? (
+                            <Text size="xs" color="$brandTextSecondary" mt="$1" testID={`tolerancia-agendamento-${i.id}`}>
+                              {faixaDaTolerancia(i)}
+                            </Text>
+                          ) : null}
                         </VStack>
                         <TouchableOpacity
-                          onPress={() => handleCancelIntention(i.id, i.professionalName)}
+                          onPress={() => handleCancelIntention(i)}
+                          testID={`cancelar-agendamento-${i.id}`}
                           disabled={cancellingId === i.id}
                         >
                           <Text size="xs" color="$brandDanger" fontFamily="$heading">
