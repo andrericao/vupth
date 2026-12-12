@@ -14,6 +14,7 @@ import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
 import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
+import { avisarRecusaDoPedido, recusaDoPedido } from "@domain/queue/recusaDoPedido";
 
 /** O que o push e o aviso ao vivo trazem: o mesmo title, body e data (com o type). */
 export type ConteudoDoAviso = { title?: string | null; body?: string | null; data?: unknown };
@@ -54,6 +55,12 @@ export function mostrarAvisoComAppAberto(conteudo: ConteudoDoAviso): void {
   }
   // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): alguem pediu para trocar com voce.
   // Com o app aberto, a lista busca na hora e o convite de troca abre (um popup so, sem o aviso com OK).
+  // pedido-unico-de-troca (DEC-294, 7): recusaram o meu pedido. Um aviso so, com o do WS.
+  const recusado = recusaDoPedido(dados);
+  if (recusado) {
+    avisarRecusaDoPedido(Alert.alert, recusado);
+    return;
+  }
   if (dados.type === "SWAP_OFFER_CREATED") {
     useConviteDeTrocaStore.getState().pedirBusca();
     return;
