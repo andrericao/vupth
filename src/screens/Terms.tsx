@@ -105,8 +105,19 @@ export const PRIVACIDADE: Grupo[] = [
   },
 ];
 
-/** A tela com as duas abas. `onBack` troca o voltar (no modal do rodape, fecha o modal). */
-export function TermosEPrivacidade({ abaInicial = "uso", onBack }: { abaInicial?: Aba; onBack?: () => void }) {
+/**
+ * A tela com as duas abas. `onBack` troca o voltar (no modal do rodape, fecha o modal). `semVoltar`
+ * tira o voltar (leitura-obrigatoria-dos-termos, DEC-324: a leitura nao tem saida).
+ */
+export function TermosEPrivacidade({
+  abaInicial = "uso",
+  onBack,
+  semVoltar = false,
+}: {
+  abaInicial?: Aba;
+  onBack?: () => void;
+  semVoltar?: boolean;
+}) {
   const [aba, setAba] = useState<Aba>(abaInicial);
   const grupos = aba === "uso" ? TERMOS : PRIVACIDADE;
 
@@ -118,7 +129,7 @@ export function TermosEPrivacidade({ abaInicial = "uso", onBack }: { abaInicial?
       showsVerticalScrollIndicator={false}
     >
       <Box px={16}>
-        <ScreenHeader title="Termos e Privacidade" onBack={onBack} />
+        <ScreenHeader title="Termos e Privacidade" onBack={onBack} root={semVoltar} />
       </Box>
 
       <HStack px={16} gap="$2">
