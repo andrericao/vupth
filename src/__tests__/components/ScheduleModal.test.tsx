@@ -109,9 +109,29 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(dados.professionalId).toBe('p1');
     expect(dados.serviceItemIds).toEqual(['s1']);
     expect(new Date(dados.desiredTime).getHours()).toBe(9);
+    // tolerancia-do-agendamento (DEC-313): sem escolher, vai a padrão (30).
+    expect(dados.tolerance_minutes).toBe(30);
     expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/));
     expect(props.onAgendado).toHaveBeenCalled();
     alerta.mockRestore();
+  });
+
+  it('tolerância: aparece com o horário escolhido e vai a escolhida (DEC-313)', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    (intentionsService.create as jest.Mock).mockResolvedValue({ data: {} });
+    const { getAllByRole, findByTestId, getByTestId, queryByTestId } = abrir();
+    await act(async () => {});
+    fireEvent.press(getAllByRole('button')[1]);
+    await findByTestId('horario-09:00');
+    expect(queryByTestId('tolerancia')).toBeNull();
+    fireEvent.press(getByTestId('horario-09:30'));
+    expect(getByTestId('tolerancia')).toBeTruthy();
+    fireEvent.press(getByTestId('tolerancia-60'));
+    await act(async () => {
+      fireEvent.press(getByTestId('confirmar-agendamento'));
+    });
+    expect((intentionsService.create as jest.Mock).mock.calls[0][0]).toHaveProperty('tolerance_minutes', 60);
+    (Alert.alert as jest.Mock).mockRestore();
   });
 
   // cupom-em-configuracoes: o cupom escolhido vai na intenção; se não vale, o aviso e o cupom sai.
