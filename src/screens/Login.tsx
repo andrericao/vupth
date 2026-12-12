@@ -14,6 +14,7 @@ import { postAuthRoute } from "@domain/auth/postAuthRoute";
 import { AVISO_SEM_CONTA, erroDeAcesso } from "@domain/auth/errosDeAcesso";
 import { useAuthStore } from "@stores/authStore";
 import { useTabBarInset } from "@hooks/useTabBarInset";
+import { useTema } from "@hooks/useTema";
 import { useLimparAoSair } from "@hooks/useLimparAoSair";
 import { fs } from "@stores/fonteStore";
 import { useTema } from "@hooks/useTema";
