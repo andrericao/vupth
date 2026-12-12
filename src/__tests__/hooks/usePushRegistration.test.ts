@@ -297,6 +297,15 @@ describe('usePushRegistration — com o app aberto', () => {
     expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-cheia');
   });
 
+  // pedido-unico-de-troca (DEC-294): o toque no push do pedido de troca abre a tela da troca de novo.
+  it('o toque no SWAP_OFFER_CREATED esquece as já mostradas e pede a busca', () => {
+    useConviteDeTrocaStore.setState({ jaMostradas: ['of1'], buscasPedidas: 0 });
+    renderHook(() => usePushRegistration());
+    tocou?.(resposta('n-troca', undefined, { type: 'SWAP_OFFER_CREATED', attendanceId: 'a1' }));
+    expect(useConviteDeTrocaStore.getState().jaMostradas).toEqual([]);
+    expect(useConviteDeTrocaStore.getState().buscasPedidas).toBe(1);
+  });
+
   it('vaga: o botão Quero abre o convite, como o toque no corpo (DEC-322)', () => {
     mockMostrarVaga.mockClear();
     renderHook(() => usePushRegistration());
