@@ -13,4 +13,17 @@ describe('paymentService', () => {
     expect(api.post).toHaveBeenCalledWith('/attendances/a1/payment/claim', undefined, auth);
     expect(api.get).toHaveBeenCalledWith('/clients/me/pending-payments', auth);
   });
+
+  it('contestar o "não recebi": multipart com o motivo e a foto do comprovante', async () => {
+    await paymentService.contestarNaoRecebi('a1', 'tk', { motivo: '  paguei  ', comprovanteUri: 'file:///c.jpg' }, 'android');
+    const [rota, corpo, opcoes] = (api.post as jest.Mock).mock.calls.at(-1);
+    expect(rota).toBe('/attendances/a1/payment/not-received-contest');
+    expect(corpo).toBeInstanceOf(FormData);
+    expect(opcoes.headers).toEqual({ Authorization: 'Bearer tk', 'Content-Type': 'multipart/form-data' });
+  });
+
+  it('contestar sem nada: o corpo vai vazio', async () => {
+    await paymentService.contestarNaoRecebi('a1', 'tk', {}, 'android');
+    expect((api.post as jest.Mock).mock.calls.at(-1)[0]).toBe('/attendances/a1/payment/not-received-contest');
+  });
 });

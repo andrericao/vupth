@@ -12,9 +12,8 @@ import {
   avisoDeAberturaDoPush,
   pagamentoDoPush,
   recebiDoPush,
-  ACAO_OK,
   CANAL_ALERTAS,
-  CATEGORIA_CIENCIA,
+  CATEGORIAS_SEM_BOTAO,
   CATEGORIAS_COM_BOTAO,
   mapPlatform,
   notificationRoute,
@@ -124,16 +123,16 @@ export function usePushRegistration() {
   useEffect(() => {
     if (!modoSeguroLido || modoSeguro) return;
     try {
-      Notifications.setNotificationCategoryAsync(CATEGORIA_CIENCIA, [
-        { identifier: ACAO_OK, buttonTitle: "OK", options: { opensAppToForeground: false } },
-      ]).catch(() => {});
+      for (const categoria of CATEGORIAS_SEM_BOTAO) {
+        Notifications.deleteNotificationCategoryAsync(categoria).catch(() => {});
+      }
       // Os botoes que abrem a tela: o toque neles cai no mesmo `tratar` do
       // corpo (nao e o OK), que navega pelo data.type.
-      // A troca (troca-pela-notificacao): CONFIRMAR abre o app e aceita;
-      // AGORA NAO so fecha.
+      // A oferta de troca (troca-pela-notificacao): Trocar abre o app e aceita; Recusar so fecha.
+      // DEC-321: uma palavra cada, igual ao pedido direto (os ids seguem os combinados com o Backend).
       Notifications.setNotificationCategoryAsync(CATEGORIA_TROCA, [
-        { identifier: ACAO_CONFIRMAR, buttonTitle: "CONFIRMAR", options: { opensAppToForeground: true } },
-        { identifier: ACAO_AGORA_NAO, buttonTitle: "AGORA NÃO", options: { opensAppToForeground: false } },
+        { identifier: ACAO_CONFIRMAR, buttonTitle: "Trocar", options: { opensAppToForeground: true } },
+        { identifier: ACAO_AGORA_NAO, buttonTitle: "Recusar", options: { opensAppToForeground: false } },
       ]).catch(() => {});
       // push-acoes-por-pergunta + push-resolve-sem-abrir-o-app: a pergunta da tela vira botao e responde
       // SEM abrir o app (a tarefa em segundo plano chama a API; ver tasks/notificacaoEmSegundoPlano).
