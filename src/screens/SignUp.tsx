@@ -13,7 +13,6 @@ import { validateSignUp, getPasswordRules } from "@domain/auth/validateAuth";
 import { erroDeAcesso } from "@domain/auth/errosDeAcesso";
 import { useAuthStore } from "@stores/authStore";
 import { useTabBarInset } from "@hooks/useTabBarInset";
-import { useTema } from "@hooks/useTema";
 import { useLimparAoSair } from "@hooks/useLimparAoSair";
 import { LinksLegais } from "@components/LinksLegais";
 import { fs } from "@stores/fonteStore";
@@ -32,7 +31,6 @@ type RouteParams = {
 };
 
 export function SignUp() {
-  const { cores } = useTema();
   const navigation = useNavigation<AppNavigatorRoutesProps>();
   const route = useRoute();
   const tabBarInset = useTabBarInset();
@@ -119,7 +117,7 @@ export function SignUp() {
     <ScrollView
       contentContainerStyle={{ flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
-      style={{ backgroundColor: cores.background }}
+      style={{ backgroundColor: "#FFFFFF" }}
     >
       {/* pb soma a faixa da tab bar: estas telas vivem dentro do
           Tab.Navigator, e sem a reserva o CTA do rodape nasce POR BAIXO
@@ -154,8 +152,8 @@ export function SignUp() {
               alignItems="center"
               alignSelf="flex-start"
             >
-              <TriangleAlert size={15} color={cores.textPrimary} />
-              <Text fontFamily="$heading" fontSize={fs(12)} color="$brandTextPrimary">
+              <TriangleAlert size={15} color="#163300" />
+              <Text fontFamily="$heading" fontSize={fs(12)} color="$forest">
                 {params.professionalName
                   ? `ENTRANDO NA FILA · ${params.professionalName.toUpperCase()}`
                   : "VOCÊ ESTÁ ENTRANDO NA FILA"}
@@ -167,7 +165,7 @@ export function SignUp() {
             fontSize={fromQueue ? 32 : 34}
             lineHeight={fromQueue ? 34 : 36}
             letterSpacing={-1.4}
-            color="$brandTextPrimary"
+            color="$forest"
           >
             {fromQueue ? "NÃO PERCA SUA VEZ" : "CRIAR CONTA"}
           </Text>
@@ -213,13 +211,13 @@ export function SignUp() {
             />
             {passwordsMatch && (
               <HStack alignItems="center" gap="$1" mt="$1">
-                <Check size={14} color={cores.textPrimary} />
-                <Text size="xs" color="$brandTextPrimary">Senhas conferem</Text>
+                <Check size={14} color="#163300" />
+                <Text size="xs" color="$forest">Senhas conferem</Text>
               </HStack>
             )}
             {passwordsMismatch && (
               <HStack alignItems="center" gap="$1" mt="$1">
-                <X size={14} color={cores.danger} />
+                <X size={14} color="#B3261E" />
                 <Text size="xs" color="$brandDanger">Senhas não conferem</Text>
               </HStack>
             )}
@@ -243,7 +241,7 @@ export function SignUp() {
               Já tem conta?
             </Text>
             <TouchableOpacity onPress={handleLogin} testID="go-login">
-              <Text fontFamily="$heading" fontSize="$sm" color="$brandTextPrimary">
+              <Text fontFamily="$heading" fontSize="$sm" color="$forest">
                 Entrar
               </Text>
             </TouchableOpacity>
