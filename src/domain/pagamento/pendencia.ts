@@ -136,7 +136,7 @@ export function podeContestarNaoRecebi(p: Pagamento | null | undefined, recusado
 export function mensagemDaContestacao(erro: unknown): string {
   const r = (erro as { response?: { status?: number; data?: { code?: string } } } | null)?.response;
   const code = r?.data?.code;
-  if (code === 'PAYMENT_RECEIPT_INVALID') return 'O comprovante precisa ser uma foto (JPG ou PNG) ou um PDF de até 3 MB.';
+  if (code === 'PAYMENT_RECEIPT_INVALID') return 'O comprovante não foi aceito: envie uma foto, um PDF ou um documento de até 10 MB.';
   if (code === 'PAYMENT_INVALID_STATUS') return 'Este pagamento não pode mais ser contestado. Feche e abra de novo.';
   return 'Não foi possível enviar agora. Tente de novo.';
 }

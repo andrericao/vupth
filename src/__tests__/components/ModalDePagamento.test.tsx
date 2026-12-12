@@ -14,7 +14,7 @@ import { usePendenciaStore } from '@stores/pendenciaStore';
 // pendencia-de-pagamento (CLI-30): o aviso do 409 com o "Pagar" e o Pix.
 
 jest.mock('expo-secure-store');
-jest.mock('@services/comprovante', () => ({ escolherComprovante: jest.fn() }));
+jest.mock('@services/comprovante', () => ({ escolherComprovante: jest.fn(), escolherArquivo: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@services/paymentService', () => ({
   paymentService: { get: jest.fn(), claim: jest.fn(), acknowledge: jest.fn(), contest: jest.fn(), contestarNaoRecebi: jest.fn() },
@@ -26,7 +26,9 @@ const acknowledge = paymentService.acknowledge as jest.Mock;
 const contest = paymentService.contest as jest.Mock;
 const contestarNaoRecebi = paymentService.contestarNaoRecebi as jest.Mock;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const escolherComprovante = require('@services/comprovante').escolherComprovante as jest.Mock;
+const comprovanteMock = require('@services/comprovante');
+const escolherComprovante = comprovanteMock.escolherComprovante as jest.Mock;
+const escolherArquivo = comprovanteMock.escolherArquivo as jest.Mock;
 
 const PIX = {
   status: 'PENDING',
@@ -349,19 +351,36 @@ describe('ModalDePagamento — pelo Asaas', () => {
 
   describe('contestar-nao-recebi (DEC-304)', () => {
     it('o profissional disse que não recebeu: contesta com motivo e comprovante, e o "Já paguei" sai', async () => {
-      escolherComprovante.mockResolvedValue('file:///print.jpg');
+      escolherComprovante.mockResolvedValue({ uri: 'file:///print.jpg', nome: 'comprovante.jpg', tipo: 'image/jpeg' });
       contestarNaoRecebi.mockResolvedValue({ data: { ...PIX, contested: true } });
       act(() => usePendenciaStore.getState().pagar('a1', true));
       const tela = montar();
       fireEvent.press(await tela.findByTestId('contestar-nao-recebi'));
       fireEvent.changeText(tela.getByTestId('contestar-nao-recebi-motivo'), 'Paguei às 14h');
       fireEvent.press(tela.getByTestId('contestar-nao-recebi-anexar'));
-      expect(await tela.findByText('Comprovante anexado. Trocar')).toBeTruthy();
+      expect(await tela.findByText('Anexado: comprovante.jpg')).toBeTruthy();
       fireEvent.press(tela.getByTestId('contestar-nao-recebi-enviar'));
       expect(await tela.findByTestId('contestacao-enviada')).toBeTruthy();
-      expect(contestarNaoRecebi).toHaveBeenCalledWith('a1', 'tk', { motivo: 'Paguei às 14h', comprovanteUri: 'file:///print.jpg' });
+      expect(contestarNaoRecebi).toHaveBeenCalledWith('a1', 'tk', { motivo: 'Paguei às 14h', comprovante: { uri: 'file:///print.jpg', nome: 'comprovante.jpg', tipo: 'image/jpeg' } });
       expect(tela.queryByTestId('pix-ja-paguei')).toBeNull();
       expect(tela.queryByTestId('contestar-nao-recebi')).toBeNull();
+    });
+
+    it('anexa um arquivo (PDF) e ele vai no envio; o erro do arquivo aparece', async () => {
+      const pdf = { uri: 'file:///extrato.pdf', nome: 'extrato.pdf', tipo: 'application/pdf' };
+      escolherArquivo.mockRejectedValueOnce(new Error('O arquivo passa de 10 MB. Escolha um menor.')).mockResolvedValueOnce(pdf);
+      contestarNaoRecebi.mockResolvedValue({ data: { ...PIX, contested: true } });
+      act(() => usePendenciaStore.getState().pagar('a1', true));
+      const tela = montar();
+      fireEvent.press(await tela.findByTestId('contestar-nao-recebi'));
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-arquivo'));
+      expect(await tela.findByText('O arquivo passa de 10 MB. Escolha um menor.')).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-arquivo'));
+      expect(await tela.findByText('Anexado: extrato.pdf')).toBeTruthy();
+      expect(tela.getByText('Trocar por uma foto')).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-enviar'));
+      expect(await tela.findByTestId('contestacao-enviada')).toBeTruthy();
+      expect(contestarNaoRecebi).toHaveBeenCalledWith('a1', 'tk', { motivo: '', comprovante: pdf });
     });
 
     it('o erro do envio aparece no formulário; Voltar fecha o formulário', async () => {
@@ -373,7 +392,7 @@ describe('ModalDePagamento — pelo Asaas', () => {
       fireEvent.press(tela.getByTestId('contestar-nao-recebi-anexar'));
       expect(await tela.findByText('Permita o acesso à galeria para escolher o comprovante.')).toBeTruthy();
       fireEvent.press(tela.getByTestId('contestar-nao-recebi-enviar'));
-      expect(await tela.findByText(/precisa ser uma foto/)).toBeTruthy();
+      expect(await tela.findByText(/não foi aceito/)).toBeTruthy();
       fireEvent.press(tela.getByTestId('contestar-nao-recebi-voltar'));
       expect(tela.queryByTestId('contestar-nao-recebi-form')).toBeNull();
     });

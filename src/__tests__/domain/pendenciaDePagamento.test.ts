@@ -98,7 +98,7 @@ describe('contestar-nao-recebi (DEC-304)', () => {
   });
 
   it('as frases do erro', () => {
-    expect(mensagemDaContestacao({ response: { data: { code: 'PAYMENT_RECEIPT_INVALID' } } })).toMatch(/3 MB/);
+    expect(mensagemDaContestacao({ response: { data: { code: 'PAYMENT_RECEIPT_INVALID' } } })).toMatch(/10 MB/);
     expect(mensagemDaContestacao({ response: { data: { code: 'PAYMENT_INVALID_STATUS' } } })).toMatch(/não pode mais/);
     expect(mensagemDaContestacao(new Error('rede'))).toBe('Não foi possível enviar agora. Tente de novo.');
   });
