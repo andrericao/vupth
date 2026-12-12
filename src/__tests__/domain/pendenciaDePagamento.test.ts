@@ -69,7 +69,8 @@ describe('pixDoPagamento', () => {
     expect(pixDoPagamento({ ...base, gateway: { provider: 'ASAAS', mode: 'SANDBOX', pix_copy_paste: 'asaas', pix_qr_image: 'img' } })).toEqual({
       codigo: 'asaas', qrImagem: 'img', viaAsaas: true, teste: true,
     });
-    expect(pixDoPagamento({ ...base, gateway: { provider: 'ASAAS', mode: 'REAL' } })).toMatchObject({ codigo: 'prof', teste: false, viaAsaas: true });
+    // DEC-337: com gateway sem codigo, o do profissional NAO entra no lugar.
+    expect(pixDoPagamento({ ...base, gateway: { provider: 'ASAAS', mode: 'REAL' } })).toMatchObject({ codigo: null, teste: false, viaAsaas: true });
   });
 
   it('sem pagamento: vazio', () => {
