@@ -18,6 +18,8 @@ export interface QueueNotificationEffects {
   vagaAberta?: () => void;
   // VACANCY_FILLED: quem nao levou ve "vaga preenchida".
   vagaPreenchida?: () => void;
+  // CUT_* (aceite-agendado): o pedido teve resposta; sai do aparelho (o de outro dia ficava guardado para sempre).
+  pedidoDeCorteRespondido?: (cutRequestId: string) => void;
 }
 
 /**
@@ -55,13 +57,18 @@ export function handleQueueNotification(
       break;
     // Solicitar corte (BUG5 C2): o atendimento aceito entra na fila (o poll de
     // Atendimentos reflete); recusado/expirado é só informação.
+    // aceite-agendado: o de outro dia vira agendamento, e a mensagem do servidor ja diz
+    // "voce esta agendado para <dia>".
     case 'CUT_ACCEPTED':
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
       fx.alert('Pedido aceito', notif.message);
       break;
     case 'CUT_REFUSED':
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
       fx.alert('Pedido recusado', notif.message);
       break;
     case 'CUT_EXPIRED':
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
       fx.alert('Pedido expirou', notif.message);
       break;
     // Troca aceita (C13): a posição na fila mudou. O poll da fila/QueueStatus

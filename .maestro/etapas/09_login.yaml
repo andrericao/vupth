@@ -46,6 +46,13 @@ appId: ${APP_ID}
 - assertVisible:
     id: "link-privacidade"
     label: "09.08c · vê Política de privacidade"
+# conferencia-por-print (CLI-11, lote 4).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "09_entrar_termos"
+      O_QUE: "A tela Entrar: Termos de uso e Política de privacidade num bloco próprio, separado do formulário e dos botões (termos-e-politica-nas-telas-de-entrada)."
+    label: "09.08p · print da tela Entrar"
 - tapOn:
     text: "E-mail"
     label: "09.09 · toca em E-mail"

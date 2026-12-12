@@ -18,6 +18,9 @@ jest.mock('expo-secure-store');
 // avisar-quando-abrir (CLI-26): o componente usa React Query e tem teste proprio (AvisarQuandoAbrir.test.tsx).
 jest.mock('@components/AvisosDeHoje', () => ({ AvisosDeHoje: () => null }));
 jest.mock('@components/AvisosDeVaga', () => ({ AvisosDeVaga: () => null }));
+// perfil-em-menus (CLI-12): o resumo do Recentes lê as faltas e as multas.
+jest.mock('@hooks/useFaltas', () => ({ useFaltas: () => ({ data: null, refetch: jest.fn() }) }));
+jest.mock('@hooks/useMultasPendentes', () => ({ useMultasPendentes: () => ({ data: null, refetch: jest.fn() }) }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('expo-updates', () => ({ runtimeVersion: '1.0.0', channel: 'preview', updateId: null, createdAt: null }));
 jest.mock('@react-navigation/native', () => ({

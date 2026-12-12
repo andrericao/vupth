@@ -22,6 +22,7 @@ import { EditPassword } from "@screens/EditPassword";
 import { EditAddress } from "@screens/EditAddress";
 import { Privacy, Terms } from "@screens/Terms";
 import { ExcluirConta } from "@screens/ExcluirConta";
+import { Recentes } from "@screens/Recentes";
 import { Sistema } from "@screens/Sistema";
 import { Aparencia } from "@screens/Aparencia";
 import { DadosCadastrais } from "@screens/DadosCadastrais";
@@ -133,6 +134,7 @@ export type AppRoutes = {
   sistema: undefined;
   aparencia: undefined;
   promocoes: undefined;
+  recentes: undefined;
 };
 
 export type AppNavigatorRoutesProps = NativeStackNavigationProp<AppRoutes>;
@@ -181,6 +183,7 @@ function SettingsStack() {
       <SettingsStackNav.Screen name="sistema" component={Sistema} />
       <SettingsStackNav.Screen name="aparencia" component={Aparencia} />
       <SettingsStackNav.Screen name="promocoes" component={Promocoes} />
+      <SettingsStackNav.Screen name="recentes" component={Recentes} />
     </SettingsStackNav.Navigator>
   );
 }

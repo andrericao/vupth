@@ -21,9 +21,9 @@ export type RecusaAoEntrar =
 const JA_NA_FILA =
   'Você já está na fila deste profissional. Toque em "Ver minha fila" para acompanhar.';
 const NAO_ACEITA =
-  'Este profissional não está aceitando novos clientes agora. Você pode pedir um corte — ele decide se aceita.';
+  'Este profissional não está aceitando novos clientes agora. Você pode pedir um atendimento — ele decide se aceita.';
 const LOJA_FECHADA =
-  'A loja não está aberta agora, então não dá para entrar na fila direto. Você pode pedir um corte — o profissional tem 5 minutos para aceitar.';
+  'A loja não está aberta agora, então não dá para entrar na fila direto. Você pode pedir um atendimento — o profissional tem 5 minutos para aceitar.';
 
 export function recusaAoEntrar(error: unknown): RecusaAoEntrar {
   const e = error as {
