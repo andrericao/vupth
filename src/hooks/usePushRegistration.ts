@@ -40,6 +40,7 @@ import {
 import { abrirAvaliacao, abrirLoja, navigateFromNotification } from "@routes/navigationRef";
 import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
+import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { avisoDaVaga } from "@domain/vaga/vaga";
 import { mostrarVaga } from "@utils/mostrarVaga";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
