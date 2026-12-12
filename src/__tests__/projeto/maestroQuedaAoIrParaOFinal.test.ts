@@ -36,6 +36,14 @@ describe("Maestro 33 — queda brusca ao ir para o final", () => {
     expect(ler("src/components/FaixaDaTolerancia.tsx")).toContain("Você pode sair da fila sem custo até");
   });
 
+  // bateria 2026-12-12_054843 (33.10): o aviso "Sua vez adiantou" chegou tarde e cobria a faixa.
+  it("fecha o aviso da queda que chega tarde antes de procurar a faixa", () => {
+    const fecha = etapa.indexOf('label: "33.09b');
+    expect(fecha).toBeGreaterThan(0);
+    expect(fecha).toBeLessThan(etapa.indexOf('label: "33.10'));
+    expect(etapa).toMatch(/visible: "Sua vez adiantou\.\*"\n\s*commands:\n\s*- tapOn:\n\s*text: "Ok"/);
+  });
+
   it("a bateria roda a 33 por padrão", () => {
     expect(ler(".maestro/bateria.sh")).toMatch(/ETAPAS_PADRAO="[^"]*\b32 33\b[^"]*"/);
   });
