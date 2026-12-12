@@ -1,4 +1,4 @@
-import { groupIntentionsByDay } from '../../domain/schedule/agenda';
+import { groupIntentionsByDay, textoDoAgendamento } from '../../domain/schedule/agenda';
 import { IntentionResponse } from '../../services/intentionsService';
 
 function intention(id: string, desiredTime: string): IntentionResponse {
@@ -56,5 +56,12 @@ describe('groupIntentionsByDay', () => {
 
   it('lista vazia → sem grupos', () => {
     expect(groupIntentionsByDay([], now)).toEqual([]);
+  });
+});
+
+describe('textoDoAgendamento', () => {
+  it('mostra o dia e a hora com dois dígitos, no horário do aparelho', () => {
+    const desiredTime = new Date(2030, 0, 5, 9, 7).toISOString();
+    expect(textoDoAgendamento(desiredTime)).toBe('Agendado para 05/01 às 09:07');
   });
 });

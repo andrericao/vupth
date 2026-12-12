@@ -104,8 +104,19 @@ export function outOfQueueOfferErrorMessage(code?: string, status?: number): str
  * ate 10 min de diferenca de duracao — 422 QUEUE_SWAP_DURATION_INCOMPATIBLE; a
  * fila nao muda e a oferta segue aberta para outro.
  */
+/** ciclo-do-pedido-de-troca (DEC-282, Backend 6cc995ba): o pedido encerrou (aceito, cancelado, a fila andou...). */
+export const PEDIDO_INDISPONIVEL = 'Este pedido não está mais disponível.';
+
+/** 409 SWAP_UNAVAILABLE: aceitar, responder ou cancelar um pedido que já encerrou. */
+export function pedidoEncerrado(erro: unknown): boolean {
+  const r = (erro as { response?: { status?: number; data?: { code?: string } } } | null)?.response;
+  return r?.data?.code === 'SWAP_UNAVAILABLE';
+}
+
 export function acceptOfferErrorMessage(code?: string): string {
   switch (code) {
+    case 'SWAP_UNAVAILABLE':
+      return PEDIDO_INDISPONIVEL;
     case 'QUEUE_SWAP_DURATION_INCOMPATIBLE':
       return 'A troca só vale entre serviços de duração parecida — a sua vez continua a mesma.';
     case 'QUEUE_SWAP_OFFER_NOT_FOUND':

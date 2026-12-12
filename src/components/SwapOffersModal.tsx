@@ -6,6 +6,8 @@ import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
 import {
   acceptOfferErrorMessage,
+  PEDIDO_INDISPONIVEL,
+  pedidoEncerrado,
   acceptOfferText,
   myOfferText,
   textoDoHorarioDaTroca,
@@ -103,8 +105,11 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
       await swapOfferService.cancel(id, accessToken);
       onChanged();
       load();
-    } catch {
-      Alert.alert("Erro", "Não foi possível cancelar o pedido.");
+    } catch (error) {
+      // ciclo-do-pedido-de-troca (DEC-282): o pedido ja encerrou; a lista recarrega sem ele.
+      if (pedidoEncerrado(error)) Alert.alert("Pedido de troca", PEDIDO_INDISPONIVEL);
+      else Alert.alert("Erro", "Não foi possível cancelar o pedido.");
+      load();
     } finally {
       setBusyId(null);
     }

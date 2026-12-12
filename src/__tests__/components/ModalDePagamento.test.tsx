@@ -14,15 +14,19 @@ import { usePendenciaStore } from '@stores/pendenciaStore';
 // pendencia-de-pagamento (CLI-30): o aviso do 409 com o "Pagar" e o Pix.
 
 jest.mock('expo-secure-store');
+jest.mock('@services/comprovante', () => ({ escolherComprovante: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@services/paymentService', () => ({
-  paymentService: { get: jest.fn(), claim: jest.fn(), acknowledge: jest.fn(), contest: jest.fn() },
+  paymentService: { get: jest.fn(), claim: jest.fn(), acknowledge: jest.fn(), contest: jest.fn(), contestarNaoRecebi: jest.fn() },
 }));
 
 const get = paymentService.get as jest.Mock;
 const claim = paymentService.claim as jest.Mock;
 const acknowledge = paymentService.acknowledge as jest.Mock;
 const contest = paymentService.contest as jest.Mock;
+const contestarNaoRecebi = paymentService.contestarNaoRecebi as jest.Mock;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const escolherComprovante = require('@services/comprovante').escolherComprovante as jest.Mock;
 
 const PIX = {
   status: 'PENDING',
@@ -340,6 +344,45 @@ describe('ModalDePagamento — pelo Asaas', () => {
       const tela = montar();
       expect(await tela.findByText('Pago', {}, { timeout: 15000 })).toBeTruthy();
       expect(tela.queryByTestId('pix-recebi')).toBeNull();
+    });
+  });
+
+  describe('contestar-nao-recebi (DEC-304)', () => {
+    it('o profissional disse que não recebeu: contesta com motivo e comprovante, e o "Já paguei" sai', async () => {
+      escolherComprovante.mockResolvedValue('file:///print.jpg');
+      contestarNaoRecebi.mockResolvedValue({ data: { ...PIX, contested: true } });
+      act(() => usePendenciaStore.getState().pagar('a1', true));
+      const tela = montar();
+      fireEvent.press(await tela.findByTestId('contestar-nao-recebi'));
+      fireEvent.changeText(tela.getByTestId('contestar-nao-recebi-motivo'), 'Paguei às 14h');
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-anexar'));
+      expect(await tela.findByText('Comprovante anexado. Trocar')).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-enviar'));
+      expect(await tela.findByTestId('contestacao-enviada')).toBeTruthy();
+      expect(contestarNaoRecebi).toHaveBeenCalledWith('a1', 'tk', { motivo: 'Paguei às 14h', comprovanteUri: 'file:///print.jpg' });
+      expect(tela.queryByTestId('pix-ja-paguei')).toBeNull();
+      expect(tela.queryByTestId('contestar-nao-recebi')).toBeNull();
+    });
+
+    it('o erro do envio aparece no formulário; Voltar fecha o formulário', async () => {
+      contestarNaoRecebi.mockRejectedValue({ response: { status: 422, data: { code: 'PAYMENT_RECEIPT_INVALID' } } });
+      escolherComprovante.mockRejectedValue(new Error('Permita o acesso à galeria para escolher o comprovante.'));
+      act(() => usePendenciaStore.getState().pagar('a1', true));
+      const tela = montar();
+      fireEvent.press(await tela.findByTestId('contestar-nao-recebi'));
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-anexar'));
+      expect(await tela.findByText('Permita o acesso à galeria para escolher o comprovante.')).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-enviar'));
+      expect(await tela.findByText(/precisa ser uma foto/)).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-voltar'));
+      expect(tela.queryByTestId('contestar-nao-recebi-form')).toBeNull();
+    });
+
+    it('sem a recusa e sem "Já paguei" antes, não há o que contestar', async () => {
+      act(() => usePendenciaStore.getState().pagar('a1'));
+      const tela = montar();
+      expect(await tela.findByTestId('pix-ja-paguei')).toBeTruthy();
+      expect(tela.queryByTestId('contestar-nao-recebi')).toBeNull();
     });
   });
 });
