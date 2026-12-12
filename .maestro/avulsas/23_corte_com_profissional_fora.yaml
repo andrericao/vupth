@@ -2,7 +2,7 @@
 # O profissional fica em Fora pela API (DEC-27, 0c1b968).
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 ---

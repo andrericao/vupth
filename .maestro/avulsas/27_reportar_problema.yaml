@@ -2,7 +2,7 @@
 # Sem o Sentry neste build o fluxo PULA (a linha PULADO-CAMPANHA faz a bateria escrever ⏭).
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 ---

@@ -238,7 +238,7 @@ describe('notificação de ciência (app fechado)', () => {
 
   it('o botão que abre a tela não é o OK: segue navegando', () => {
     expect(tocouNoOk({ actionIdentifier: 'VER_FILA' })).toBe(false);
-    expect(CATEGORIAS_COM_BOTAO.map((c) => c.categoria)).toEqual(['VER_FILA', 'VER_ATENDIMENTO', 'AVALIAR', 'PAGAR']);
+    expect(CATEGORIAS_COM_BOTAO.map((c) => c.categoria)).toEqual(['PAGAR', 'VAGA']);
   });
 
   it('ids combinados com o Backend e o Partner', () => {

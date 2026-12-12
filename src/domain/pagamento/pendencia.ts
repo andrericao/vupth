@@ -15,6 +15,8 @@ export type PagamentoPendente = {
   professional_name?: string | null;
   establishment_name?: string | null;
   finished_at?: string | null;
+  /** contestar-nao-recebi (DEC-304): o cliente contestou o "não recebi"; nao bloqueia mais. */
+  contested?: boolean;
 };
 
 /**
@@ -116,4 +118,25 @@ export function avisoDaPendencia(itens: PagamentoPendente[]): { titulo: string; 
       ? `${reais(total)}${quem}.`
       : 'Há um pagamento pendente. Pague para marcar de novo.',
   };
+}
+
+/** contestar-nao-recebi (DEC-304, BAK-16): o motivo vai ate 1000 caracteres. */
+export const MOTIVO_DA_CONTESTACAO_MAX = 1000;
+
+/**
+ * contestar-nao-recebi (DEC-304): o profissional disse que nao recebeu (o pagamento voltou a PENDING depois
+ * do "Já paguei") e o cliente ainda nao contestou. Sem saber da recusa, o pedido de pagamento ja avisado conta.
+ */
+export function podeContestarNaoRecebi(p: Pagamento | null | undefined, recusado: boolean): boolean {
+  if (!p || p.status !== 'PENDING' || p.contested) return false;
+  return recusado || !!p.claimed_at;
+}
+
+/** contestar-nao-recebi: a frase do erro do envio. */
+export function mensagemDaContestacao(erro: unknown): string {
+  const r = (erro as { response?: { status?: number; data?: { code?: string } } } | null)?.response;
+  const code = r?.data?.code;
+  if (code === 'PAYMENT_RECEIPT_INVALID') return 'O comprovante precisa ser uma foto (JPG ou PNG) ou um PDF de até 3 MB.';
+  if (code === 'PAYMENT_INVALID_STATUS') return 'Este pagamento não pode mais ser contestado. Feche e abra de novo.';
+  return 'Não foi possível enviar agora. Tente de novo.';
 }

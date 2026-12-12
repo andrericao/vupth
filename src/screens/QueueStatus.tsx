@@ -37,6 +37,8 @@ import { useCronometroDaVez } from "@hooks/useCronometroDaVez";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { ChangeTurnModal } from "@components/ChangeTurnModal";
 import { SwapOffersModal } from "@components/SwapOffersModal";
+import { AvisoDaWebModal } from "@components/AvisoDaWebModal";
+import { deveMostrarAvisoDaWeb, ehWeb } from "@domain/platform/avisoDaWeb";
 import { useMeusPedidosDeTroca, useSwapOffers } from "@hooks/useSwapOffers";
 import { inQueueOfferErrorMessage, temPedidoDeTrocaAberto } from "@domain/queue/swap";
 import {
@@ -191,6 +193,18 @@ export function QueueStatus() {
       active = false;
     };
   }, []);
+
+  // aviso-da-web (CLI-19): no navegador, ao entrar na fila, o convite a baixar o app (uma vez por aba).
+  const webNoticeSeen = useFirstRunStore((s) => s.webNoticeSeen);
+  const firstRunRestored = useFirstRunStore((s) => s.restored);
+  const markWebNoticeSeen = useFirstRunStore((s) => s.markWebNoticeSeen);
+  const mostrarAvisoDaWeb = deveMostrarAvisoDaWeb({
+    web: ehWeb(),
+    restaurado: firstRunRestored,
+    jaViu: webNoticeSeen,
+    naFila: isInQueue,
+    outroAvisoAberto: showDisclaimer,
+  });
 
   async function handleCloseDisclaimer(dontShowAgain: boolean) {
     setShowDisclaimer(false);
@@ -712,7 +726,7 @@ export function QueueStatus() {
           </Text>
           {canRequestCut && (
             <Button
-              title="Pedir corte"
+              title="Pedir atendimento"
               mt="$4"
               isLoading={isRequestingCut}
               onPress={async () => {
@@ -743,7 +757,7 @@ export function QueueStatus() {
                   const msg =
                     code === "CUT_REQUEST_NOT_ALLOWED"
                       ? "A loja está aberta agora — tente entrar na fila normalmente."
-                      : mensagemDoErro(error, "Erro ao enviar o pedido de corte");
+                      : mensagemDoErro(error, "Erro ao enviar o pedido de atendimento");
                   Alert.alert("Erro", msg);
                 } finally {
                   setIsRequestingCut(false);
@@ -1139,6 +1153,7 @@ export function QueueStatus() {
           onChanged={refresh}
         />
         <QueueDisclaimerModal visible={showDisclaimer} onClose={handleCloseDisclaimer} />
+        <AvisoDaWebModal visible={mostrarAvisoDaWeb} onClose={markWebNoticeSeen} />
       </VStack>
     );
   }
@@ -1349,6 +1364,7 @@ export function QueueStatus() {
         onChanged={refresh}
       />
       <QueueDisclaimerModal visible={showDisclaimer} onClose={handleCloseDisclaimer} />
+      <AvisoDaWebModal visible={mostrarAvisoDaWeb} onClose={markWebNoticeSeen} />
     </VStack>
   );
 }

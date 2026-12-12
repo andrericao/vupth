@@ -72,6 +72,20 @@ export const authService = {
     return api.post('/auth/forgot-password', { email }, { timeout: 20000 });
   },
 
+  // excluir-pela-web (CLI-17, Backend exclusao-por-link): publicos, para a pagina /excluir-conta sem o app.
+  // request: sempre 202 (anti-enumeracao); o link (?token=, 30 min) vai ao e-mail cadastrado.
+  pedirLinkDeExclusao(email: string) {
+    return api.post('/auth/account-deletion/request', { email: email.trim() }, { timeout: 20000 });
+  },
+  // De qual conta e o link (e-mail mascarado). 410 ACCOUNT_DELETION_LINK_INVALID se nao serve mais.
+  conferirLinkDeExclusao(token: string) {
+    return api.get<{ email: string; expiresAt: string }>(`/auth/account-deletion/${encodeURIComponent(token)}`);
+  },
+  // Confere a senha e exclui. 401 senha errada, 409 compromisso vivo (os portoes do app), 410 link.
+  confirmarExclusao(token: string, password: string) {
+    return api.post('/auth/account-deletion/confirm', { token, password });
+  },
+
   // Confere o código e troca a senha (queima o código). Erros:
   // 400 RESET_CODE_INVALID (inexistente/errado/usado/esgotado/e-mail desconhecido),
   // 400 RESET_CODE_EXPIRED, 422 validação.

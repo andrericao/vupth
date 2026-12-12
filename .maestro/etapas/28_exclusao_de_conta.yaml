@@ -23,6 +23,13 @@ appId: ${APP_ID}
 - assertVisible:
     text: ".*apagados em até 30 dias, salvo exigência legal.*"
     label: "28.05b · o aviso diz que os dados pessoais são apagados em até 30 dias, salvo exigência legal"
+# conferencia-por-print (CLI-11, lote 2).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "28_modal_excluir_conta"
+      O_QUE: "O modal Excluir conta: o texto aleatório no lugar dos dados e o prazo, a senha e os botões inteiros (excluir-conta-codigo-aleatorio)."
+    label: "28.05p · print do modal Excluir conta"
 - tapOn:
     id: "delete-account-password"
     label: "28.06 · toca na senha"
@@ -47,6 +54,12 @@ appId: ${APP_ID}
 - assertVisible:
     id: "go-signup"
     label: "28.12 · vê o Criar conta"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "28_entrar_depois_de_excluir"
+      O_QUE: "Depois de excluir, o app no Entrar com o Criar conta (destino-ao-excluir-conta)."
+    label: "28.12p · print do Entrar depois de excluir"
 - tapOn:
     text: "Perfil"
     label: "28.13 · toca em Perfil"

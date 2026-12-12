@@ -1,0 +1,36 @@
+# Etapa 36 (status-bar-visivel, CLI-6): logado, o Perfil abre com o cabecalho forest, e a hora,
+# a bateria e as notificacoes ficam claras sobre ele. Ao voltar ao Inicio (topo claro), voltam a
+# escuras. O Maestro nao le a cor dos icones: os dois prints vao para o Andre (para-o-andre).
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Perfil"
+    retryTapIfNoChange: true
+    label: "36.01 · toca em Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "36.02 · logado: vê CONTA"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "36_perfil_barra_clara"
+      O_QUE: "no topo verde do Perfil, a hora, a bateria e as notificações aparecem claras"
+    label: "36.03 · print do topo do Perfil"
+- tapOn:
+    text: "Início"
+    retryTapIfNoChange: true
+    label: "36.04 · volta ao Início"
+- extendedWaitUntil:
+    visible:
+      id: "busca-home"
+    timeout: ${20000 * LENTO}
+    label: "36.05 · vê a busca"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "36_inicio_barra_escura"
+      O_QUE: "no topo claro do Início, a hora, a bateria e as notificações voltam escuras"
+    label: "36.06 · print do topo do Início"

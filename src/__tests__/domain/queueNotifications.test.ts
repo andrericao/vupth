@@ -109,4 +109,17 @@ describe('handleQueueNotification', () => {
     expect(f.alert).not.toHaveBeenCalled();
     expect(() => handleQueueNotification(notif('START_WITHOUT_CODE'), fx())).not.toThrow();
   });
+
+  // aceite-agendado: a resposta tira o pedido do aparelho (o de outro dia ficava para sempre).
+  it('CUT_* com o id do pedido tira o pedido do aparelho e avisa; sem o id, só avisa', () => {
+    for (const type of ['CUT_ACCEPTED', 'CUT_REFUSED', 'CUT_EXPIRED'] as const) {
+      const f = { ...fx(), pedidoDeCorteRespondido: jest.fn() };
+      handleQueueNotification({ ...notif(type), cutRequestId: 'c1' }, f);
+      expect(f.pedidoDeCorteRespondido).toHaveBeenCalledWith('c1');
+      expect(f.alert).toHaveBeenCalledTimes(1);
+      const g = { ...fx(), pedidoDeCorteRespondido: jest.fn() };
+      handleQueueNotification(notif(type), g);
+      expect(g.pedidoDeCorteRespondido).not.toHaveBeenCalled();
+    }
+  });
 });

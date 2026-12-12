@@ -117,9 +117,9 @@ describe('Entrar na fila — recusas do backend viram diálogo', () => {
     alerta.mockRestore();
   });
 
-  it('loja fechada continua em TELA — ali existe o "Pedir corte"', async () => {
+  it('loja fechada continua em TELA — ali existe o "Pedir atendimento"', async () => {
     mockCreate.mockRejectedValue(conflito('ESTABLISHMENT_NOT_OPEN'));
     const { findByText } = renderWithProviders(<QueueStatus />);
-    expect(await findByText('Pedir corte')).toBeTruthy();
+    expect(await findByText('Pedir atendimento')).toBeTruthy();
   });
 });

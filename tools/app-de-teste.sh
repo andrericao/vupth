@@ -3,6 +3,8 @@
 #
 #   bash tools/app-de-teste.sh            # gera o APK de teste (perfil preview) e instala
 #   bash tools/app-de-teste.sh --simular  # confere tudo e mostra os passos, sem gerar
+#   bash tools/app-de-teste.sh --teste    # o APK "VUPTH teste" (perfil e canal teste), que recebe a branch do
+#                                         # item pelo tools/ota-teste.sh; vale junto do --simular
 #
 # So segue na `dev` limpa e igual a origin/dev. Mostra o app, o perfil e o commit e pede "sim".
 # Gera no EAS (o login e o do proprio `eas`, nada e gravado aqui) e instala so se houver
@@ -13,18 +15,20 @@ set -euo pipefail
 
 EAS="${VUPTH_EAS:-npx --yes eas-cli}"
 ADB="${VUPTH_ADB:-adb}"
-APP="VUPTH preview (com.vupth.client.preview)"
 PERFIL="preview"
 
 recusar() { echo "❌ $*" >&2; exit 1; }
 
 simular=0
-case "${1:-}" in
-  "") ;;
-  --simular) simular=1 ;;
-  *) recusar "opção desconhecida: $1 (use --simular ou nada)" ;;
-esac
-[ $# -le 1 ] || recusar "argumentos demais"
+for opcao in "$@"; do
+  case "$opcao" in
+    --simular) simular=1 ;;
+    --teste) PERFIL="teste" ;;
+    *) recusar "opção desconhecida: $opcao (use --simular, --teste ou nada)" ;;
+  esac
+done
+[ $# -le 2 ] || recusar "argumentos demais"
+APP="VUPTH $PERFIL (com.vupth.client.$PERFIL)"
 
 cd "$(git rev-parse --show-toplevel)"
 
@@ -36,7 +40,7 @@ git fetch -q origin dev || recusar "não consegui buscar a origin/dev"
 
 commit="$(git log -1 --format='%h %s')"
 echo "App:    $APP"
-echo "Perfil: $PERFIL (API de staging, canal preview)"
+echo "Perfil: $PERFIL (API de staging, canal $PERFIL)"
 echo "Commit: $commit"
 
 if [ "$simular" = 1 ]; then

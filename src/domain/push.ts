@@ -227,13 +227,19 @@ export const ACAO_OK = 'OK';
  * escolhe a categoria de cada push pelo `categoryId`.
  */
 export const CATEGORIAS_COM_BOTAO: { categoria: string; acao: string; titulo: string }[] = [
-  { categoria: 'VER_FILA', acao: 'VER_FILA', titulo: 'Ver minha vez' },
-  { categoria: 'VER_ATENDIMENTO', acao: 'VER_ATENDIMENTO', titulo: 'Ver atendimento' },
-  // notificacao-avaliar (CLI-33): o push de concluido (ATTENDANCE_FINISHED).
-  { categoria: 'AVALIAR', acao: 'AVALIAR', titulo: 'Avaliar' },
   // pagamento-ja-paguei (24/10): o PAYMENT_REFUSED chega com a categoria PAGAR e abre o pagamento.
   { categoria: 'PAGAR', acao: 'PAGAR', titulo: 'Pagar' },
+  // DEC-322 (André 11/12): a vaga aberta (VACANCY_OPEN) ganha o "Quero"; abre o app no convite da vaga,
+  // o mesmo caminho do toque no corpo. O Backend manda a categoria VAGA (BAK-17).
+  { categoria: 'VAGA', acao: 'QUERO', titulo: 'Quero' },
 ];
+
+/**
+ * botoes-na-notificacao (DEC-320/321, André 11/12): botão só onde a notificação pede resposta. Saem o "OK" da
+ * ciência e os que só abriam uma tela ("Ver minha vez", "Ver atendimento", "Avaliar"): o toque no corpo já faz
+ * o mesmo. O app instalado ainda guarda essas categorias, então elas são apagadas ao abrir.
+ */
+export const CATEGORIAS_SEM_BOTAO = [CATEGORIA_CIENCIA, 'VER_FILA', 'VER_ATENDIMENTO', 'AVALIAR'];
 
 /**
  * O atendimento a avaliar de um push de concluido (notificacao-avaliar, CLI-33):
