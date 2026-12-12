@@ -14,11 +14,6 @@
     "hex": 6,
     "forest": 1
   },
-  "src/screens/EstablishmentList.tsx": {
-    "hex": 7,
-    "forest": 3,
-    "branco": 1
-  },
   "src/screens/ExcluirConta.tsx": {
     "forest": 1
   },
@@ -28,10 +23,6 @@
   "src/screens/Home.tsx": {
     "forest": 9
   },
-  "src/screens/ProfessionalInfo.tsx": {
-    "hex": 2,
-    "forest": 5
-  },
   "src/screens/PushPermission.tsx": {
     "hex": 2,
     "forest": 1
@@ -39,11 +30,6 @@
   "src/screens/QueueStatus.tsx": {
     "hex": 14,
     "forest": 3
-  },
-  "src/screens/ServiceSelection.tsx": {
-    "hex": 8,
-    "forest": 8,
-    "branco": 1
   },
   "src/screens/Settings.tsx": {
     "hex": 5,
