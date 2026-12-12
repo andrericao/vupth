@@ -14,6 +14,14 @@ appId: ${APP_ID}
       id: "multas-pendentes"
     timeout: ${30000 * LENTO}
     label: "06.03 · espera multas-pendentes"
+# contas-na-tela (DEC-315): o total dos servicos sem a multa (R$ 42,90) e a linha da multa somada (+ R$ 5,00, a da 05).
+- assertVisible:
+    id: "servicos-valor-cheio"
+    text: "R\\$.42,90"
+    label: "06.03a · total dos serviços R$ 42,90"
+- assertVisible:
+    text: "\\+ R\\$.5,00"
+    label: "06.03b · a multa pendente soma + R$ 5,00"
 - tapOn:
     id: "ver-multas"
     label: "06.04 · toca em ver-multas"
@@ -37,6 +45,13 @@ appId: ${APP_ID}
       id: "multas-em-atendimentos"
     timeout: ${30000 * LENTO}
     label: "06.09 · espera multas-em-atendimentos"
+# conferencia-por-print (CLI-11): multas-teste-x-app e modais-de-alerta.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "06_multas_em_atendimentos"
+      O_QUE: "Atendimentos: o card das multas pendentes, com a origem de cada uma e a linha teste × app (multas-teste-x-app)."
+    label: "06.09p · print das multas em Atendimentos"
 # pedir-encaixe (CLI-25, DEC-190): a chave 'encaixe' do Recursos nasce desligada; desligada, Atendimentos nao mostra
 # card de encaixe. Com a chave ligada (e o Backend 932d360 no staging), o fluxo do pedido ganha etapa propria.
 - assertNotVisible:

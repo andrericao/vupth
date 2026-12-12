@@ -4,46 +4,24 @@
 # Versionado em .githooks/ e ativado via `git config core.hooksPath .githooks`
 # (feito automaticamente pelo script "prepare" do package.json no npm install).
 #
-# Para pular em emergencia: git push --no-verify  (NAO recomendado)
+# Nunca pular com --no-verify (DEC-284): falhou, conserte e rode de novo.
 
 set -e
+
+# bloquear-push-na-main (DEC-284, André 01/12): a main só recebe por PR do André. O git passa os destinos
+# pela entrada padrão (<ref local> <sha local> <ref remota> <sha remoto>, uma linha por ref); qualquer um
+# em refs/heads/main recusa o push inteiro, antes dos testes. Push de branch e da dev seguem iguais.
+while read -r _ref_local _sha_local ref_remota _sha_remoto; do
+  if [ "$ref_remota" = "refs/heads/main" ]; then
+    echo "❌ a main só recebe por PR do André" >&2
+    exit 1
+  fi
+done
 
 # Node >= 20.19.4 antes de tudo (o do sistema pode ser o 18) — o mesmo do
 # Partner (bateria-alinhada, C28).
 . "$(dirname "$0")/node-certo.sh"
 
-echo "🔎 [1/4] Lint..."
-npm run --silent lint
-
-echo "🧠 [2/4] Typecheck..."
-npm run --silent typecheck
-
-echo "🧪 [3/4] Testes + cobertura (o mesmo gate do CI)..."
-# DEC-22: a falha do jest fica em .logs-teste/<data>_jest_FALHA.txt (o hook do
-# vupth-docs acorda a equipe com ela); verde apaga as falhas antigas do jest.
-LOGS=.logs-teste
-mkdir -p "$LOGS"
-SAIDA=$(mktemp)
-CODIGO=$(mktemp)
-# DEC-33 (11/10): um pesado por vez na maquina — o jest espera a trava das
-# baterias (o emulador travou com bateria + jest + mvn juntos). Dentro da
-# bateria (VUPTH_TRAVA, o push dos logs) a trava ja e dela: roda direto.
-TRAVA=""
-[ -z "$VUPTH_TRAVA" ] && command -v flock >/dev/null && TRAVA="flock /tmp/vupth-maestro.lock"
-{ $TRAVA npm test -- --ci --coverage 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
-RC=$(cat "$CODIGO" 2>/dev/null); RC=${RC:-1}
-rm -f "$CODIGO"
-if [ "$RC" != "0" ]; then
-  LOG="$LOGS/$(date +%Y-%m-%d_%H%M%S)_jest_FALHA.txt"
-  mv "$SAIDA" "$LOG"
-  echo "❌ Testes falharam — log em $LOG"
-  exit "$RC"
-fi
-rm -f "$SAIDA" "$LOGS"/*_jest_FALHA.txt
-
-echo "🩺 [4/4] Config (expo-doctor)..."
-# Atras de proxy (o cloud), o fetch do Node so o usa com NODE_USE_ENV_PROXY.
-[ -n "${HTTPS_PROXY:-}" ] && export NODE_USE_ENV_PROXY=1
-npx expo-doctor
-
-echo "✅ Lint + Typecheck + Testes + expo-doctor OK. Push liberado."
+# teste-igual-ao-github (DEC-286): os mesmos passos do GitHub, no mesmo script. Só o afetado (DEC-293), como no PR.
+sh tools/testes-ci.sh --afetado
+echo "Push liberado."

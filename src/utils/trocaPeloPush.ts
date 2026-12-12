@@ -13,6 +13,7 @@ import {
 import { attendanceService } from "@services/attendanceService";
 import { swapOfferService } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
+import { PEDIDO_INDISPONIVEL, pedidoEncerrado } from "@domain/queue/swap";
 
 // O CONFIRMAR da notificacao de troca (troca-pela-notificacao). O app ja abriu
 // na fila (quem chama navega); aqui so o aceite e os avisos.
@@ -34,8 +35,11 @@ async function notificarLocal(titulo: string, corpo: string) {
 }
 
 const AVISO_FALHA_TROCA = { titulo: "Não foi possível trocar", corpo: "A troca não está mais disponível. Sua vez continua a mesma." };
-const falhou = (segundoPlano: boolean) =>
-  segundoPlano ? notificarLocal(AVISO_FALHA_TROCA.titulo, AVISO_FALHA_TROCA.corpo) : Alert.alert(AVISO_FALHA_TROCA.titulo, AVISO_FALHA_TROCA.corpo);
+// ciclo-do-pedido-de-troca (DEC-282): pedido encerrado (409 SWAP_UNAVAILABLE) diz isso, e nao "sua vez continua".
+const falhou = (segundoPlano: boolean, erro?: unknown) => {
+  const corpo = pedidoEncerrado(erro) ? PEDIDO_INDISPONIVEL : AVISO_FALHA_TROCA.corpo;
+  return segundoPlano ? notificarLocal(AVISO_FALHA_TROCA.titulo, corpo) : Alert.alert(AVISO_FALHA_TROCA.titulo, corpo);
+};
 const deuCerto = (segundoPlano: boolean) => {
   // Em segundo plano o proprio Backend manda o push "A troca foi feita" (so OK).
   if (!segundoPlano) Alert.alert("Troca confirmada", "Sua vez mudou. Confira na fila.");
@@ -50,7 +54,7 @@ export async function confirmarTrocaPeloPush(data: unknown, segundoPlano = false
     deuCerto(segundoPlano);
   } catch (erro) {
     if (!precisaConfirmarMenosDeUmaHora(erro)) {
-      await falhou(segundoPlano);
+      await falhou(segundoPlano, erro);
       return;
     }
     const aviso = avisoDeMenosDeUmaHora(data);
@@ -66,8 +70,8 @@ export async function confirmarTrocaPeloPush(data: unknown, segundoPlano = false
           try {
             await enviar(aceite, token, true);
             deuCerto(false);
-          } catch {
-            await falhou(false);
+          } catch (erroDaConfirmacao) {
+            await falhou(false, erroDaConfirmacao);
           }
         },
       },
@@ -83,7 +87,7 @@ export async function recusarTrocaPeloPush(data: unknown, segundoPlano = false):
   try {
     await swapOfferService.refuseRequest(id, token);
   } catch {
-    const corpo = "O pedido não está mais disponível.";
+    const corpo = PEDIDO_INDISPONIVEL;
     if (segundoPlano) await notificarLocal("Não foi possível recusar", corpo);
     else Alert.alert("Não foi possível recusar", corpo);
   }

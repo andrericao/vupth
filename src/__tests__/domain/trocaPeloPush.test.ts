@@ -26,6 +26,11 @@ describe('o que o CONFIRMAR aceita', () => {
     expect(aceiteDaTroca({ type: 'EARLIER_TURN_OFFERED', attendanceId: 'a1' })).toEqual({ tipo: 'adiantada', attendanceId: 'a1' });
   });
 
+  it('o pedido de troca criado (SWAP_OFFER_CREATED, BAK-17) aceita a oferta pelo offerId', () => {
+    expect(aceiteDaTroca({ type: 'SWAP_OFFER_CREATED', offerId: 'o2' })).toEqual({ tipo: 'oferta', id: 'o2' });
+    expect(aceiteDaTroca({ type: 'SWAP_OFFER_CREATED' })).toBeNull();
+  });
+
   it('sem o id, ou outro tipo, não aceita nada', () => {
     expect(aceiteDaTroca({ type: 'SWAP_REQUESTED' })).toBeNull();
     expect(aceiteDaTroca({ type: 'SWAP_OFFERED', offerId: '' })).toBeNull();
