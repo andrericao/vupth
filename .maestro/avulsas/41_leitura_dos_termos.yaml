@@ -1,0 +1,85 @@
+# Etapa avulsa 41 (leitura-obrigatoria-dos-termos, CLI-25, DEC-324/325; rota de teste DEC-350): com termos novos
+# e não lidos, a tela de Termos e Privacidade cobre o app, sem voltar, até o "Li". A conta de teste nasce com os
+# termos lidos; o DELETE /test/terms-reading apaga a leitura e o app, ao voltar, pergunta de novo.
+# Pula (⏭, não falha) sem a rota no staging ou com a versão exigida igual à de base (required=false).
+# Fora da bateria padrão como a 37 e a 40: roda com ETAPAS="41".
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "41"
+      LOJA: "0"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "41.P0 · prepara a etapa"
+- runScript:
+    file: ../scripts/termos_de_teste.js
+    env:
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+    label: "41.01 · apaga a leitura dos termos da conta (DELETE /test/terms-reading)"
+- runFlow:
+    when:
+      true: ${output.TERMOS_OK != '1'}
+    commands:
+      - evalScript: "${console.log('PULADO-TERMOS: ' + output.TERMOS_MOTIVO)}"
+    label: "41.02 · sem a rota ou sem termos novos: pula"
+- runFlow:
+    when:
+      true: ${output.TERMOS_OK == '1'}
+    commands:
+      # O app pergunta de novo ao abrir: fecha e abre, sem limpar (a sessão continua).
+      - stopApp
+      - launchApp:
+          clearState: false
+          label: "41.03 · fecha e abre o app, ainda logado"
+      - extendedWaitUntil:
+          visible:
+            id: "portao-dos-termos"
+          timeout: ${60000 * LENTO}
+          label: "41.04 · a tela dos termos cobre o app"
+      - assertVisible:
+          id: "portao-dos-termos-li"
+          label: "41.05 · o botão Li está na tela"
+      - runFlow:
+          file: ../apoio/para_o_andre.yaml
+          env:
+            NOME: "41_termos_novos"
+            O_QUE: "Termos novos e não lidos: a tela de Termos e Privacidade cobre o app, sem voltar, só com o Li (leitura-obrigatoria-dos-termos)."
+          label: "41.06p · print da tela dos termos"
+      # O Voltar do Android não tira a tela: fecha o app. Aqui só se confere que a tela não sai com o Voltar
+      # pela navegação (o app some e volta ao abrir de novo).
+      - pressKey: back
+      - launchApp:
+          clearState: false
+          label: "41.07 · abre de novo depois do Voltar"
+      - extendedWaitUntil:
+          visible:
+            id: "portao-dos-termos"
+          timeout: ${60000 * LENTO}
+          label: "41.08 · o Voltar não passou da tela: ela continua"
+      - tapOn:
+          id: "portao-dos-termos-li"
+          label: "41.09 · toca em Li"
+      - extendedWaitUntil:
+          notVisible:
+            id: "portao-dos-termos"
+          timeout: ${30000 * LENTO}
+          label: "41.10 · a tela sai e o app segue"
+      - stopApp
+      - launchApp:
+          clearState: false
+          label: "41.11 · abre de novo"
+      - extendedWaitUntil:
+          visible: "Início"
+          timeout: ${60000 * LENTO}
+          label: "41.12 · o app abre no Início"
+      - assertNotVisible:
+          id: "portao-dos-termos"
+          label: "41.13 · a leitura ficou registrada: a tela não volta"
+    label: "41.03–41.13 · a tela dos termos, o Voltar e o Li"
