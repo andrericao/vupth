@@ -249,10 +249,21 @@ onFlowComplete:
           text: "Entendi"
           optional: true
     label: "13.0Cb · fecha o aviso do tempo estimado"
+# bateria 2026-12-12_111830 (13.0D, Xiaomi): a fila abriu ("Você está na fila!"), mas o cliente é o 1º e a tela
+# não mostra a posição (queue-position só existe com gente na frente). Aceita o título da tela da fila.
 - extendedWaitUntil:
-    visible:
-      id: "(queue-position|card-da-fila)"
+    visible: "Você está na fila!"
     timeout: ${60000 * LENTO}
+    optional: true
+    label: "13.0D1 · o toque abriu a tela da fila"
+- runFlow:
+    when:
+      notVisible: "Você está na fila!"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "(queue-position|card-da-fila)"
+          timeout: ${30000 * LENTO}
     label: "13.0D · o toque abriu a fila ou o cartão da fila"
 # DEC-326: print do que o toque no corpo abriu.
 - runFlow:
