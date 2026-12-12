@@ -59,6 +59,13 @@ jest.mock('@hooks/useIntentions', () => ({
   useClientIntentions: () => ({ data: { intentions: mockIntentions }, refetch: mockRefetchIntentions }),
 }));
 jest.mock('@hooks/useMostraPosicao', () => ({ useMostraPosicao: () => true }));
+// agenda-liberada-e-solicitacao (#220) trouxe o Aguardando a Atendimentos depois deste teste (#200): sem o mock, faltava o QueryClient.
+// Valores fixos: um array novo a cada render faz a tela renderizar sem parar.
+const mockAguardando: unknown[] = [];
+const mockRefetchAguardando = jest.fn();
+jest.mock('@hooks/usePedidosAguardando', () => ({
+  usePedidosAguardando: () => ({ data: mockAguardando, refetch: mockRefetchAguardando }),
+}));
 jest.mock('@hooks/useQueueCountdown', () => ({ useQueueCountdown: jest.fn() }));
 jest.mock('@hooks/useOutOfQueueSwap', () => ({
   useOutOfQueueSwap: () => ({ pending: mockPending, refetchMyOffers: mockRefetchOffers }),
