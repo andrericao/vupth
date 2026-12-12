@@ -6,6 +6,20 @@ appId: ${APP_ID}
 - tapOn:
     text: "Perfil"
     label: "15.01 · toca em Perfil"
+# perfil-em-menus (CLI-12): Recentes com as faltas, as multas e as atividades.
+- tapOn:
+    id: "perfil-recentes"
+    label: "15.01r1 · toca em Recentes"
+- extendedWaitUntil:
+    visible:
+      id: "recentes-faltas-texto"
+    timeout: ${15000 * LENTO}
+    label: "15.01r2 · espera as faltas"
+- assertVisible:
+    id: "recentes-multas"
+    label: "15.01r3 · a parte das multas"
+- back:
+    label: "15.01r4 · volta ao Perfil"
 - tapOn:
     text: "Dados cadastrais"
     label: "15.01a · toca em Dados cadastrais (o submenu do Perfil)"
@@ -53,6 +67,13 @@ appId: ${APP_ID}
       id: "tab-uso"
     timeout: ${15000 * LENTO}
     label: "15.0E · vê a aba Termos de Uso"
+# conferencia-por-print (CLI-11, lote 4).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "15_abas_termos"
+      O_QUE: "A tela própria do app com as abas Termos de Uso e Privacidade no topo (termos-telas-no-app)."
+    label: "15.0Ep · print das abas Termos e Privacidade"
 - tapOn:
     id: "tab-privacidade"
     label: "15.0F · toca em Privacidade"
@@ -76,6 +97,13 @@ appId: ${APP_ID}
     element:
       text: ".*30 dias.*"
     label: "15.0J · vê as cópias de segurança em até 30 dias"
+# conferencia-por-print (CLI-11, lote 4).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "15_privacidade_guarda"
+      O_QUE: "Privacidade, item 4: na exclusão o nome vira texto aleatório, a foto é apagada e as cópias somem em até 30 dias (texto-novo-termos-e-privacidade)."
+    label: "15.0Jp · print da Privacidade, guarda dos dados"
 # O voltar do Android fecha a tela (modal do rodape) e volta ao Perfil; o back-button
 # sai da tela depois de rolar (bateria 11/10 18:44, 15.0G).
 - back:
@@ -99,5 +127,12 @@ appId: ${APP_ID}
       id: "cupom-campo"
     timeout: ${10000 * LENTO}
     label: "15.0M · vê o campo do cupom"
+# conferencia-por-print (CLI-11, lote 3).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "15_tela_do_cupom"
+      O_QUE: "Perfil → Cupom: o campo para ativar um cupom e o que já está ativo ou usado (cupom-em-configuracoes)."
+    label: "15.0Mp · print da tela do Cupom"
 - back:
     label: "15.0N · volta ao Perfil"

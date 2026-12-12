@@ -23,6 +23,7 @@ jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
   setNotificationCategoryAsync: jest.fn(),
+  deleteNotificationCategoryAsync: jest.fn(),
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
   getExpoPushTokenAsync: jest.fn(),
@@ -78,6 +79,7 @@ beforeEach(() => {
   tocou = undefined;
   n.setNotificationChannelAsync.mockResolvedValue(undefined);
   n.setNotificationCategoryAsync.mockResolvedValue(undefined);
+  n.deleteNotificationCategoryAsync.mockResolvedValue(undefined);
   n.getPermissionsAsync.mockResolvedValue({ status: 'granted' });
   n.requestPermissionsAsync.mockResolvedValue({ status: 'granted' });
   n.getExpoPushTokenAsync.mockResolvedValue({ data: 'ExponentPushToken[x]' });
@@ -206,24 +208,25 @@ describe('usePushRegistration — canais e categoria', () => {
     }
   });
 
-  it('a categoria CIENCIA tem o botão OK que não abre o app', async () => {
+  // botoes-na-notificacao (DEC-321): botão só onde a notificação pede resposta.
+  it('saem o OK da ciência e os botões que só abriam uma tela (apagados do app instalado)', async () => {
     renderHook(() => usePushRegistration());
-    expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('CIENCIA', [
-      expect.objectContaining({ identifier: 'OK', options: { opensAppToForeground: false } }),
+    for (const c of ['CIENCIA', 'VER_FILA', 'VER_ATENDIMENTO', 'AVALIAR']) {
+      expect(n.deleteNotificationCategoryAsync).toHaveBeenCalledWith(c);
+      expect(n.setNotificationCategoryAsync).not.toHaveBeenCalledWith(c, expect.anything());
+    }
+    expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('PAGAR', [
+      { identifier: 'PAGAR', buttonTitle: 'Pagar', options: { opensAppToForeground: true } },
+    ]);
+    // DEC-322: a vaga aberta ganha o Quero, que abre o app.
+    expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('VAGA', [
+      { identifier: 'QUERO', buttonTitle: 'Quero', options: { opensAppToForeground: true } },
     ]);
   });
 
-  it('as categorias que levam a uma tela têm um botão que abre o app', async () => {
-    renderHook(() => usePushRegistration());
-    expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('VER_FILA', [
-      { identifier: 'VER_FILA', buttonTitle: 'Ver minha vez', options: { opensAppToForeground: true } },
-    ]);
-    expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('VER_ATENDIMENTO', [
-      { identifier: 'VER_ATENDIMENTO', buttonTitle: 'Ver atendimento', options: { opensAppToForeground: true } },
-    ]);
-    expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('AVALIAR', [
-      { identifier: 'AVALIAR', buttonTitle: 'Avaliar', options: { opensAppToForeground: true } },
-    ]);
+  it('apagar uma categoria que falha não derruba o app', async () => {
+    n.deleteNotificationCategoryAsync.mockRejectedValue(new Error('x'));
+    expect(() => renderHook(() => usePushRegistration())).not.toThrow();
   });
 
   it('o push de concluído (corpo ou "Avaliar") abre a avaliação do atendimento', () => {
@@ -314,6 +317,13 @@ describe('usePushRegistration — com o app aberto', () => {
     expect(useConviteDeTrocaStore.getState().buscasPedidas).toBe(1);
   });
 
+  it('vaga: o botão Quero abre o convite, como o toque no corpo (DEC-322)', () => {
+    mockMostrarVaga.mockClear();
+    renderHook(() => usePushRegistration());
+    tocou?.(resposta('n-quero', 'QUERO', { type: 'VACANCY_OPEN', vacancyId: 'v3' }));
+    expect(mockMostrarVaga).toHaveBeenCalledWith('v3');
+  });
+
   it('push sem texto não mostra nada', () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     renderHook(() => usePushRegistration());
@@ -377,11 +387,11 @@ describe('usePushRegistration — toque na notificação', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('a categoria TROCA tem CONFIRMAR (abre o app) e AGORA NÃO (só fecha)', () => {
+  it('a oferta de troca (TROCA) tem Trocar (abre o app) e Recusar (só fecha), DEC-321', () => {
     renderHook(() => usePushRegistration());
     expect(n.setNotificationCategoryAsync).toHaveBeenCalledWith('TROCA', [
-      { identifier: 'CONFIRMAR', buttonTitle: 'CONFIRMAR', options: { opensAppToForeground: true } },
-      { identifier: 'AGORA_NAO', buttonTitle: 'AGORA NÃO', options: { opensAppToForeground: false } },
+      { identifier: 'CONFIRMAR', buttonTitle: 'Trocar', options: { opensAppToForeground: true } },
+      { identifier: 'AGORA_NAO', buttonTitle: 'Recusar', options: { opensAppToForeground: false } },
     ]);
   });
 

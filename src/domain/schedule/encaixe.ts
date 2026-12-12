@@ -16,11 +16,15 @@ export interface DiaDaAgenda {
   store_open?: boolean;
   /** A agenda do próprio profissional não fecha o dia. false com a loja aberta = pede Solicitar. */
   agenda_released?: boolean;
+  /** agenda-so-no-expediente (CLI-18): o horário que vale no dia, a loja ∩ a agenda do profissional ("HH:mm[:ss]"). */
+  opens?: string | null;
+  closes?: string | null;
 }
 
 export interface AgendaPublica {
   frame: { projectedQueueEnd?: string | null } | null;
-  blocks: { start: string; durationMinutes: number }[];
+  /** type: INTENTION (reservado) ou BREAK (refeição ou pausa do profissional); os dois saem da grade. */
+  blocks: { start: string; durationMinutes: number; type?: string }[];
   /** agenda-publica-dias-liberados (Backend 481c56c): um item por dia, com os dois booleanos. */
   days?: DiaDaAgenda[];
 }
@@ -30,9 +34,13 @@ export interface AgendaPublica {
  * `solicitar` = a loja abre e o profissional não liberou (o cliente solicita); `livre` = agenda direto.
  * Sem o item do dia (Backend anterior), `null`: o app decide pelo horário da loja, como antes.
  */
-export function situacaoDoDia(agenda: AgendaPublica | null | undefined, dia: Date): 'fechado' | 'solicitar' | 'livre' | null {
+function diaDaAgenda(agenda: AgendaPublica | null | undefined, dia: Date): DiaDaAgenda | undefined {
   const iso = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
-  const d = agenda?.days?.find((x) => x.date === iso);
+  return agenda?.days?.find((x) => x.date === iso);
+}
+
+export function situacaoDoDia(agenda: AgendaPublica | null | undefined, dia: Date): 'fechado' | 'solicitar' | 'livre' | null {
+  const d = diaDaAgenda(agenda, dia);
   if (!d) return null;
   if (d.store_open === false) return 'fechado';
   if (d.agenda_released === false) return 'solicitar';
@@ -68,7 +76,10 @@ export function horariosDoDia(p: {
   agenda: AgendaPublica | null | undefined;
   minutosDoServico: number;
 }): HorariosDoDia {
-  const faixa = horarioDeHoje(p.horarios, p.dia);
+  // agenda-so-no-expediente (CLI-18): com o dia da agenda pública trazendo o horário (a loja ∩ o expediente do
+  // profissional), vale ele; sem (Backend anterior ou dia sem horário), o da loja, como antes.
+  const doDia = diaDaAgenda(p.agenda, p.dia);
+  const faixa = doDia?.opens && doDia?.closes ? { closed: false, opens: doDia.opens, closes: doDia.closes } : horarioDeHoje(p.horarios, p.dia);
   if (!faixa) return { tipo: 'sem-horario' };
   if (faixa.closed) return { tipo: 'fechada' };
   const abre = naHora(p.dia, faixa.opens);
@@ -99,6 +110,9 @@ export function horariosDoDia(p: {
 }
 
 /** A mensagem de cada recusa do servidor ao criar o agendamento. */
+/** 409 AGENDA_SLOT_TAKEN: o texto do contrato do Backend (BAK-15). */
+export const MENSAGEM_HORARIO_OCUPADO = 'Este horário já está ocupado. Escolha outro.';
+
 export function mensagemDoAgendamento(status?: number, code?: string): string {
   switch (code) {
     case 'INTENTION_OUTSIDE_BUSINESS_HOURS':
@@ -109,6 +123,9 @@ export function mensagemDoAgendamento(status?: number, code?: string): string {
       return 'A fila de hoje já vai além desse horário. Escolha um mais tarde.';
     case 'PROFESSIONAL_AGENDA_FULL':
       return 'Esse horário acabou de ser ocupado. Escolha outro.';
+    // horario-marcado-pelo-profissional (DEC-299, Backend BAK-15): o profissional marcou alguém nesse horário.
+    case 'AGENDA_SLOT_TAKEN':
+      return MENSAGEM_HORARIO_OCUPADO;
   }
   if (status === 400) return 'Esse horário já passou. Escolha outro.';
   return 'Não foi possível agendar. Tente de novo.';

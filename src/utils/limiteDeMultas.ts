@@ -15,7 +15,7 @@ export function limiteDeMultasDoErro(erro: unknown): { limite: number; total: nu
 
 export function mensagemDoLimiteDeMultas(limite: number, total: number): string {
   const valor = total > 0 ? ` (${formatarReais(total)})` : '';
-  return `Você tem ${limite} multas pendentes${valor}. Pague para marcar um corte.`;
+  return `Você tem ${limite} multas pendentes${valor}. Pague para marcar um atendimento.`;
 }
 
 /** Se o erro é o limite de multas, mostra o aviso com o "Pagar multa" e devolve true (o erro foi tratado). */

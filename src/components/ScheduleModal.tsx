@@ -17,6 +17,7 @@ import { pendenciasDoErro } from "@domain/pagamento/pendencia";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { useTema } from "@hooks/useTema";
 import { avisoDeChegada } from "@domain/queue/avisoDeChegada";
+import { OPCOES_DE_TOLERANCIA_MIN, TOLERANCIA_PADRAO_MIN, rotuloDaTolerancia } from "@domain/schedule/tolerancia";
 import { alertaTipado } from "@utils/alertaTipado";
 import { mensagemDoCupom } from "@domain/campanhas";
 import { usePagamentoAdiantado, AVISO_DE_PAGAMENTO_ADIANTADO } from "@hooks/usePagamentoAdiantado";
@@ -68,6 +69,7 @@ export function ScheduleModal({
   const { cores } = useTema();
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [horario, setHorario] = useState<Date | null>(null);
+  const [tolerancia, setTolerancia] = useState<number>(TOLERANCIA_PADRAO_MIN);
   const [agenda, setAgenda] = useState<AgendaPublica | null>(null);
   const [horariosDaLoja, setHorariosDaLoja] = useState<HorariosDaLoja | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -95,6 +97,7 @@ export function ScheduleModal({
   function close() {
     setSelectedDate(null);
     setHorario(null);
+    setTolerancia(TOLERANCIA_PADRAO_MIN);
     setOcupado(null);
     // Ao reabrir, le de novo: "agora" zerado = carregando.
     setAgora(0);
@@ -157,6 +160,7 @@ export function ScheduleModal({
           professionalId,
           serviceItemIds,
           desiredTime: horario.toISOString(),
+          tolerance_minutes: tolerancia,
           ...(couponCampaignId ? { coupon_campaign_id: couponCampaignId } : {}),
         },
         accessToken,
@@ -210,7 +214,7 @@ export function ScheduleModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <CaixaDeModal testID="agenda-caixa" rolagemTestID="agenda-rolagem" rodapeTestID="agenda-rodape-caixa" rodape={rodape}>
         <Heading fontFamily="$heading" fontSize="$lg">
-          {corte ? "Pedir corte" : solicitar ? "Solicitar agendamento" : "Agendar"}
+          {corte ? "Pedir atendimento" : solicitar ? "Solicitar agendamento" : "Agendar"}
         </Heading>
         <Text size="sm" color="$brandTextSecondary" mt="$1">
           {corte
@@ -289,6 +293,25 @@ export function ScheduleModal({
               </Text>
             )}
           </Box>
+        )}
+
+        {/* tolerancia-do-agendamento (DEC-313): so no agendamento (o pedido de corte e o solicitar nao levam). */}
+        {horario != null && !corte && !solicitar && (
+          <VStack mt="$4" gap="$2" testID="tolerancia">
+            <Text size="sm" color="$brandTextSecondary">Se a loja atrasar, você aceita começar até:</Text>
+            <HStack gap="$2" flexWrap="wrap">
+              {OPCOES_DE_TOLERANCIA_MIN.map((m) => {
+                const ativo = tolerancia === m;
+                return (
+                  <TouchableOpacity key={m} onPress={() => setTolerancia(m)} testID={`tolerancia-${m}`}>
+                    <Box bg={ativo ? "$selecionado" : "$sobrePainel"} borderRadius="$full" px={14} py={8}>
+                      <Text fontWeight="$bold" color={ativo ? "$onSelecionado" : "$brandTextPrimary"}>{rotuloDaTolerancia(m)}</Text>
+                    </Box>
+                  </TouchableOpacity>
+                );
+              })}
+            </HStack>
+          </VStack>
         )}
 
         {ocupadosDeHoje.length > 0 && (

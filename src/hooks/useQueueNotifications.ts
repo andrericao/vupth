@@ -6,6 +6,7 @@ import { useQueueStore } from "@stores/queueStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { useVagaStore } from "@stores/vagaStore";
+import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { mostrarVaga } from "@utils/mostrarVaga";
 import { avisarRecusaDoPedido } from "@domain/queue/recusaDoPedido";
 import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
@@ -46,6 +47,7 @@ export function useQueueNotifications(enabled: boolean) {
           activeAttendanceId: useQueueStore.getState().activeQueue?.attendanceId,
           oferecerVezAdiantada,
           novoPedidoDeTroca: () => useConviteDeTrocaStore.getState().pedirBusca(),
+          pedidoDeCorteRespondido: (cutRequestId) => void usePedidoDeCorteStore.getState().remover(cutRequestId),
           pedidoDeTrocaEncerrado: (swapId) => {
             useConviteDeTrocaStore.getState().encerrar(swapId);
             void usePendingSwapStore.getState().removePending(swapId);

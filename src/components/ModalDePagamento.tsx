@@ -8,6 +8,7 @@ import {
   avisoDaPendencia,
   pixDoPagamento,
   podeAvisarQuePagou,
+  podeContestarNaoRecebi,
   precisaConfirmarRecebi,
   reais,
   textoDoStatus,
@@ -20,6 +21,7 @@ import { fs } from "@stores/fonteStore";
 import { FaixaESelo } from "@components/FaixaESelo";
 import { SaibaMaisDoPreco } from "@components/SaibaMaisDoPreco";
 import { useTema } from "@hooks/useTema";
+import { ContestarNaoRecebi } from "@components/ContestarNaoRecebi";
 
 // tema-fixo: o leitor do banco nao le o codigo invertido; o QR e branco nos dois temas.
 export const FUNDO_DO_QR = "#FFFFFF";
@@ -236,6 +238,23 @@ export function ModalDePagamento() {
                   O profissional não confirmou o pagamento. Confira se ele saiu da sua conta.
                 </Text>
               ) : null}
+              {/* contestar-nao-recebi (DEC-304): enviado, o cliente nao fica bloqueado */}
+              {pagamento.status === "PENDING" && pagamento.contested ? (
+                <Text testID="contestacao-enviada" style={{ color: cores.textSecondary, fontSize: fs(13), lineHeight: fs(18) }}>
+                  Contestação enviada. A equipe do VUPTH vai analisar, e você segue usando o app normalmente.
+                </Text>
+              ) : null}
+              {pagando && accessToken && podeContestarNaoRecebi(pagamento, recusado) ? (
+                <ContestarNaoRecebi
+                  attendanceId={pagando}
+                  accessToken={accessToken}
+                  Botao={Botao}
+                  onContestado={(p) => {
+                    setPagamento((atual) => ({ ...(atual as Pagamento), ...p }));
+                    queryClient.invalidateQueries({ queryKey: CHAVE_PENDENTES });
+                  }}
+                />
+              ) : null}
               {pix.viaAsaas && pagamento.status !== "PAID" ? (
                 <Text testID="pix-automatico" style={{ color: cores.textSecondary, fontSize: fs(13) }}>
                   A confirmação é automática.
@@ -282,7 +301,7 @@ export function ModalDePagamento() {
                 </View>
               ) : null}
               {/* as duas vias quitam o mesmo atendimento: com o Asaas, o "Já paguei" segue valendo e some no PAID */}
-              {podeAvisarQuePagou(pagamento.status) ? (
+              {podeAvisarQuePagou(pagamento.status) && !pagamento.contested ? (
                 <Botao titulo="Já paguei" testID="pix-ja-paguei" desligado={enviando} onPress={jaPaguei} />
               ) : null}
               {/* "Fechar" sempre a vista (antes so sem "Já paguei" ou com o Asaas) */}

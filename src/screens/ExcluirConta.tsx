@@ -1,8 +1,9 @@
 import { TouchableOpacity } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { VStack, Text, Box, ScrollView } from "@gluestack-ui/themed";
 
 import { ScreenHeader } from "@components/ScreenHeader";
+import { ExcluirPorLink } from "@components/ExcluirPorLink";
 import { fs } from "@stores/fonteStore";
 import type { AppNavigatorRoutesProps } from "@routes/auth.routes";
 
@@ -16,8 +17,8 @@ type Secao = { titulo: string; corpo: string };
  *
  * Ninguem recebe pedido por e-mail (Andre, 08/10): o titular exclui sozinho.
  * Sem a senha, o "Esqueci a senha" (codigo no e-mail cadastrado) devolve o
- * acesso. A exclusao por link no e-mail vem com o excluir-pela-web (contrato
- * do Backend, exclusao-por-link).
+ * acesso. excluir-pela-web (CLI-16): a pagina tambem exclui pelo link do
+ * e-mail (?token=), sem entrar na conta.
  *
  * ⚠️ RASCUNHO juridico, como a tela de Termos.
  */
@@ -33,7 +34,7 @@ export const COMO_EXCLUIR: Secao[] = [
   {
     titulo: "Pela web, sem o app",
     corpo:
-      "Entre na sua conta em vupth.pages.dev e vá em Perfil → Dados cadastrais → Excluir conta. O botão abaixo leva até lá.",
+      "Digite abaixo o e-mail da conta: mandamos um link e, nele, você confirma com a senha. Vale para as contas dos dois apps.",
   },
   {
     titulo: "Esqueceu a senha",
@@ -49,6 +50,7 @@ export const COMO_EXCLUIR: Secao[] = [
 
 export function ExcluirConta() {
   const navigation = useNavigation<AppNavigatorRoutesProps>();
+  const token = (useRoute().params as { token?: string } | undefined)?.token;
 
   return (
     <ScrollView
@@ -72,6 +74,8 @@ export function ExcluirConta() {
             </Text>
           </VStack>
         ))}
+
+        <ExcluirPorLink token={token} />
 
         {/* O Perfil mostra "Entrar" a quem nao esta logado, e "Excluir conta" a
             quem esta: um botao so serve os dois. */}
