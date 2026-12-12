@@ -1,4 +1,5 @@
 import { usePendenciaStore } from '@stores/pendenciaStore';
+import { esquecerMostrados } from '@domain/avisoJaMostrado';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { Alert, Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
@@ -74,6 +75,7 @@ function resposta(id: string, action = 'expo.modules.notifications.actions.DEFAU
 
 beforeEach(() => {
   jest.clearAllMocks();
+  esquecerMostrados();
   // log-de-falha-na-abertura: o push espera o aparelho dizer se a abertura e segura; aqui ja disse que nao.
   useModoSeguroStore.setState({ lido: true, seguro: false, quedas: 0 });
   recebido = undefined;
