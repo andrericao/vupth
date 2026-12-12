@@ -139,6 +139,20 @@ export function assinar(destino: string, canal: WsChannel, aoReceber: (m: IMessa
   };
 }
 
+/**
+ * Envia um frame SEND (o recibo do aviso ao vivo, DEC-305). Sem conexao, nao envia: sem o recibo, o servidor
+ * manda o push em 10 s e o aviso nao se perde.
+ */
+export function publicar(destino: string, corpo: unknown): boolean {
+  if (!cliente?.connected) return false;
+  try {
+    cliente.publish({ destination: destino, body: JSON.stringify(corpo) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** So para testes: quantas conexoes existem (0 ou 1) e quantas assinaturas. */
 export function estadoDaConexao() {
   return { conexoes: cliente ? 1 : 0, assinaturas: assinaturas.size };
