@@ -90,3 +90,14 @@ appId: ${APP_ID}
       NOME: "07_filtro_hoje"
       O_QUE: "O filtro Hoje marcado, com o agendamento de hoje na lista (ver-meus-agendamentos)."
     label: "07.11p · print do filtro Hoje"
+# aceite-agendado (CLI-10): o card diz o dia e a hora do agendamento (o mesmo texto do pedido de outro dia aceito).
+- scrollUntilVisible:
+    element: "Agendado para [0-9]{2}/[0-9]{2} às [0-9]{2}:[0-9]{2}.*"
+    label: "07.12 · o card diz Agendado para dd/MM às HH:mm"
+# DEC-326: print do card.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "07_agendado_para"
+      O_QUE: "O card do agendamento em Atendimentos diz Agendado para dd/MM às HH:mm, com o dia e a hora certos (aceite-agendado)."
+    label: "07.12p · print do card Agendado para"

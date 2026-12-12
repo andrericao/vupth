@@ -45,7 +45,7 @@ import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { useQueueStore } from "@stores/queueStore";
 import { atendimentoAtivo, atendimentoSemAvaliar, filaDoAtendimento, podeAvaliar } from "@domain/queue/reconciliar";
 import { useOutOfQueueSwap } from "@hooks/useOutOfQueueSwap";
-import { groupIntentionsByDay } from "@domain/schedule/agenda";
+import { groupIntentionsByDay, textoDoAgendamento } from "@domain/schedule/agenda";
 import {
   FILTRO_PADRAO,
   FILTROS_DE_AGENDAMENTOS,
@@ -594,7 +594,7 @@ export function Attendances() {
                             {i.services.map((s) => s.customName).join(", ") || i.establishmentName}
                           </Text>
                           <Text size="xs" color="$brandTextSecondary" mt="$1">
-                            Pedido para às {formatClockTime(new Date(i.desiredTime))}
+                            {textoDoAgendamento(i.desiredTime)}
                             {i.estimatedStartTime && i.estimatedStartTime !== i.desiredTime
                               ? ` · previsto ~${formatClockTime(new Date(i.estimatedStartTime))}`
                               : ""}
