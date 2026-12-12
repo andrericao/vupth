@@ -1,0 +1,2 @@
+⏭ 00 · versão (atualização não verificada, a pedido)
+❌ 40_tela_da_troca — parou em 40.T3 · o backend tem o token de push (POST /devices) (13min09s)
