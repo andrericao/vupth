@@ -72,7 +72,8 @@ export function pixDoPagamento(p: Pagamento | null | undefined): {
 } {
   const g = p?.gateway ?? null;
   return {
-    codigo: g?.pix_copy_paste || p?.pix_copy_paste || null,
+    // modal-com-gateway (DEC-337): com gateway, so o Pix dele; o do profissional ou da loja nao vale neste modal.
+    codigo: g ? g.pix_copy_paste || null : p?.pix_copy_paste || null,
     qrImagem: g?.pix_qr_image || null,
     viaAsaas: !!g,
     teste: g?.mode === 'SANDBOX',

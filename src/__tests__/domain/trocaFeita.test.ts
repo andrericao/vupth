@@ -3,6 +3,7 @@ import {
   TROCA_FEITA_MENSAGEM,
   TROCA_FEITA_TITULO,
   avisarTrocaAceitaAqui,
+  avisoDeChegada,
   avisarTrocaFeitaDoServidor,
   esquecerTrocaFeita,
 } from '../../domain/queue/trocaFeita';
@@ -50,5 +51,41 @@ describe('trocaFeita', () => {
     expect(avisarTrocaFeitaDoServidor(alert)).toBe(true);
     avisarTrocaAceitaAqui(alert);
     expect(alert).toHaveBeenCalledTimes(2);
+  });
+});
+
+// pedido-unico-de-troca (DEC-294, 6 e 8): o aviso da hora de estar na loja.
+describe('avisoDeChegada', () => {
+  const iso = '2026-12-02T14:30:00Z';
+  it('com N do Backend: a hora e os minutos, no singular e no plural', () => {
+    expect(avisoDeChegada({ offeredTime: iso, arrivalNoticeMinutes: 12 })).toMatch(
+      /^Seu atendimento iniciará às \d{2}:\d{2}\. Esteja na loja em 12 minutos\.$/,
+    );
+    expect(avisoDeChegada({ offeredTime: iso, arrivalNoticeMinutes: 1 })).toMatch(/em 1 minuto\.$/);
+  });
+
+  it('N <= 0: esteja na loja agora', () => {
+    expect(avisoDeChegada({ offeredTime: iso, arrivalNoticeMinutes: 0 })).toMatch(/Esteja na loja agora\.$/);
+    expect(avisoDeChegada({ offeredTime: iso, arrivalNoticeMinutes: -3 })).toMatch(/Esteja na loja agora\.$/);
+  });
+
+  it('o N da resposta do aceite vale primeiro; a hora vem da oferta ou da resposta', () => {
+    expect(avisoDeChegada({ offeredTime: iso, arrivalNoticeMinutes: 30 }, { arrivalNoticeMinutes: 8 })).toMatch(/em 8 minutos/);
+    expect(avisoDeChegada(null, { offeredTime: iso, arrivalNoticeMinutes: 8 })).toMatch(/em 8 minutos/);
+  });
+
+  it('sem N, sem hora ou com hora inválida: nada', () => {
+    expect(avisoDeChegada({ offeredTime: iso, arrivalNoticeMinutes: null })).toBeNull();
+    expect(avisoDeChegada({ offeredTime: null, arrivalNoticeMinutes: 5 })).toBeNull();
+    expect(avisoDeChegada({ offeredTime: 'lixo', arrivalNoticeMinutes: 5 })).toBeNull();
+    expect(avisoDeChegada(undefined)).toBeNull();
+  });
+
+  it('o aviso de quem aceitou usa o aviso de chegada quando há; senão o de sempre', () => {
+    const alert = jest.fn();
+    avisarTrocaAceitaAqui(alert, 1, { offeredTime: iso, arrivalNoticeMinutes: 10 });
+    expect(alert).toHaveBeenLastCalledWith('Troca feita', expect.stringMatching(/Esteja na loja em 10 minutos\.$/));
+    avisarTrocaAceitaAqui(alert, 2, { offeredTime: iso, arrivalNoticeMinutes: null });
+    expect(alert).toHaveBeenLastCalledWith('Troca feita', 'Sua posição na fila foi atualizada.');
   });
 });

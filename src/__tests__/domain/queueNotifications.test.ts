@@ -89,6 +89,16 @@ describe('handleQueueNotification', () => {
     expect(() => handleQueueNotification(notif('SWAP_OFFER_CREATED'), fx())).not.toThrow();
   });
 
+  // pedido-unico-de-troca (DEC-294, 7): a recusa do meu pedido chama o efeito com o id; sem id, nada.
+  it('SWAP_OFFER_REFUSED → avisa a recusa pelo id do pedido', () => {
+    const f = { ...fx(), pedidoDeTrocaRecusado: jest.fn() };
+    handleQueueNotification({ ...notif('SWAP_OFFER_REFUSED'), swapId: 'of1' }, f);
+    handleQueueNotification(notif('SWAP_OFFER_REFUSED'), f);
+    expect(f.pedidoDeTrocaRecusado).toHaveBeenCalledTimes(1);
+    expect(f.pedidoDeTrocaRecusado).toHaveBeenCalledWith('of1');
+    expect(f.alert).not.toHaveBeenCalled();
+  });
+
   // vagas-e-monitoramento (CLI-1, DEC-191): o WS da vaga abre o convite ou marca "preenchida", sem alerta.
   it('VACANCY_OPEN e VACANCY_FILLED chamam os efeitos da vaga', () => {
     const f = { ...fx(), vagaAberta: jest.fn(), vagaPreenchida: jest.fn() };

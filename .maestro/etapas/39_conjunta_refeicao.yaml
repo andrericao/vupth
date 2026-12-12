@@ -1,0 +1,72 @@
+# Bateria conjunta (CLI-16, DEC-11; André, 05/10: "início da refeição: está no almoço? então o tempo conta"):
+# o profissional cadastra uma refeição que começa agora e a inicia pela pergunta da Fila, no Partner; o
+# cliente entra na fila dele (API) e a loja, no Client, mostra a espera com o almoço contado — nunca
+# "~Agora" (André, 17/09: com o profissional em almoço, "Agora" faz o cliente sair de casa). Iniciar a
+# refeição não muda o work_status (Backend: ProfessionalIntervalService.startInterval), então não há
+# "Em intervalo": o que muda é o estimated_wait_minutes (QueueUtils.professionalEta conta a refeição).
+# Cada rodada tem profissional próprio (preparo, TAG): a refeição não fica para a próxima.
+# Começa na tela da loja. env: EMAIL_PROF (e os output.* do preparo)
+appId: ${APP_ID}
+---
+# O início da refeição em HHMM, no relógio do PC (o mesmo fuso do celular): a pergunta "Hora do ..." da Fila
+# só vem com a refeição na janela.
+- evalScript: "${const d = new Date(); output.INICIO = String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0')}"
+- runFlow:
+    file: ../apoio/abrir_partner.yaml
+    label: "39.02 · abre o Partner como o profissional"
+- runFlow:
+    file: ../../../vupth-partner/.maestro/conjunta/prof_refeicao.yaml
+    env:
+      APP_ID: com.vupth.partner.preview
+      NOME: "Almoço"
+      INICIO: ${output.INICIO}
+      DURACAO: "30"
+    label: "39.03 · no Partner, cadastra o Almoço, começando agora (30 min)"
+- runFlow:
+    file: ../../../vupth-partner/.maestro/conjunta/prof_iniciar_refeicao.yaml
+    env:
+      APP_ID: com.vupth.partner.preview
+      NOME: "Almoço"
+    label: "39.04 · no Partner, inicia o Almoço pela pergunta da Fila"
+# Sem o stopApp: false o launchApp FECHA o app antes de abrir: o Client voltava ao Início (bateria 10/10 08:06).
+- launchApp:
+    appId: ${APP_ID}
+    stopApp: false
+    label: "39.05 · volta ao Client (sem limpar)"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "39.06 · o cliente entra na fila do profissional em almoço (API)"
+- repeat:
+    while:
+      notVisible: "1 na fila"
+    times: 6
+    commands:
+      - swipe:
+          direction: DOWN
+          duration: 400
+      - runFlow:
+          file: ../apoio/esperar_o_sistema.yaml
+    label: "39.07 · puxa para atualizar até a loja mostrar 1 na fila"
+- assertVisible:
+    text: "1 na fila"
+    label: "39.08 · a loja mostra a fila do profissional"
+# Sem o almoço o 1º da fila de um profissional livre é "~Agora"; com o almoço iniciado (30 min, menos a folga
+# de 10 da tela, S10) a espera fica em minutos.
+- assertNotVisible:
+    text: "~Agora"
+    label: "39.09 · com o almoço, a espera não é Agora"
+- assertVisible:
+    text: "~\\d+ min"
+    label: "39.10 · a espera vem em minutos (o almoço conta)"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "39_espera_com_almoco"
+      O_QUE: "O profissional iniciou o Almoço (30 min) no Partner e o cliente entrou na fila: a loja mostra 1 na fila com a espera em minutos, não Agora (conjunta-refeicao)."
+    label: "39.11 · print para o André"
