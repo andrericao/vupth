@@ -12,10 +12,14 @@ export interface QueueNotificationEffects {
   oferecerVezAdiantada?: (attendanceId: string, mensagem: string) => void;
   // SWAP_OFFER_CREATED: alguem pediu para trocar com voce; a lista de aceitaveis busca na hora (o convite abre).
   novoPedidoDeTroca?: () => void;
+  // SWAP_OFFER_CLOSED / SWAP_REQUEST_CLOSED (DEC-282): o pedido encerrou; sai das telas e da bolinha.
+  pedidoDeTrocaEncerrado?: (swapId: string) => void;
   // VACANCY_OPEN (DEC-191): busca as vagas oferecidas e abre o convite. O WS nao traz o id da vaga.
   vagaAberta?: () => void;
   // VACANCY_FILLED: quem nao levou ve "vaga preenchida".
   vagaPreenchida?: () => void;
+  // CUT_* (aceite-agendado): o pedido teve resposta; sai do aparelho (o de outro dia ficava guardado para sempre).
+  pedidoDeCorteRespondido?: (cutRequestId: string) => void;
 }
 
 /**
@@ -53,13 +57,18 @@ export function handleQueueNotification(
       break;
     // Solicitar corte (BUG5 C2): o atendimento aceito entra na fila (o poll de
     // Atendimentos reflete); recusado/expirado é só informação.
+    // aceite-agendado: o de outro dia vira agendamento, e a mensagem do servidor ja diz
+    // "voce esta agendado para <dia>".
     case 'CUT_ACCEPTED':
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
       fx.alert('Pedido aceito', notif.message);
       break;
     case 'CUT_REFUSED':
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
       fx.alert('Pedido recusado', notif.message);
       break;
     case 'CUT_EXPIRED':
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
       fx.alert('Pedido expirou', notif.message);
       break;
     // Troca aceita (C13): a posição na fila mudou. O poll da fila/QueueStatus
@@ -71,6 +80,11 @@ export function handleQueueNotification(
     // lista e o aviso (o push tambem chega com o app aberto e cai no mesmo caminho).
     case 'SWAP_OFFER_CREATED':
       fx.novoPedidoDeTroca?.();
+      break;
+    // ciclo-do-pedido-de-troca (DEC-282): sem aviso; o pedido some da lista, do convite e da bolinha.
+    case 'SWAP_OFFER_CLOSED':
+    case 'SWAP_REQUEST_CLOSED':
+      if (notif.swapId) fx.pedidoDeTrocaEncerrado?.(notif.swapId);
       break;
     case 'VACANCY_OPEN':
       fx.vagaAberta?.();

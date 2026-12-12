@@ -23,6 +23,14 @@ import { formatarReais } from "@utils/formatarReais";
 import { useQueueCountdown } from "@hooks/useQueueCountdown";
 import { useClientAttendances } from "@hooks/useAttendances";
 import { useClientIntentions } from "@hooks/useIntentions";
+import { usePedidosAguardando } from "@hooks/usePedidosAguardando";
+import { cutRequestService } from "@services/cutRequestService";
+import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
+import {
+  textoDoAguardando,
+  mensagemDoCancelamentoDoPedido,
+  pedidoJaEncerrado,
+} from "@domain/queue/pedidoDeCorte";
 import { useAuthStore } from "@stores/authStore";
 import { useRatedStore } from "@stores/ratedStore";
 import { SkeletonList } from "@components/Skeleton";
@@ -42,10 +50,11 @@ import { ClientAttendance } from "@services/attendanceService";
 import { intentionsService } from "@services/intentionsService";
 import { swapOfferService } from "@services/swapOfferService";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
+import { tempoRestanteDoPedido } from "@domain/queue/esperaDoPedido";
 import { useQueueStore } from "@stores/queueStore";
 import { atendimentoAtivo, atendimentoSemAvaliar, filaDoAtendimento, podeAvaliar } from "@domain/queue/reconciliar";
 import { useOutOfQueueSwap } from "@hooks/useOutOfQueueSwap";
-import { groupIntentionsByDay } from "@domain/schedule/agenda";
+import { groupIntentionsByDay, textoDoAgendamento } from "@domain/schedule/agenda";
 import { formatWaitTime, formatClockTime, STATUS_DESCONHECIDO, filaEncerrada } from "@domain/queue/types";
 import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
@@ -107,7 +116,23 @@ export function Attendances() {
   // Pedidos de troca publicados de FORA da fila (F8 fatia 2): o hook vigia o
   // aceite (poll) e este card deixa acompanhar/cancelar enquanto está aberto.
   const { pending: pendingSwaps, refetchMyOffers } = useOutOfQueueSwap();
+  // pedido-de-fora-da-fila (DEC-289): o "faltam N min" anda sozinho enquanto há pedido com prazo.
+  const comPrazo = pendingSwaps.some((s) => !!s.expiresAt);
+  const [agoraDoCard, setAgoraDoCard] = useState(() => Date.now());
+  useEffect(() => {
+    if (!comPrazo) return;
+    const id = setInterval(() => setAgoraDoCard(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, [comPrazo]);
   const removePendingSwap = usePendingSwapStore((s) => s.removePending);
+  // Pedidos que esperam o profissional (DEC-302): o servidor e a fonte; os nomes
+  // vêm do pedido guardado no aparelho, quando foi feito nele.
+  const { data: aguardando = [], refetch: refetchAguardando } = usePedidosAguardando();
+  const pedidosGuardados = usePedidoDeCorteStore((s) => s.pedidos);
+  const removerPedidoGuardado = usePedidoDeCorteStore((s) => s.remover);
+  const [cancelandoPedidoId, setCancelandoPedidoId] = useState<string | null>(null);
+  // "hoje"/"amanhã" do card: o relógio é lido ao focar a aba, não a cada render.
+  const [agoraDaTela, setAgoraDaTela] = useState(Date.now);
 
   // REDE DE SEGURANCA: o servidor sabe da fila e o aparelho pode nao saber.
   // Aconteceu com o Andre em 18/09 — ele mudou a vez, saiu, entrou de novo e o
@@ -162,7 +187,9 @@ export function Attendances() {
       refetchIntentions();
       refetchPendentes();
       refetchMultas();
-    }, [refetch, refetchIntentions, refetchPendentes, refetchMultas]),
+      refetchAguardando();
+      setAgoraDaTela(Date.now());
+    }, [refetch, refetchIntentions, refetchPendentes, refetchMultas, refetchAguardando]),
   );
 
   // Cancela uma intenção (meus agendamentos) com confirmação.
@@ -198,6 +225,37 @@ export function Attendances() {
     );
   }
 
+  // Cancela o pedido que espera o profissional (DEC-302): sem multa. Já
+  // respondido ou vencido (409 CUT_REQUEST_NOT_PENDING) some da lista do mesmo jeito.
+  function handleCancelPedido(id: string, professionalName: string) {
+    alertaTipado(
+      "Cancelar pedido",
+      `Cancelar o pedido para ${professionalName}? Não há multa.`,
+      [
+        { text: "Voltar", style: "cancel" },
+        {
+          text: "Cancelar pedido",
+          style: "destructive",
+          onPress: async () => {
+            if (!accessToken) return;
+            setCancelandoPedidoId(id);
+            try {
+              await cutRequestService.cancelar(id, accessToken);
+              await removerPedidoGuardado(id);
+            } catch (error) {
+              if (pedidoJaEncerrado(error)) await removerPedidoGuardado(id);
+              Alert.alert("Erro", mensagemDoCancelamentoDoPedido(error));
+            } finally {
+              setCancelandoPedidoId(null);
+              refetchAguardando();
+            }
+          },
+        },
+      ],
+      { tipo: "atencao" },
+    );
+  }
+
   // Cancela o pedido de troca publicado de fora da fila. 422 = já não está mais
   // aberto (alguém aceitou ou expirou) — some da lista do mesmo jeito.
   function handleCancelSwap(offerId: string, professionalName: string) {
@@ -216,7 +274,8 @@ export function Attendances() {
               await swapOfferService.cancel(offerId, accessToken);
               await removePendingSwap(offerId);
             } catch (error: any) {
-              if (error.response?.status === 422 || error.response?.status === 404) {
+              // 409 SWAP_UNAVAILABLE (DEC-282): o pedido ja encerrou do lado do servidor.
+              if (error.response?.status === 422 || error.response?.status === 404 || error.response?.status === 409) {
                 await removePendingSwap(offerId);
               } else {
                 Alert.alert("Erro", "Não foi possível cancelar o pedido. Tente de novo.");
@@ -348,7 +407,7 @@ export function Attendances() {
               );
             })}
             <Text size="xs" color="$brandTextSecondary">
-              Cobradas junto do seu próximo corte.
+              Cobradas junto do seu próximo atendimento.
             </Text>
           </VStack>
         )}
@@ -492,6 +551,12 @@ export function Attendances() {
                       <Text size="xs" color="$brandTextSecondary" mt="$1">
                         Aguardando alguém da fila ceder o lugar
                       </Text>
+                      {/* pedido-de-fora-da-fila (DEC-289): quanto falta da espera escolhida. */}
+                      {tempoRestanteDoPedido(s.expiresAt, agoraDoCard) && (
+                        <Text size="xs" color="$brandTextSecondary" testID={`pedido-de-troca-restante-${s.offerId}`}>
+                          {tempoRestanteDoPedido(s.expiresAt, agoraDoCard)}
+                        </Text>
+                      )}
                     </VStack>
                     <TouchableOpacity
                       onPress={() => handleCancelSwap(s.offerId, s.professionalName)}
@@ -504,6 +569,57 @@ export function Attendances() {
                   </HStack>
                 </Box>
               ))}
+            </VStack>
+          </VStack>
+        )}
+
+        {aguardando.length > 0 && (
+          <VStack mt="$6" px={16} testID="pedidos-aguardando">
+            <Text
+              fontFamily="$body"
+              fontSize={fs(11)}
+              fontWeight="$bold"
+              letterSpacing={0.8}
+              color="$brandTextSecondary"
+              mb="$2.5"
+            >
+              AGUARDANDO
+            </Text>
+
+            <VStack gap="$3">
+              {aguardando.map((p) => {
+                const guardado = pedidosGuardados.find((g) => g.id === p.id);
+                const nome = guardado?.professionalName || "o profissional";
+                return (
+                  <Box key={p.id} bg="$brandSurface" p="$4" borderRadius="$card" testID={`aguardando-${p.id}`}>
+                    <HStack alignItems="center" gap="$3">
+                      <Clock size={22} color={cores.textPrimary} />
+                      <VStack flex={1}>
+                        <Text fontFamily="$heading" size="sm">
+                          {guardado?.professionalName || "Pedido de horário"}
+                        </Text>
+                        {guardado?.establishmentName ? (
+                          <Text size="xs" color="$brandTextSecondary">
+                            {guardado.establishmentName}
+                          </Text>
+                        ) : null}
+                        <Text size="xs" color="$brandTextSecondary" mt="$1">
+                          {textoDoAguardando(p, agoraDaTela)}
+                        </Text>
+                      </VStack>
+                      <TouchableOpacity
+                        onPress={() => handleCancelPedido(p.id, nome)}
+                        disabled={cancelandoPedidoId === p.id}
+                        testID={`cancelar-pedido-${p.id}`}
+                      >
+                        <Text size="xs" color="$brandDanger" fontFamily="$heading">
+                          {cancelandoPedidoId === p.id ? "Cancelando..." : "Cancelar"}
+                        </Text>
+                      </TouchableOpacity>
+                    </HStack>
+                  </Box>
+                );
+              })}
             </VStack>
           </VStack>
         )}
@@ -539,7 +655,7 @@ export function Attendances() {
                             {i.services.map((s) => s.customName).join(", ") || i.establishmentName}
                           </Text>
                           <Text size="xs" color="$brandTextSecondary" mt="$1">
-                            Pedido para às {formatClockTime(new Date(i.desiredTime))}
+                            {textoDoAgendamento(i.desiredTime)}
                             {i.estimatedStartTime && i.estimatedStartTime !== i.desiredTime
                               ? ` · previsto ~${formatClockTime(new Date(i.estimatedStartTime))}`
                               : ""}

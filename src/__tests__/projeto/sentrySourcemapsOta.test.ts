@@ -36,3 +36,13 @@ describe("Sentry: source maps a cada OTA (DEC-277)", () => {
     expect(plugin[1]).toEqual(expect.objectContaining({ organization: "vupth", project: "vupth-client" }));
   });
 });
+
+// teste-no-pc (DEC-278): o GitHub usa o mesmo Node do PC, o do .nvmrc, para os dois resultados baterem.
+describe("Node do CI = .nvmrc (DEC-278)", () => {
+  it.each([".github/workflows/ci.yml", ".github/workflows/auto-rollback.yml"])("%s lê o .nvmrc, sem versão fixa", (arquivo) => {
+    const yml = ler(arquivo);
+    expect(yml).toMatch(/node-version-file: \.nvmrc/);
+    expect(yml).not.toMatch(/node-version: \d+/);
+    expect(yml).not.toMatch(/deps-node\d+-/);
+  });
+});

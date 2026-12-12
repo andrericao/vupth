@@ -13,6 +13,7 @@ const mockGoBack = jest.fn();
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, goBack: mockGoBack, canGoBack: () => true }),
+  useRoute: () => ({ params: undefined }),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
@@ -77,7 +78,8 @@ describe('páginas legais', () => {
     expect(getByText('Esqueceu a senha')).toBeTruthy();
     expect(getByText('O que é apagado')).toBeTruthy();
     // Guia de texto 4.7: o caminho escrito usa o nome do link do Perfil (no app e na web).
-    expect(getAllByText(/Perfil → Dados cadastrais → Excluir conta/)).toHaveLength(2);
+    expect(getAllByText(/Perfil → Dados cadastrais → Excluir conta/)).toHaveLength(1);
+    expect(getByText(/mandamos um link e, nele, você confirma com a senha/)).toBeTruthy();
     expect(getByText(/Conta → Excluir,/)).toBeTruthy();
     expect(queryByText(/Deletar/)).toBeNull();
   });

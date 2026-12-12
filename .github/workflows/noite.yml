@@ -1,0 +1,74 @@
+name: Noite
+
+# testes-da-noite (DEC-293, André 02/12): a suite inteira na dev, toda noite, com a cobertura minima (piso de 80%).
+# O PR para a dev roda so o afetado (ci.yml); aqui roda tudo, o mesmo script do PC e do CI (tools/testes-ci.sh --tudo).
+# A falha chega as equipes pelo vupth-docs: o tools/resultado-da-noite.sh de la le esta rodada de manha.
+#
+# Atencao: o GitHub so dispara o `schedule` com este arquivo na branch padrao (main). Ate o André levar a dev para a
+# main, a noite so roda a mao (workflow_dispatch).
+on:
+  schedule:
+    # 03h de Brasilia.
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: noite
+  cancel-in-progress: false
+
+jobs:
+  noite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+
+      # No `schedule`, o github.sha e o da main; a marca usa o da dev que veio no checkout.
+      - name: Sha da dev
+        id: dev
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # A dev nao mudou desde a ultima noite verde: nao roda (economiza minutos). A marca e um cache pela sha da dev,
+      # gravado so quando a noite passa.
+      - name: Ja passou nesta sha?
+        id: marca
+        uses: actions/cache/restore@v6
+        with:
+          path: .noite-verde
+          key: noite-verde-${{ steps.dev.outputs.sha }}-${{ hashFiles('package-lock.json') }}
+          lookup-only: true
+
+      - if: steps.marca.outputs.cache-hit == 'true'
+        run: echo "A dev nao mudou desde a ultima noite verde; nada a rodar."
+
+      - if: steps.marca.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: Cache do node_modules
+        if: steps.marca.outputs.cache-hit != 'true'
+        id: deps
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: deps-node20-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.marca.outputs.cache-hit != 'true' && steps.deps.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Suite inteira (a mesma do PC e do CI)
+        if: steps.marca.outputs.cache-hit != 'true'
+        run: sh tools/testes-ci.sh --tudo
+
+      - name: Marca a noite verde
+        if: steps.marca.outputs.cache-hit != 'true'
+        run: mkdir -p .noite-verde && echo "${{ steps.dev.outputs.sha }}" > .noite-verde/sha
+
+      - if: steps.marca.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .noite-verde
+          key: noite-verde-${{ steps.dev.outputs.sha }}-${{ hashFiles('package-lock.json') }}
