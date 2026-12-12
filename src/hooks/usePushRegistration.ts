@@ -10,6 +10,7 @@ import {
   atendimentoParaAvaliar,
   agendaAbertaDoPush,
   avisoDeAberturaDoPush,
+  inicioSemCodigoDoPush,
   pagamentoDoPush,
   recebiDoPush,
   CANAL_ALERTAS,
@@ -22,6 +23,7 @@ import {
 } from "@domain/push";
 import { pushService } from "@services/pushService";
 import { mostrarAvisoComAppAberto } from "@utils/avisoComAppAberto";
+import { perguntarInicioSemCodigo } from "@utils/inicioSemCodigo";
 import { responderPeloPush } from "@utils/trocaPeloPush";
 import {
   ACAO_ACEITAR,
@@ -306,6 +308,13 @@ export function usePushRegistration() {
       if (recebi) {
         Notifications.dismissNotificationAsync(id).catch(() => {});
         usePendenciaStore.getState().pagar(recebi.attendanceId);
+        return;
+      }
+      // START_WITHOUT_CODE (DEC-303): o toque abre a pergunta "Foi você?".
+      const semCodigoDoToque = inicioSemCodigoDoPush(data);
+      if (semCodigoDoToque) {
+        Notifications.dismissNotificationAsync(id).catch(() => {});
+        perguntarInicioSemCodigo(semCodigoDoToque);
         return;
       }
       // Concluido (notificacao-avaliar): o toque abre a avaliacao dele.

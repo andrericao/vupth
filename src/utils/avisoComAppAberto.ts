@@ -1,8 +1,9 @@
 import { Alert } from "react-native";
 
-import { avisaQuaseASuaVez, avisoDoPush, pagamentoDoPush } from "@domain/push";
+import { avisaQuaseASuaVez, avisoDoPush, inicioSemCodigoDoPush, pagamentoDoPush } from "@domain/push";
 import { jaMostrado, marcarMostrado } from "@domain/avisoJaMostrado";
 import { oferecerVezAdiantada } from "@utils/vezAdiantada";
+import { perguntarInicioSemCodigo } from "@utils/inicioSemCodigo";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { useQueueStore } from "@stores/queueStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
@@ -30,6 +31,12 @@ export function mostrarAvisoComAppAberto(conteudo: ConteudoDoAviso): void {
   // A vez adiantou: a pergunta com "Topo", e nao um aviso com OK.
   if (dados.type === "EARLIER_TURN_OFFERED" && dados.attendanceId) {
     oferecerVezAdiantada(dados.attendanceId, conteudo.body ?? "");
+    return;
+  }
+  // codigo-de-inicio (DEC-303): iniciou sem o codigo; a pergunta "Foi você?", no lugar do aviso com OK.
+  const semCodigo = inicioSemCodigoDoPush(dados);
+  if (semCodigo) {
+    perguntarInicioSemCodigo(semCodigo);
     return;
   }
   // queda-brusca-aviso-popup-e-opcoes (DEC-128): o aviso "sua vez adiantou" abre o popup do horário, sem aviso com OK.

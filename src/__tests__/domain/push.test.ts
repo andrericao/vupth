@@ -6,6 +6,7 @@ import {
   agendaAbertaDoPush,
   avisoDeAberturaDoPush,
   avisoDoPush,
+  inicioSemCodigoDoPush,
   tocouNoOk,
   ACAO_OK,
   CANAL_ALERTAS,
@@ -329,5 +330,15 @@ describe('recebiDoPush', () => {
 
   it('não é um pagamento que abre sozinho com o app aberto', () => {
     expect(pagamentoDoPush({ type: 'PAYMENT_CONFIRMED', attendanceId: 'a1' })).toBeNull();
+  });
+});
+
+describe('inicioSemCodigoDoPush (codigo-de-inicio, DEC-303)', () => {
+  it('só o START_WITHOUT_CODE com o atendimento', () => {
+    expect(inicioSemCodigoDoPush({ type: 'START_WITHOUT_CODE', attendanceId: 'a1' })).toBe('a1');
+    expect(inicioSemCodigoDoPush({ type: 'START_WITHOUT_CODE' })).toBeNull();
+    expect(inicioSemCodigoDoPush({ type: 'START_WITHOUT_CODE', attendanceId: '' })).toBeNull();
+    expect(inicioSemCodigoDoPush({ type: 'ATTENDANCE_STARTED', attendanceId: 'a1' })).toBeNull();
+    expect(inicioSemCodigoDoPush(undefined)).toBeNull();
   });
 });
