@@ -47,6 +47,7 @@ import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { useVagaStore } from "@stores/vagaStore";
 import { avisoDaVaga } from "@domain/vaga/vaga";
 import { mostrarVaga } from "@utils/mostrarVaga";
+import { avisarRecusaDoPedido, recusaDoPedido } from "@domain/queue/recusaDoPedido";
 import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
@@ -271,6 +272,12 @@ export function usePushRegistration() {
         }
         // adiar-corte-so-popup / troca-de-vez-pedido-nao-aparece (Backend 29b3a89): alguem pediu para trocar com voce.
         // Com o app aberto, a lista busca na hora e o convite de troca abre (um popup so, sem o aviso com OK).
+        // pedido-unico-de-troca (DEC-294, 7): recusaram o meu pedido. Um aviso so, com o do WS.
+        const recusado = recusaDoPedido(dados);
+        if (recusado) {
+          avisarRecusaDoPedido(Alert.alert, recusado);
+          return;
+        }
         if (dados.type === "SWAP_OFFER_CREATED") {
           useConviteDeTrocaStore.getState().pedirBusca();
           return;
@@ -388,6 +395,15 @@ export function usePushRegistration() {
         abrirAvaliacao(avaliar);
         return;
       }
+      // pedido-unico-de-troca (DEC-294, 7): o toque na recusa mostra o aviso (se ainda nao saiu).
+      const recusadoNoToque = recusaDoPedido(data);
+      if (recusadoNoToque) {
+        Notifications.dismissNotificationAsync(id).catch(() => {});
+        avisarRecusaDoPedido(Alert.alert, recusadoNoToque);
+        return;
+      }
+      // pedido-unico-de-troca (DEC-294): o toque no push de um pedido de troca abre a tela da troca de novo.
+      if ((data as { type?: unknown } | null)?.type === "SWAP_OFFER_CREATED") useConviteDeTrocaStore.getState().reabrir();
       navigateFromNotification(notificationRoute(data));
     };
     try {

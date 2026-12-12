@@ -1,94 +1,85 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Animated, Easing, Modal, Pressable, Text, View } from "react-native";
-import { X } from "lucide-react-native";
+import { Alert, Modal, Pressable, Text, View } from "react-native";
+import { ArrowRight, X } from "lucide-react-native";
 
-import { DURACAO_DO_CONVITE_MS, textoDoConvite } from "@domain/queue/conviteDeTroca";
+import { desenhoDaTroca, textoDoConvite } from "@domain/queue/conviteDeTroca";
 import { swapOfferService } from "@services/swapOfferService";
-import { acceptOfferErrorMessage, textoDoHorarioDaTroca } from "@domain/queue/swap";
+import { acceptOfferErrorMessage, PEDIDO_INDISPONIVEL, pedidoEncerrado } from "@domain/queue/swap";
 import { avisarTrocaAceitaAqui } from "@domain/queue/trocaFeita";
 import { useAuthStore } from "@stores/authStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
+import { useQueueStore } from "@stores/queueStore";
 import { useTema } from "@hooks/useTema";
 import { fs } from "@stores/fonteStore";
 
 /**
- * Os 5 segundos à vista (Andre, 26/09: "algo visual que demonstre os 5 segundos
- * sendo contados, pode ser uma barra esvaziando"). Linear, do cheio ao vazio, no
- * mesmo tempo em que o convite fecha sozinho.
- */
-export function BarraDoTempo({ duracaoMs, chave }: { duracaoMs: number; chave: string }) {
-  const { cores } = useTema();
-  const [resto] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    resto.setValue(1);
-    const anim = Animated.timing(resto, {
-      toValue: 0,
-      duration: duracaoMs,
-      easing: Easing.linear,
-      useNativeDriver: false,
-    });
-    anim.start();
-    return () => anim.stop();
-  }, [chave, duracaoMs, resto]);
-  const largura = resto.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
-  return (
-    <View
-      testID="convite-tempo"
-      accessibilityLabel="Tempo para aceitar"
-      // `trilho`: o vazio da barra (border no claro; no escuro o border e um verde vivo e o trilho berraria)
-      style={{ height: 6, borderRadius: 3, backgroundColor: cores.trilho, overflow: "hidden" }}
-    >
-      <Animated.View style={{ height: 6, width: largura, backgroundColor: cores.textPrimary, borderRadius: 3 }} />
-    </View>
-  );
-}
-
-/**
- * O convite de troca na tela (D16, Andre 24/09): aparece por 5 segundos, com
- * "Aceitar"; fecha pelo X, pelo voltar do Android e por um toque fora. Mesmo
- * desenho do DialogoVupth, para nao parecer outro app. Depois dos 5 s a
- * oferta continua disponivel na tela da fila.
+ * A tela da troca (pedido-unico-de-troca, DEC-294; antes o convite de 5 s da D16): quem pode aceitar ve o desenho
+ * da troca (o horario de hoje e o horario com a troca), com Aceitar e Recusar. Nao some sozinha. O X, o voltar do
+ * Android e o toque fora deixam para depois: o pedido segue em "Pedidos de troca". Mesmo desenho do DialogoVupth.
  */
 export function ConviteDeTroca() {
   const atual = useConviteDeTrocaStore((s) => s.atual);
   const fechar = useConviteDeTrocaStore((s) => s.fechar);
+  const encerrar = useConviteDeTrocaStore((s) => s.encerrar);
   const accessToken = useAuthStore((s) => s.accessToken);
-  const [aceitando, setAceitando] = useState(false);
-  const aceitandoRef = useRef(false);
+  const minhaEspera = useQueueStore((s) => s.activeQueue?.estimatedMinutes);
+  const [ocupado, setOcupado] = useState<"aceitar" | "recusar" | null>(null);
+  const ocupadoRef = useRef(false);
+  const [agora, setAgora] = useState(() => Date.now());
   const { cores, veu } = useTema();
 
-  // Some sozinho em 5 s — a nao ser que a pessoa ja tenha tocado em Aceitar.
+  // DEC-294 (4): a tela abriu = "viu". O Backend tira este cliente das proximas ondas de push. Falhar nao importa.
+  const atualId = atual?.id;
   useEffect(() => {
-    if (!atual) return;
-    const t = setTimeout(() => {
-      if (!aceitandoRef.current) fechar();
-    }, DURACAO_DO_CONVITE_MS);
-    return () => clearTimeout(t);
-  }, [atual, fechar]);
+    if (!atualId || !accessToken) return;
+    // O "hoje" do desenho e lido quando a tela abre.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAgora(Date.now());
+    swapOfferService.markSeen(atualId, accessToken).catch(() => {});
+  }, [atualId, accessToken]);
 
   if (!atual) return null;
   const texto = textoDoConvite(atual.direction);
+  const desenho = desenhoDaTroca(minhaEspera, atual.offeredTime, agora);
 
   async function aceitar() {
-    if (!accessToken || aceitandoRef.current || !atual) return;
-    aceitandoRef.current = true;
-    setAceitando(true);
+    if (!accessToken || ocupadoRef.current || !atual) return;
+    ocupadoRef.current = true;
+    setOcupado("aceitar");
     try {
-      await swapOfferService.accept(atual.id, accessToken);
+      const r = await swapOfferService.accept(atual.id, accessToken);
       fechar();
-      avisarTrocaAceitaAqui(Alert.alert);
+      avisarTrocaAceitaAqui(Alert.alert, undefined, atual, r?.data);
     } catch (error: any) {
       fechar();
       Alert.alert("Não foi possível aceitar", acceptOfferErrorMessage(error?.response?.data?.code));
     } finally {
-      aceitandoRef.current = false;
-      setAceitando(false);
+      ocupadoRef.current = false;
+      setOcupado(null);
+    }
+  }
+
+  // DEC-294 (7): recusar tira o pedido daqui (e das listas) ja; o pedido segue aberto aos outros. Se o servidor
+  // falhar, o pedido some daqui do mesmo jeito: a pessoa disse nao. Encerrado antes: o aviso de sempre.
+  async function recusar() {
+    if (!accessToken || ocupadoRef.current || !atual) return;
+    ocupadoRef.current = true;
+    setOcupado("recusar");
+    const id = atual.id;
+    try {
+      await swapOfferService.refuse(id, accessToken);
+    } catch (error) {
+      if (pedidoEncerrado(error)) Alert.alert("Pedido de troca", PEDIDO_INDISPONIVEL);
+    } finally {
+      encerrar(id);
+      ocupadoRef.current = false;
+      setOcupado(null);
     }
   }
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={fechar}>
-      {/* Toque fora fecha: o convite e oferta, nao pergunta obrigatoria. */}
+      {/* Toque fora deixa para depois: o pedido segue em "Pedidos de troca". */}
       <Pressable
         testID="convite-fundo"
         onPress={fechar}
@@ -140,19 +131,31 @@ export function ConviteDeTroca() {
           <Text style={{ fontFamily: "Inter_400Regular", fontSize: fs(14), lineHeight: fs(20), color: cores.textSecondary }}>
             {texto.mensagem}
           </Text>
-          {/* pedido-de-troca-mostra-horario (André, 08/11): o horario que quem aceita passa a ter. */}
-          {textoDoHorarioDaTroca(atual.offeredTime, null) && (
-            <Text
-              testID="convite-horario"
-              style={{ fontFamily: "Inter_600SemiBold", fontSize: fs(14), lineHeight: fs(20), color: cores.textPrimary }}
-            >
-              {textoDoHorarioDaTroca(atual.offeredTime, null)}
-            </Text>
+          {/* DEC-294 (5): o desenho da troca. Sem dizer quem pediu. */}
+          {desenho.comATroca && (
+            <View testID="convite-desenho" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              {desenho.hoje && (
+                <>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ fontFamily: "Inter_400Regular", fontSize: fs(12), color: cores.textSecondary }}>Hoje</Text>
+                    <Text testID="convite-hoje" style={{ fontFamily: "Archivo_700Bold", fontSize: fs(18), color: cores.textSecondary }}>
+                      {desenho.hoje}
+                    </Text>
+                  </View>
+                  <ArrowRight size={20} color={cores.textSecondary} />
+                </>
+              )}
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: "Inter_400Regular", fontSize: fs(12), color: cores.textSecondary }}>Com a troca</Text>
+                <Text testID="convite-horario" style={{ fontFamily: "Archivo_700Bold", fontSize: fs(18), color: cores.textPrimary }}>
+                  {desenho.comATroca}
+                </Text>
+              </View>
+            </View>
           )}
-          <BarraDoTempo duracaoMs={DURACAO_DO_CONVITE_MS} chave={atual.id} />
           <Pressable
             onPress={aceitar}
-            disabled={aceitando}
+            disabled={!!ocupado}
             accessibilityRole="button"
             testID="convite-aceitar"
             style={{
@@ -161,11 +164,30 @@ export function ConviteDeTroca() {
               backgroundColor: cores.green,
               alignItems: "center",
               justifyContent: "center",
-              opacity: aceitando ? 0.6 : 1,
+              opacity: ocupado ? 0.6 : 1,
             }}
           >
             <Text style={{ fontFamily: "Archivo_700Bold", fontSize: fs(16), color: cores.onGreen }}>
-              {aceitando ? "Aceitando..." : "Aceitar"}
+              {ocupado === "aceitar" ? "Aceitando..." : "Aceitar"}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={recusar}
+            disabled={!!ocupado}
+            accessibilityRole="button"
+            testID="convite-recusar"
+            style={{
+              minHeight: 50,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: cores.border,
+              alignItems: "center",
+              justifyContent: "center",
+              opacity: ocupado ? 0.6 : 1,
+            }}
+          >
+            <Text style={{ fontFamily: "Archivo_700Bold", fontSize: fs(16), color: cores.textPrimary }}>
+              {ocupado === "recusar" ? "Recusando..." : "Recusar"}
             </Text>
           </Pressable>
         </Pressable>
