@@ -35,6 +35,7 @@ import { FilterSheet } from "@components/FilterSheet";
 import { useFavoritesStore } from "@stores/favoritesStore";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
+import { TextoQueCabe } from "@components/TextoQueCabe";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
 import { formatWaitTime, formatClockTime } from "@domain/queue/types";
 import { fs } from "@stores/fonteStore";
@@ -486,7 +487,8 @@ export function Home() {
               </HStack>
               <HStack gap={16} alignItems="center">
                 <VStack flex={1}>
-                  <Text
+                  {/* Uma linha que ENCOLHE em tela estreita: quebrava no meio da palavra ("Calculand" / "o..."). */}
+                  <TextoQueCabe
                     fontFamily="$display"
                     fontSize={fs(46)}
                     fontWeight="$extrabold"
@@ -503,7 +505,7 @@ export function Home() {
                       : remaining == null
                         ? "Calculando..."
                         : formatWaitTime(remaining)}
-                  </Text>
+                  </TextoQueCabe>
                   <Text fontFamily="$body" fontSize={fs(14)} color="$onGreen">
                     {remaining == null ? "" : `~${formatWaitTime(remaining)} · `}
                     {activeQueue.establishmentName}
