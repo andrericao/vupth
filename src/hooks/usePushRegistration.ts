@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
@@ -43,6 +43,7 @@ import { usePendenciaStore } from "@stores/pendenciaStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { avisoDaVaga } from "@domain/vaga/vaga";
 import { mostrarVaga } from "@utils/mostrarVaga";
+import { avisarRecusaDoPedido, recusaDoPedido } from "@domain/queue/recusaDoPedido";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
 import { useModoSeguroStore } from "@stores/modoSeguroStore";
@@ -322,6 +323,13 @@ export function usePushRegistration() {
       const avaliar = atendimentoParaAvaliar(data);
       if (avaliar) {
         abrirAvaliacao(avaliar);
+        return;
+      }
+      // pedido-unico-de-troca (DEC-294, 7): o toque na recusa mostra o aviso (se ainda nao saiu).
+      const recusadoNoToque = recusaDoPedido(data);
+      if (recusadoNoToque) {
+        Notifications.dismissNotificationAsync(id).catch(() => {});
+        avisarRecusaDoPedido(Alert.alert, recusadoNoToque);
         return;
       }
       // pedido-unico-de-troca (DEC-294): o toque no push de um pedido de troca abre a tela da troca de novo.
