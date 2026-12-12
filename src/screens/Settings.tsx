@@ -10,7 +10,7 @@ import {
   ScrollView,
   Center,
 } from "@gluestack-ui/themed";
-import { User, Smartphone, Palette, LifeBuoy, Ticket, Bug, MessageSquare } from "lucide-react-native";
+import { User, Smartphone, Palette, LifeBuoy, Ticket, Bug, MessageSquare, History } from "lucide-react-native";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { ScreenHeader } from "@components/ScreenHeader";
@@ -26,6 +26,9 @@ import { AvisosDeVaga } from "@components/AvisosDeVaga";
 import { sentryLigado } from "@utils/sentry";
 import { LinksLegais } from "@components/LinksLegais";
 import { useAuthStore } from "@stores/authStore";
+import { useFaltas } from "@hooks/useFaltas";
+import { useMultasPendentes } from "@hooks/useMultasPendentes";
+import { resumoDosRecentes } from "@domain/perfil/recentes";
 import { fs } from "@stores/fonteStore";
 import { SUPORTE_URL } from "@utils/suporte";
 import { CUPOM_LIGADO } from "@domain/campanhas";
@@ -42,6 +45,9 @@ export function Settings() {
   const [reportando, setReportando] = useState(false);
   const [feedback, setFeedback] = useState(false);
   const { cores } = useTema();
+  // perfil-em-menus (CLI-12): o resumo do "Recentes" (a multa ou as faltas).
+  const { data: faltas } = useFaltas();
+  const { data: multas } = useMultasPendentes();
 
   // Mesma regra da Home, numa funcao so — eram duas copias que ja divergiam
   // (aqui caia no e-mail, la caia no texto de visitante).
@@ -127,6 +133,14 @@ export function Settings() {
                 label="Dados cadastrais"
                 value={[nomeDoTopo, user?.email].filter(Boolean).join(" · ")}
                 onPress={() => navigation.navigate("dadosCadastrais")}
+              />
+              {/* perfil-em-menus (CLI-12): faltas, multas pendentes e as últimas atividades. */}
+              <MenuItem
+                icon={<History size={20} color={cores.forest} />}
+                label="Recentes"
+                value={resumoDosRecentes(faltas, multas)}
+                onPress={() => navigation.navigate("recentes")}
+                testID="perfil-recentes"
                 last
               />
             </Grupo>

@@ -109,9 +109,29 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(dados.professionalId).toBe('p1');
     expect(dados.serviceItemIds).toEqual(['s1']);
     expect(new Date(dados.desiredTime).getHours()).toBe(9);
+    // tolerancia-do-agendamento (DEC-313): sem escolher, vai a padrão (30).
+    expect(dados.tolerance_minutes).toBe(30);
     expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/));
     expect(props.onAgendado).toHaveBeenCalled();
     alerta.mockRestore();
+  });
+
+  it('tolerância: aparece com o horário escolhido e vai a escolhida (DEC-313)', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    (intentionsService.create as jest.Mock).mockResolvedValue({ data: {} });
+    const { getAllByRole, findByTestId, getByTestId, queryByTestId } = abrir();
+    await act(async () => {});
+    fireEvent.press(getAllByRole('button')[1]);
+    await findByTestId('horario-09:00');
+    expect(queryByTestId('tolerancia')).toBeNull();
+    fireEvent.press(getByTestId('horario-09:30'));
+    expect(getByTestId('tolerancia')).toBeTruthy();
+    fireEvent.press(getByTestId('tolerancia-60'));
+    await act(async () => {
+      fireEvent.press(getByTestId('confirmar-agendamento'));
+    });
+    expect((intentionsService.create as jest.Mock).mock.calls[0][0]).toHaveProperty('tolerance_minutes', 60);
+    (Alert.alert as jest.Mock).mockRestore();
   });
 
   // cupom-em-configuracoes: o cupom escolhido vai na intenção; se não vale, o aviso e o cupom sai.
@@ -242,7 +262,7 @@ describe('ScheduleModal — modo corte', () => {
     const onEscolher = jest.fn();
     const { getByTestId, getByText, props } = abrir({ corte: { onEscolher } });
     await act(async () => {});
-    expect(getByText('Pedir corte')).toBeTruthy();
+    expect(getByText('Pedir atendimento')).toBeTruthy();
     expect(getByText('O profissional responde em 5 min.')).toBeTruthy();
     fireEvent.press(getByTestId('corte-assim-que-abrir'));
     expect(onEscolher).toHaveBeenCalledWith(null);
@@ -274,7 +294,7 @@ describe('ScheduleModal — modo corte', () => {
     expect(rodape.getByText('Pedir')).toBeTruthy();
     expect(rodape.getByTestId('confirmar-agendamento')).toBeTruthy();
     // O miolo (título, "Assim que abrir", dias) é o que rola.
-    expect(rolagem.getByText('Pedir corte')).toBeTruthy();
+    expect(rolagem.getByText('Pedir atendimento')).toBeTruthy();
     expect(rolagem.getByTestId('corte-assim-que-abrir')).toBeTruthy();
   });
 

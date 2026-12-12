@@ -74,6 +74,21 @@ jest.mock('@services/intentionsService', () => ({
 jest.mock('@services/swapOfferService', () => ({
   swapOfferService: { cancel: (...a: unknown[]) => mockCancelSwap(...a) },
 }));
+let mockAguardando: unknown[] = [];
+const mockRefetchAguardando = jest.fn();
+const mockCancelarPedido = jest.fn();
+const mockRemoverGuardado = jest.fn();
+let mockGuardados: unknown[] = [];
+jest.mock('@hooks/usePedidosAguardando', () => ({
+  usePedidosAguardando: () => ({ data: mockAguardando, refetch: mockRefetchAguardando }),
+}));
+jest.mock('@services/cutRequestService', () => ({
+  cutRequestService: { cancelar: (...a: unknown[]) => mockCancelarPedido(...a) },
+}));
+jest.mock('@stores/pedidoDeCorteStore', () => ({
+  usePedidoDeCorteStore: (sel: (s: unknown) => unknown) =>
+    sel({ pedidos: mockGuardados, remover: (...a: unknown[]) => mockRemoverGuardado(...a) }),
+}));
 jest.mock('@stores/authStore', () => ({
   useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 'tk' }),
 }));
@@ -169,6 +184,10 @@ beforeEach(() => {
   mockCancelIntention.mockResolvedValue({});
   mockCancelSwap.mockResolvedValue({});
   mockRemovePending.mockResolvedValue(undefined);
+  mockAguardando = [];
+  mockGuardados = [];
+  mockCancelarPedido.mockResolvedValue({});
+  mockRemoverGuardado.mockResolvedValue(undefined);
   contagem();
   historico();
 });
@@ -185,7 +204,7 @@ describe('Atendimentos — multas pendentes', () => {
     expect(getByTestId('multas-em-atendimentos')).toBeTruthy();
     expect(getByText(/Multas pendentes · R\$ 3,00/)).toBeTruthy();
     expect(getByText(/Saiu da fila · Carlos/)).toBeTruthy();
-    expect(getByText('Cobradas junto do seu próximo corte.')).toBeTruthy();
+    expect(getByText('Cobradas junto do seu próximo atendimento.')).toBeTruthy();
     expect(mockRefetchMultas).toHaveBeenCalled();
   });
 
@@ -306,6 +325,61 @@ describe('Atendimentos — pedido de troca de fora da fila', () => {
     fireEvent.press(getByText('Cancelar'));
     await tocarNoAlerta('Cancelar pedido');
     expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'Não foi possível cancelar o pedido. Tente de novo.');
+  });
+});
+
+// agenda-liberada-e-solicitacao (DEC-302): o pedido que espera o profissional
+// aparece em "Aguardando" e o cliente cancela sem multa.
+describe('Atendimentos — pedidos aguardando', () => {
+  beforeEach(() => {
+    mockAguardando = [
+      { id: 'c1', status: 'PENDING', desired_time: '2030-01-10T15:00:00Z', agenda_requested: true },
+    ];
+  });
+
+  it('com o pedido feito no aparelho, mostra o profissional, a loja e o horário estimado', () => {
+    mockGuardados = [{ id: 'c1', professionalName: 'Ana', establishmentName: 'Studio' }];
+    const { getByText, getByTestId } = renderWithProviders(<Attendances />);
+    expect(getByText('AGUARDANDO')).toBeTruthy();
+    expect(getByText('Ana')).toBeTruthy();
+    expect(getByText('Studio')).toBeTruthy();
+    expect(getByTestId('aguardando-c1')).toBeTruthy();
+    expect(getByText(/^Aguardando resposta · .* \(estimado\)$/)).toBeTruthy();
+  });
+
+  it('feito em outro aparelho: título genérico; cancelar pergunta, cancela e atualiza', async () => {
+    const { getByText, getByTestId } = renderWithProviders(<Attendances />);
+    expect(getByText('Pedido de horário')).toBeTruthy();
+    fireEvent.press(getByTestId('cancelar-pedido-c1'));
+    expect(alertSpy.mock.calls[alertSpy.mock.calls.length - 1][1]).toBe('Cancelar o pedido para o profissional? Não há multa.');
+    await tocarNoAlerta('Cancelar pedido');
+    expect(mockCancelarPedido).toHaveBeenCalledWith('c1', 'tk');
+    expect(mockRemoverGuardado).toHaveBeenCalledWith('c1');
+    expect(mockRefetchAguardando).toHaveBeenCalled();
+  });
+
+  it('já respondido (409 CUT_REQUEST_NOT_PENDING): sai do aparelho e avisa', async () => {
+    mockCancelarPedido.mockRejectedValue({ response: { status: 409, data: { code: 'CUT_REQUEST_NOT_PENDING' } } });
+    const { getByTestId } = renderWithProviders(<Attendances />);
+    fireEvent.press(getByTestId('cancelar-pedido-c1'));
+    await tocarNoAlerta('Cancelar pedido');
+    expect(mockRemoverGuardado).toHaveBeenCalledWith('c1');
+    expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'Este pedido já foi respondido ou venceu.');
+  });
+
+  it('outro erro avisa e o pedido fica', async () => {
+    mockCancelarPedido.mockRejectedValue({ response: { status: 500 } });
+    const { getByTestId } = renderWithProviders(<Attendances />);
+    fireEvent.press(getByTestId('cancelar-pedido-c1'));
+    await tocarNoAlerta('Cancelar pedido');
+    expect(mockRemoverGuardado).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'Não foi possível cancelar o pedido. Tente de novo.');
+  });
+
+  it('sem pedido, o bloco não aparece', () => {
+    mockAguardando = [];
+    const { queryByText } = renderWithProviders(<Attendances />);
+    expect(queryByText('AGUARDANDO')).toBeNull();
   });
 });
 
