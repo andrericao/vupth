@@ -27,6 +27,8 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('@hooks/useAttendances', () => ({ useClientAttendances: jest.fn() }));
 jest.mock('@hooks/useIntentions', () => ({ useClientIntentions: () => ({ data: null, refetch: jest.fn() }) }));
 jest.mock('@hooks/usePagamentosPendentes', () => ({ usePagamentosPendentes: () => ({ data: undefined, refetch: jest.fn() }) }));
+// agenda-liberada-e-solicitacao (DEC-302): sem pedido aguardando.
+jest.mock('@hooks/usePedidosAguardando', () => ({ usePedidosAguardando: () => ({ data: [], refetch: jest.fn() }) }));
 jest.mock('@hooks/useMostraPosicao', () => ({ useMostraPosicao: () => true }));
 jest.mock('@hooks/useQueueCountdown', () => ({ useQueueCountdown: jest.fn() }));
 jest.mock('@hooks/useOutOfQueueSwap', () => ({

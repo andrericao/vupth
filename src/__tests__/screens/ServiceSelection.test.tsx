@@ -856,6 +856,31 @@ describe('ServiceSelection — pedido de corte com dia e horário', () => {
     alerta.mockRestore();
   });
 
+  // agenda-liberada-e-solicitacao (DEC-302): em dia sem agenda o pedido segura o horário.
+  it('dia sem agenda: mostra o horário ajustado pelo servidor e diz que é estimado', async () => {
+    const ajustado = amanha();
+    ajustado.setHours(9, 40, 0, 0);
+    mockCreateCut.mockResolvedValue({
+      data: { id: 'cut-2', expires_at: null, desired_time: ajustado.toISOString(), agenda_requested: true },
+    });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await escolherAmanhaAs0930();
+    expect(alerta).toHaveBeenCalledWith(
+      'Pedido enviado',
+      expect.stringMatching(/^Você pediu para amanhã às 09:40\. .* O horário é estimado e pode variar até 10 min\.$/),
+      [{ text: 'Ok' }],
+    );
+    alerta.mockRestore();
+  });
+
+  it('horário já pedido por outra pessoa (409 AGENDA_SLOT_REQUESTED): pede outro', async () => {
+    mockCreateCut.mockRejectedValue({ response: { status: 409, data: { code: 'AGENDA_SLOT_REQUESTED' } } });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await escolherAmanhaAs0930();
+    expect(alerta).toHaveBeenCalledWith('Erro', 'Outra pessoa já pediu um horário próximo deste. Escolha outro.');
+    alerta.mockRestore();
+  });
+
   it('VISITANTE: o menu leva ao login antes de perguntar quando', async () => {
     useAuthStore.setState({ isAuthenticated: false, accessToken: null });
     const { getByTestId, findByTestId, queryByTestId } = renderWithProviders(<ServiceSelection />);

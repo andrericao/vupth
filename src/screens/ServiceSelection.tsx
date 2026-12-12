@@ -38,7 +38,12 @@ import { swapOfferService } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
-import { pedidoDaResposta, avisoDoPedidoEnviado } from "@domain/queue/pedidoDeCorte";
+import {
+  pedidoDaResposta,
+  avisoDoPedidoEnviado,
+  horarioDoPedido,
+  MENSAGEM_HORARIO_JA_PEDIDO,
+} from "@domain/queue/pedidoDeCorte";
 import { comFuso, quandoDoPedido } from "@domain/queue/horarioDoCorte";
 import { contaComMultas, lembreteDaMulta, origemDaMulta, reais } from "@domain/queue/multasPendentes";
 import { usePreviaDoDesconto } from "@hooks/usePreviaDoDesconto";
@@ -462,7 +467,13 @@ export function ServiceSelection() {
       await guardarPedidoDeCorte(guardado);
       // Pedido para outro dia (DEC-27): sem prazo — o profissional decide quando
       // abrir a agenda daquele dia (o aviso diz isso em vez da hora).
-      const enviado = avisoDoPedidoEnviado(guardado, horario ? quandoDoPedido(horario, agora()) : undefined);
+      // DEC-302: em dia sem agenda o servidor pode ter ajustado o horario (ate 10 min); mostra o que vale.
+      const valendo = horarioDoPedido(pedido, horario);
+      const enviado = avisoDoPedidoEnviado(
+        guardado,
+        valendo ? quandoDoPedido(valendo, agora()) : undefined,
+        !!pedido.agenda_requested,
+      );
       Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
       navigation.navigate("home", undefined, { pop: true });
     } catch (error: any) {
@@ -492,6 +503,8 @@ export function ServiceSelection() {
         ? "Esse horário já passou. Escolha outro."
         : code === "PROFESSIONAL_AGENDA_ONLY"
           ? MENSAGEM_SO_AGENDA
+          : code === "AGENDA_SLOT_REQUESTED"
+          ? MENSAGEM_HORARIO_JA_PEDIDO
           : code === "CUT_REQUEST_NOT_ALLOWED"
           ? // Desde o Backend d8039b5 (DEC-27) o servidor aceita o pedido com o
             // profissional em Fora; o codigo so volta de backend anterior.
