@@ -4,7 +4,9 @@ import { Alert } from "react-native";
 import { assinar } from "@services/stompCompartilhado";
 import { useQueueStore } from "@stores/queueStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
+import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { useVagaStore } from "@stores/vagaStore";
+import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { mostrarVaga } from "@utils/mostrarVaga";
 import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { QueueNotification, AttendanceStatus } from "@domain/queue/types";
@@ -44,6 +46,11 @@ export function useQueueNotifications(enabled: boolean) {
           activeAttendanceId: useQueueStore.getState().activeQueue?.attendanceId,
           oferecerVezAdiantada,
           novoPedidoDeTroca: () => useConviteDeTrocaStore.getState().pedirBusca(),
+          pedidoDeCorteRespondido: (cutRequestId) => void usePedidoDeCorteStore.getState().remover(cutRequestId),
+          pedidoDeTrocaEncerrado: (swapId) => {
+            useConviteDeTrocaStore.getState().encerrar(swapId);
+            void usePendingSwapStore.getState().removePending(swapId);
+          },
           vagaAberta: () => void mostrarVaga(null),
           vagaPreenchida: () => {
             useVagaStore.getState().preencher(null);
@@ -60,6 +67,9 @@ export function useQueueNotifications(enabled: boolean) {
       ? assinar(`/topic/establishment/${establishmentId}/queue`, "personal", (message) => {
           try {
             const payload = JSON.parse(message.body) as QueueBroadcast;
+            // ciclo-do-pedido-de-troca (DEC-282, regra final): a fila mudou, e um pedido de troca pode ter
+            // morrido (a vez de quem pediu chegou) ou mudado de quem o ve (servico trocado). As listas buscam de novo.
+            useConviteDeTrocaStore.getState().pedirBusca();
             const mine = findMyPosition(payload, useQueueStore.getState().activeQueue?.attendanceId);
             // Nao estou na lista: pode ser transicao — quem conclui saida da
             // fila e o poll do /attendances/client/me (le o status real).

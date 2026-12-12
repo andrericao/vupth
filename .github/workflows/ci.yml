@@ -36,23 +36,33 @@ jobs:
   #     branch (Dependabot, feature) roda normal.
   # (b) node_modules em cache pela chave do lockfile: com o mesmo lockfile, pula o `npm ci` (51 s).
   # (c) o cache do jest (a transformacao do babel do React Native) passa de uma rodada para a outra.
+  #
+  # fluxo-pr-por-item (DEC-276, André 01/12): cada item chega a dev por PR (feat/… ou fix/…) com merge por squash.
+  # O CI completo roda no PR para a dev; o push da dev (o squash) so faz o que o PR nao faz: o OTA. Na main
+  # (merge do André, dev -> main) o verify roda de novo antes do OTA de producao.
   verify:
-    if: github.event_name == 'push' || github.head_ref != 'dev'
+    if: >-
+      (github.event_name == 'pull_request' && github.head_ref != 'dev') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # testes-da-noite (DEC-293): o PR para a dev roda so o afetado e precisa da historia para achar a base.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
+      # teste-no-pc (DEC-278): a mesma versao do Node do PC (o .nvmrc), para o resultado do PC e o do GitHub baterem.
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version-file: .nvmrc
 
       - name: Cache do node_modules
         id: deps
         uses: actions/cache@v6
         with:
           path: node_modules
-          key: deps-node20-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: deps-node-${{ hashFiles('.nvmrc') }}-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci
@@ -65,14 +75,15 @@ jobs:
           restore-keys: |
             jest-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      - name: Lint
-        run: npx eslint . --max-warnings 0
-
-      - name: TypeScript check
-        run: npx tsc --noEmit
-
-      - name: Tests
-        run: npm test -- --ci --cacheDirectory /tmp/jest-cache
+      # teste-igual-ao-github (DEC-286): o mesmo script do pre-push do PC (lint, typecheck, jest com
+      # cobertura e expo-doctor, em UTC e sem o .env local).
+      # testes-da-noite (DEC-293): PR para a dev, so o afetado (como o pre-push); dev -> main e push, tudo, com a
+      # cobertura minima. A noite (noite.yml) roda tudo na dev.
+      - name: Testes (os mesmos do PC)
+        env:
+          MODO: ${{ (github.event_name == 'pull_request' && github.base_ref == 'dev') && '--afetado' || '--tudo' }}
+          TESTES_BASE: origin/${{ github.base_ref || 'dev' }}
+        run: sh tools/testes-ci.sh $MODO --cacheDirectory /tmp/jest-cache
 
   # EAS Update (OTA): publica a camada JavaScript pela internet, sem rebuild de loja.
   # push em dev  -> branch/canal "preview"     (testers, APK preview)  | API: staging (Render)
@@ -86,7 +97,11 @@ jobs:
   # exigem um novo build (o runtimeVersion muda e o update deixa de casar).
   ota:
     needs: verify
-    if: github.event_name == 'push'
+    # Na dev o verify e pulado (ja rodou no PR): sem o always(), o job dependente seria pulado junto.
+    # Verify vermelho (main) ou cancelado continua barrando o OTA.
+    if: >-
+      always() && github.event_name == 'push' &&
+      (needs.verify.result == 'success' || (github.ref == 'refs/heads/dev' && needs.verify.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -94,14 +109,14 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
       - name: Cache do node_modules
         id: deps
         uses: actions/cache@v6
         with:
           path: node_modules
-          key: deps-node22-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: deps-node-${{ hashFiles('.nvmrc') }}-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci

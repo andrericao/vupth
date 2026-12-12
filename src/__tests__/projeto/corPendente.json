@@ -23,10 +23,6 @@
   "src/screens/Home.tsx": {
     "forest": 9
   },
-  "src/screens/Login.tsx": {
-    "hex": 1,
-    "forest": 2
-  },
   "src/screens/PushPermission.tsx": {
     "hex": 2,
     "forest": 1

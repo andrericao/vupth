@@ -17,7 +17,7 @@ import { linkParaCompartilhar, raizDoSite } from "@routes/linking";
 import { textoDeDivulgacao } from "@domain/divulgacao";
 import { API_ENV } from "@services/api";
 
-import { ScreenHeader, HeaderIconButton } from "@components/ScreenHeader";
+import { ScreenHeader, HeaderIconButton, corDoIconeDoCabecalho } from "@components/ScreenHeader";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { Button } from "@components/Button";
@@ -181,8 +181,8 @@ function ProfessionalRow({
 }
 
 export function EstablishmentDetail() {
-  const { cores } = useTema();
   const insets = useSafeAreaInsets();
+  const { cores } = useTema();
   const route = useRoute();
   const navigation = useNavigation<AppNavigatorRoutesProps>();
   const { establishmentId, profissional: profissionalDoLink } = route.params as RouteParams;
@@ -349,17 +349,18 @@ export function EstablishmentDetail() {
   }
   // Um so botao de favorito pros dois ramos (com foto e sem): antes cada ramo
   // desenhava o proprio, e eles ja tinham saido com tamanhos diferentes.
+  const chao = showPhoto ? "foto" : "claro";
   const favorito = (
     <HeaderIconButton
       onPress={handleToggleFavorite}
-      ground={showPhoto ? "foto" : "claro"}
+      ground={chao}
       testID="favorite-button"
       accessibilityLabel={isFavorite ? "Remover dos favoritos" : "Salvar nos favoritos"}
       accessibilityState={{ selected: isFavorite }}
     >
       {/* Favoritado ENCHE o coracao: o estado nao pode depender so de uma
           diferenca sutil de cor. */}
-      <Heart size={20} color={cores.onGreenTint} fill={isFavorite ? cores.onGreenTint : "none"} />
+      <Heart size={20} color={corDoIconeDoCabecalho(chao, cores)} fill={isFavorite ? corDoIconeDoCabecalho(chao, cores) : "none"} />
     </HeaderIconButton>
   );
 
@@ -367,11 +368,11 @@ export function EstablishmentDetail() {
     <HStack gap="$2">
       <HeaderIconButton
         onPress={handleCompartilhar}
-        ground={showPhoto ? "foto" : "claro"}
+        ground={chao}
         testID="compartilhar-loja"
         accessibilityLabel="Compartilhar a loja"
       >
-        <Share2 size={20} color={cores.onGreenTint} />
+        <Share2 size={20} color={corDoIconeDoCabecalho(chao, cores)} />
       </HeaderIconButton>
       {favorito}
     </HStack>
