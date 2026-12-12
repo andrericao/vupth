@@ -35,6 +35,8 @@ describe('os tres apps convivem no aparelho', () => {
   it('cada variante de teste tem id proprio, com sufixo', () => {
     expect(identidade('development').android).toBe('com.vupth.client.dev');
     expect(identidade('preview').android).toBe('com.vupth.client.preview');
+    expect(identidade('teste').android).toBe('com.vupth.client.teste');
+    expect(identidade('teste').nome).toBe('VUPTH teste');
   });
 
   it('producao fica com o id LIMPO — publicado na loja, ele nao muda mais', () => {
@@ -84,6 +86,10 @@ describe('os perfis do eas.json casam com as variantes', () => {
     // O `production` e o que vai pra loja, e por isso NAO instala em device:
     // e exatamente por isso que o `prod-apk` existe.
     expect(easJson.build.production.android.buildType).toBe('app-bundle');
+  });
+
+  it('o teste e o preview num APK a parte, com canal proprio (app-de-teste)', () => {
+    expect(easJson.build.teste).toEqual({ extends: 'preview', channel: 'teste' });
   });
 
   it('o prod-apk estende o production sem mudar canal nem backend', () => {

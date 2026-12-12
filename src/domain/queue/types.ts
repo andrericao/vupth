@@ -55,7 +55,10 @@ export type QueueNotificationType =
   | 'SWAP_OFFER_CREATED'
   // Vaga aberta por queda (DEC-191, Backend f2cf7c1): o convite e o "vaga preenchida" de quem perdeu.
   | 'VACANCY_OPEN'
-  | 'VACANCY_FILLED';
+  | 'VACANCY_FILLED'
+  // ciclo-do-pedido-de-troca (DEC-282, Backend 6cc995ba): o pedido encerrou; sai da lista pelo swapId. Sem push.
+  | 'SWAP_OFFER_CLOSED'
+  | 'SWAP_REQUEST_CLOSED';
 
 export interface QueueNotification {
   type: QueueNotificationType;
@@ -66,6 +69,8 @@ export interface QueueNotification {
   // CUT_*: id do pedido de corte viaja em campo próprio (CUT_ACCEPTED também
   // preenche attendanceId com o atendimento gerado).
   cutRequestId?: string | null;
+  /** SWAP_OFFER_CLOSED / SWAP_REQUEST_CLOSED: o id do pedido que encerrou. */
+  swapId?: string;
 }
 
 export function canCancelAttendance(status: AttendanceStatus): boolean {

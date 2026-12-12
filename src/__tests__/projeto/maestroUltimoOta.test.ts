@@ -12,7 +12,7 @@ describe("bateria.sh confere o ultimo OTA publicado quando o guarda bloqueia", (
 
   it("roda o guarda e, bloqueado, troca o esperado pelo ultimo OTA", () => {
     expect(bloco).toContain("tools/guardaOta.js");
-    expect(bloco).toContain('OTA=$(bash "$DIR/ultimo-ota.sh" preview)');
+    expect(bloco).toContain('OTA=$(bash "$DIR/ultimo-ota.sh" \"$CANAL\")');
     expect(bloco).toContain('COMMIT="$OTA"');
   });
 
