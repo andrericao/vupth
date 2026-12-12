@@ -23,6 +23,7 @@ import { MoreOptionsModal, MoreOption } from "@components/MoreOptionsModal";
 import { formatWaitTime, estimatedStartTime } from "@domain/queue/types";
 import { ServiceItemResponse } from "@domain/professional/types";
 import { outOfQueueOfferErrorMessage } from "@domain/queue/swap";
+import { ESPERAS_DO_PEDIDO, EsperaDoPedido } from "@domain/queue/esperaDoPedido";
 import { mostraPosicao } from "@domain/queue/posicao";
 import { establishmentService } from "@services/establishmentService";
 import { comTempoAtual, duracaoDoServico, precosMudados } from "@domain/professional/duracaoDoServico";
@@ -146,6 +147,7 @@ export function ServiceSelection() {
   const [error, setError] = useState<string | null>(null);
   const [showSchedule, setShowSchedule] = useState(false);
   const [showMoreOptions, setShowMoreOptions] = useState(false);
+  const [showEsperaDaTroca, setShowEsperaDaTroca] = useState(false);
   const [isRequestingCut, setIsRequestingCut] = useState(false);
   // Pedido de corte com dia e horario (S26): o menu abre a escolha do horario.
   const [showCorte, setShowCorte] = useState(false);
@@ -372,18 +374,25 @@ export function ServiceSelection() {
   // posição implícita = fim. Se alguém da fila aceitar, ele cede a vaga (vai pro
   // fim) e o atendimento do solicitante NASCE naquele lugar. Os serviços vão na
   // publicação porque a fila precisa da duração para recalcular os ETAs.
-  async function handleRequestSwap() {
+  // pedido-de-fora-da-fila (DEC-289): o "Entrar por troca" pergunta quanto a pessoa espera; o pedido sai na escolha.
+  function abrirEsperaDaTroca() {
     if (selectedIds.length === 0 || isPublishingSwap) return;
     if (!semPendencia()) return;
+    setShowMoreOptions(false);
     if (!isAuthenticated || !accessToken) {
-      setShowMoreOptions(false);
       goToLoginAndComeBack();
       return;
     }
+    setShowEsperaDaTroca(true);
+  }
+
+  async function handleRequestSwap(waitMinutes: EsperaDoPedido) {
+    setShowEsperaDaTroca(false);
+    if (selectedIds.length === 0 || isPublishingSwap || !accessToken) return;
     setIsPublishingSwap(true);
     try {
       const { data: offer } = await swapOfferService.create(
-        { professionalId, serviceItemIds: selectedIds, direction: "EARLIER" },
+        { professionalId, serviceItemIds: selectedIds, direction: "EARLIER", waitMinutes },
         accessToken,
       );
       // Guarda o contexto: o atendimento nasce no ACEITE, sem passar pelo app —
@@ -395,6 +404,7 @@ export function ServiceSelection() {
         establishmentId,
         establishmentName,
         estimatedWaitMinutes,
+        expiresAt: offer.expiresAt ?? null,
       });
       setShowMoreOptions(false);
       Alert.alert(
@@ -524,7 +534,7 @@ export function ServiceSelection() {
       title: "Entrar por troca",
       description: "Alguém que já está na fila pode ceder o lugar para você — sem custo.",
       disabled: isPublishingSwap,
-      onPress: handleRequestSwap,
+      onPress: abrirEsperaDaTroca,
     },
   };
   // Com a fila fechada (DEC-6) a principal e agendar e o menu leva so o corte.
@@ -817,6 +827,21 @@ export function ServiceSelection() {
         }`}
         options={moreOptions}
         onClose={() => setShowMoreOptions(false)}
+      />
+
+      {/* pedido-de-fora-da-fila (DEC-289): quanto espera alguém ceder o lugar. Sem entrar no fim nem agendar. */}
+      <MoreOptionsModal
+        visible={showEsperaDaTroca}
+        title="Quanto você espera?"
+        subtitle="Se ninguém da fila ceder o lugar até lá, o pedido acaba sozinho."
+        options={ESPERAS_DO_PEDIDO.map((e) => ({
+          key: `espera-${e.minutos}`,
+          title: e.rotulo,
+          icon: Clock,
+          disabled: isPublishingSwap,
+          onPress: () => void handleRequestSwap(e.minutos),
+        }))}
+        onClose={() => setShowEsperaDaTroca(false)}
       />
 
       {/* A explicacao das multas que entram no total (DEC-1). */}
