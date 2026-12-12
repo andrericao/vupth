@@ -1,5 +1,5 @@
 import { Linking, StyleSheet } from 'react-native';
-import { fireEvent, within } from '@testing-library/react-native';
+import { fireEvent, waitFor, within } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { FaixaBaixarApp, LARGURA_MINIMA_DA_FRASE } from '@components/FaixaBaixarApp';
@@ -10,6 +10,8 @@ import { FaixaBaixarApp, LARGURA_MINIMA_DA_FRASE } from '@components/FaixaBaixar
 let mockNoNavegador = true;
 jest.mock('@utils/ehNavegador', () => ({ ehNavegador: () => mockNoNavegador }));
 jest.mock('@services/api', () => ({ API_ENV: 'prod' }));
+const mockCopiar = jest.fn().mockResolvedValue(true);
+jest.mock('@utils/copiar', () => ({ copiarTexto: (t: string) => mockCopiar(t) }));
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8)';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)';
@@ -32,11 +34,23 @@ describe('FaixaBaixarApp', () => {
     comNavegador(ANDROID);
   });
 
-  it('na web, com o APK no ar: aparece, e Baixar abre o /baixar fixo', () => {
+  it('Abrir no app e Baixar levam o link da loja copiado', async () => {
+    const pagina = 'https://app.vupth.com/loja/abc?profissional=p1';
+    Object.defineProperty(globalThis, 'location', { value: { href: pagina }, configurable: true });
+    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const { getByTestId } = renderWithProviders(<FaixaBaixarApp apkNoAr />);
+    fireEvent.press(getByTestId('abrir-no-app'));
+    await waitFor(() => expect(abrir).toHaveBeenCalledWith(expect.stringContaining('intent://app.vupth.com/loja/abc?profissional=p1#Intent')));
+    expect(mockCopiar).toHaveBeenCalledWith(pagina);
+    abrir.mockRestore();
+    Object.defineProperty(globalThis, 'location', { value: undefined, configurable: true });
+  });
+
+  it('na web, com o APK no ar: aparece, e Baixar abre o /baixar fixo', async () => {
     const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     const { getByTestId } = renderWithProviders(<FaixaBaixarApp apkNoAr />);
     fireEvent.press(getByTestId('baixar-o-app'));
-    expect(abrir).toHaveBeenCalledWith('https://app.vupth.com/baixar');
+    await waitFor(() => expect(abrir).toHaveBeenCalledWith('https://app.vupth.com/baixar'));
     abrir.mockRestore();
   });
 

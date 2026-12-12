@@ -97,6 +97,17 @@ describe('IntentionsService', () => {
     expect(response.status).toBe(204);
   });
 
+  it('cancel com a multa confirmada manda acknowledgedPenalty (BAK-20)', async () => {
+    mock.onDelete('/attendances/intentions/int-1').reply((config) => {
+      expect(config.params).toEqual({ acknowledgedPenalty: '5.00' });
+      return [204];
+    });
+
+    const response = await intentionsService.cancel('int-1', 'my-token', 5);
+
+    expect(response.status).toBe(204);
+  });
+
   it('cancel deve propagar 400 (já promovido/cancelado)', async () => {
     mock.onDelete('/attendances/intentions/int-1').reply(400, { code: 'ATTENDANCE_INVALID_STATUS' });
 

@@ -187,6 +187,12 @@ export async function registrarComRetentativa(env: RegistroEnv): Promise<'ok' | 
  * banner do sistema passa rapido e some; o aviso fica ate o toque. Sem texto
  * nenhum, nao ha o que mostrar.
  */
+/** START_WITHOUT_CODE (codigo-de-inicio, DEC-303): o atendimento a confirmar ou contestar. */
+export function inicioSemCodigoDoPush(data: unknown): string | null {
+  const d = (data ?? {}) as { type?: unknown; attendanceId?: unknown };
+  return d.type === 'START_WITHOUT_CODE' && typeof d.attendanceId === 'string' && d.attendanceId ? d.attendanceId : null;
+}
+
 export function avisoDoPush(conteudo: { title?: string | null; body?: string | null }): { titulo: string; mensagem: string } | null {
   const titulo = (conteudo.title ?? '').trim();
   const mensagem = (conteudo.body ?? '').trim();

@@ -58,12 +58,29 @@ appId: ${APP_ID}
         id: "faixa-da-tolerancia"
     times: 8
     commands:
+      # bateria 2026-12-12_054843 (33.10, Xiaomi): a faixa estava na tela, mas o aviso "Sua vez adiantou" chegou
+      # DEPOIS da 33.08 e a cobria; com ele aberto o Maestro nao ve o que esta por baixo. Fecha no Ok.
+      - runFlow:
+          when:
+            visible: "Sua vez adiantou.*"
+          commands:
+            - tapOn:
+                text: "Ok"
+                optional: true
       - swipe:
           direction: DOWN
           duration: 400
       - runFlow:
           file: ../apoio/esperar_o_sistema.yaml
-    label: "33.09 · puxa para atualizar até a faixa aparecer"
+    label: "33.09 · puxa para atualizar até a faixa aparecer (fecha o aviso da queda se ele vier tarde)"
+- runFlow:
+    when:
+      visible: "Sua vez adiantou.*"
+    commands:
+      - tapOn:
+          text: "Ok"
+          optional: true
+    label: "33.09b · fecha o aviso da queda, se ainda cobre a faixa"
 - assertVisible:
     id: "faixa-da-tolerancia"
     label: "33.10 · quem subiu vê a faixa sem custo"

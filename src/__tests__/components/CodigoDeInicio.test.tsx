@@ -1,0 +1,56 @@
+import { waitFor } from '@testing-library/react-native';
+
+import { renderWithProviders } from '../utils/renderWithProviders';
+import { CodigoDeInicio } from '@components/CodigoDeInicio';
+import { useAuthStore } from '@stores/authStore';
+import { useCodigoDeInicioStore } from '@stores/codigoDeInicioStore';
+
+const mockBuscar = jest.fn();
+jest.mock('@services/codigoDeInicioService', () => ({
+  codigoDeInicioService: { buscar: (...a: unknown[]) => mockBuscar(...a) },
+}));
+jest.mock('expo-secure-store');
+
+// codigo-de-inicio (DEC-303): a linha do código na fila.
+describe('CodigoDeInicio', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    useCodigoDeInicioStore.setState({ codigos: {} });
+    useAuthStore.setState({ accessToken: 'tk' });
+  });
+
+  it('busca o código, guarda no aparelho e mostra', async () => {
+    mockBuscar.mockResolvedValue({ data: { code: '042' } });
+    const { findByTestId, getByText } = renderWithProviders(<CodigoDeInicio attendanceId="a1" cor="cor-de-teste" />);
+    expect((await findByTestId('codigo-de-inicio-valor')).props.children).toBe('042');
+    expect(getByText('Diga este código ao profissional para começar o atendimento.')).toBeTruthy();
+    expect(mockBuscar).toHaveBeenCalledWith('a1', 'tk');
+    expect(useCodigoDeInicioStore.getState().codigos.a1).toBe('042');
+  });
+
+  it('com o código guardado, não busca de novo', async () => {
+    useCodigoDeInicioStore.setState({ codigos: { a1: '137' } });
+    const { getByTestId } = renderWithProviders(<CodigoDeInicio attendanceId="a1" cor="cor-de-teste" />);
+    expect(getByTestId('codigo-de-inicio-valor').props.children).toBe('137');
+    expect(mockBuscar).not.toHaveBeenCalled();
+  });
+
+  it('sem o código no servidor (antes do BAK-2), nada aparece', async () => {
+    mockBuscar.mockRejectedValue({ response: { status: 404 } });
+    const { queryByTestId } = renderWithProviders(<CodigoDeInicio attendanceId="a1" cor="cor-de-teste" />);
+    await waitFor(() => expect(mockBuscar).toHaveBeenCalled());
+    expect(queryByTestId('codigo-de-inicio')).toBeNull();
+  });
+
+  it('sem atendimento, nada aparece e nada é buscado', () => {
+    const { queryByTestId } = renderWithProviders(<CodigoDeInicio attendanceId={null} cor="cor-de-teste" />);
+    expect(queryByTestId('codigo-de-inicio')).toBeNull();
+    expect(mockBuscar).not.toHaveBeenCalled();
+  });
+
+  it('sem login, não busca', () => {
+    useAuthStore.setState({ accessToken: null });
+    renderWithProviders(<CodigoDeInicio attendanceId="a1" cor="cor-de-teste" />);
+    expect(mockBuscar).not.toHaveBeenCalled();
+  });
+});

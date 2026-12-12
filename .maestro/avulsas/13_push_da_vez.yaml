@@ -234,6 +234,21 @@ onFlowComplete:
 - tapOn:
     text: "É quase a sua vez!"
     label: "13.0C · toca na notificação"
+# bateria 2026-12-12_072932 (13.0D, Xiaomi): a fila abriu, mas o aviso "Sobre o tempo estimado" a cobria e o
+# Maestro nao via a posicao por baixo. Fecha o aviso no Entendi, se vier.
+- extendedWaitUntil:
+    visible: "Sobre o tempo estimado"
+    timeout: ${10000 * LENTO}
+    optional: true
+    label: "13.0Ca · espera o aviso do tempo estimado, se vier"
+- runFlow:
+    when:
+      visible: "Sobre o tempo estimado"
+    commands:
+      - tapOn:
+          text: "Entendi"
+          optional: true
+    label: "13.0Cb · fecha o aviso do tempo estimado"
 - extendedWaitUntil:
     visible:
       id: "(queue-position|card-da-fila)"
