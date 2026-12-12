@@ -16,8 +16,10 @@ appId: ${APP_ID}
     file: ../../../vupth-partner/.maestro/apoio/chegar_na_entrada.yaml
     env:
       APP_ID: com.vupth.partner.preview
+# bateria 2026-12-12_152331 (39.02): o título virou "O que você faz hoje?"; espera o id, não o texto.
 - extendedWaitUntil:
-    visible: "Como você vai usar o Vupth?"
+    visible:
+      id: "entrada-titulo"
     timeout: ${120000 * LENTO}
 - extendedWaitUntil:
     visible:
@@ -33,8 +35,10 @@ appId: ${APP_ID}
     file: ../../../vupth-partner/.maestro/apoio/chegar_na_entrada.yaml
     env:
       APP_ID: com.vupth.partner.preview
+# bateria 2026-12-12_152331 (39.02): o título virou "O que você faz hoje?"; espera o id, não o texto.
 - extendedWaitUntil:
-    visible: "Como você vai usar o Vupth?"
+    visible:
+      id: "entrada-titulo"
     timeout: ${120000 * LENTO}
 - runFlow:
     file: ../../../vupth-partner/.maestro/conjunta/prof_entrar.yaml

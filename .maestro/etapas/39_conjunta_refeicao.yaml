@@ -14,11 +14,12 @@ appId: ${APP_ID}
 - runFlow:
     file: ../apoio/abrir_partner.yaml
     label: "39.02 · abre o Partner como o profissional"
+# bateria 2026-12-12_154554 (PJ5.06): o inputText do Maestro não digita "ç" no Android (Unicode not supported); o nome vai sem acento.
 - runFlow:
     file: ../../../vupth-partner/.maestro/conjunta/prof_refeicao.yaml
     env:
       APP_ID: com.vupth.partner.preview
-      NOME: "Almoço"
+      NOME: "Almoco Maestro"
       INICIO: ${output.INICIO}
       DURACAO: "30"
     label: "39.03 · no Partner, cadastra o Almoço, começando agora (30 min)"
@@ -26,7 +27,7 @@ appId: ${APP_ID}
     file: ../../../vupth-partner/.maestro/conjunta/prof_iniciar_refeicao.yaml
     env:
       APP_ID: com.vupth.partner.preview
-      NOME: "Almoço"
+      NOME: "Almoco Maestro"
     label: "39.04 · no Partner, inicia o Almoço pela pergunta da Fila"
 # Sem o stopApp: false o launchApp FECHA o app antes de abrir: o Client voltava ao Início (bateria 10/10 08:06).
 - launchApp:
