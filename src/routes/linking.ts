@@ -30,6 +30,7 @@ const TELAS = {
     screens: {
       settings: "perfil",
       dadosCadastrais: "perfil/dados-cadastrais",
+      recentes: "perfil/recentes",
       editProfile: "perfil/dados",
       editEmail: "perfil/email",
       editPassword: "perfil/senha",

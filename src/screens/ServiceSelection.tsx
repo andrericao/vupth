@@ -23,6 +23,7 @@ import { MoreOptionsModal, MoreOption } from "@components/MoreOptionsModal";
 import { formatWaitTime, estimatedStartTime } from "@domain/queue/types";
 import { ServiceItemResponse } from "@domain/professional/types";
 import { outOfQueueOfferErrorMessage } from "@domain/queue/swap";
+import { ESPERAS_DO_PEDIDO, EsperaDoPedido } from "@domain/queue/esperaDoPedido";
 import { mostraPosicao } from "@domain/queue/posicao";
 import { establishmentService } from "@services/establishmentService";
 import { comTempoAtual, duracaoDoServico, precosMudados } from "@domain/professional/duracaoDoServico";
@@ -37,7 +38,12 @@ import { swapOfferService } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
-import { pedidoDaResposta, avisoDoPedidoEnviado } from "@domain/queue/pedidoDeCorte";
+import {
+  pedidoDaResposta,
+  avisoDoPedidoEnviado,
+  horarioDoPedido,
+  MENSAGEM_HORARIO_JA_PEDIDO,
+} from "@domain/queue/pedidoDeCorte";
 import { comFuso, quandoDoPedido } from "@domain/queue/horarioDoCorte";
 import { contaComMultas, lembreteDaMulta, origemDaMulta, reais } from "@domain/queue/multasPendentes";
 import { usePreviaDoDesconto } from "@hooks/usePreviaDoDesconto";
@@ -146,6 +152,7 @@ export function ServiceSelection() {
   const [error, setError] = useState<string | null>(null);
   const [showSchedule, setShowSchedule] = useState(false);
   const [showMoreOptions, setShowMoreOptions] = useState(false);
+  const [showEsperaDaTroca, setShowEsperaDaTroca] = useState(false);
   const [isRequestingCut, setIsRequestingCut] = useState(false);
   // Pedido de corte com dia e horario (S26): o menu abre a escolha do horario.
   const [showCorte, setShowCorte] = useState(false);
@@ -372,18 +379,25 @@ export function ServiceSelection() {
   // posição implícita = fim. Se alguém da fila aceitar, ele cede a vaga (vai pro
   // fim) e o atendimento do solicitante NASCE naquele lugar. Os serviços vão na
   // publicação porque a fila precisa da duração para recalcular os ETAs.
-  async function handleRequestSwap() {
+  // pedido-de-fora-da-fila (DEC-289): o "Entrar por troca" pergunta quanto a pessoa espera; o pedido sai na escolha.
+  function abrirEsperaDaTroca() {
     if (selectedIds.length === 0 || isPublishingSwap) return;
     if (!semPendencia()) return;
+    setShowMoreOptions(false);
     if (!isAuthenticated || !accessToken) {
-      setShowMoreOptions(false);
       goToLoginAndComeBack();
       return;
     }
+    setShowEsperaDaTroca(true);
+  }
+
+  async function handleRequestSwap(waitMinutes: EsperaDoPedido) {
+    setShowEsperaDaTroca(false);
+    if (selectedIds.length === 0 || isPublishingSwap || !accessToken) return;
     setIsPublishingSwap(true);
     try {
       const { data: offer } = await swapOfferService.create(
-        { professionalId, serviceItemIds: selectedIds, direction: "EARLIER" },
+        { professionalId, serviceItemIds: selectedIds, direction: "EARLIER", waitMinutes },
         accessToken,
       );
       // Guarda o contexto: o atendimento nasce no ACEITE, sem passar pelo app —
@@ -395,6 +409,7 @@ export function ServiceSelection() {
         establishmentId,
         establishmentName,
         estimatedWaitMinutes,
+        expiresAt: offer.expiresAt ?? null,
       });
       setShowMoreOptions(false);
       Alert.alert(
@@ -452,7 +467,13 @@ export function ServiceSelection() {
       await guardarPedidoDeCorte(guardado);
       // Pedido para outro dia (DEC-27): sem prazo — o profissional decide quando
       // abrir a agenda daquele dia (o aviso diz isso em vez da hora).
-      const enviado = avisoDoPedidoEnviado(guardado, horario ? quandoDoPedido(horario, agora()) : undefined);
+      // DEC-302: em dia sem agenda o servidor pode ter ajustado o horario (ate 10 min); mostra o que vale.
+      const valendo = horarioDoPedido(pedido, horario);
+      const enviado = avisoDoPedidoEnviado(
+        guardado,
+        valendo ? quandoDoPedido(valendo, agora()) : undefined,
+        !!pedido.agenda_requested,
+      );
       Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
       navigation.navigate("home", undefined, { pop: true });
     } catch (error: any) {
@@ -482,11 +503,13 @@ export function ServiceSelection() {
         ? "Esse horário já passou. Escolha outro."
         : code === "PROFESSIONAL_AGENDA_ONLY"
           ? MENSAGEM_SO_AGENDA
+          : code === "AGENDA_SLOT_REQUESTED"
+          ? MENSAGEM_HORARIO_JA_PEDIDO
           : code === "CUT_REQUEST_NOT_ALLOWED"
           ? // Desde o Backend d8039b5 (DEC-27) o servidor aceita o pedido com o
             // profissional em Fora; o codigo so volta de backend anterior.
             `${professionalName || "Este profissional"} não está recebendo pedidos agora. Escolha outro horário, ou agende.`
-          : mensagemDoErro(error, "Erro ao enviar o pedido de corte");
+          : mensagemDoErro(error, "Erro ao enviar o pedido de atendimento");
       Alert.alert("Erro", msg);
     } finally {
       setIsRequestingCut(false);
@@ -510,11 +533,11 @@ export function ServiceSelection() {
     cut: {
       key: "cut",
       icon: Scissors,
-      title: "Pedir corte",
+      title: "Pedir atendimento",
       // DEC-27: o cliente sempre pode pedir; quem decide e o profissional.
       description: profissionalFora
-        ? "A fila está fechada — peça o corte e o profissional decide."
-        : "A loja está fechada — peça o corte e o profissional decide.",
+        ? "A fila está fechada — peça o atendimento e o profissional decide."
+        : "A loja está fechada — peça o atendimento e o profissional decide.",
       disabled: isRequestingCut,
       onPress: abrirPedidoDeCorte,
     },
@@ -524,7 +547,7 @@ export function ServiceSelection() {
       title: "Entrar por troca",
       description: "Alguém que já está na fila pode ceder o lugar para você — sem custo.",
       disabled: isPublishingSwap,
-      onPress: handleRequestSwap,
+      onPress: abrirEsperaDaTroca,
     },
   };
   // Com a fila fechada (DEC-6) a principal e agendar e o menu leva so o corte.
@@ -817,6 +840,21 @@ export function ServiceSelection() {
         }`}
         options={moreOptions}
         onClose={() => setShowMoreOptions(false)}
+      />
+
+      {/* pedido-de-fora-da-fila (DEC-289): quanto espera alguém ceder o lugar. Sem entrar no fim nem agendar. */}
+      <MoreOptionsModal
+        visible={showEsperaDaTroca}
+        title="Quanto você espera?"
+        subtitle="Se ninguém da fila ceder o lugar até lá, o pedido acaba sozinho."
+        options={ESPERAS_DO_PEDIDO.map((e) => ({
+          key: `espera-${e.minutos}`,
+          title: e.rotulo,
+          icon: Clock,
+          disabled: isPublishingSwap,
+          onPress: () => void handleRequestSwap(e.minutos),
+        }))}
+        onClose={() => setShowEsperaDaTroca(false)}
       />
 
       {/* A explicacao das multas que entram no total (DEC-1). */}

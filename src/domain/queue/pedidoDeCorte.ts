@@ -1,5 +1,6 @@
 import { ClientAttendance } from '@services/attendanceService';
 
+import { quandoDoPedido } from './horarioDoCorte';
 import { estaAtivo } from './reconciliar';
 import { formatClockTime } from './types';
 
@@ -84,6 +85,7 @@ export function pedidoDaResposta(
 export function avisoDoPedidoEnviado(
   pedido: Pick<PedidoDeCorte, 'professionalName' | 'expiraEm'>,
   quando?: string,
+  estimado = false,
 ): { titulo: string; mensagem: string } {
   const nome = pedido.professionalName || 'O profissional';
   const prefixo = quando ? `Você pediu para ${quando}. ` : '';
@@ -91,7 +93,49 @@ export function avisoDoPedidoEnviado(
     pedido.expiraEm != null
       ? `${nome} responde até ${formatClockTime(new Date(pedido.expiraEm))}.`
       : `${nome} responde quando abrir a agenda desse dia.`;
-  return { titulo: 'Pedido enviado', mensagem: `${prefixo}${resposta}` };
+  // DEC-302: em dia sem agenda o horario e estimado (outro pedido pode ajusta-lo ate 10 min).
+  const aviso = estimado && quando ? ` ${HORARIO_ESTIMADO}` : '';
+  return { titulo: 'Pedido enviado', mensagem: `${prefixo}${resposta}${aviso}` };
+}
+
+// ── Agenda liberada e solicitação (DEC-302, contrato BAK-1 de 10/12) ──────────
+
+export const HORARIO_ESTIMADO = 'O horário é estimado e pode variar até 10 min.';
+
+/** 409 AGENDA_SLOT_REQUESTED: outro pedido segura um horário que cruza mais de 10 min. */
+export const MENSAGEM_HORARIO_JA_PEDIDO = 'Outra pessoa já pediu um horário próximo deste. Escolha outro.';
+
+/**
+ * O horário que vale do pedido: o da resposta, que o servidor pode ter ajustado
+ * (até 10 min) por causa de um pedido anterior; sem ele, o que a pessoa escolheu.
+ */
+export function horarioDoPedido(resposta: { desired_time?: string | null }, escolhido: Date | null): Date | null {
+  const ms = Date.parse(resposta.desired_time ?? '');
+  return Number.isNaN(ms) ? escolhido : new Date(ms);
+}
+
+/** A linha do card “aguardando” em Atendimentos. */
+export function textoDoAguardando(
+  pedido: { desired_time?: string | null; agenda_requested?: boolean },
+  agoraMs: number,
+): string {
+  const ms = Date.parse(pedido.desired_time ?? '');
+  if (Number.isNaN(ms)) return 'Aguardando resposta · assim que abrir';
+  const quando = quandoDoPedido(new Date(ms), agoraMs);
+  return `Aguardando resposta · ${quando}${pedido.agenda_requested ? ' (estimado)' : ''}`;
+}
+
+/** O erro do cancelamento: 409 CUT_REQUEST_NOT_PENDING = o pedido já não espera resposta. */
+export function mensagemDoCancelamentoDoPedido(erro: unknown): string {
+  const code = (erro as { response?: { data?: { code?: string } } })?.response?.data?.code;
+  if (code === 'CUT_REQUEST_NOT_PENDING') return 'Este pedido já foi respondido ou venceu.';
+  return 'Não foi possível cancelar o pedido. Tente de novo.';
+}
+
+/** O pedido já não espera resposta do lado do servidor: some da lista do aparelho. */
+export function pedidoJaEncerrado(erro: unknown): boolean {
+  const r = (erro as { response?: { status?: number; data?: { code?: string } } })?.response;
+  return r?.data?.code === 'CUT_REQUEST_NOT_PENDING' || r?.status === 404;
 }
 
 /** O aviso de que o pedido venceu sem aceite (a resposta chega pelo vigia de `usePedidoDeCorte`). */
