@@ -71,14 +71,37 @@ appId: ${APP_ID}
     visible: ${PROF}
     timeout: ${30000 * LENTO}
     label: "07.08 · espera ${PROF}"
+# ver-meus-agendamentos (CLI-30): a lista tem os filtros; o agendamento de hoje fica no filtro Hoje.
+- assertVisible:
+    id: "filtros-agendamentos"
+    label: "07.09 · Meus agendamentos com os filtros"
+# DEC-326 (André 11/12): o recurso novo confere por print.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "07_meus_agendamentos_filtros"
+      O_QUE: "Meus agendamentos com os filtros no topo e o agendamento recém-feito na lista (ver-meus-agendamentos)."
+    label: "07.09p · print de Meus agendamentos com os filtros"
+- tapOn:
+    id: "filtro-agendamentos-HOJE"
+    label: "07.10 · toca em Hoje"
+- assertVisible:
+    text: ${PROF}
+    label: "07.11 · o agendamento de hoje continua no filtro Hoje"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "07_filtro_hoje"
+      O_QUE: "O filtro Hoje marcado, com o agendamento de hoje na lista (ver-meus-agendamentos)."
+    label: "07.11p · print do filtro Hoje"
 # aceite-agendado (CLI-10): o card diz o dia e a hora do agendamento (o mesmo texto do pedido de outro dia aceito).
 - scrollUntilVisible:
     element: "Agendado para [0-9]{2}/[0-9]{2} às [0-9]{2}:[0-9]{2}.*"
-    label: "07.09 · o card diz Agendado para dd/MM às HH:mm"
-# DEC-326 (André 11/12): o recurso novo confere por print.
+    label: "07.12 · o card diz Agendado para dd/MM às HH:mm"
+# DEC-326: print do card.
 - runFlow:
     file: ../apoio/para_o_andre.yaml
     env:
       NOME: "07_agendado_para"
       O_QUE: "O card do agendamento em Atendimentos diz Agendado para dd/MM às HH:mm, com o dia e a hora certos (aceite-agendado)."
-    label: "07.09p · print do card Agendado para"
+    label: "07.12p · print do card Agendado para"
