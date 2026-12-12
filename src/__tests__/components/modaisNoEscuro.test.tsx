@@ -370,7 +370,7 @@ describe.each(TEMAS)('caixas no tema %s', (tema) => {
         visible
         title="Mais opções"
         subtitle="Escolha uma."
-        options={[{ key: 'corte', title: 'Pedir corte', description: 'O profissional responde.', icon: Icone, onPress: jest.fn() }]}
+        options={[{ key: 'corte', title: 'Pedir atendimento', description: 'O profissional responde.', icon: Icone, onPress: jest.fn() }]}
         onClose={jest.fn()}
       />,
     );
@@ -378,7 +378,7 @@ describe.each(TEMAS)('caixas no tema %s', (tema) => {
     conferir(tela, tema, [
       ['Mais opções', 'textPrimary', 'painel'],
       ['Escolha uma.', 'textSecondary', 'painel'],
-      ['Pedir corte', 'textPrimary', 'sobrePainel'],
+      ['Pedir atendimento', 'textPrimary', 'sobrePainel'],
       ['O profissional responde.', 'textSecondary', 'sobrePainel'],
       ['Fechar', 'textPrimary', 'painel'],
     ]);

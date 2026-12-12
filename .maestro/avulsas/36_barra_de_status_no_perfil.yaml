@@ -1,0 +1,19 @@
+# Etapa avulsa 36 (status-bar-visivel, CLI-6): roda num maestro test proprio.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "36"
+      LOJA: "0"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "36.P0 · prepara a etapa"
+- runFlow:
+    file: ../etapas/36_barra_de_status_no_perfil.yaml
+    label: "36.E1 · roda 36_barra_de_status_no_perfil"
