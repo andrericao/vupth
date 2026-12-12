@@ -138,6 +138,17 @@ describe('o convite de troca (D16)', () => {
     expect(Alert.alert).toHaveBeenCalledWith('Troca feita', expect.any(String));
   });
 
+  // DEC-294 (6): quem ganha o lugar mais cedo, a menos de 1 hora, lê a hora de estar na loja.
+  it('Aceitar com o aviso de chegada do Backend mostra a hora de estar na loja', async () => {
+    mockAccept.mockResolvedValue({ data: { arrivalNoticeMinutes: 7 } });
+    act(() => useConviteDeTrocaStore.getState().mostrar(oferta({ offeredTime: '2026-12-02T14:30:00Z' })));
+    const { getByTestId } = render(<ConviteDeTroca />);
+    await act(async () => {
+      fireEvent.press(getByTestId('convite-aceitar'));
+    });
+    expect(Alert.alert).toHaveBeenCalledWith('Troca feita', expect.stringMatching(/Esteja na loja em 7 minutos\.$/));
+  });
+
   it('a mesma oferta não vira popup duas vezes na sessão', () => {
     const store = useConviteDeTrocaStore.getState();
     act(() => store.mostrar(oferta()));

@@ -47,9 +47,9 @@ export function ConviteDeTroca() {
     ocupadoRef.current = true;
     setOcupado("aceitar");
     try {
-      await swapOfferService.accept(atual.id, accessToken);
+      const r = await swapOfferService.accept(atual.id, accessToken);
       fechar();
-      avisarTrocaAceitaAqui(Alert.alert);
+      avisarTrocaAceitaAqui(Alert.alert, undefined, atual, r?.data);
     } catch (error: any) {
       fechar();
       Alert.alert("Não foi possível aceitar", acceptOfferErrorMessage(error?.response?.data?.code));
