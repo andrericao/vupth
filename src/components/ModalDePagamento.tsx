@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
+import QRCode from "react-native-qrcode-svg";
+import { copiarTexto } from "@utils/copiar";
 
 import {
   Pagamento,
@@ -91,6 +93,7 @@ export function ModalDePagamento() {
   const [contestando, setContestando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [erroRecebi, setErroRecebi] = useState(false);
+  const [pixCopiado, setPixCopiado] = useState(false);
   const recusado = recusadoPeloPush || recusadoAoVivo;
 
   useEffect(() => {
@@ -108,6 +111,7 @@ export function ModalDePagamento() {
       setContestando(false);
       setMotivo("");
       setErroRecebi(false);
+      setPixCopiado(false);
       statusAnterior.current = null;
     };
   }, [pagando, accessToken]);
@@ -116,6 +120,9 @@ export function ModalDePagamento() {
   // chave nem QR nem copia e cola): so a confirmacao "ja pagou ou nao". "Já paguei" e "Fechar" sempre a vista.
   // pagamento-pelo-asaas (DEC-119): com `gateway`, a confirmacao e automatica (webhook).
   const pix = pixDoPagamento(pagamento);
+  async function copiarPix() {
+    if (pix.codigo && (await copiarTexto(pix.codigo))) setPixCopiado(true);
+  }
 
   // pagamento-ja-paguei: o Asaas (webhook) e o profissional ("recebi" ou recusa) mudam o status por
   // fora; o modal confere de tempos em tempos ate o "Pago". Sem Asaas, so enquanto espera o profissional.
@@ -254,6 +261,17 @@ export function ModalDePagamento() {
                     queryClient.invalidateQueries({ queryKey: CHAVE_PENDENTES });
                   }}
                 />
+              ) : null}
+              {/* modal-com-gateway (DEC-337): com o Asaas ligado, o QR e o "Copiar Pix" da cobranca do gateway; o Pix do
+                  profissional ou da loja nao aparece aqui. Sem gateway, vale a DEC-129 (so "ja pagou ou nao"). */}
+              {pix.viaAsaas && pix.codigo && pagamento.status !== "PAID" ? (
+                <View testID="pix-do-gateway" style={{ gap: 10 }}>
+                  {/* tema-fixo: QR escuro sobre branco nos dois temas; o leitor do banco nao le o codigo invertido */}
+                  <View style={{ alignSelf: "center", padding: 8, backgroundColor: FUNDO_DO_QR, borderRadius: 12 }}>
+                    <QRCode value={pix.codigo} size={180} color={cores.forest} backgroundColor={FUNDO_DO_QR} />
+                  </View>
+                  <Botao titulo={pixCopiado ? "Copiado" : "Copiar Pix"} testID="pix-copiar" onPress={copiarPix} />
+                </View>
               ) : null}
               {pix.viaAsaas && pagamento.status !== "PAID" ? (
                 <Text testID="pix-automatico" style={{ color: cores.textSecondary, fontSize: fs(13) }}>
