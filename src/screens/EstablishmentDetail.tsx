@@ -630,7 +630,7 @@ export function EstablishmentDetail() {
             onPress={() =>
               Alert.alert(
                 "Fechada agora",
-                "A loja não está recebendo clientes neste momento. Escolha um profissional para AGENDAR um horário ou SOLICITAR um corte (o profissional responde em até 5 minutos).",
+                "A loja não está recebendo clientes neste momento. Escolha um profissional para AGENDAR um horário ou SOLICITAR um atendimento (o profissional responde em até 5 minutos).",
               )
             }
           >
@@ -644,7 +644,7 @@ export function EstablishmentDetail() {
                 <Info size={18} color={cores.onAccentPeach} />
                 <Text size="xs" color="$onAccentPeach" fontFamily="$heading" flex={1}>
                   Fechada agora — escolha um profissional para agendar ou
-                  solicitar um corte.
+                  solicitar um atendimento.
                 </Text>
               </HStack>
             </Box>

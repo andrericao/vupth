@@ -83,7 +83,7 @@ function ConteudoDaMulta() {
             <Text style={{ color: cores.textSecondary, fontSize: fs(14) }}>Gerando o Pix...</Text>
           ) : pago ? (
             <Text testID="pagar-multa-paga" style={{ color: cores.textPrimary, fontSize: fs(16), fontWeight: "700" }}>
-              Multa paga. Pode marcar o seu corte.
+              Multa paga. Pode marcar o seu atendimento.
             </Text>
           ) : expirou ? (
             <Text testID="pagar-multa-expirou" style={{ color: cores.textSecondary, fontSize: fs(14) }}>
