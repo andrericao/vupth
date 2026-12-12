@@ -218,6 +218,8 @@ export function validateRescheduleTime(
 
 /** Mensagem amigável para os erros do reschedule (Item 16). */
 export function rescheduleErrorMessage(status?: number, code?: string): string {
+  // horario-marcado-pelo-profissional (DEC-299): o horario escolhido e de um agendamento feito pelo profissional.
+  if (code === 'AGENDA_SLOT_TAKEN') return 'Este horário já está ocupado. Escolha outro.';
   if (status === 422 || code === 'QUEUE_TARGET_NOT_FEASIBLE') {
     return 'A fila já prevê te atender nesse horário ou depois. Escolha um horário mais adiante.';
   }
