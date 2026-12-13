@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AppState, BackHandler, Modal } from "react-native";
 import { Box, Text, VStack } from "@gluestack-ui/themed";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuthStore } from "@stores/authStore";
 import { Button } from "@components/Button";
 import { TermosEPrivacidade } from "@screens/Terms";
@@ -27,6 +28,8 @@ type Deps = { sair?: () => void };
 export function PortaoDosTermos({ sair = () => BackHandler.exitApp() }: Deps = {}) {
   const logado = useAuthStore((s) => s.isAuthenticated && !!s.accessToken);
   const qc = useQueryClient();
+  // botao-li-acima-da-barra (André, 13/12, no celular): o "Li" ficava por baixo da barra do Android.
+  const insets = useSafeAreaInsets();
   const [registrando, setRegistrando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const { data: leitura, refetch } = useQuery({
@@ -68,7 +71,7 @@ export function PortaoDosTermos({ sair = () => BackHandler.exitApp() }: Deps = {
           <Box flex={1}>
             <TermosEPrivacidade semVoltar />
           </Box>
-          <VStack px={16} pt={12} pb={24} gap="$2" borderTopWidth={1} borderColor="$brandBorder">
+          <VStack px={16} pt={12} pb={16 + insets.bottom} gap="$2" testID="portao-dos-termos-rodape" borderTopWidth={1} borderColor="$brandBorder">
             <Text testID="portao-dos-termos-motivo" fontSize={fs(13)} color="$brandTextSecondary">
               {MOTIVO_DA_LEITURA}
             </Text>

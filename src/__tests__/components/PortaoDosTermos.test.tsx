@@ -1,4 +1,4 @@
-import { AppState } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -47,6 +47,14 @@ describe('PortaoDosTermos', () => {
     expect(getByText('Termos e Privacidade')).toBeTruthy();
     expect(getByText('Os Termos de Uso e a Privacidade mudaram. Leia para continuar usando o app.')).toBeTruthy();
     expect(queryByTestId('back-button')).toBeNull();
+  });
+
+  // botao-li-acima-da-barra (André, 13/12): o rodapé do "Li" respeita a área segura de baixo (a barra do Android).
+  it('o rodapé com o "Li" fica acima da barra do Android (área segura)', async () => {
+    buscar.mockResolvedValue({ version: VERSAO_DOS_TERMOS, required: true });
+    const { findByTestId } = montar();
+    const rodape = await findByTestId('portao-dos-termos-rodape');
+    expect(StyleSheet.flatten(rodape.props.style).paddingBottom).toBe(16 + 34);
   });
 
   it('nada a ler (required false, ou o servidor sem a rota): não aparece', async () => {
