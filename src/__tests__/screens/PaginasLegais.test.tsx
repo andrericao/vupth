@@ -36,6 +36,9 @@ describe('páginas legais', () => {
     expect(queryByText('1. Quem somos')).toBeNull();
     expect(getByText(VERSAO_DO_TEXTO)).toBeTruthy();
     expect(queryByText(/Rascunho de 8 de outubro/)).toBeNull();
+    // termos-texto-novo (Suporte #13, DEC-351, 13/12): o pagamento pelo Asaas, com o preço total e a multa na mesma cobrança.
+    expect(getByText('6. Pagamento')).toBeTruthy();
+    expect(getByText(/pelo gateway Asaas, que divide o valor entre o profissional e o Vupth/)).toBeTruthy();
   });
 
   it('/privacidade abre já na Privacidade, com quem responde, o contato e a retenção', () => {
@@ -51,6 +54,8 @@ describe('páginas legais', () => {
     expect(getByText(/A foto é apagada/)).toBeTruthy();
     // DEC-221 (Suporte af18ca6): os pedidos por e-mail são respondidos em até 15 dias.
     expect(getByText(/respondemos em até 15 dias/)).toBeTruthy();
+    // Suporte #13 (DEC-351): o Asaas entra em “Com quem compartilhamos”, quando o pagamento pelo app estiver ligado.
+    expect(getByText(/o gateway de pagamento Asaas, que processa o pagamento/)).toBeTruthy();
     // DEC-352 (André, 12/12): o responsável é a pessoa física, só pelo nome (sem CPF); sai a empresa Os Paulo's.
     expect(getByText(/André Henrique de Oliveira Paulo, pessoa física/)).toBeTruthy();
     expect(queryByText(/Os Paulo's/)).toBeNull();
