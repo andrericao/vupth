@@ -6,6 +6,7 @@
 
 type ImagePicker = typeof import('expo-image-picker');
 type ImageManipulator = typeof import('expo-image-manipulator');
+type DocumentPicker = typeof import('expo-document-picker');
 
 function tentar<T>(carregar: () => T): T | null {
   try {
@@ -18,6 +19,8 @@ function tentar<T>(carregar: () => T): T | null {
 export const carregarImagePicker = (): ImagePicker | null => tentar(() => require('expo-image-picker'));
 export const carregarImageManipulator = (): ImageManipulator | null =>
   tentar(() => require('expo-image-manipulator'));
+// anexo-livre-contestacao (DEC-304, emenda de 09/12): chega no build novo; ate la, SEM_MODULO.
+export const carregarDocumentPicker = (): DocumentPicker | null => tentar(() => require('expo-document-picker'));
 
 /** A frase quando o aparelho ainda nao tem o modulo. */
 export const SEM_MODULO = 'Esta função precisa da versão nova do app. Atualize o app para usá-la.';
