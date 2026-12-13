@@ -101,6 +101,11 @@ function conectar() {
       canaisVivos().forEach((canal) => diag().markConnected(canal, frame?.headers ?? {}));
       assinaturas.forEach(assinarNoStomp);
     },
+    // ws-ainda-conectando (DEC-364): o fechamento limpo (sem onWebSocketError) deixava o painel em "Conectando…"
+    // sem pista. O código e o motivo vão SÓ ao logcat (tag ReactNativeJS), para ler no aparelho pelo cabo.
+    onWebSocketClose: (event: any) => {
+      console.warn(`[vupth-ws] fechou · código ${event?.code ?? "?"} · motivo ${event?.reason || "(vazio)"} · ${WS_URL}`);
+    },
     onWebSocketError: (event: any) => {
       const motivo = event?.message ?? event?.reason ?? event?.type ?? "erro sem descricao";
       canaisVivos().forEach((canal) => diag().markError(canal, `${motivo} · ${WS_URL}`));
