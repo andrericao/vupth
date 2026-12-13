@@ -199,6 +199,12 @@ Stop com.vupth.partner.preview... COMPLETED
 40.02 · e-mail do segundo cliente... COMPLETED
 40.03 · cria o segundo cliente... COMPLETED
 40.04 · o segundo cliente pede para entrar por troca... COMPLETED
+40.05a · fecha o aviso da vez, se vier, enquanto espera a tela da troca...
+  Run flow when "É quase a sua vez!|É a sua vez!" is visible...
+    Tap on (Optional) id: dialogo-botao-0... COMPLETED
+  Run flow when "É quase a sua vez!|É a sua vez!" is visible... COMPLETED
+  Assert that (Optional) id: convite-de-troca is visible... WARNED
+40.05a · fecha o aviso da vez, se vier, enquanto espera a tela da troca... COMPLETED
 40.05 · com o app aberto, a tela da troca abre... FAILED
 Run /home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/scripts/fila_pela_api.js... COMPLETED
 Run /home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/scripts/fila_pela_api.js... COMPLETED
@@ -214,4 +220,4 @@ Possible causes:
 
 ==== Debug output (logs & screenshots) ====
 
-/home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/logs/2026-12-13_050122/40_tela_da_troca
+/home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/logs/2026-12-13_052207/40_tela_da_troca
