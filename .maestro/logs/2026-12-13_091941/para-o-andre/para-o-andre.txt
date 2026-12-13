@@ -1,0 +1,3 @@
+15_tela_do_cupom — Perfil → Cupom: o campo para ativar um cupom e o que já está ativo ou usado (cupom-em-configuracoes).
+15_abas_termos — A tela própria do app com as abas Termos de Uso e Privacidade no topo (termos-telas-no-app).
+15_privacidade_guarda — Privacidade, item 4: na exclusão o nome vira texto aleatório, a foto é apagada e as cópias somem em até 30 dias (texto-novo-termos-e-privacidade).

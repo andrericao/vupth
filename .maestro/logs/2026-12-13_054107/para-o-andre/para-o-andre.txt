@@ -1,3 +1,0 @@
-40_troca_recusada — Depois do Recusar: a tela da troca fechou e o app segue onde estava (tela-da-troca).
-40_troca_aceita — O Aceitar da tela da troca: aviso Troca feita, com o Esteja na loja em N minutos quando o novo horário é em menos de 1 h (aviso-de-chegada).
-40_tela_da_troca — Com o app aberto, a tela da troca: o horário de hoje, o horário com a troca, Aceitar e Recusar (tela-da-troca).
