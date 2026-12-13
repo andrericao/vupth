@@ -82,10 +82,10 @@ appId: ${APP_ID}
     visible: "1. Quem somos"
     timeout: ${15000 * LENTO}
     label: "15.0H · vê Quem somos na Privacidade"
-# empresa-nas-paginas-legais (CLI): quem responde e a empresa Os Paulo's, com o contato.
+# nome-do-responsavel (DEC-352): quem responde e André Henrique de Oliveira Paulo, pessoa física, com o contato.
 - assertVisible:
-    text: ".*Os Paulo's.*"
-    label: "15.0Ha · vê a empresa Os Paulo's"
+    text: ".*André Henrique de Oliveira Paulo, pessoa física.*"
+    label: "15.0Ha · vê o responsável, pessoa física"
 # termos-telas-no-app (CLI-2, DEC-205): o texto e o de suporte.vupth.com/privacidade (secao 4, 30 dias).
 - scrollUntilVisible:
     element:

@@ -51,7 +51,9 @@ describe('páginas legais', () => {
     expect(getByText(/A foto é apagada/)).toBeTruthy();
     // DEC-221 (Suporte af18ca6): os pedidos por e-mail são respondidos em até 15 dias.
     expect(getByText(/respondemos em até 15 dias/)).toBeTruthy();
-    expect(getByText(/Os Paulo's/)).toBeTruthy();
+    // DEC-352 (André, 12/12): o responsável é a pessoa física, só pelo nome (sem CPF); sai a empresa Os Paulo's.
+    expect(getByText(/André Henrique de Oliveira Paulo, pessoa física/)).toBeTruthy();
+    expect(queryByText(/Os Paulo's/)).toBeNull();
     expect(getAllByText(/contato@vupth.com/).length).toBeGreaterThan(0);
     expect(getByText('7. O que o estabelecimento vê')).toBeTruthy();
     expect(queryByText('10. O que coletamos')).toBeNull();

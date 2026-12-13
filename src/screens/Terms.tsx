@@ -59,7 +59,7 @@ export const PRIVACIDADE: Grupo[] = [
       {
         titulo: "1. Quem somos",
         corpo:
-          "A Vupth é mantida pela empresa Os Paulo's, responsável pelos seus dados. Esta política vale para o app do cliente e para o app do profissional (Vupth Parceiros). Contato: contato@vupth.com.",
+          "A Vupth é mantida por André Henrique de Oliveira Paulo, pessoa física, responsável pelos seus dados. Esta política vale para o app do cliente e para o app do profissional (Vupth Parceiros). Contato: contato@vupth.com.",
       },
       {
         titulo: "2. Com quem compartilhamos",
