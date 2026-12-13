@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { assinar, estadoDaConexao, publicar } from '@services/stompCompartilhado';
+import { assinar, estadoDaConexao, publicar, TETO_DO_CONNECTED_MS, TETO_DO_REFRESH_MS } from '@services/stompCompartilhado';
 
 // C17 (reportado pelo Partner): o Client abria DUAS conexões STOMP — uma do
 // tópico da loja e outra do canal pessoal. Agora é uma só, com as assinaturas
@@ -160,6 +160,32 @@ describe('o token do CONNECT', () => {
     const c = mockClientes[0];
     await c.config.beforeConnect();
     expect(c.connectHeaders).toEqual({ Authorization: `Bearer ${vencido}` });
+    sair();
+  });
+
+  // ws-com-teto (13/12, Xiaomi em "Conectando…" sem falha): o refresh preso não segura o socket para sempre.
+  it('o refresh que não responde desiste no teto e conecta com o token atual', async () => {
+    jest.useFakeTimers();
+    try {
+      ler.mockResolvedValue(vencido);
+      mockRenovar.mockReturnValue(new Promise(() => {}));
+      const sair = assinar('/topic/a', 'public', jest.fn());
+      const c = mockClientes[0];
+      const antes = c.config.beforeConnect();
+      await jest.advanceTimersByTimeAsync(TETO_DO_REFRESH_MS);
+      await antes;
+      expect(c.connectHeaders).toEqual({ Authorization: `Bearer ${vencido}` });
+      sair();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('o socket sem CONNECTED desiste no teto (connectionTimeout) e o reconnectDelay tenta de novo', () => {
+    const sair = assinar('/topic/a', 'public', jest.fn());
+    expect(mockClientes[0].config.connectionTimeout).toBe(TETO_DO_CONNECTED_MS);
+    expect(mockClientes[0].config.reconnectDelay).toBeGreaterThan(0);
+    expect(TETO_DO_REFRESH_MS).toBeLessThan(TETO_DO_CONNECTED_MS);
     sair();
   });
 
