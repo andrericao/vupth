@@ -1,0 +1,15 @@
+
+> Unknown Property: file
+
+/home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/avulsas/40_tela_da_troca.yaml:54
+╭────────────────────────────────────────────────╮
+│ 52 |       EMAIL_PROF: ${output.EMAIL_PROF}    │
+│ 53 |     label: "40.A1 · abre a loja de teste" │
+│ 54 | - runFlow:                                │
+│     ^                                          │
+│ ╭───────────────────────────────────────╮      │
+│ │ The property `file` is not recognized │      │
+│ ╰───────────────────────────────────────╯      │
+│ 55 |     file: ../apoio/escolher_servico.yaml  │
+│ 56 |     env:                                  │
+╰────────────────────────────────────────────────╯
