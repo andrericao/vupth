@@ -4,7 +4,7 @@ Running on NVG685PVW8QKF6OZ
 40.A1 · abre a loja de teste...
   Tap on "Início"... FAILED
 40.A1 · abre a loja de teste... FAILED
-Run /home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/scripts/fila_pela_api.js...Error: POST /auth/login -> 401 {"status":401,"message":"E-mail not registered","code":"EMAIL_NOT_FOUND","timestamp":"2026-12-13T01:46:48.399473728Z"}
+Run /home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/scripts/fila_pela_api.js...Error: POST /auth/login -> 401 {"status":401,"message":"E-mail not registered","code":"EMAIL_NOT_FOUND","timestamp":"2026-12-13T02:12:37.953178968Z"}
 	at <js> pedir(<eval>:35:2367-2430)
 	at <js> :program(<eval>:39:2525-2595)
 	at <js> :anonymous(/home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/scripts/fila_pela_api.js:1-94:20-5970)
@@ -57,4 +57,4 @@ Possible causes:
 
 ==== Debug output (logs & screenshots) ====
 
-/home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/logs/2026-12-12_224602/40_tela_da_troca
+/home/andre/Documentos/programacao/vupth-project/vupth-wt-m40/.maestro/logs/2026-12-12_231112/40_tela_da_troca

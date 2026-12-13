@@ -1,108 +1,5 @@
 [ {
   "command" : {
-    "defineVariablesCommand" : {
-      "env" : {
-        "APP_ID" : "com.vupth.client.preview",
-        "API" : "https://vupth-backend-ia.onrender.com",
-        "SENHA" : "Teste@123",
-        "COMMIT" : "4cc87179|9d027e8f",
-        "TAG" : "126362",
-        "SUPERVISAO" : "0",
-        "LENTO" : "1",
-        "PERFIL" : "celular",
-        "VERSAO_VERIFICADA" : "1",
-        "MAESTRO_FILENAME" : "40_tela_da_troca",
-        "MAESTRO_DEVICE_UDID" : "NVG685PVW8QKF6OZ",
-        "MAESTRO_SHARD_ID" : "1",
-        "MAESTRO_SHARD_INDEX" : "0"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1797126388752,
-    "duration" : 58,
-    "sequenceNumber" : 0,
-    "evaluatedCommand" : {
-      "defineVariablesCommand" : {
-        "env" : {
-          "APP_ID" : "com.vupth.client.preview",
-          "API" : "https://vupth-backend-ia.onrender.com",
-          "SENHA" : "Teste@123",
-          "COMMIT" : "4cc87179|9d027e8f",
-          "TAG" : "126362",
-          "SUPERVISAO" : "0",
-          "LENTO" : "1",
-          "PERFIL" : "celular",
-          "VERSAO_VERIFICADA" : "1",
-          "MAESTRO_FILENAME" : "40_tela_da_troca",
-          "MAESTRO_DEVICE_UDID" : "NVG685PVW8QKF6OZ",
-          "MAESTRO_SHARD_ID" : "1",
-          "MAESTRO_SHARD_INDEX" : "0"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "defineVariablesCommand" : {
-      "env" : {
-        "TAG" : "${output.TAG}",
-        "LOJA" : "${output.LOJA}",
-        "PROF" : "${output.PROF}",
-        "PROF_ID" : "${output.PROF_ID}",
-        "SERVICO_ID" : "${output.SERVICO_ID}",
-        "EMAIL_PROF" : "${output.EMAIL_PROF}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1797126394508,
-    "duration" : 226,
-    "sequenceNumber" : 4,
-    "evaluatedCommand" : {
-      "defineVariablesCommand" : {
-        "env" : {
-          "TAG" : "undefined",
-          "LOJA" : "undefined",
-          "PROF" : "undefined",
-          "PROF_ID" : "undefined",
-          "SERVICO_ID" : "undefined",
-          "EMAIL_PROF" : "undefined"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
-    "applyConfigurationCommand" : {
-      "config" : {
-        "appId" : "${APP_ID}"
-      },
-      "optional" : false
-    }
-  },
-  "metadata" : {
-    "status" : "COMPLETED",
-    "timestamp" : 1797126394741,
-    "duration" : 27,
-    "sequenceNumber" : 5,
-    "evaluatedCommand" : {
-      "applyConfigurationCommand" : {
-        "config" : {
-          "appId" : "com.vupth.client.preview"
-        },
-        "optional" : false
-      }
-    }
-  }
-}, {
-  "command" : {
     "tapOnElement" : {
       "selector" : {
         "textRegex" : "Início",
@@ -116,8 +13,8 @@
   },
   "metadata" : {
     "status" : "FAILED",
-    "timestamp" : 1797126394772,
-    "duration" : 10769,
+    "timestamp" : 1797127894256,
+    "duration" : 13817,
     "error" : {
       "message" : "Element not found: Text matching regex: Início",
       "hierarchyRoot" : {
@@ -126,459 +23,6 @@
             "ignoreBoundsFiltering" : "false"
           },
           "children" : [ {
-            "attributes" : {
-              "ignoreBoundsFiltering" : "false",
-              "clickable" : "false",
-              "bounds" : "[0,0][720,44]",
-              "enabled" : "true",
-              "focused" : "false",
-              "checked" : "false",
-              "scrollable" : "false",
-              "selected" : "false",
-              "class" : "android.widget.FrameLayout",
-              "important-for-accessibility" : "true"
-            },
-            "children" : [ {
-              "attributes" : {
-                "ignoreBoundsFiltering" : "false",
-                "resource-id" : "com.android.systemui:id/status_bar_launch_animation_container",
-                "clickable" : "false",
-                "bounds" : "[0,0][720,44]",
-                "enabled" : "true",
-                "focused" : "false",
-                "checked" : "false",
-                "scrollable" : "false",
-                "selected" : "false",
-                "class" : "android.widget.FrameLayout",
-                "important-for-accessibility" : "false"
-              },
-              "clickable" : false,
-              "enabled" : true,
-              "focused" : false,
-              "checked" : false,
-              "selected" : false
-            }, {
-              "attributes" : {
-                "ignoreBoundsFiltering" : "false",
-                "resource-id" : "com.android.systemui:id/container",
-                "clickable" : "false",
-                "bounds" : "[0,0][720,44]",
-                "enabled" : "true",
-                "focused" : "false",
-                "checked" : "false",
-                "scrollable" : "false",
-                "selected" : "false",
-                "class" : "android.widget.FrameLayout",
-                "important-for-accessibility" : "false"
-              },
-              "clickable" : false,
-              "enabled" : true,
-              "focused" : false,
-              "checked" : false,
-              "selected" : false
-            }, {
-              "attributes" : {
-                "ignoreBoundsFiltering" : "false",
-                "resource-id" : "com.android.systemui:id/status_bar_container",
-                "clickable" : "false",
-                "bounds" : "[0,0][720,44]",
-                "enabled" : "true",
-                "focused" : "false",
-                "checked" : "false",
-                "scrollable" : "false",
-                "selected" : "false",
-                "class" : "android.widget.FrameLayout",
-                "important-for-accessibility" : "false"
-              },
-              "children" : [ {
-                "attributes" : {
-                  "ignoreBoundsFiltering" : "false",
-                  "resource-id" : "com.android.systemui:id/status_bar",
-                  "clickable" : "false",
-                  "bounds" : "[0,0][720,44]",
-                  "enabled" : "true",
-                  "focused" : "false",
-                  "checked" : "false",
-                  "scrollable" : "false",
-                  "selected" : "false",
-                  "class" : "android.widget.FrameLayout",
-                  "important-for-accessibility" : "true"
-                },
-                "children" : [ {
-                  "attributes" : {
-                    "ignoreBoundsFiltering" : "false",
-                    "resource-id" : "com.android.systemui:id/status_bar_contents",
-                    "clickable" : "false",
-                    "bounds" : "[15,0][686,44]",
-                    "enabled" : "true",
-                    "focused" : "false",
-                    "checked" : "false",
-                    "scrollable" : "false",
-                    "selected" : "false",
-                    "class" : "android.widget.LinearLayout",
-                    "important-for-accessibility" : "false"
-                  },
-                  "children" : [ {
-                    "attributes" : {
-                      "ignoreBoundsFiltering" : "false",
-                      "clickable" : "false",
-                      "bounds" : "[29,5][305,44]",
-                      "enabled" : "true",
-                      "focused" : "false",
-                      "checked" : "false",
-                      "scrollable" : "false",
-                      "selected" : "false",
-                      "class" : "android.widget.FrameLayout",
-                      "important-for-accessibility" : "false"
-                    },
-                    "children" : [ {
-                      "attributes" : {
-                        "ignoreBoundsFiltering" : "false",
-                        "resource-id" : "com.android.systemui:id/status_bar_left_side",
-                        "clickable" : "false",
-                        "bounds" : "[29,5][305,44]",
-                        "enabled" : "true",
-                        "focused" : "false",
-                        "checked" : "false",
-                        "scrollable" : "false",
-                        "selected" : "false",
-                        "class" : "android.widget.LinearLayout",
-                        "important-for-accessibility" : "false"
-                      },
-                      "children" : [ {
-                        "attributes" : {
-                          "text" : "10:46",
-                          "accessibilityText" : "10:46 PM",
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/clock",
-                          "clickable" : "false",
-                          "bounds" : "[29,5][81,44]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.TextView",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/notification_icon_area",
-                          "clickable" : "false",
-                          "bounds" : "[81,5][305,44]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.FrameLayout",
-                          "important-for-accessibility" : "false"
-                        },
-                        "children" : [ {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "com.android.systemui:id/notification_icon_area_inner",
-                            "clickable" : "false",
-                            "bounds" : "[81,5][305,44]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.LinearLayout",
-                            "important-for-accessibility" : "false"
-                          },
-                          "children" : [ {
-                            "attributes" : {
-                              "ignoreBoundsFiltering" : "false",
-                              "resource-id" : "com.android.systemui:id/notificationIcons",
-                              "clickable" : "false",
-                              "bounds" : "[81,5][305,44]",
-                              "enabled" : "true",
-                              "focused" : "false",
-                              "checked" : "false",
-                              "scrollable" : "false",
-                              "selected" : "false",
-                              "class" : "android.widget.FrameLayout",
-                              "important-for-accessibility" : "false"
-                            },
-                            "clickable" : false,
-                            "enabled" : true,
-                            "focused" : false,
-                            "checked" : false,
-                            "selected" : false
-                          } ],
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        } ],
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      } ],
-                      "clickable" : false,
-                      "enabled" : true,
-                      "focused" : false,
-                      "checked" : false,
-                      "selected" : false
-                    } ],
-                    "clickable" : false,
-                    "enabled" : true,
-                    "focused" : false,
-                    "checked" : false,
-                    "selected" : false
-                  }, {
-                    "attributes" : {
-                      "ignoreBoundsFiltering" : "false",
-                      "resource-id" : "com.android.systemui:id/cutout_space_view",
-                      "clickable" : "false",
-                      "bounds" : "[305,5][395,44]",
-                      "enabled" : "true",
-                      "focused" : "false",
-                      "checked" : "false",
-                      "scrollable" : "false",
-                      "selected" : "false",
-                      "class" : "android.view.View",
-                      "important-for-accessibility" : "false"
-                    },
-                    "clickable" : false,
-                    "enabled" : true,
-                    "focused" : false,
-                    "checked" : false,
-                    "selected" : false
-                  }, {
-                    "attributes" : {
-                      "ignoreBoundsFiltering" : "false",
-                      "resource-id" : "com.android.systemui:id/system_icon_area",
-                      "clickable" : "false",
-                      "bounds" : "[395,5][672,44]",
-                      "enabled" : "true",
-                      "focused" : "false",
-                      "checked" : "false",
-                      "scrollable" : "false",
-                      "selected" : "false",
-                      "class" : "android.widget.LinearLayout",
-                      "important-for-accessibility" : "false"
-                    },
-                    "children" : [ {
-                      "attributes" : {
-                        "ignoreBoundsFiltering" : "false",
-                        "resource-id" : "com.android.systemui:id/system_icons",
-                        "clickable" : "false",
-                        "bounds" : "[583,5][672,44]",
-                        "enabled" : "true",
-                        "focused" : "false",
-                        "checked" : "false",
-                        "scrollable" : "false",
-                        "selected" : "false",
-                        "class" : "android.widget.LinearLayout",
-                        "important-for-accessibility" : "false"
-                      },
-                      "children" : [ {
-                        "attributes" : {
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/statusIcons",
-                          "clickable" : "false",
-                          "bounds" : "[583,5][659,44]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.LinearLayout",
-                          "important-for-accessibility" : "false"
-                        },
-                        "children" : [ {
-                          "attributes" : {
-                            "accessibilityText" : "Ringer silent.",
-                            "ignoreBoundsFiltering" : "false",
-                            "clickable" : "false",
-                            "bounds" : "[583,6][624,43]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "true"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "accessibilityText" : "Wifi signal full.",
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "com.android.systemui:id/wifi_combo",
-                            "clickable" : "false",
-                            "bounds" : "[624,6][654,43]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.FrameLayout",
-                            "important-for-accessibility" : "true"
-                          },
-                          "children" : [ {
-                            "attributes" : {
-                              "ignoreBoundsFiltering" : "false",
-                              "resource-id" : "com.android.systemui:id/wifi_group",
-                              "clickable" : "false",
-                              "bounds" : "[628,6][654,43]",
-                              "enabled" : "true",
-                              "focused" : "false",
-                              "checked" : "false",
-                              "scrollable" : "false",
-                              "selected" : "false",
-                              "class" : "android.widget.LinearLayout",
-                              "important-for-accessibility" : "false"
-                            },
-                            "children" : [ {
-                              "attributes" : {
-                                "ignoreBoundsFiltering" : "false",
-                                "resource-id" : "com.android.systemui:id/wifi_combo",
-                                "clickable" : "false",
-                                "bounds" : "[628,11][654,37]",
-                                "enabled" : "true",
-                                "focused" : "false",
-                                "checked" : "false",
-                                "scrollable" : "false",
-                                "selected" : "false",
-                                "class" : "android.widget.FrameLayout",
-                                "important-for-accessibility" : "false"
-                              },
-                              "children" : [ {
-                                "attributes" : {
-                                  "ignoreBoundsFiltering" : "false",
-                                  "resource-id" : "com.android.systemui:id/wifi_signal",
-                                  "clickable" : "false",
-                                  "bounds" : "[628,11][654,37]",
-                                  "enabled" : "true",
-                                  "focused" : "false",
-                                  "checked" : "false",
-                                  "scrollable" : "false",
-                                  "selected" : "false",
-                                  "class" : "android.widget.ImageView",
-                                  "important-for-accessibility" : "false"
-                                },
-                                "clickable" : false,
-                                "enabled" : true,
-                                "focused" : false,
-                                "checked" : false,
-                                "selected" : false
-                              } ],
-                              "clickable" : false,
-                              "enabled" : true,
-                              "focused" : false,
-                              "checked" : false,
-                              "selected" : false
-                            } ],
-                            "clickable" : false,
-                            "enabled" : true,
-                            "focused" : false,
-                            "checked" : false,
-                            "selected" : false
-                          } ],
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        } ],
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "accessibilityText" : "Battery charging, 100 percent.",
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/battery",
-                          "clickable" : "false",
-                          "bounds" : "[659,5][672,44]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.LinearLayout",
-                          "important-for-accessibility" : "true"
-                        },
-                        "children" : [ {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "clickable" : "false",
-                            "bounds" : "[659,13][672,35]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        } ],
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      } ],
-                      "clickable" : false,
-                      "enabled" : true,
-                      "focused" : false,
-                      "checked" : false,
-                      "selected" : false
-                    } ],
-                    "clickable" : false,
-                    "enabled" : true,
-                    "focused" : false,
-                    "checked" : false,
-                    "selected" : false
-                  } ],
-                  "clickable" : false,
-                  "enabled" : true,
-                  "focused" : false,
-                  "checked" : false,
-                  "selected" : false
-                } ],
-                "clickable" : false,
-                "enabled" : true,
-                "focused" : false,
-                "checked" : false,
-                "selected" : false
-              } ],
-              "clickable" : false,
-              "enabled" : true,
-              "focused" : false,
-              "checked" : false,
-              "selected" : false
-            } ],
-            "clickable" : false,
-            "enabled" : true,
-            "focused" : false,
-            "checked" : false,
-            "selected" : false
-          }, {
             "attributes" : {
               "ignoreBoundsFiltering" : "false",
               "clickable" : "false",
@@ -1236,7 +680,7 @@
                             "selected" : false
                           }, {
                             "attributes" : {
-                              "text" : "cd2dc67",
+                              "text" : "31a5d7b",
                               "ignoreBoundsFiltering" : "false",
                               "resource-id" : "app-commit",
                               "clickable" : "false",
@@ -1673,6 +1117,459 @@
                           "important-for-accessibility" : "true"
                         },
                         "clickable" : true,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      } ],
+                      "clickable" : false,
+                      "enabled" : true,
+                      "focused" : false,
+                      "checked" : false,
+                      "selected" : false
+                    } ],
+                    "clickable" : false,
+                    "enabled" : true,
+                    "focused" : false,
+                    "checked" : false,
+                    "selected" : false
+                  } ],
+                  "clickable" : false,
+                  "enabled" : true,
+                  "focused" : false,
+                  "checked" : false,
+                  "selected" : false
+                } ],
+                "clickable" : false,
+                "enabled" : true,
+                "focused" : false,
+                "checked" : false,
+                "selected" : false
+              } ],
+              "clickable" : false,
+              "enabled" : true,
+              "focused" : false,
+              "checked" : false,
+              "selected" : false
+            } ],
+            "clickable" : false,
+            "enabled" : true,
+            "focused" : false,
+            "checked" : false,
+            "selected" : false
+          }, {
+            "attributes" : {
+              "ignoreBoundsFiltering" : "false",
+              "clickable" : "false",
+              "bounds" : "[0,0][720,44]",
+              "enabled" : "true",
+              "focused" : "false",
+              "checked" : "false",
+              "scrollable" : "false",
+              "selected" : "false",
+              "class" : "android.widget.FrameLayout",
+              "important-for-accessibility" : "true"
+            },
+            "children" : [ {
+              "attributes" : {
+                "ignoreBoundsFiltering" : "false",
+                "resource-id" : "com.android.systemui:id/status_bar_launch_animation_container",
+                "clickable" : "false",
+                "bounds" : "[0,0][720,44]",
+                "enabled" : "true",
+                "focused" : "false",
+                "checked" : "false",
+                "scrollable" : "false",
+                "selected" : "false",
+                "class" : "android.widget.FrameLayout",
+                "important-for-accessibility" : "false"
+              },
+              "clickable" : false,
+              "enabled" : true,
+              "focused" : false,
+              "checked" : false,
+              "selected" : false
+            }, {
+              "attributes" : {
+                "ignoreBoundsFiltering" : "false",
+                "resource-id" : "com.android.systemui:id/container",
+                "clickable" : "false",
+                "bounds" : "[0,0][720,44]",
+                "enabled" : "true",
+                "focused" : "false",
+                "checked" : "false",
+                "scrollable" : "false",
+                "selected" : "false",
+                "class" : "android.widget.FrameLayout",
+                "important-for-accessibility" : "false"
+              },
+              "clickable" : false,
+              "enabled" : true,
+              "focused" : false,
+              "checked" : false,
+              "selected" : false
+            }, {
+              "attributes" : {
+                "ignoreBoundsFiltering" : "false",
+                "resource-id" : "com.android.systemui:id/status_bar_container",
+                "clickable" : "false",
+                "bounds" : "[0,0][720,44]",
+                "enabled" : "true",
+                "focused" : "false",
+                "checked" : "false",
+                "scrollable" : "false",
+                "selected" : "false",
+                "class" : "android.widget.FrameLayout",
+                "important-for-accessibility" : "false"
+              },
+              "children" : [ {
+                "attributes" : {
+                  "ignoreBoundsFiltering" : "false",
+                  "resource-id" : "com.android.systemui:id/status_bar",
+                  "clickable" : "false",
+                  "bounds" : "[0,0][720,44]",
+                  "enabled" : "true",
+                  "focused" : "false",
+                  "checked" : "false",
+                  "scrollable" : "false",
+                  "selected" : "false",
+                  "class" : "android.widget.FrameLayout",
+                  "important-for-accessibility" : "true"
+                },
+                "children" : [ {
+                  "attributes" : {
+                    "ignoreBoundsFiltering" : "false",
+                    "resource-id" : "com.android.systemui:id/status_bar_contents",
+                    "clickable" : "false",
+                    "bounds" : "[15,0][686,44]",
+                    "enabled" : "true",
+                    "focused" : "false",
+                    "checked" : "false",
+                    "scrollable" : "false",
+                    "selected" : "false",
+                    "class" : "android.widget.LinearLayout",
+                    "important-for-accessibility" : "false"
+                  },
+                  "children" : [ {
+                    "attributes" : {
+                      "ignoreBoundsFiltering" : "false",
+                      "clickable" : "false",
+                      "bounds" : "[29,5][305,44]",
+                      "enabled" : "true",
+                      "focused" : "false",
+                      "checked" : "false",
+                      "scrollable" : "false",
+                      "selected" : "false",
+                      "class" : "android.widget.FrameLayout",
+                      "important-for-accessibility" : "false"
+                    },
+                    "children" : [ {
+                      "attributes" : {
+                        "ignoreBoundsFiltering" : "false",
+                        "resource-id" : "com.android.systemui:id/status_bar_left_side",
+                        "clickable" : "false",
+                        "bounds" : "[29,5][305,44]",
+                        "enabled" : "true",
+                        "focused" : "false",
+                        "checked" : "false",
+                        "scrollable" : "false",
+                        "selected" : "false",
+                        "class" : "android.widget.LinearLayout",
+                        "important-for-accessibility" : "false"
+                      },
+                      "children" : [ {
+                        "attributes" : {
+                          "text" : "11:11",
+                          "accessibilityText" : "11:11 PM",
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/clock",
+                          "clickable" : "false",
+                          "bounds" : "[29,5][81,44]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.TextView",
+                          "important-for-accessibility" : "true"
+                        },
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      }, {
+                        "attributes" : {
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/notification_icon_area",
+                          "clickable" : "false",
+                          "bounds" : "[81,5][305,44]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.FrameLayout",
+                          "important-for-accessibility" : "false"
+                        },
+                        "children" : [ {
+                          "attributes" : {
+                            "ignoreBoundsFiltering" : "false",
+                            "resource-id" : "com.android.systemui:id/notification_icon_area_inner",
+                            "clickable" : "false",
+                            "bounds" : "[81,5][305,44]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.LinearLayout",
+                            "important-for-accessibility" : "false"
+                          },
+                          "children" : [ {
+                            "attributes" : {
+                              "ignoreBoundsFiltering" : "false",
+                              "resource-id" : "com.android.systemui:id/notificationIcons",
+                              "clickable" : "false",
+                              "bounds" : "[81,5][305,44]",
+                              "enabled" : "true",
+                              "focused" : "false",
+                              "checked" : "false",
+                              "scrollable" : "false",
+                              "selected" : "false",
+                              "class" : "android.widget.FrameLayout",
+                              "important-for-accessibility" : "false"
+                            },
+                            "clickable" : false,
+                            "enabled" : true,
+                            "focused" : false,
+                            "checked" : false,
+                            "selected" : false
+                          } ],
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        } ],
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      } ],
+                      "clickable" : false,
+                      "enabled" : true,
+                      "focused" : false,
+                      "checked" : false,
+                      "selected" : false
+                    } ],
+                    "clickable" : false,
+                    "enabled" : true,
+                    "focused" : false,
+                    "checked" : false,
+                    "selected" : false
+                  }, {
+                    "attributes" : {
+                      "ignoreBoundsFiltering" : "false",
+                      "resource-id" : "com.android.systemui:id/cutout_space_view",
+                      "clickable" : "false",
+                      "bounds" : "[305,5][395,44]",
+                      "enabled" : "true",
+                      "focused" : "false",
+                      "checked" : "false",
+                      "scrollable" : "false",
+                      "selected" : "false",
+                      "class" : "android.view.View",
+                      "important-for-accessibility" : "false"
+                    },
+                    "clickable" : false,
+                    "enabled" : true,
+                    "focused" : false,
+                    "checked" : false,
+                    "selected" : false
+                  }, {
+                    "attributes" : {
+                      "ignoreBoundsFiltering" : "false",
+                      "resource-id" : "com.android.systemui:id/system_icon_area",
+                      "clickable" : "false",
+                      "bounds" : "[395,5][672,44]",
+                      "enabled" : "true",
+                      "focused" : "false",
+                      "checked" : "false",
+                      "scrollable" : "false",
+                      "selected" : "false",
+                      "class" : "android.widget.LinearLayout",
+                      "important-for-accessibility" : "false"
+                    },
+                    "children" : [ {
+                      "attributes" : {
+                        "ignoreBoundsFiltering" : "false",
+                        "resource-id" : "com.android.systemui:id/system_icons",
+                        "clickable" : "false",
+                        "bounds" : "[583,5][672,44]",
+                        "enabled" : "true",
+                        "focused" : "false",
+                        "checked" : "false",
+                        "scrollable" : "false",
+                        "selected" : "false",
+                        "class" : "android.widget.LinearLayout",
+                        "important-for-accessibility" : "false"
+                      },
+                      "children" : [ {
+                        "attributes" : {
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/statusIcons",
+                          "clickable" : "false",
+                          "bounds" : "[583,5][659,44]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.LinearLayout",
+                          "important-for-accessibility" : "false"
+                        },
+                        "children" : [ {
+                          "attributes" : {
+                            "accessibilityText" : "Ringer silent.",
+                            "ignoreBoundsFiltering" : "false",
+                            "clickable" : "false",
+                            "bounds" : "[583,6][624,43]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.ImageView",
+                            "important-for-accessibility" : "true"
+                          },
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        }, {
+                          "attributes" : {
+                            "accessibilityText" : "Wifi signal full.",
+                            "ignoreBoundsFiltering" : "false",
+                            "resource-id" : "com.android.systemui:id/wifi_combo",
+                            "clickable" : "false",
+                            "bounds" : "[624,6][654,43]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.FrameLayout",
+                            "important-for-accessibility" : "true"
+                          },
+                          "children" : [ {
+                            "attributes" : {
+                              "ignoreBoundsFiltering" : "false",
+                              "resource-id" : "com.android.systemui:id/wifi_group",
+                              "clickable" : "false",
+                              "bounds" : "[628,6][654,43]",
+                              "enabled" : "true",
+                              "focused" : "false",
+                              "checked" : "false",
+                              "scrollable" : "false",
+                              "selected" : "false",
+                              "class" : "android.widget.LinearLayout",
+                              "important-for-accessibility" : "false"
+                            },
+                            "children" : [ {
+                              "attributes" : {
+                                "ignoreBoundsFiltering" : "false",
+                                "resource-id" : "com.android.systemui:id/wifi_combo",
+                                "clickable" : "false",
+                                "bounds" : "[628,11][654,37]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.FrameLayout",
+                                "important-for-accessibility" : "false"
+                              },
+                              "children" : [ {
+                                "attributes" : {
+                                  "ignoreBoundsFiltering" : "false",
+                                  "resource-id" : "com.android.systemui:id/wifi_signal",
+                                  "clickable" : "false",
+                                  "bounds" : "[628,11][654,37]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.ImageView",
+                                  "important-for-accessibility" : "false"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              } ],
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            } ],
+                            "clickable" : false,
+                            "enabled" : true,
+                            "focused" : false,
+                            "checked" : false,
+                            "selected" : false
+                          } ],
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        } ],
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      }, {
+                        "attributes" : {
+                          "accessibilityText" : "Battery charging, 100 percent.",
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/battery",
+                          "clickable" : "false",
+                          "bounds" : "[659,5][672,44]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.LinearLayout",
+                          "important-for-accessibility" : "true"
+                        },
+                        "children" : [ {
+                          "attributes" : {
+                            "ignoreBoundsFiltering" : "false",
+                            "clickable" : "false",
+                            "bounds" : "[659,13][672,35]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.ImageView",
+                            "important-for-accessibility" : "false"
+                          },
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        } ],
+                        "clickable" : false,
                         "enabled" : true,
                         "focused" : false,
                         "checked" : false,
@@ -1975,8 +1872,8 @@
   },
   "metadata" : {
     "status" : "COMPLETED",
-    "timestamp" : 1797126394368,
-    "duration" : 56,
+    "timestamp" : 1797127893980,
+    "duration" : 28,
     "sequenceNumber" : 2,
     "evaluatedCommand" : {
       "applyConfigurationCommand" : {
@@ -2006,6 +1903,76 @@
               }
             } ]
           }
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "defineVariablesCommand" : {
+      "env" : {
+        "APP_ID" : "com.vupth.client.preview",
+        "API" : "https://vupth-backend-ia.onrender.com",
+        "SENHA" : "Teste@123",
+        "COMMIT" : "4cc87179|9d027e8f",
+        "TAG" : "127872",
+        "SUPERVISAO" : "0",
+        "LENTO" : "1",
+        "PERFIL" : "celular",
+        "VERSAO_VERIFICADA" : "1",
+        "MAESTRO_FILENAME" : "40_tela_da_troca",
+        "MAESTRO_DEVICE_UDID" : "NVG685PVW8QKF6OZ",
+        "MAESTRO_SHARD_ID" : "1",
+        "MAESTRO_SHARD_INDEX" : "0"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1797127890866,
+    "duration" : 41,
+    "sequenceNumber" : 0,
+    "evaluatedCommand" : {
+      "defineVariablesCommand" : {
+        "env" : {
+          "APP_ID" : "com.vupth.client.preview",
+          "API" : "https://vupth-backend-ia.onrender.com",
+          "SENHA" : "Teste@123",
+          "COMMIT" : "4cc87179|9d027e8f",
+          "TAG" : "127872",
+          "SUPERVISAO" : "0",
+          "LENTO" : "1",
+          "PERFIL" : "celular",
+          "VERSAO_VERIFICADA" : "1",
+          "MAESTRO_FILENAME" : "40_tela_da_troca",
+          "MAESTRO_DEVICE_UDID" : "NVG685PVW8QKF6OZ",
+          "MAESTRO_SHARD_ID" : "1",
+          "MAESTRO_SHARD_INDEX" : "0"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "${APP_ID}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1797127894233,
+    "duration" : 20,
+    "sequenceNumber" : 5,
+    "evaluatedCommand" : {
+      "applyConfigurationCommand" : {
+        "config" : {
+          "appId" : "com.vupth.client.preview"
         },
         "optional" : false
       }
@@ -2162,8 +2129,8 @@
   },
   "metadata" : {
     "status" : "FAILED",
-    "timestamp" : 1797126394427,
-    "duration" : 12586,
+    "timestamp" : 1797127894009,
+    "duration" : 15321,
     "error" : {
       "message" : "Element not found: Text matching regex: Início",
       "hierarchyRoot" : {
@@ -2172,459 +2139,6 @@
             "ignoreBoundsFiltering" : "false"
           },
           "children" : [ {
-            "attributes" : {
-              "ignoreBoundsFiltering" : "false",
-              "clickable" : "false",
-              "bounds" : "[0,0][720,44]",
-              "enabled" : "true",
-              "focused" : "false",
-              "checked" : "false",
-              "scrollable" : "false",
-              "selected" : "false",
-              "class" : "android.widget.FrameLayout",
-              "important-for-accessibility" : "true"
-            },
-            "children" : [ {
-              "attributes" : {
-                "ignoreBoundsFiltering" : "false",
-                "resource-id" : "com.android.systemui:id/status_bar_launch_animation_container",
-                "clickable" : "false",
-                "bounds" : "[0,0][720,44]",
-                "enabled" : "true",
-                "focused" : "false",
-                "checked" : "false",
-                "scrollable" : "false",
-                "selected" : "false",
-                "class" : "android.widget.FrameLayout",
-                "important-for-accessibility" : "false"
-              },
-              "clickable" : false,
-              "enabled" : true,
-              "focused" : false,
-              "checked" : false,
-              "selected" : false
-            }, {
-              "attributes" : {
-                "ignoreBoundsFiltering" : "false",
-                "resource-id" : "com.android.systemui:id/container",
-                "clickable" : "false",
-                "bounds" : "[0,0][720,44]",
-                "enabled" : "true",
-                "focused" : "false",
-                "checked" : "false",
-                "scrollable" : "false",
-                "selected" : "false",
-                "class" : "android.widget.FrameLayout",
-                "important-for-accessibility" : "false"
-              },
-              "clickable" : false,
-              "enabled" : true,
-              "focused" : false,
-              "checked" : false,
-              "selected" : false
-            }, {
-              "attributes" : {
-                "ignoreBoundsFiltering" : "false",
-                "resource-id" : "com.android.systemui:id/status_bar_container",
-                "clickable" : "false",
-                "bounds" : "[0,0][720,44]",
-                "enabled" : "true",
-                "focused" : "false",
-                "checked" : "false",
-                "scrollable" : "false",
-                "selected" : "false",
-                "class" : "android.widget.FrameLayout",
-                "important-for-accessibility" : "false"
-              },
-              "children" : [ {
-                "attributes" : {
-                  "ignoreBoundsFiltering" : "false",
-                  "resource-id" : "com.android.systemui:id/status_bar",
-                  "clickable" : "false",
-                  "bounds" : "[0,0][720,44]",
-                  "enabled" : "true",
-                  "focused" : "false",
-                  "checked" : "false",
-                  "scrollable" : "false",
-                  "selected" : "false",
-                  "class" : "android.widget.FrameLayout",
-                  "important-for-accessibility" : "true"
-                },
-                "children" : [ {
-                  "attributes" : {
-                    "ignoreBoundsFiltering" : "false",
-                    "resource-id" : "com.android.systemui:id/status_bar_contents",
-                    "clickable" : "false",
-                    "bounds" : "[15,0][686,44]",
-                    "enabled" : "true",
-                    "focused" : "false",
-                    "checked" : "false",
-                    "scrollable" : "false",
-                    "selected" : "false",
-                    "class" : "android.widget.LinearLayout",
-                    "important-for-accessibility" : "false"
-                  },
-                  "children" : [ {
-                    "attributes" : {
-                      "ignoreBoundsFiltering" : "false",
-                      "clickable" : "false",
-                      "bounds" : "[29,5][305,44]",
-                      "enabled" : "true",
-                      "focused" : "false",
-                      "checked" : "false",
-                      "scrollable" : "false",
-                      "selected" : "false",
-                      "class" : "android.widget.FrameLayout",
-                      "important-for-accessibility" : "false"
-                    },
-                    "children" : [ {
-                      "attributes" : {
-                        "ignoreBoundsFiltering" : "false",
-                        "resource-id" : "com.android.systemui:id/status_bar_left_side",
-                        "clickable" : "false",
-                        "bounds" : "[29,5][305,44]",
-                        "enabled" : "true",
-                        "focused" : "false",
-                        "checked" : "false",
-                        "scrollable" : "false",
-                        "selected" : "false",
-                        "class" : "android.widget.LinearLayout",
-                        "important-for-accessibility" : "false"
-                      },
-                      "children" : [ {
-                        "attributes" : {
-                          "text" : "10:46",
-                          "accessibilityText" : "10:46 PM",
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/clock",
-                          "clickable" : "false",
-                          "bounds" : "[29,5][81,44]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.TextView",
-                          "important-for-accessibility" : "true"
-                        },
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/notification_icon_area",
-                          "clickable" : "false",
-                          "bounds" : "[81,5][305,44]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.FrameLayout",
-                          "important-for-accessibility" : "false"
-                        },
-                        "children" : [ {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "com.android.systemui:id/notification_icon_area_inner",
-                            "clickable" : "false",
-                            "bounds" : "[81,5][305,44]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.LinearLayout",
-                            "important-for-accessibility" : "false"
-                          },
-                          "children" : [ {
-                            "attributes" : {
-                              "ignoreBoundsFiltering" : "false",
-                              "resource-id" : "com.android.systemui:id/notificationIcons",
-                              "clickable" : "false",
-                              "bounds" : "[81,5][305,44]",
-                              "enabled" : "true",
-                              "focused" : "false",
-                              "checked" : "false",
-                              "scrollable" : "false",
-                              "selected" : "false",
-                              "class" : "android.widget.FrameLayout",
-                              "important-for-accessibility" : "false"
-                            },
-                            "clickable" : false,
-                            "enabled" : true,
-                            "focused" : false,
-                            "checked" : false,
-                            "selected" : false
-                          } ],
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        } ],
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      } ],
-                      "clickable" : false,
-                      "enabled" : true,
-                      "focused" : false,
-                      "checked" : false,
-                      "selected" : false
-                    } ],
-                    "clickable" : false,
-                    "enabled" : true,
-                    "focused" : false,
-                    "checked" : false,
-                    "selected" : false
-                  }, {
-                    "attributes" : {
-                      "ignoreBoundsFiltering" : "false",
-                      "resource-id" : "com.android.systemui:id/cutout_space_view",
-                      "clickable" : "false",
-                      "bounds" : "[305,5][395,44]",
-                      "enabled" : "true",
-                      "focused" : "false",
-                      "checked" : "false",
-                      "scrollable" : "false",
-                      "selected" : "false",
-                      "class" : "android.view.View",
-                      "important-for-accessibility" : "false"
-                    },
-                    "clickable" : false,
-                    "enabled" : true,
-                    "focused" : false,
-                    "checked" : false,
-                    "selected" : false
-                  }, {
-                    "attributes" : {
-                      "ignoreBoundsFiltering" : "false",
-                      "resource-id" : "com.android.systemui:id/system_icon_area",
-                      "clickable" : "false",
-                      "bounds" : "[395,5][672,44]",
-                      "enabled" : "true",
-                      "focused" : "false",
-                      "checked" : "false",
-                      "scrollable" : "false",
-                      "selected" : "false",
-                      "class" : "android.widget.LinearLayout",
-                      "important-for-accessibility" : "false"
-                    },
-                    "children" : [ {
-                      "attributes" : {
-                        "ignoreBoundsFiltering" : "false",
-                        "resource-id" : "com.android.systemui:id/system_icons",
-                        "clickable" : "false",
-                        "bounds" : "[583,5][672,44]",
-                        "enabled" : "true",
-                        "focused" : "false",
-                        "checked" : "false",
-                        "scrollable" : "false",
-                        "selected" : "false",
-                        "class" : "android.widget.LinearLayout",
-                        "important-for-accessibility" : "false"
-                      },
-                      "children" : [ {
-                        "attributes" : {
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/statusIcons",
-                          "clickable" : "false",
-                          "bounds" : "[583,5][659,44]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.LinearLayout",
-                          "important-for-accessibility" : "false"
-                        },
-                        "children" : [ {
-                          "attributes" : {
-                            "accessibilityText" : "Ringer silent.",
-                            "ignoreBoundsFiltering" : "false",
-                            "clickable" : "false",
-                            "bounds" : "[583,6][624,43]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "true"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        }, {
-                          "attributes" : {
-                            "accessibilityText" : "Wifi signal full.",
-                            "ignoreBoundsFiltering" : "false",
-                            "resource-id" : "com.android.systemui:id/wifi_combo",
-                            "clickable" : "false",
-                            "bounds" : "[624,6][654,43]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.FrameLayout",
-                            "important-for-accessibility" : "true"
-                          },
-                          "children" : [ {
-                            "attributes" : {
-                              "ignoreBoundsFiltering" : "false",
-                              "resource-id" : "com.android.systemui:id/wifi_group",
-                              "clickable" : "false",
-                              "bounds" : "[628,6][654,43]",
-                              "enabled" : "true",
-                              "focused" : "false",
-                              "checked" : "false",
-                              "scrollable" : "false",
-                              "selected" : "false",
-                              "class" : "android.widget.LinearLayout",
-                              "important-for-accessibility" : "false"
-                            },
-                            "children" : [ {
-                              "attributes" : {
-                                "ignoreBoundsFiltering" : "false",
-                                "resource-id" : "com.android.systemui:id/wifi_combo",
-                                "clickable" : "false",
-                                "bounds" : "[628,11][654,37]",
-                                "enabled" : "true",
-                                "focused" : "false",
-                                "checked" : "false",
-                                "scrollable" : "false",
-                                "selected" : "false",
-                                "class" : "android.widget.FrameLayout",
-                                "important-for-accessibility" : "false"
-                              },
-                              "children" : [ {
-                                "attributes" : {
-                                  "ignoreBoundsFiltering" : "false",
-                                  "resource-id" : "com.android.systemui:id/wifi_signal",
-                                  "clickable" : "false",
-                                  "bounds" : "[628,11][654,37]",
-                                  "enabled" : "true",
-                                  "focused" : "false",
-                                  "checked" : "false",
-                                  "scrollable" : "false",
-                                  "selected" : "false",
-                                  "class" : "android.widget.ImageView",
-                                  "important-for-accessibility" : "false"
-                                },
-                                "clickable" : false,
-                                "enabled" : true,
-                                "focused" : false,
-                                "checked" : false,
-                                "selected" : false
-                              } ],
-                              "clickable" : false,
-                              "enabled" : true,
-                              "focused" : false,
-                              "checked" : false,
-                              "selected" : false
-                            } ],
-                            "clickable" : false,
-                            "enabled" : true,
-                            "focused" : false,
-                            "checked" : false,
-                            "selected" : false
-                          } ],
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        } ],
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      }, {
-                        "attributes" : {
-                          "accessibilityText" : "Battery charging, 100 percent.",
-                          "ignoreBoundsFiltering" : "false",
-                          "resource-id" : "com.android.systemui:id/battery",
-                          "clickable" : "false",
-                          "bounds" : "[659,5][672,44]",
-                          "enabled" : "true",
-                          "focused" : "false",
-                          "checked" : "false",
-                          "scrollable" : "false",
-                          "selected" : "false",
-                          "class" : "android.widget.LinearLayout",
-                          "important-for-accessibility" : "true"
-                        },
-                        "children" : [ {
-                          "attributes" : {
-                            "ignoreBoundsFiltering" : "false",
-                            "clickable" : "false",
-                            "bounds" : "[659,13][672,35]",
-                            "enabled" : "true",
-                            "focused" : "false",
-                            "checked" : "false",
-                            "scrollable" : "false",
-                            "selected" : "false",
-                            "class" : "android.widget.ImageView",
-                            "important-for-accessibility" : "false"
-                          },
-                          "clickable" : false,
-                          "enabled" : true,
-                          "focused" : false,
-                          "checked" : false,
-                          "selected" : false
-                        } ],
-                        "clickable" : false,
-                        "enabled" : true,
-                        "focused" : false,
-                        "checked" : false,
-                        "selected" : false
-                      } ],
-                      "clickable" : false,
-                      "enabled" : true,
-                      "focused" : false,
-                      "checked" : false,
-                      "selected" : false
-                    } ],
-                    "clickable" : false,
-                    "enabled" : true,
-                    "focused" : false,
-                    "checked" : false,
-                    "selected" : false
-                  } ],
-                  "clickable" : false,
-                  "enabled" : true,
-                  "focused" : false,
-                  "checked" : false,
-                  "selected" : false
-                } ],
-                "clickable" : false,
-                "enabled" : true,
-                "focused" : false,
-                "checked" : false,
-                "selected" : false
-              } ],
-              "clickable" : false,
-              "enabled" : true,
-              "focused" : false,
-              "checked" : false,
-              "selected" : false
-            } ],
-            "clickable" : false,
-            "enabled" : true,
-            "focused" : false,
-            "checked" : false,
-            "selected" : false
-          }, {
             "attributes" : {
               "ignoreBoundsFiltering" : "false",
               "clickable" : "false",
@@ -3282,7 +2796,7 @@
                             "selected" : false
                           }, {
                             "attributes" : {
-                              "text" : "cd2dc67",
+                              "text" : "31a5d7b",
                               "ignoreBoundsFiltering" : "false",
                               "resource-id" : "app-commit",
                               "clickable" : "false",
@@ -3719,6 +3233,459 @@
                           "important-for-accessibility" : "true"
                         },
                         "clickable" : true,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      } ],
+                      "clickable" : false,
+                      "enabled" : true,
+                      "focused" : false,
+                      "checked" : false,
+                      "selected" : false
+                    } ],
+                    "clickable" : false,
+                    "enabled" : true,
+                    "focused" : false,
+                    "checked" : false,
+                    "selected" : false
+                  } ],
+                  "clickable" : false,
+                  "enabled" : true,
+                  "focused" : false,
+                  "checked" : false,
+                  "selected" : false
+                } ],
+                "clickable" : false,
+                "enabled" : true,
+                "focused" : false,
+                "checked" : false,
+                "selected" : false
+              } ],
+              "clickable" : false,
+              "enabled" : true,
+              "focused" : false,
+              "checked" : false,
+              "selected" : false
+            } ],
+            "clickable" : false,
+            "enabled" : true,
+            "focused" : false,
+            "checked" : false,
+            "selected" : false
+          }, {
+            "attributes" : {
+              "ignoreBoundsFiltering" : "false",
+              "clickable" : "false",
+              "bounds" : "[0,0][720,44]",
+              "enabled" : "true",
+              "focused" : "false",
+              "checked" : "false",
+              "scrollable" : "false",
+              "selected" : "false",
+              "class" : "android.widget.FrameLayout",
+              "important-for-accessibility" : "true"
+            },
+            "children" : [ {
+              "attributes" : {
+                "ignoreBoundsFiltering" : "false",
+                "resource-id" : "com.android.systemui:id/status_bar_launch_animation_container",
+                "clickable" : "false",
+                "bounds" : "[0,0][720,44]",
+                "enabled" : "true",
+                "focused" : "false",
+                "checked" : "false",
+                "scrollable" : "false",
+                "selected" : "false",
+                "class" : "android.widget.FrameLayout",
+                "important-for-accessibility" : "false"
+              },
+              "clickable" : false,
+              "enabled" : true,
+              "focused" : false,
+              "checked" : false,
+              "selected" : false
+            }, {
+              "attributes" : {
+                "ignoreBoundsFiltering" : "false",
+                "resource-id" : "com.android.systemui:id/container",
+                "clickable" : "false",
+                "bounds" : "[0,0][720,44]",
+                "enabled" : "true",
+                "focused" : "false",
+                "checked" : "false",
+                "scrollable" : "false",
+                "selected" : "false",
+                "class" : "android.widget.FrameLayout",
+                "important-for-accessibility" : "false"
+              },
+              "clickable" : false,
+              "enabled" : true,
+              "focused" : false,
+              "checked" : false,
+              "selected" : false
+            }, {
+              "attributes" : {
+                "ignoreBoundsFiltering" : "false",
+                "resource-id" : "com.android.systemui:id/status_bar_container",
+                "clickable" : "false",
+                "bounds" : "[0,0][720,44]",
+                "enabled" : "true",
+                "focused" : "false",
+                "checked" : "false",
+                "scrollable" : "false",
+                "selected" : "false",
+                "class" : "android.widget.FrameLayout",
+                "important-for-accessibility" : "false"
+              },
+              "children" : [ {
+                "attributes" : {
+                  "ignoreBoundsFiltering" : "false",
+                  "resource-id" : "com.android.systemui:id/status_bar",
+                  "clickable" : "false",
+                  "bounds" : "[0,0][720,44]",
+                  "enabled" : "true",
+                  "focused" : "false",
+                  "checked" : "false",
+                  "scrollable" : "false",
+                  "selected" : "false",
+                  "class" : "android.widget.FrameLayout",
+                  "important-for-accessibility" : "true"
+                },
+                "children" : [ {
+                  "attributes" : {
+                    "ignoreBoundsFiltering" : "false",
+                    "resource-id" : "com.android.systemui:id/status_bar_contents",
+                    "clickable" : "false",
+                    "bounds" : "[15,0][686,44]",
+                    "enabled" : "true",
+                    "focused" : "false",
+                    "checked" : "false",
+                    "scrollable" : "false",
+                    "selected" : "false",
+                    "class" : "android.widget.LinearLayout",
+                    "important-for-accessibility" : "false"
+                  },
+                  "children" : [ {
+                    "attributes" : {
+                      "ignoreBoundsFiltering" : "false",
+                      "clickable" : "false",
+                      "bounds" : "[29,5][305,44]",
+                      "enabled" : "true",
+                      "focused" : "false",
+                      "checked" : "false",
+                      "scrollable" : "false",
+                      "selected" : "false",
+                      "class" : "android.widget.FrameLayout",
+                      "important-for-accessibility" : "false"
+                    },
+                    "children" : [ {
+                      "attributes" : {
+                        "ignoreBoundsFiltering" : "false",
+                        "resource-id" : "com.android.systemui:id/status_bar_left_side",
+                        "clickable" : "false",
+                        "bounds" : "[29,5][305,44]",
+                        "enabled" : "true",
+                        "focused" : "false",
+                        "checked" : "false",
+                        "scrollable" : "false",
+                        "selected" : "false",
+                        "class" : "android.widget.LinearLayout",
+                        "important-for-accessibility" : "false"
+                      },
+                      "children" : [ {
+                        "attributes" : {
+                          "text" : "11:11",
+                          "accessibilityText" : "11:11 PM",
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/clock",
+                          "clickable" : "false",
+                          "bounds" : "[29,5][81,44]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.TextView",
+                          "important-for-accessibility" : "true"
+                        },
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      }, {
+                        "attributes" : {
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/notification_icon_area",
+                          "clickable" : "false",
+                          "bounds" : "[81,5][305,44]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.FrameLayout",
+                          "important-for-accessibility" : "false"
+                        },
+                        "children" : [ {
+                          "attributes" : {
+                            "ignoreBoundsFiltering" : "false",
+                            "resource-id" : "com.android.systemui:id/notification_icon_area_inner",
+                            "clickable" : "false",
+                            "bounds" : "[81,5][305,44]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.LinearLayout",
+                            "important-for-accessibility" : "false"
+                          },
+                          "children" : [ {
+                            "attributes" : {
+                              "ignoreBoundsFiltering" : "false",
+                              "resource-id" : "com.android.systemui:id/notificationIcons",
+                              "clickable" : "false",
+                              "bounds" : "[81,5][305,44]",
+                              "enabled" : "true",
+                              "focused" : "false",
+                              "checked" : "false",
+                              "scrollable" : "false",
+                              "selected" : "false",
+                              "class" : "android.widget.FrameLayout",
+                              "important-for-accessibility" : "false"
+                            },
+                            "clickable" : false,
+                            "enabled" : true,
+                            "focused" : false,
+                            "checked" : false,
+                            "selected" : false
+                          } ],
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        } ],
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      } ],
+                      "clickable" : false,
+                      "enabled" : true,
+                      "focused" : false,
+                      "checked" : false,
+                      "selected" : false
+                    } ],
+                    "clickable" : false,
+                    "enabled" : true,
+                    "focused" : false,
+                    "checked" : false,
+                    "selected" : false
+                  }, {
+                    "attributes" : {
+                      "ignoreBoundsFiltering" : "false",
+                      "resource-id" : "com.android.systemui:id/cutout_space_view",
+                      "clickable" : "false",
+                      "bounds" : "[305,5][395,44]",
+                      "enabled" : "true",
+                      "focused" : "false",
+                      "checked" : "false",
+                      "scrollable" : "false",
+                      "selected" : "false",
+                      "class" : "android.view.View",
+                      "important-for-accessibility" : "false"
+                    },
+                    "clickable" : false,
+                    "enabled" : true,
+                    "focused" : false,
+                    "checked" : false,
+                    "selected" : false
+                  }, {
+                    "attributes" : {
+                      "ignoreBoundsFiltering" : "false",
+                      "resource-id" : "com.android.systemui:id/system_icon_area",
+                      "clickable" : "false",
+                      "bounds" : "[395,5][672,44]",
+                      "enabled" : "true",
+                      "focused" : "false",
+                      "checked" : "false",
+                      "scrollable" : "false",
+                      "selected" : "false",
+                      "class" : "android.widget.LinearLayout",
+                      "important-for-accessibility" : "false"
+                    },
+                    "children" : [ {
+                      "attributes" : {
+                        "ignoreBoundsFiltering" : "false",
+                        "resource-id" : "com.android.systemui:id/system_icons",
+                        "clickable" : "false",
+                        "bounds" : "[583,5][672,44]",
+                        "enabled" : "true",
+                        "focused" : "false",
+                        "checked" : "false",
+                        "scrollable" : "false",
+                        "selected" : "false",
+                        "class" : "android.widget.LinearLayout",
+                        "important-for-accessibility" : "false"
+                      },
+                      "children" : [ {
+                        "attributes" : {
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/statusIcons",
+                          "clickable" : "false",
+                          "bounds" : "[583,5][659,44]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.LinearLayout",
+                          "important-for-accessibility" : "false"
+                        },
+                        "children" : [ {
+                          "attributes" : {
+                            "accessibilityText" : "Ringer silent.",
+                            "ignoreBoundsFiltering" : "false",
+                            "clickable" : "false",
+                            "bounds" : "[583,6][624,43]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.ImageView",
+                            "important-for-accessibility" : "true"
+                          },
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        }, {
+                          "attributes" : {
+                            "accessibilityText" : "Wifi signal full.",
+                            "ignoreBoundsFiltering" : "false",
+                            "resource-id" : "com.android.systemui:id/wifi_combo",
+                            "clickable" : "false",
+                            "bounds" : "[624,6][654,43]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.FrameLayout",
+                            "important-for-accessibility" : "true"
+                          },
+                          "children" : [ {
+                            "attributes" : {
+                              "ignoreBoundsFiltering" : "false",
+                              "resource-id" : "com.android.systemui:id/wifi_group",
+                              "clickable" : "false",
+                              "bounds" : "[628,6][654,43]",
+                              "enabled" : "true",
+                              "focused" : "false",
+                              "checked" : "false",
+                              "scrollable" : "false",
+                              "selected" : "false",
+                              "class" : "android.widget.LinearLayout",
+                              "important-for-accessibility" : "false"
+                            },
+                            "children" : [ {
+                              "attributes" : {
+                                "ignoreBoundsFiltering" : "false",
+                                "resource-id" : "com.android.systemui:id/wifi_combo",
+                                "clickable" : "false",
+                                "bounds" : "[628,11][654,37]",
+                                "enabled" : "true",
+                                "focused" : "false",
+                                "checked" : "false",
+                                "scrollable" : "false",
+                                "selected" : "false",
+                                "class" : "android.widget.FrameLayout",
+                                "important-for-accessibility" : "false"
+                              },
+                              "children" : [ {
+                                "attributes" : {
+                                  "ignoreBoundsFiltering" : "false",
+                                  "resource-id" : "com.android.systemui:id/wifi_signal",
+                                  "clickable" : "false",
+                                  "bounds" : "[628,11][654,37]",
+                                  "enabled" : "true",
+                                  "focused" : "false",
+                                  "checked" : "false",
+                                  "scrollable" : "false",
+                                  "selected" : "false",
+                                  "class" : "android.widget.ImageView",
+                                  "important-for-accessibility" : "false"
+                                },
+                                "clickable" : false,
+                                "enabled" : true,
+                                "focused" : false,
+                                "checked" : false,
+                                "selected" : false
+                              } ],
+                              "clickable" : false,
+                              "enabled" : true,
+                              "focused" : false,
+                              "checked" : false,
+                              "selected" : false
+                            } ],
+                            "clickable" : false,
+                            "enabled" : true,
+                            "focused" : false,
+                            "checked" : false,
+                            "selected" : false
+                          } ],
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        } ],
+                        "clickable" : false,
+                        "enabled" : true,
+                        "focused" : false,
+                        "checked" : false,
+                        "selected" : false
+                      }, {
+                        "attributes" : {
+                          "accessibilityText" : "Battery charging, 100 percent.",
+                          "ignoreBoundsFiltering" : "false",
+                          "resource-id" : "com.android.systemui:id/battery",
+                          "clickable" : "false",
+                          "bounds" : "[659,5][672,44]",
+                          "enabled" : "true",
+                          "focused" : "false",
+                          "checked" : "false",
+                          "scrollable" : "false",
+                          "selected" : "false",
+                          "class" : "android.widget.LinearLayout",
+                          "important-for-accessibility" : "true"
+                        },
+                        "children" : [ {
+                          "attributes" : {
+                            "ignoreBoundsFiltering" : "false",
+                            "clickable" : "false",
+                            "bounds" : "[659,13][672,35]",
+                            "enabled" : "true",
+                            "focused" : "false",
+                            "checked" : "false",
+                            "scrollable" : "false",
+                            "selected" : "false",
+                            "class" : "android.widget.ImageView",
+                            "important-for-accessibility" : "false"
+                          },
+                          "clickable" : false,
+                          "enabled" : true,
+                          "focused" : false,
+                          "checked" : false,
+                          "selected" : false
+                        } ],
+                        "clickable" : false,
                         "enabled" : true,
                         "focused" : false,
                         "checked" : false,
@@ -4124,6 +4091,66 @@
   }
 }, {
   "command" : {
+    "defineVariablesCommand" : {
+      "env" : {
+        "TAG" : "${output.TAG}",
+        "LOJA" : "${output.LOJA}",
+        "PROF" : "${output.PROF}",
+        "PROF_ID" : "${output.PROF_ID}",
+        "SERVICO_ID" : "${output.SERVICO_ID}",
+        "EMAIL_PROF" : "${output.EMAIL_PROF}"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1797127894061,
+    "duration" : 168,
+    "sequenceNumber" : 4,
+    "evaluatedCommand" : {
+      "defineVariablesCommand" : {
+        "env" : {
+          "TAG" : "undefined",
+          "LOJA" : "undefined",
+          "PROF" : "undefined",
+          "PROF_ID" : "undefined",
+          "SERVICO_ID" : "undefined",
+          "EMAIL_PROF" : "undefined"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
+    "defineVariablesCommand" : {
+      "env" : {
+        "APP_ID" : "${APP_ID || 'com.vupth.client.preview'}",
+        "API" : "https://vupth-backend-ia.onrender.com",
+        "SENHA" : "Teste@123"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1797127890912,
+    "duration" : 3065,
+    "sequenceNumber" : 1,
+    "evaluatedCommand" : {
+      "defineVariablesCommand" : {
+        "env" : {
+          "APP_ID" : "com.vupth.client.preview",
+          "API" : "https://vupth-backend-ia.onrender.com",
+          "SENHA" : "Teste@123"
+        },
+        "optional" : false
+      }
+    }
+  }
+}, {
+  "command" : {
     "runScriptCommand" : {
       "script" : "// O cliente entra ou sai da fila pela API (push-na-bateria): com o app\n// FECHADO, o push so pode vir de algo feito fora dele.\n//\n// Entradas (env do runScript): API, SENHA, EMAIL_CLIENTE, ACAO (\"entrar\"|\"sair\")\n//   entrar: PROF_ID, LOJA_ID, SERVICO_ID — saida: output.ATENDIMENTO_ID\n//   sair:   ATENDIMENTO_ID (dentro da tolerancia, sem multa)\n//   sair-da-ativa: cancela a entrada em aberto do cliente (feita pelo app)\n//   final:  ATENDIMENTO_ID vai para o final da fila (faixa-de-tolerancia-para-quem-vira-a-vez)\n//   concluir: EMAIL_PROF, PROF_ID, LOJA_ID, SERVICO_ID — o cliente entra e o profissional inicia e\n//     finaliza: a conta ganha um atendimento FINISHED e deixa de ser isenta da multa (DEC-104; bateria\n//     09/11 23:26, 05.13: a conta nova da 05 saia sem multa)\n//   oferta-de-fora: PROF_ID, SERVICO_ID — quem esta FORA da fila pede para entrar por troca (POST /swap-offers,\n//     EARLIER): quem esta na fila recebe o SWAP_OFFER_CREATED com Trocar e Recusar (botoes-na-notificacao,\n//     DEC-321/333). Saida: output.OFERTA_ID\n//   cancelar-oferta: OFERTA_ID — desfaz o pedido (DELETE /swap-offers/{id}); 404/409 (ja aceito ou expirado) passam\n//   pode-marcar-falta: EMAIL_PROF, ATENDIMENTO_ID — pergunta ao servidor se o \"Não chegou\" ja vale\n//     (GET /attendances/{id}/no-show-status). Saida: output.PODE_MARCAR (\"sim\"|\"nao\"). Nao entra com o\n//     cliente; o token do profissional fica em output.TOKEN_PROF (um login so, por causa do 429).\n\n// PATCH/PUT sem corpo: o http do Maestro (OkHttp) recusa (\"method PATCH must\n// have a request body\", bateria 09/10 20:30, 10.07) — vai um \"{}\".\nfunction pedir(metodo, url, corpo, token) {\n  var headers = { \"Content-Type\": \"application/json\" };\n  if (token) headers[\"Authorization\"] = \"Bearer \" + token;\n  // 429 do staging (limite de logins, baterias seguidas — Partner, 11/10): espera\n  // o tempo que ele pede (\"try again in N s\") e tenta de novo, ate 3 vezes.\n  var r = null;\n  for (var vez = 0; vez < 4; vez++) {\n    r = http.request(API + url, { method: metodo, headers: headers, body: corpo ? JSON.stringify(corpo) : (metodo === \"GET\" ? undefined : \"{}\") });\n    if (r.status !== 429 || vez === 3) break;\n    var n = /in (\\d+) s/.exec(r.body || \"\");\n    var ate = Date.now() + ((n ? parseInt(n[1], 10) : 30) + 2) * 1000;\n    while (Date.now() < ate) {}\n  }\n  if (r.status >= 300) throw new Error(metodo + \" \" + url + \" -> \" + r.status + \" \" + r.body);\n  return r.body ? json(r.body) : null;\n}\n\nvar token = ACAO === \"pode-marcar-falta\" ? null : pedir(\"POST\", \"/auth/login\", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;\nif (ACAO === \"pode-marcar-falta\") {\n  // bateria 2026-11-13_090946 (PJ2.05): 11 min de relogio nao bastaram. A tolerancia conta do horario\n  // COMUNICADO ao cliente (LateArrivalService.noShowAvailableAt), nao da entrada: quem sabe e o servidor.\n  if (!output.TOKEN_PROF) output.TOKEN_PROF = pedir(\"POST\", \"/auth/login\", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;\n  var falta = pedir(\"GET\", \"/attendances/\" + ATENDIMENTO_ID + \"/no-show-status\", null, output.TOKEN_PROF);\n  output.PODE_MARCAR = falta && falta.can_mark_no_show ? \"sim\" : \"nao\";\n  console.log(\"no-show-status: pode=\" + output.PODE_MARCAR + \" motivo=\" + (falta && falta.reason) + \" faltam=\" + (falta && falta.seconds_left) + \"s\");\n} else if (ACAO === \"entrar\") {\n  var at = pedir(\"POST\", \"/attendances\", {\n    professionalId: PROF_ID,\n    establishmentId: LOJA_ID,\n    serviceItemIds: [SERVICO_ID]\n  }, token);\n  output.ATENDIMENTO_ID = at.id;\n} else if (ACAO === \"sair\") {\n  pedir(\"PUT\", \"/attendances/\" + ATENDIMENTO_ID + \"/cancel\", null, token);\n} else if (ACAO === \"sair-da-ativa\") {\n  // A entrada veio pelo app (a 13 passa pela tela 10): sem o id na mao, cancela\n  // o que ainda nao terminou.\n  var meus = pedir(\"GET\", \"/attendances/client/me\", null, token) || [];\n  var fim = [\"FINISHED\", \"CANCELLED\", \"REMOVED\", \"IN_PROGRESS\", \"NO_SHOW\"];\n  for (var i = 0; i < meus.length; i++) {\n    if (fim.indexOf(meus[i].status) < 0) pedir(\"PUT\", \"/attendances/\" + meus[i].id + \"/cancel\", null, token);\n  }\n} else if (ACAO === \"final\") {\n  // O da frente vai para o final: quem estava atras sobe (queda brusca, DEC-128; Backend 85730dc).\n  pedir(\"PATCH\", \"/attendances/\" + ATENDIMENTO_ID + \"/move-to-end\", null, token);\n} else if (ACAO === \"concluir\") {\n  var feito = pedir(\"POST\", \"/attendances\", {\n    professionalId: PROF_ID,\n    establishmentId: LOJA_ID,\n    serviceItemIds: [SERVICO_ID]\n  }, token);\n  var tokenProf = pedir(\"POST\", \"/auth/login\", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;\n  pedir(\"PATCH\", \"/attendances/\" + feito.id + \"/start\", null, tokenProf);\n  // bateria 12/11 15:28 (05.10): finalizado sem receber, o corte ficava com \"Pagamento pendente\" e a conta\n  // nao entra em fila com pendencia (lembrete-de-pendencia, DEC-78): o \"Agora não\" que cobria o \"Entrar na\n  // fila\" era dessa caixa. O profissional finaliza dizendo que recebeu (payment_received: fica PAID).\n  pedir(\"PATCH\", \"/attendances/\" + feito.id + \"/finish\", { payment_received: true }, tokenProf);\n  // O corte sem nota deixa a faixa \"Como foi com …?\" na tela: o cliente avalia aqui\n  // (POST /attendances/{id}/rating); se a nota falhar, o fluxo segue.\n  try { pedir(\"POST\", \"/attendances/\" + feito.id + \"/rating\", { score: 5 }, token); } catch (e) { console.log(\"nota nao enviada: \" + e); }\n} else if (ACAO === \"oferta-de-fora\") {\n  var oferta = pedir(\"POST\", \"/swap-offers\", {\n    professionalId: PROF_ID,\n    serviceItemIds: [SERVICO_ID],\n    direction: \"EARLIER\"\n  }, token);\n  output.OFERTA_ID = oferta.id;\n} else if (ACAO === \"cancelar-oferta\") {\n  try { pedir(\"DELETE\", \"/swap-offers/\" + OFERTA_ID, null, token); } catch (e) { console.log(\"oferta nao cancelada: \" + e); }\n} else {\n  throw new Error(\"ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, cancelar-oferta ou pode-marcar-falta, veio: \" + ACAO);\n}\n",
       "env" : {
@@ -4137,8 +4164,8 @@
   },
   "metadata" : {
     "status" : "FAILED",
-    "timestamp" : 1797126407031,
-    "duration" : 1529,
+    "timestamp" : 1797127909334,
+    "duration" : 665,
     "error" : {
       "stackTrace" : [ {
         "methodName" : "pedir",
@@ -4408,7 +4435,7 @@
         "className" : "kotlinx.coroutines.scheduling.CoroutineScheduler$Worker",
         "nativeMethod" : false
       } ],
-      "message" : "Error: POST /auth/login -> 401 {\"status\":401,\"message\":\"E-mail not registered\",\"code\":\"EMAIL_NOT_FOUND\",\"timestamp\":\"2026-12-13T01:46:48.399473728Z\"}",
+      "message" : "Error: POST /auth/login -> 401 {\"status\":401,\"message\":\"E-mail not registered\",\"code\":\"EMAIL_NOT_FOUND\",\"timestamp\":\"2026-12-13T02:11:49.868436347Z\"}",
       "interrupted" : false,
       "cancelled" : false,
       "guestObject" : {
