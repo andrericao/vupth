@@ -74,6 +74,24 @@ appId: ${APP_ID}
       NOME: "15_abas_termos"
       O_QUE: "A tela própria do app com as abas Termos de Uso e Privacidade no topo (termos-telas-no-app)."
     label: "15.0Ep · print das abas Termos e Privacidade"
+# termos-texto-novo (Suporte #13, DEC-351): a seção do pagamento pelo Asaas, no fim dos Termos do cliente.
+- scrollUntilVisible:
+    element:
+      text: "6. Pagamento"
+    timeout: ${20000 * LENTO}
+    label: "15.0Eq · rola até 6. Pagamento"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "15_termos_pagamento"
+      O_QUE: "Termos do cliente: a seção 6. Pagamento, com o preço total e o Pix pelo Asaas (termos-texto-novo)."
+    label: "15.0Er · print da seção 6. Pagamento"
+- scrollUntilVisible:
+    element:
+      id: "tab-privacidade"
+    direction: UP
+    timeout: ${20000 * LENTO}
+    label: "15.0Es · volta ao topo, às abas"
 - tapOn:
     id: "tab-privacidade"
     label: "15.0F · toca em Privacidade"
