@@ -1,0 +1,14 @@
+--------- beginning of main
+12-13 05:10:54.047 D/AndroidRuntime(20171): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 05:10:54.149 I/AndroidRuntime(20171): Using default boot image
+12-13 05:10:54.149 I/AndroidRuntime(20171): Leaving lock profiling enabled
+12-13 05:10:55.046 D/AndroidRuntime(20171): Calling main entry com.android.commands.am.Am
+12-13 05:11:23.383 D/Sentry  (20288): io.sentry.auto-init read: false
+12-13 05:11:26.403 W/ReactNativeJS(20288): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+12-13 05:11:27.044 I/ReactNativeJS(20288): Running "main"
+12-13 05:11:28.829 W/ReactNativeJS(20288): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+12-13 05:11:29.344 I/ReactNativeJS(20288): Running "main"
+12-13 05:14:56.961 D/Sentry  (20840): io.sentry.auto-init read: false
+12-13 05:14:59.355 W/ReactNativeJS(20840): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+12-13 05:14:59.962 I/ReactNativeJS(20840): Running "main"
+12-13 05:19:40.898 I/AndroidRuntime(20171): VM exiting with result code 0.
