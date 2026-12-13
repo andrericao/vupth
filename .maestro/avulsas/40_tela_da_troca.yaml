@@ -33,6 +33,12 @@ onFlowComplete:
       NOTIFICACOES: "allow"
     label: "40.P0 · prepara a etapa"
 
+# Bateria 2026-12-12_231112 (40.A1, Xiaomi): o Partner, deixado aberto pela bateria anterior, voltou por cima do
+# Client depois do preparo. Fecha o Partner e traz o Client de volta, sem limpar.
+- stopApp: com.vupth.partner.preview
+- launchApp:
+    appId: ${APP_ID}
+    label: "40.P1 · fecha o Partner e volta ao Client"
 # Bateria 2026-12-12_172613 (40.T3, Xiaomi): sem entrar na fila pela tela, o app nunca pede o token de
 # push ("permissão NEGADA no aparelho", backend "não tentado"). O mesmo caminho da 13: entra na fila pela
 # tela, permite a caixa do sistema, se vier, e sai pela API; depois o diagnóstico confere o POST /devices.
