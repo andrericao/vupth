@@ -189,6 +189,20 @@ describe('o token do CONNECT', () => {
     sair();
   });
 
+  // ws-ainda-conectando (DEC-364): o código e o motivo do fechamento vão só ao logcat.
+  it('o fechamento do socket escreve o código e o motivo no logcat', () => {
+    const aviso = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sair = assinar('/topic/a', 'public', jest.fn());
+    mockClientes[0].config.onWebSocketClose({ code: 1006, reason: '' });
+    mockClientes[0].config.onWebSocketClose({ code: 1000, reason: 'bye' });
+    mockClientes[0].config.onWebSocketClose(undefined);
+    expect(aviso).toHaveBeenNthCalledWith(1, '[vupth-ws] fechou · código 1006 · motivo (vazio) · ws://teste');
+    expect(aviso).toHaveBeenNthCalledWith(2, '[vupth-ws] fechou · código 1000 · motivo bye · ws://teste');
+    expect(aviso).toHaveBeenNthCalledWith(3, '[vupth-ws] fechou · código ? · motivo (vazio) · ws://teste');
+    aviso.mockRestore();
+    sair();
+  });
+
   it('o recibo do aviso (DEC-305) só sai com a conexão de pé', () => {
     expect(publicar('/app/alerts/ack', { id: 'x' })).toBe(false);
     const sair = assinar('/user/queue/alerts', 'personal', jest.fn());
