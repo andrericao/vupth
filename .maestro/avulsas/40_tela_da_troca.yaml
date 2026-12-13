@@ -188,10 +188,31 @@ onFlowComplete:
       PROF_ID: ${output.PROF_ID}
       SERVICO_ID: ${output.SERVICO_ID}
     label: "40.04 · o segundo cliente pede para entrar por troca"
+# Bateria 2026-12-13_050122 (40.05, Xiaomi): sozinho na fila, o cliente recebe "É quase a sua vez!" (OK), que cobria
+# a tela. Fecha esse aviso enquanto espera a tela da troca (o push e o WS podem chegar em qualquer ordem).
+- repeat:
+    times: 12
+    while:
+      notVisible:
+        id: "convite-de-troca"
+    commands:
+      - runFlow:
+          when:
+            visible: "É quase a sua vez!|É a sua vez!"
+          commands:
+            - tapOn:
+                id: "dialogo-botao-0"
+                optional: true
+      - extendedWaitUntil:
+          visible:
+            id: "convite-de-troca"
+          timeout: ${10000 * LENTO}
+          optional: true
+    label: "40.05a · fecha o aviso da vez, se vier, enquanto espera a tela da troca"
 - extendedWaitUntil:
     visible:
       id: "convite-de-troca"
-    timeout: ${90000 * LENTO}
+    timeout: ${30000 * LENTO}
     label: "40.05 · com o app aberto, a tela da troca abre"
 - assertVisible:
     id: "convite-hoje"
