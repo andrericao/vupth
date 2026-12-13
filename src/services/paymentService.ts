@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 
 import { api } from './api';
 import { MOTIVO_DA_CONTESTACAO_MAX, Pagamento, PagamentoPendente } from '@domain/pagamento/pendencia';
+import type { Anexo } from './comprovante';
 
 // Pagamento por Pix (Backend 2a2b0ec + adendos): o valor, o copia-e-cola e o
 // "Já paguei" (claim). Quem confirma o "Recebi" e o profissional.
@@ -25,22 +26,23 @@ export const paymentService = {
       auth(accessToken),
     );
   },
-  // contestar-nao-recebi (DEC-304, BAK-16): multipart com o motivo e o comprovante, os dois opcionais.
+  // contestar-nao-recebi (DEC-304, BAK-16): multipart com o motivo e o comprovante (foto ou arquivo), os dois opcionais.
   async contestarNaoRecebi(
     attendanceId: string,
     accessToken: string,
-    dados: { motivo?: string; comprovanteUri?: string | null },
+    dados: { motivo?: string; comprovante?: Anexo | null },
     plataforma: typeof Platform.OS = Platform.OS,
   ) {
     const corpo = new FormData();
     const motivo = dados.motivo?.trim();
     if (motivo) corpo.append('reason', motivo.slice(0, MOTIVO_DA_CONTESTACAO_MAX));
-    if (dados.comprovanteUri) {
+    const anexo = dados.comprovante;
+    if (anexo) {
       if (plataforma === 'web') {
-        const blob = await (await fetch(dados.comprovanteUri)).blob();
-        corpo.append('file', blob, 'comprovante.jpg');
+        const blob = await (await fetch(anexo.uri)).blob();
+        corpo.append('file', blob, anexo.nome);
       } else {
-        corpo.append('file', { uri: dados.comprovanteUri, name: 'comprovante.jpg', type: 'image/jpeg' } as never);
+        corpo.append('file', { uri: anexo.uri, name: anexo.nome, type: anexo.tipo } as never);
       }
     }
     return api.post<Pagamento>(`/attendances/${attendanceId}/payment/not-received-contest`, corpo, {
