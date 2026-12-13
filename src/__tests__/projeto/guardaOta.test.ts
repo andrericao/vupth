@@ -3,7 +3,7 @@ import path from 'path';
 
 // ota-so-compativel (DEC-152): o guarda do OTA. Muda pacote nativo: bloqueia. So JS: passa. Sem base ou sem comparar: bloqueia.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { decidir, diferencas, mapaDeFontes } = require('../../../tools/guardaOta.js');
+const { decidir, diferencas, mapaDeFontes, chavesForaDaPasta } = require('../../../tools/guardaOta.js');
 
 const RAIZ = path.resolve(__dirname, '../../..');
 
@@ -96,5 +96,21 @@ describe('guardaOta — o .gitignore fica como o do build instalado', () => {
     expect(gi).not.toContain('.jest-cache');
     expect(ci).toContain('--cacheDirectory /tmp/jest-cache');
     expect(ci).toContain('path: /tmp/jest-cache');
+  });
+});
+
+// #260 (12/12): a base gerada num worktree com o node_modules em link saiu com "dir:../vupth/node_modules/…" e o CI
+// bloqueava todo OTA. O --atualizar-base recusa essas chaves, e a base commitada não pode tê-las.
+describe('guardaOta: base sem caminho fora da pasta', () => {
+  it('acha a chave com ../ e deixa passar as normais', () => {
+    expect(chavesForaDaPasta({ 'dir:../vupth/node_modules/expo': 'a', 'dir:node_modules/expo': 'b' })).toEqual([
+      'dir:../vupth/node_modules/expo',
+    ]);
+    expect(chavesForaDaPasta(undefined)).toEqual([]);
+  });
+
+  it('a base commitada (fingerprint-do-build.json) não tem caminho fora da pasta', () => {
+    const base = JSON.parse(fs.readFileSync(path.join(RAIZ, 'fingerprint-do-build.json'), 'utf8'));
+    expect(chavesForaDaPasta(base.fontes)).toEqual([]);
   });
 });
