@@ -178,6 +178,18 @@ onFlowComplete:
       EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
       NOME_CLIENTE: "Troca${output.TAG}"
     label: "40.03 · cria o segundo cliente"
+# Bateria 2026-12-13_052207 (40.05, Xiaomi): com o WS do staging em "Conectando…", o app não soube da entrada na fila
+# feita pela API e não buscava as ofertas (o convite só vigia com a fila ativa). Fecha e abre o app, sem limpar: na
+# abertura ele carrega a fila ativa.
+- stopApp
+- launchApp:
+    clearState: false
+    label: "40.03b · fecha e abre o Client, para ele carregar a fila ativa"
+- extendedWaitUntil:
+    visible:
+      id: "card-da-fila"
+    timeout: ${60000 * LENTO}
+    label: "40.03c · o Início mostra o card da fila"
 
 # 1) Recusar: a tela da troca fecha e o cliente segue no lugar.
 - runScript:
