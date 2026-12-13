@@ -42,6 +42,7 @@ onFlowComplete:
 # Bateria 2026-12-12_172613 (40.T3, Xiaomi): sem entrar na fila pela tela, o app nunca pede o token de
 # push ("permissão NEGADA no aparelho", backend "não tentado"). O mesmo caminho da 13: entra na fila pela
 # tela, permite a caixa do sistema, se vier, e sai pela API; depois o diagnóstico confere o POST /devices.
+- runFlow:
     file: ../apoio/abrir_a_loja.yaml
     env:
       TAG: ${output.TAG}
