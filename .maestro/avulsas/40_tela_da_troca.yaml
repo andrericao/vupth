@@ -122,7 +122,6 @@ onFlowComplete:
       ACAO: "sair-da-ativa"
       EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
     label: "40.AB · sai da fila pela API"
-- tapOn:
 # O backend precisa do token de push antes do pedido de troca (a mesma espera da 13.T1 a 13.T3).
 - tapOn:
     text: "Perfil"
