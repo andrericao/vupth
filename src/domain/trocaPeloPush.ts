@@ -56,7 +56,9 @@ export function aceiteDaTroca(data: unknown): AceiteDaTroca | null {
     const id = texto(d.swapRequestId);
     return id ? { tipo: 'pedido', id } : null;
   }
-  if (d.type === 'SWAP_OFFERED') {
+  // BAK-17 (DEC-321): o pedido de troca criado (SWAP_OFFER_CREATED) chega com offerId e a categoria TROCA:
+  // o Trocar aceita a oferta como no SWAP_OFFERED.
+  if (d.type === 'SWAP_OFFERED' || d.type === 'SWAP_OFFER_CREATED') {
     const id = texto(d.offerId);
     return id ? { tipo: 'oferta', id } : null;
   }

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Platform } from "react-native";
+import { PortaoDosTermos } from "@components/PortaoDosTermos";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
@@ -17,6 +18,7 @@ import { OfflineBanner } from "@components/OfflineBanner";
 import { AvisoPreparandoServidor } from "@components/AvisoPreparandoServidor";
 import { FaixaBaixarApp } from "@components/FaixaBaixarApp";
 import { useTema } from "@hooks/useTema";
+import { useLinkCopiado } from "@hooks/useLinkCopiado";
 import { temaDeNavegacao } from "@utils/temaDeNavegacao";
 
 // A tela de entrada num navegador proprio (bateria 10/10 08:06, 01.01): solta
@@ -47,6 +49,7 @@ export function Routes(){
 	const onboardingSeen = useFirstRunStore((s) => s.onboardingSeen);
 	const restored = useFirstRunStore((s) => s.restored);
 	const pushOferta = useFirstRunStore((s) => s.pushOferta);
+	useLinkCopiado();
 
 	// As insets ja na primeira pintura (entrar-atras-da-barra): sem as metricas
 	// iniciais, o primeiro quadro vinha com inset 0 e o rodape da entrada
@@ -69,6 +72,9 @@ export function Routes(){
 			onStateChange={guardarEstadoDaNavegacao}
 		>
 			{restored && !onboardingSeen ? <Entrada /> : <AuthRoutes />}
+			{/* leitura-obrigatoria-dos-termos (CLI-25, DEC-324): termos novos e nao lidos -> a tela sem saida ate o "Li".
+			    Dentro do NavigationContainer: o cabecalho da tela dos termos usa a navegacao. */}
+			<PortaoDosTermos />
 		</NavigationContainer>
 		{/* Tela 10 (ligar-push-permission): por cima, sem desmontar a fila. */}
 		{pushOferta && (

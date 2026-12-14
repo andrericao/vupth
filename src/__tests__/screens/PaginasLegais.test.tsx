@@ -13,6 +13,7 @@ const mockGoBack = jest.fn();
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, goBack: mockGoBack, canGoBack: () => true }),
+  useRoute: () => ({ params: undefined }),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
@@ -35,6 +36,9 @@ describe('páginas legais', () => {
     expect(queryByText('1. Quem somos')).toBeNull();
     expect(getByText(VERSAO_DO_TEXTO)).toBeTruthy();
     expect(queryByText(/Rascunho de 8 de outubro/)).toBeNull();
+    // termos-texto-novo (Suporte #13, DEC-351, 13/12): o pagamento pelo Asaas, com o preço total e a multa na mesma cobrança.
+    expect(getByText('6. Pagamento')).toBeTruthy();
+    expect(getByText(/pelo gateway Asaas, que divide o valor entre o profissional e o Vupth/)).toBeTruthy();
   });
 
   it('/privacidade abre já na Privacidade, com quem responde, o contato e a retenção', () => {
@@ -50,7 +54,11 @@ describe('páginas legais', () => {
     expect(getByText(/A foto é apagada/)).toBeTruthy();
     // DEC-221 (Suporte af18ca6): os pedidos por e-mail são respondidos em até 15 dias.
     expect(getByText(/respondemos em até 15 dias/)).toBeTruthy();
-    expect(getByText(/Os Paulo's/)).toBeTruthy();
+    // Suporte #13 (DEC-351): o Asaas entra em “Com quem compartilhamos”, quando o pagamento pelo app estiver ligado.
+    expect(getByText(/o gateway de pagamento Asaas, que processa o pagamento/)).toBeTruthy();
+    // DEC-352 (André, 12/12): o responsável é a pessoa física, só pelo nome (sem CPF); sai a empresa Os Paulo's.
+    expect(getByText(/André Henrique de Oliveira Paulo, pessoa física/)).toBeTruthy();
+    expect(queryByText(/Os Paulo's/)).toBeNull();
     expect(getAllByText(/contato@vupth.com/).length).toBeGreaterThan(0);
     expect(getByText('7. O que o estabelecimento vê')).toBeTruthy();
     expect(queryByText('10. O que coletamos')).toBeNull();
@@ -77,7 +85,8 @@ describe('páginas legais', () => {
     expect(getByText('Esqueceu a senha')).toBeTruthy();
     expect(getByText('O que é apagado')).toBeTruthy();
     // Guia de texto 4.7: o caminho escrito usa o nome do link do Perfil (no app e na web).
-    expect(getAllByText(/Perfil → Dados cadastrais → Excluir conta/)).toHaveLength(2);
+    expect(getAllByText(/Perfil → Dados cadastrais → Excluir conta/)).toHaveLength(1);
+    expect(getByText(/mandamos um link e, nele, você confirma com a senha/)).toBeTruthy();
     expect(getByText(/Conta → Excluir,/)).toBeTruthy();
     expect(queryByText(/Deletar/)).toBeNull();
   });

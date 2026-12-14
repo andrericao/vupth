@@ -6,6 +6,8 @@ import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
 import {
   acceptOfferErrorMessage,
+  PEDIDO_INDISPONIVEL,
+  pedidoEncerrado,
   acceptOfferText,
   myOfferText,
   textoDoHorarioDaTroca,
@@ -41,6 +43,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
   const [fila, setFila] = useState<QueueResponse | null>(null);
   const [lidoEm, setLidoEm] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [recusandoId, setRecusandoId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!accessToken || !professionalId) return;
@@ -84,8 +87,8 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
     if (!accessToken || busyId) return;
     setBusyId(id);
     try {
-      await swapOfferService.accept(id, accessToken);
-      avisarTrocaAceitaAqui(Alert.alert);
+      const r = await swapOfferService.accept(id, accessToken);
+      avisarTrocaAceitaAqui(Alert.alert, undefined, acceptable.find((o) => o.id === id), r?.data);
       onChanged();
       onClose();
     } catch (error: any) {
@@ -96,6 +99,25 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
     }
   }
 
+  // pedido-unico-de-troca (DEC-294, 7): recusar tira o pedido da lista na hora; ele segue aberto aos outros. Se o
+  // servidor falhar, some daqui do mesmo jeito (a pessoa disse nao). Encerrado antes: o aviso de sempre.
+  const encerrar = useConviteDeTrocaStore((s) => s.encerrar);
+  async function refuse(id: string) {
+    if (!accessToken || busyId) return;
+    setBusyId(id);
+    setRecusandoId(id);
+    try {
+      await swapOfferService.refuse(id, accessToken);
+    } catch (error) {
+      if (pedidoEncerrado(error)) Alert.alert("Pedido de troca", PEDIDO_INDISPONIVEL);
+    } finally {
+      encerrar(id);
+      setAcceptable((lista) => lista.filter((o) => o.id !== id));
+      setBusyId(null);
+      setRecusandoId(null);
+    }
+  }
+
   async function cancel(id: string) {
     if (!accessToken || busyId) return;
     setBusyId(id);
@@ -103,8 +125,11 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
       await swapOfferService.cancel(id, accessToken);
       onChanged();
       load();
-    } catch {
-      Alert.alert("Erro", "Não foi possível cancelar o pedido.");
+    } catch (error) {
+      // ciclo-do-pedido-de-troca (DEC-282): o pedido ja encerrou; a lista recarrega sem ele.
+      if (pedidoEncerrado(error)) Alert.alert("Pedido de troca", PEDIDO_INDISPONIVEL);
+      else Alert.alert("Erro", "Não foi possível cancelar o pedido.");
+      load();
     } finally {
       setBusyId(null);
     }
@@ -163,10 +188,18 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
                   ) : null;
                 })()}
                 <Button
-                  title={busyId === o.id ? "Aceitando..." : "Aceitar troca"}
+                  title={busyId === o.id && recusandoId !== o.id ? "Aceitando..." : "Aceitar troca"}
                   mt="$2"
                   isDisabled={!!busyId}
                   onPress={() => accept(o.id)}
+                />
+                <Button
+                  title={recusandoId === o.id ? "Recusando..." : "Recusar"}
+                  variant="outline"
+                  mt="$2"
+                  isDisabled={!!busyId}
+                  onPress={() => refuse(o.id)}
+                  testID={`recusar-${o.id}`}
                 />
               </Box>
             ))}

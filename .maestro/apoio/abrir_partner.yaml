@@ -10,8 +10,16 @@ appId: ${APP_ID}
     clearState: true
 # A 1a abertura roda o bundle do APK e baixa o OTA; uma 2a o aplica (o mesmo
 # do abrir_com_ota.yaml do Partner).
+# bateria 2026-12-12_111830 (39.02): o Partner abre a apresentação ("Tudo num lugar", Pular) antes da escolha de
+# papel (apresentacao-parceiro, 24/11). O apoio do próprio Partner pula, se vier.
+- runFlow:
+    file: ../../../vupth-partner/.maestro/apoio/chegar_na_entrada.yaml
+    env:
+      APP_ID: com.vupth.partner.preview
+# bateria 2026-12-12_152331 (39.02): o título virou "O que você faz hoje?"; espera o id, não o texto.
 - extendedWaitUntil:
-    visible: "Como você vai usar o Vupth?"
+    visible:
+      id: "entrada-titulo"
     timeout: ${120000 * LENTO}
 - extendedWaitUntil:
     visible:
@@ -21,8 +29,16 @@ appId: ${APP_ID}
 - stopApp: com.vupth.partner.preview
 - launchApp:
     appId: com.vupth.partner.preview
+# bateria 2026-12-12_111830 (39.02): o Partner abre a apresentação ("Tudo num lugar", Pular) antes da escolha de
+# papel (apresentacao-parceiro, 24/11). O apoio do próprio Partner pula, se vier.
+- runFlow:
+    file: ../../../vupth-partner/.maestro/apoio/chegar_na_entrada.yaml
+    env:
+      APP_ID: com.vupth.partner.preview
+# bateria 2026-12-12_152331 (39.02): o título virou "O que você faz hoje?"; espera o id, não o texto.
 - extendedWaitUntil:
-    visible: "Como você vai usar o Vupth?"
+    visible:
+      id: "entrada-titulo"
     timeout: ${120000 * LENTO}
 - runFlow:
     file: ../../../vupth-partner/.maestro/conjunta/prof_entrar.yaml

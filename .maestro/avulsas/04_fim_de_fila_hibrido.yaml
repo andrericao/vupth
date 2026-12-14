@@ -2,7 +2,7 @@
 # 04 comeca na tela da loja.
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 ---

@@ -81,3 +81,29 @@ appId: ${APP_ID}
 - tapOn:
     id: "more-options-close"
     label: "04.08 · toca em more-options-close"
+# pedido-de-fora-da-fila (DEC-289): o "Entrar por troca" pergunta quanto espera (30 min, 1 h, 2 h), sem
+# entrar no fim nem agendar. So abre e fecha: publicar o pedido deixaria a conta com um pedido aberto.
+- tapOn:
+    id: "more-options"
+    label: "04.08a · abre o Mais opções de novo"
+- tapOn:
+    id: "more-option-swap"
+    label: "04.08b · toca em Entrar por troca"
+- assertVisible:
+    text: "Quanto você espera?"
+    label: "04.08c · a pergunta de quanto espera"
+- assertVisible:
+    id: "more-option-espera-30"
+    label: "04.08d · 30 minutos"
+- assertVisible:
+    id: "more-option-espera-60"
+    label: "04.08e · 1 hora"
+- assertVisible:
+    id: "more-option-espera-120"
+    label: "04.08f · 2 horas"
+- assertNotVisible:
+    id: "more-option-schedule"
+    label: "04.08g · sem agendar na escolha"
+- tapOn:
+    id: "more-options-close"
+    label: "04.08h · fecha sem pedir"

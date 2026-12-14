@@ -114,7 +114,9 @@ describe("a bateria e o setup aceitam --publicar-ota", () => {
   it("a bateria repassa a opção ao setup e o setup para se o OTA não sair", () => {
     expect(ler(".maestro/bateria.sh")).toMatch(/--publicar-ota\) PUBLICAR_OTA="--publicar-ota"/);
     expect(ler(".maestro/bateria.sh")).toMatch(/setup\.sh" \$PUBLICAR_OTA \|\| exit 1/);
-    expect(ler(".maestro/setup.sh")).toMatch(/publicar-ota\.sh" \|\| \{ echo "ERRO: OTA nao publicado/);
+    // app-de-teste (#237): no canal teste o setup publica pelo tools/ota-teste.sh; no preview, pelo publicar-ota.sh.
+    expect(ler(".maestro/setup.sh")).toMatch(/else PUBLICA="\$\(dirname "\$0"\)\/publicar-ota\.sh"; fi/);
+    expect(ler(".maestro/setup.sh")).toMatch(/bash "\$PUBLICA" \|\| \{ echo "ERRO: OTA nao publicado/);
   });
 
   it("o comando manual de uma linha está no topo do script", () => {

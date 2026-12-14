@@ -1,0 +1,5 @@
+# app-web-rapido (29/11). Sem este arquivo, /robots.txt caía no fallback do SPA e devolvia o index.html
+# (o PageSpeed contava 49 erros). O app é uma página só: a raiz e os links de loja podem ser indexados;
+# o resto é tela de quem está logado e não tem conteúdo público.
+User-agent: *
+Allow: /

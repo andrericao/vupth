@@ -48,10 +48,55 @@ export function espelharNaWeb(
   raiz.style.setProperty('background-color', fundo);
 }
 
+const ATRIBUTO_DO_TEMA = 'data-theme-id';
+
+type CorpoDaWeb = Pick<HTMLElement, 'getAttribute' | 'setAttribute' | 'removeAttribute'>;
+type Observador = { disconnect: () => void };
+type CriarObservador = (aoMudar: () => void, corpo: CorpoDaWeb) => Observador | undefined;
+
+const observadorDoNavegador: CriarObservador = (aoMudar, corpo) => {
+  if (typeof MutationObserver === 'undefined') return undefined;
+  const observador = new MutationObserver(aoMudar);
+  observador.observe(corpo as unknown as Node, { attributes: true, attributeFilter: [ATRIBUTO_DO_TEMA] });
+  return observador;
+};
+
 /**
- * Chamado UMA vez, no App: leva o tema escolhido ao sistema e, na web, ao <html>.
- * Sem a liberacao do escuro nao faz nada — o app fica exatamente como era (claro,
- * e o sistema segue o aparelho).
+ * O portal do `Modal` do react-native-web fica DENTRO do <body>, e o Gluestack grava
+ * `data-theme-id="light"` nele quando o provider monta — de novo a cada remontagem,
+ * como ao trocar o tamanho da letra (`key={passoDaFonte}` no App). Esse "light", mais
+ * perto do portal que o `escuro` do <html>, fazia todo dialogo abrir BRANCO no app
+ * escuro (aviso de atraso, "E-mail sem conta", confirmacoes). Espelhar so uma vez nao
+ * basta: o Gluestack regrava depois, entao o atributo e vigiado e devolvido a `escuro`.
+ * No claro nao ha o que fazer: o "light" do Gluestack ja e o certo. Devolve a limpeza,
+ * que repoe o valor que era do Gluestack.
+ */
+export function manterTemaNoCorpo(
+  tema: 'claro' | 'escuro',
+  corpo: CorpoDaWeb | undefined,
+  criarObservador: CriarObservador = observadorDoNavegador,
+): () => void {
+  if (!corpo || tema !== 'escuro') return () => undefined;
+  let doGluestack = corpo.getAttribute(ATRIBUTO_DO_TEMA);
+  const aplicar = () => {
+    const atual = corpo.getAttribute(ATRIBUTO_DO_TEMA);
+    if (atual === 'escuro') return;
+    doGluestack = atual;
+    corpo.setAttribute(ATRIBUTO_DO_TEMA, 'escuro');
+  };
+  aplicar();
+  const observador = criarObservador(aplicar, corpo);
+  return () => {
+    observador?.disconnect();
+    if (doGluestack === null) corpo.removeAttribute(ATRIBUTO_DO_TEMA);
+    else corpo.setAttribute(ATRIBUTO_DO_TEMA, doGluestack);
+  };
+}
+
+/**
+ * Chamado UMA vez, no App: leva o tema escolhido ao sistema e, na web, ao <html> e ao
+ * <body>. Sem a liberacao do escuro nao faz nada — o app fica exatamente como era
+ * (claro, e o sistema segue o aparelho).
  */
 export function useAplicarTema(): void {
   const { tema, preferencia, cores } = useTema();
@@ -61,6 +106,8 @@ export function useAplicarTema(): void {
   }, [preferencia]);
 
   useEffect(() => {
-    if (ESCURO_LIBERADO && Platform.OS === 'web') espelharNaWeb(tema, cores.background);
+    if (!ESCURO_LIBERADO || Platform.OS !== 'web') return undefined;
+    espelharNaWeb(tema, cores.background);
+    return manterTemaNoCorpo(tema, typeof document === 'undefined' ? undefined : document.body);
   }, [tema, cores.background]);
 }

@@ -12,7 +12,9 @@
 
 export PATH="$PATH:$HOME/Android/Sdk/platform-tools:$HOME/.maestro/bin"
 API="https://vupth-backend-ia.onrender.com"
-APP_ID="com.vupth.client.preview"
+# app-de-teste: VUPTH_APP=teste roda no APK "VUPTH teste" (canal teste).
+CANAL="${VUPTH_APP:-preview}"
+APP_ID="com.vupth.client.$CANAL"
 
 echo "=== VUPTH Client — bateria Maestro (staging) ==="
 
@@ -21,7 +23,8 @@ echo "=== VUPTH Client — bateria Maestro (staging) ==="
 # mao (comando no topo do publicar-ota.sh).
 for ARG in "$@"; do
   if [ "$ARG" = "--publicar-ota" ]; then
-    bash "$(dirname "$0")/publicar-ota.sh" || { echo "ERRO: OTA nao publicado — a bateria parou."; exit 1; }
+    if [ "$CANAL" = teste ]; then PUBLICA="$(dirname "$0")/../tools/ota-teste.sh"; else PUBLICA="$(dirname "$0")/publicar-ota.sh"; fi
+    bash "$PUBLICA" || { echo "ERRO: OTA nao publicado — a bateria parou."; exit 1; }
   fi
 done
 

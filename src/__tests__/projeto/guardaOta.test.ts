@@ -3,7 +3,7 @@ import path from 'path';
 
 // ota-so-compativel (DEC-152): o guarda do OTA. Muda pacote nativo: bloqueia. So JS: passa. Sem base ou sem comparar: bloqueia.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { decidir, diferencas, mapaDeFontes } = require('../../../tools/guardaOta.js');
+const { decidir, diferencas, mapaDeFontes, chavesForaDaPasta } = require('../../../tools/guardaOta.js');
 
 const RAIZ = path.resolve(__dirname, '../../..');
 
@@ -33,6 +33,16 @@ describe('guardaOta.decidir', () => {
     const r = decidir(base(), { hash: 'H3', sources: atual });
     expect(r.codigo).toBe(1);
     expect(r.mudancas).toEqual(['mudou: file:node_modules/expo-camera/package.json', 'saiu: dir:node_modules/expo-notifications/android']);
+  });
+
+  it('so o eas.json mudou (perfil novo, nada no app instalado): pode publicar', () => {
+    const r = decidir(base({ 'eas.json': 'e1' }), { hash: 'H4', sources: fontes({ 'eas.json': 'e2' }) });
+    expect(r).toMatchObject({ ok: true, codigo: 0 });
+    const junto = decidir(base({ 'eas.json': 'e1' }), {
+      hash: 'H5',
+      sources: fontes({ 'eas.json': 'e2', 'node_modules/react-native-mmkv/package.json': 'ddd' }),
+    });
+    expect(junto.codigo).toBe(1);
   });
 
   it('falha fechado: sem base ou sem fingerprint, nao publica (codigo 2)', () => {
@@ -86,5 +96,21 @@ describe('guardaOta — o .gitignore fica como o do build instalado', () => {
     expect(gi).not.toContain('.jest-cache');
     expect(ci).toContain('--cacheDirectory /tmp/jest-cache');
     expect(ci).toContain('path: /tmp/jest-cache');
+  });
+});
+
+// #260 (12/12): a base gerada num worktree com o node_modules em link saiu com "dir:../vupth/node_modules/…" e o CI
+// bloqueava todo OTA. O --atualizar-base recusa essas chaves, e a base commitada não pode tê-las.
+describe('guardaOta: base sem caminho fora da pasta', () => {
+  it('acha a chave com ../ e deixa passar as normais', () => {
+    expect(chavesForaDaPasta({ 'dir:../vupth/node_modules/expo': 'a', 'dir:node_modules/expo': 'b' })).toEqual([
+      'dir:../vupth/node_modules/expo',
+    ]);
+    expect(chavesForaDaPasta(undefined)).toEqual([]);
+  });
+
+  it('a base commitada (fingerprint-do-build.json) não tem caminho fora da pasta', () => {
+    const base = JSON.parse(fs.readFileSync(path.join(RAIZ, 'fingerprint-do-build.json'), 'utf8'));
+    expect(chavesForaDaPasta(base.fontes)).toEqual([]);
   });
 });

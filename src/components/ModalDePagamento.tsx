@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
+import QRCode from "react-native-qrcode-svg";
+import { copiarTexto } from "@utils/copiar";
 
 import {
   Pagamento,
   avisoDaPendencia,
   pixDoPagamento,
   podeAvisarQuePagou,
+  podeContestarNaoRecebi,
   precisaConfirmarRecebi,
   reais,
   textoDoStatus,
@@ -20,6 +23,7 @@ import { fs } from "@stores/fonteStore";
 import { FaixaESelo } from "@components/FaixaESelo";
 import { SaibaMaisDoPreco } from "@components/SaibaMaisDoPreco";
 import { useTema } from "@hooks/useTema";
+import { ContestarNaoRecebi } from "@components/ContestarNaoRecebi";
 
 // tema-fixo: o leitor do banco nao le o codigo invertido; o QR e branco nos dois temas.
 export const FUNDO_DO_QR = "#FFFFFF";
@@ -89,6 +93,7 @@ export function ModalDePagamento() {
   const [contestando, setContestando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [erroRecebi, setErroRecebi] = useState(false);
+  const [pixCopiado, setPixCopiado] = useState(false);
   const recusado = recusadoPeloPush || recusadoAoVivo;
 
   useEffect(() => {
@@ -106,6 +111,7 @@ export function ModalDePagamento() {
       setContestando(false);
       setMotivo("");
       setErroRecebi(false);
+      setPixCopiado(false);
       statusAnterior.current = null;
     };
   }, [pagando, accessToken]);
@@ -114,6 +120,9 @@ export function ModalDePagamento() {
   // chave nem QR nem copia e cola): so a confirmacao "ja pagou ou nao". "Já paguei" e "Fechar" sempre a vista.
   // pagamento-pelo-asaas (DEC-119): com `gateway`, a confirmacao e automatica (webhook).
   const pix = pixDoPagamento(pagamento);
+  async function copiarPix() {
+    if (pix.codigo && (await copiarTexto(pix.codigo))) setPixCopiado(true);
+  }
 
   // pagamento-ja-paguei: o Asaas (webhook) e o profissional ("recebi" ou recusa) mudam o status por
   // fora; o modal confere de tempos em tempos ate o "Pago". Sem Asaas, so enquanto espera o profissional.
@@ -236,6 +245,34 @@ export function ModalDePagamento() {
                   O profissional não confirmou o pagamento. Confira se ele saiu da sua conta.
                 </Text>
               ) : null}
+              {/* contestar-nao-recebi (DEC-304): enviado, o cliente nao fica bloqueado */}
+              {pagamento.status === "PENDING" && pagamento.contested ? (
+                <Text testID="contestacao-enviada" style={{ color: cores.textSecondary, fontSize: fs(13), lineHeight: fs(18) }}>
+                  Contestação enviada. A equipe do VUPTH vai analisar, e você segue usando o app normalmente.
+                </Text>
+              ) : null}
+              {pagando && accessToken && podeContestarNaoRecebi(pagamento, recusado) ? (
+                <ContestarNaoRecebi
+                  attendanceId={pagando}
+                  accessToken={accessToken}
+                  Botao={Botao}
+                  onContestado={(p) => {
+                    setPagamento((atual) => ({ ...(atual as Pagamento), ...p }));
+                    queryClient.invalidateQueries({ queryKey: CHAVE_PENDENTES });
+                  }}
+                />
+              ) : null}
+              {/* modal-com-gateway (DEC-337): com o Asaas ligado, o QR e o "Copiar Pix" da cobranca do gateway; o Pix do
+                  profissional ou da loja nao aparece aqui. Sem gateway, vale a DEC-129 (so "ja pagou ou nao"). */}
+              {pix.viaAsaas && pix.codigo && pagamento.status !== "PAID" ? (
+                <View testID="pix-do-gateway" style={{ gap: 10 }}>
+                  {/* tema-fixo: QR escuro sobre branco nos dois temas; o leitor do banco nao le o codigo invertido */}
+                  <View style={{ alignSelf: "center", padding: 8, backgroundColor: FUNDO_DO_QR, borderRadius: 12 }}>
+                    <QRCode value={pix.codigo} size={180} color={cores.forest} backgroundColor={FUNDO_DO_QR} />
+                  </View>
+                  <Botao titulo={pixCopiado ? "Copiado" : "Copiar Pix"} testID="pix-copiar" onPress={copiarPix} />
+                </View>
+              ) : null}
               {pix.viaAsaas && pagamento.status !== "PAID" ? (
                 <Text testID="pix-automatico" style={{ color: cores.textSecondary, fontSize: fs(13) }}>
                   A confirmação é automática.
@@ -282,7 +319,7 @@ export function ModalDePagamento() {
                 </View>
               ) : null}
               {/* as duas vias quitam o mesmo atendimento: com o Asaas, o "Já paguei" segue valendo e some no PAID */}
-              {podeAvisarQuePagou(pagamento.status) ? (
+              {podeAvisarQuePagou(pagamento.status) && !pagamento.contested ? (
                 <Botao titulo="Já paguei" testID="pix-ja-paguei" desligado={enviando} onPress={jaPaguei} />
               ) : null}
               {/* "Fechar" sempre a vista (antes so sem "Já paguei" ou com o Asaas) */}

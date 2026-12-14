@@ -14,15 +14,24 @@ import { usePendenciaStore } from '@stores/pendenciaStore';
 // pendencia-de-pagamento (CLI-30): o aviso do 409 com o "Pagar" e o Pix.
 
 jest.mock('expo-secure-store');
+jest.mock('react-native-qrcode-svg', () => () => null);
+const mockCopiar = jest.fn(async (_texto: string) => true);
+jest.mock('@utils/copiar', () => ({ copiarTexto: (texto: string) => mockCopiar(texto) }));
+jest.mock('@services/comprovante', () => ({ escolherComprovante: jest.fn(), escolherArquivo: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@services/paymentService', () => ({
-  paymentService: { get: jest.fn(), claim: jest.fn(), acknowledge: jest.fn(), contest: jest.fn() },
+  paymentService: { get: jest.fn(), claim: jest.fn(), acknowledge: jest.fn(), contest: jest.fn(), contestarNaoRecebi: jest.fn() },
 }));
 
 const get = paymentService.get as jest.Mock;
 const claim = paymentService.claim as jest.Mock;
 const acknowledge = paymentService.acknowledge as jest.Mock;
 const contest = paymentService.contest as jest.Mock;
+const contestarNaoRecebi = paymentService.contestarNaoRecebi as jest.Mock;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const comprovanteMock = require('@services/comprovante');
+const escolherComprovante = comprovanteMock.escolherComprovante as jest.Mock;
+const escolherArquivo = comprovanteMock.escolherArquivo as jest.Mock;
 
 const PIX = {
   status: 'PENDING',
@@ -196,16 +205,37 @@ describe('ModalDePagamento — pelo Asaas', () => {
     gateway: { provider: 'ASAAS', mode: 'SANDBOX', status: 'PENDING', pix_copy_paste: '000201asaas' },
   };
 
-  it('com gateway: sem QR nem copia e cola, com o "Já paguei" (as duas vias quitam) e a confirmação automática', async () => {
+  // modal-com-gateway (DEC-337): com o gateway, o QR e o "Copiar Pix" da cobranca; o Pix do profissional nao aparece.
+  it('com gateway: o QR e o Copiar Pix do gateway, sem a chave do profissional, com o "Já paguei" e a confirmação automática', async () => {
     get.mockResolvedValue({ data: ASAAS });
     act(() => usePendenciaStore.getState().pagar('a1'));
     const tela = montar();
     expect(await tela.findByTestId('pix-ja-paguei')).toBeTruthy();
+    expect(tela.getByTestId('pix-do-gateway')).toBeTruthy();
+    expect(tela.getByText('Copiar Pix')).toBeTruthy();
     expect(tela.queryByTestId('pix-dropdown')).toBeNull();
-    expect(tela.queryByTestId('pix-codigo')).toBeNull();
     expect(tela.queryByTestId('pix-chave')).toBeNull();
+    expect(tela.queryByText('chave@prof.com')).toBeNull();
     expect(tela.getByText('A confirmação é automática.')).toBeTruthy();
     expect(tela.getByTestId('pix-ok')).toBeTruthy();
+  });
+
+  it('Copiar Pix copia o código do gateway e diz Copiado', async () => {
+    mockCopiar.mockClear();
+    get.mockResolvedValue({ data: ASAAS });
+    act(() => usePendenciaStore.getState().pagar('a1'));
+    const tela = montar();
+    fireEvent.press(await tela.findByTestId('pix-copiar'));
+    await waitFor(() => expect(tela.getByText('Copiado')).toBeTruthy());
+    expect(mockCopiar).toHaveBeenCalledWith('000201asaas');
+  });
+
+  it('com gateway sem código (ou já pago): sem QR', async () => {
+    get.mockResolvedValue({ data: { ...ASAAS, gateway: { ...ASAAS.gateway, pix_copy_paste: null } } });
+    act(() => usePendenciaStore.getState().pagar('a1'));
+    const tela = montar();
+    expect(await tela.findByTestId('pix-ja-paguei')).toBeTruthy();
+    expect(tela.queryByTestId('pix-do-gateway')).toBeNull();
   });
 
   it('sandbox: a faixa "Pagamento de teste" e "Sem dinheiro real."; no modo real, nada disso', async () => {
@@ -340,6 +370,62 @@ describe('ModalDePagamento — pelo Asaas', () => {
       const tela = montar();
       expect(await tela.findByText('Pago', {}, { timeout: 15000 })).toBeTruthy();
       expect(tela.queryByTestId('pix-recebi')).toBeNull();
+    });
+  });
+
+  describe('contestar-nao-recebi (DEC-304)', () => {
+    it('o profissional disse que não recebeu: contesta com motivo e comprovante, e o "Já paguei" sai', async () => {
+      escolherComprovante.mockResolvedValue({ uri: 'file:///print.jpg', nome: 'comprovante.jpg', tipo: 'image/jpeg' });
+      contestarNaoRecebi.mockResolvedValue({ data: { ...PIX, contested: true } });
+      act(() => usePendenciaStore.getState().pagar('a1', true));
+      const tela = montar();
+      fireEvent.press(await tela.findByTestId('contestar-nao-recebi'));
+      fireEvent.changeText(tela.getByTestId('contestar-nao-recebi-motivo'), 'Paguei às 14h');
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-anexar'));
+      expect(await tela.findByText('Anexado: comprovante.jpg')).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-enviar'));
+      expect(await tela.findByTestId('contestacao-enviada')).toBeTruthy();
+      expect(contestarNaoRecebi).toHaveBeenCalledWith('a1', 'tk', { motivo: 'Paguei às 14h', comprovante: { uri: 'file:///print.jpg', nome: 'comprovante.jpg', tipo: 'image/jpeg' } });
+      expect(tela.queryByTestId('pix-ja-paguei')).toBeNull();
+      expect(tela.queryByTestId('contestar-nao-recebi')).toBeNull();
+    });
+
+    it('anexa um arquivo (PDF) e ele vai no envio; o erro do arquivo aparece', async () => {
+      const pdf = { uri: 'file:///extrato.pdf', nome: 'extrato.pdf', tipo: 'application/pdf' };
+      escolherArquivo.mockRejectedValueOnce(new Error('O arquivo passa de 10 MB. Escolha um menor.')).mockResolvedValueOnce(pdf);
+      contestarNaoRecebi.mockResolvedValue({ data: { ...PIX, contested: true } });
+      act(() => usePendenciaStore.getState().pagar('a1', true));
+      const tela = montar();
+      fireEvent.press(await tela.findByTestId('contestar-nao-recebi'));
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-arquivo'));
+      expect(await tela.findByText('O arquivo passa de 10 MB. Escolha um menor.')).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-arquivo'));
+      expect(await tela.findByText('Anexado: extrato.pdf')).toBeTruthy();
+      expect(tela.getByText('Trocar por uma foto')).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-enviar'));
+      expect(await tela.findByTestId('contestacao-enviada')).toBeTruthy();
+      expect(contestarNaoRecebi).toHaveBeenCalledWith('a1', 'tk', { motivo: '', comprovante: pdf });
+    });
+
+    it('o erro do envio aparece no formulário; Voltar fecha o formulário', async () => {
+      contestarNaoRecebi.mockRejectedValue({ response: { status: 422, data: { code: 'PAYMENT_RECEIPT_INVALID' } } });
+      escolherComprovante.mockRejectedValue(new Error('Permita o acesso à galeria para escolher o comprovante.'));
+      act(() => usePendenciaStore.getState().pagar('a1', true));
+      const tela = montar();
+      fireEvent.press(await tela.findByTestId('contestar-nao-recebi'));
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-anexar'));
+      expect(await tela.findByText('Permita o acesso à galeria para escolher o comprovante.')).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-enviar'));
+      expect(await tela.findByText(/não foi aceito/)).toBeTruthy();
+      fireEvent.press(tela.getByTestId('contestar-nao-recebi-voltar'));
+      expect(tela.queryByTestId('contestar-nao-recebi-form')).toBeNull();
+    });
+
+    it('sem a recusa e sem "Já paguei" antes, não há o que contestar', async () => {
+      act(() => usePendenciaStore.getState().pagar('a1'));
+      const tela = montar();
+      expect(await tela.findByTestId('pix-ja-paguei')).toBeTruthy();
+      expect(tela.queryByTestId('contestar-nao-recebi')).toBeNull();
     });
   });
 });

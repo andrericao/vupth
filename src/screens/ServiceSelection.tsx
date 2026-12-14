@@ -23,6 +23,7 @@ import { MoreOptionsModal, MoreOption } from "@components/MoreOptionsModal";
 import { formatWaitTime, estimatedStartTime } from "@domain/queue/types";
 import { ServiceItemResponse } from "@domain/professional/types";
 import { outOfQueueOfferErrorMessage } from "@domain/queue/swap";
+import { ESPERAS_DO_PEDIDO, EsperaDoPedido } from "@domain/queue/esperaDoPedido";
 import { mostraPosicao } from "@domain/queue/posicao";
 import { establishmentService } from "@services/establishmentService";
 import { comTempoAtual, duracaoDoServico, precosMudados } from "@domain/professional/duracaoDoServico";
@@ -30,13 +31,19 @@ import { formatarReais } from "@utils/formatarReais";
 import { useTabBarInset } from "@hooks/useTabBarInset";
 import { avisoDeChegada } from "@domain/queue/avisoDeChegada";
 import { alertaTipado } from "@utils/alertaTipado";
+import { AVISO_CONSIGO_MESMO, ehOProprioProfissional } from "@domain/professional/proprio";
 import { useSnapshotDaLoja } from "@hooks/useEstablishments";
 import { cutRequestService } from "@services/cutRequestService";
 import { swapOfferService } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
-import { pedidoDaResposta, avisoDoPedidoEnviado } from "@domain/queue/pedidoDeCorte";
+import {
+  pedidoDaResposta,
+  avisoDoPedidoEnviado,
+  horarioDoPedido,
+  MENSAGEM_HORARIO_JA_PEDIDO,
+} from "@domain/queue/pedidoDeCorte";
 import { comFuso, quandoDoPedido } from "@domain/queue/horarioDoCorte";
 import { contaComMultas, lembreteDaMulta, origemDaMulta, reais } from "@domain/queue/multasPendentes";
 import { usePreviaDoDesconto } from "@hooks/usePreviaDoDesconto";
@@ -61,12 +68,15 @@ import { useQueueStore } from "@stores/queueStore";
 import { encaixeService } from "@services/encaixeService";
 import { queueService } from "@services/queueService";
 import { useEncaixeStore } from "@stores/encaixeStore";
+import { useTema } from "@hooks/useTema";
+import { veuDoTema } from "@domain/tema";
 
 // Sombra do card de resumo (verde escuro sobre fundo claro). Este e um dos
 // POUCOS lugares com sombra legitima: no Pencil o "Resumo" sobre `forest` e um
 // dos 13 elementos que a tem. Nao usa a `floatingShadow` compartilhada porque
 // aquela e calibrada p/ superficie clara e some sobre o forest.
 const summaryShadow = {
+  // tema-fixo: a sombra e do resumo forest, o mesmo nos dois temas.
   shadowColor: "#163300",
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: 0.15,
@@ -100,6 +110,7 @@ const agora = () => Date.now();
 const BRANCO_SOBRE_O_RESUMO = "#FFFFFFB3";
 
 export function ServiceSelection() {
+  const { cores, tema } = useTema();
   const insets = useSafeAreaInsets();
   // mais-opcoes-cortado (André, 22/10): os botões do rodapé sobem acima da barra de abas.
   const tabBarInset = useTabBarInset();
@@ -128,6 +139,7 @@ export function ServiceSelection() {
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const accessToken = useAuthStore((s) => s.accessToken);
+  const usuario = useAuthStore((s) => s.user);
   const addPendingSwap = usePendingSwapStore((s) => s.addPending);
   const guardarPedidoDeCorte = usePedidoDeCorteStore((s) => s.adicionar);
 
@@ -144,6 +156,7 @@ export function ServiceSelection() {
   const [error, setError] = useState<string | null>(null);
   const [showSchedule, setShowSchedule] = useState(false);
   const [showMoreOptions, setShowMoreOptions] = useState(false);
+  const [showEsperaDaTroca, setShowEsperaDaTroca] = useState(false);
   const [isRequestingCut, setIsRequestingCut] = useState(false);
   // Pedido de corte com dia e horario (S26): o menu abre a escolha do horario.
   const [showCorte, setShowCorte] = useState(false);
@@ -188,6 +201,13 @@ export function ServiceSelection() {
   // Pagamento pendente (CLI-35): avisa ja no toque, com o "Pagar".
   const pagamentosPendentes = usePendenciasAoEscolher();
   function semPendencia(): boolean {
+    // sem-agendar-consigo-mesmo (André, 01/12): redundância da lista da loja — se o
+    // profissional escolhido é o próprio usuário (id ou e-mail), nada é marcado.
+    if (ehOProprioProfissional(usuario, professionalId)) {
+      setShowMoreOptions(false);
+      alertaTipado(AVISO_CONSIGO_MESMO.titulo, AVISO_CONSIGO_MESMO.mensagem, [{ text: "Ok" }], { tipo: "atencao" });
+      return false;
+    }
     if (pagamentosPendentes.length === 0) return true;
     setShowMoreOptions(false);
     usePendenciaStore.getState().avisar(pagamentosPendentes);
@@ -363,18 +383,25 @@ export function ServiceSelection() {
   // posição implícita = fim. Se alguém da fila aceitar, ele cede a vaga (vai pro
   // fim) e o atendimento do solicitante NASCE naquele lugar. Os serviços vão na
   // publicação porque a fila precisa da duração para recalcular os ETAs.
-  async function handleRequestSwap() {
+  // pedido-de-fora-da-fila (DEC-289): o "Entrar por troca" pergunta quanto a pessoa espera; o pedido sai na escolha.
+  function abrirEsperaDaTroca() {
     if (selectedIds.length === 0 || isPublishingSwap) return;
     if (!semPendencia()) return;
+    setShowMoreOptions(false);
     if (!isAuthenticated || !accessToken) {
-      setShowMoreOptions(false);
       goToLoginAndComeBack();
       return;
     }
+    setShowEsperaDaTroca(true);
+  }
+
+  async function handleRequestSwap(waitMinutes: EsperaDoPedido) {
+    setShowEsperaDaTroca(false);
+    if (selectedIds.length === 0 || isPublishingSwap || !accessToken) return;
     setIsPublishingSwap(true);
     try {
       const { data: offer } = await swapOfferService.create(
-        { professionalId, serviceItemIds: selectedIds, direction: "EARLIER" },
+        { professionalId, serviceItemIds: selectedIds, direction: "EARLIER", waitMinutes },
         accessToken,
       );
       // Guarda o contexto: o atendimento nasce no ACEITE, sem passar pelo app —
@@ -386,6 +413,7 @@ export function ServiceSelection() {
         establishmentId,
         establishmentName,
         estimatedWaitMinutes,
+        expiresAt: offer.expiresAt ?? null,
       });
       setShowMoreOptions(false);
       Alert.alert(
@@ -443,7 +471,13 @@ export function ServiceSelection() {
       await guardarPedidoDeCorte(guardado);
       // Pedido para outro dia (DEC-27): sem prazo — o profissional decide quando
       // abrir a agenda daquele dia (o aviso diz isso em vez da hora).
-      const enviado = avisoDoPedidoEnviado(guardado, horario ? quandoDoPedido(horario, agora()) : undefined);
+      // DEC-302: em dia sem agenda o servidor pode ter ajustado o horario (ate 10 min); mostra o que vale.
+      const valendo = horarioDoPedido(pedido, horario);
+      const enviado = avisoDoPedidoEnviado(
+        guardado,
+        valendo ? quandoDoPedido(valendo, agora()) : undefined,
+        !!pedido.agenda_requested,
+      );
       Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
       navigation.navigate("home", undefined, { pop: true });
     } catch (error: any) {
@@ -473,11 +507,13 @@ export function ServiceSelection() {
         ? "Esse horário já passou. Escolha outro."
         : code === "PROFESSIONAL_AGENDA_ONLY"
           ? MENSAGEM_SO_AGENDA
+          : code === "AGENDA_SLOT_REQUESTED"
+          ? MENSAGEM_HORARIO_JA_PEDIDO
           : code === "CUT_REQUEST_NOT_ALLOWED"
           ? // Desde o Backend d8039b5 (DEC-27) o servidor aceita o pedido com o
             // profissional em Fora; o codigo so volta de backend anterior.
             `${professionalName || "Este profissional"} não está recebendo pedidos agora. Escolha outro horário, ou agende.`
-          : mensagemDoErro(error, "Erro ao enviar o pedido de corte");
+          : mensagemDoErro(error, "Erro ao enviar o pedido de atendimento");
       Alert.alert("Erro", msg);
     } finally {
       setIsRequestingCut(false);
@@ -501,11 +537,11 @@ export function ServiceSelection() {
     cut: {
       key: "cut",
       icon: Scissors,
-      title: "Pedir corte",
+      title: "Pedir atendimento",
       // DEC-27: o cliente sempre pode pedir; quem decide e o profissional.
       description: profissionalFora
-        ? "A fila está fechada — peça o corte e o profissional decide."
-        : "A loja está fechada — peça o corte e o profissional decide.",
+        ? "A fila está fechada — peça o atendimento e o profissional decide."
+        : "A loja está fechada — peça o atendimento e o profissional decide.",
       disabled: isRequestingCut,
       onPress: abrirPedidoDeCorte,
     },
@@ -515,7 +551,7 @@ export function ServiceSelection() {
       title: "Entrar por troca",
       description: "Alguém que já está na fila pode ceder o lugar para você — sem custo.",
       disabled: isPublishingSwap,
-      onPress: handleRequestSwap,
+      onPress: abrirEsperaDaTroca,
     },
   };
   // Com a fila fechada (DEC-6) a principal e agendar e o menu leva so o corte.
@@ -591,12 +627,12 @@ export function ServiceSelection() {
           <HStack alignItems="center" gap="$1.5">
             <Text size="sm" color="$brandTextSecondary" numberOfLines={2} flexShrink={1}>
               Com{" "}
-              <Text size="sm" color="$forest" fontFamily="$heading" textDecorationLine="underline">
+              <Text size="sm" color="$brandTextPrimary" fontFamily="$heading" textDecorationLine="underline">
                 {professionalName}
               </Text>
               {` · ${establishmentName}`}
             </Text>
-            <Info size={14} color="#163300" />
+            <Info size={14} color={cores.textPrimary} />
           </HStack>
         </TouchableOpacity>
       </Box>
@@ -628,7 +664,7 @@ export function ServiceSelection() {
                       p="$4"
                       borderRadius={16}
                       borderWidth={isSelected ? 1.5 : 0}
-                      borderColor="$forest"
+                      borderColor="$onGreenTint"
                       gap="$3"
                       alignItems="center"
                     >
@@ -638,21 +674,21 @@ export function ServiceSelection() {
                         width={22}
                         height={22}
                         borderRadius={6}
-                        bg={isSelected ? "$forest" : "transparent"}
+                        bg={isSelected ? "$selecionado" : "transparent"}
                         borderWidth={isSelected ? 0 : 1.5}
                         borderColor="$brandBorder"
                       >
-                        {isSelected && <Check size={14} color="#FFFFFF" />}
+                        {isSelected && <Check size={14} color={cores.onSelecionadoBranco} />}
                       </Center>
                       <VStack flex={1} gap="$0.5">
-                        <Text fontFamily="$heading" fontSize="$sm" color="$forest">
+                        <Text fontFamily="$heading" fontSize="$sm" color="$brandTextPrimary">
                           {service.customName}
                         </Text>
                         <Text size="xs" color="$brandTextSecondary">
                           {duracaoDoServico(service)} min
                         </Text>
                       </VStack>
-                      <Text fontFamily="$heading" fontSize="$sm" color="$forest">
+                      <Text fontFamily="$heading" fontSize="$sm" color="$brandTextPrimary">
                         {formatarReais(service.price)}
                       </Text>
                     </HStack>
@@ -666,6 +702,7 @@ export function ServiceSelection() {
                 nao ha duracao nem preco a resumir. */}
             {selectedIds.length > 0 && (
               <VStack
+                // tema-fixo: o resumo e o forest com texto branco, igual nos dois temas.
                 bg="$forest"
                 borderRadius={18}
                 gap="$2.5"
@@ -674,7 +711,7 @@ export function ServiceSelection() {
                 style={summaryShadow}
               >
                 <HStack justifyContent="space-between" alignItems="center">
-                  <Text size="sm" color="#FFFFFFB3">
+                  <Text size="sm" color={BRANCO_SOBRE_O_RESUMO}>
                     Duração estimada
                   </Text>
                   <Text fontFamily="$heading" fontSize="$sm" color="$brandGreen">
@@ -686,7 +723,7 @@ export function ServiceSelection() {
                     dado — melhor omitir a linha do que chutar um numero. */}
                 {queueCount != null && vaiPraFila && mostraPosicao(snapshot, professionalId) && (
                   <HStack justifyContent="space-between" alignItems="center">
-                    <Text size="sm" color="#FFFFFFB3">
+                    <Text size="sm" color={BRANCO_SOBRE_O_RESUMO}>
                       Sua posição
                     </Text>
                     <Text fontFamily="$heading" fontSize="$sm" color="$brandGreen">
@@ -696,7 +733,7 @@ export function ServiceSelection() {
                 )}
                 {vaiPraFila && (
                   <HStack justifyContent="space-between" alignItems="center">
-                    <Text size="sm" color="#FFFFFFB3">
+                    <Text size="sm" color={BRANCO_SOBRE_O_RESUMO}>
                       Começa por volta de
                     </Text>
                     <Text fontFamily="$heading" fontSize="$sm" color="$brandGreen">
@@ -737,7 +774,7 @@ export function ServiceSelection() {
                 {multas.length > 0 && (
                   <HStack justifyContent="space-between" alignItems="center" testID="multas-pendentes">
                     <TouchableOpacity onPress={() => setShowMultas(true)} testID="ver-multas">
-                      <Text size="sm" color="#FFFFFFB3" textDecorationLine="underline">
+                      <Text size="sm" color={BRANCO_SOBRE_O_RESUMO} textDecorationLine="underline">
                         Multa pendente · entenda
                       </Text>
                     </TouchableOpacity>
@@ -748,7 +785,7 @@ export function ServiceSelection() {
                     "Saiba mais" explica a taxa e que abatimento em multa nao conta em campanha,
                     com o artigo do Suporte (DEC-96) a um toque. */}
                 <HStack justifyContent="space-between" alignItems="center" gap="$3" testID="preco-explicacao">
-                  <Text size="xs" color="#FFFFFFB3" flex={1}>
+                  <Text size="xs" color={BRANCO_SOBRE_O_RESUMO} flex={1}>
                     Detalhes do pagamento
                   </Text>
                   <SaibaMaisDoPreco color="$brandGreen" detalhado />
@@ -810,18 +847,33 @@ export function ServiceSelection() {
         onClose={() => setShowMoreOptions(false)}
       />
 
+      {/* pedido-de-fora-da-fila (DEC-289): quanto espera alguém ceder o lugar. Sem entrar no fim nem agendar. */}
+      <MoreOptionsModal
+        visible={showEsperaDaTroca}
+        title="Quanto você espera?"
+        subtitle="Se ninguém da fila ceder o lugar até lá, o pedido acaba sozinho."
+        options={ESPERAS_DO_PEDIDO.map((e) => ({
+          key: `espera-${e.minutos}`,
+          title: e.rotulo,
+          icon: Clock,
+          disabled: isPublishingSwap,
+          onPress: () => void handleRequestSwap(e.minutos),
+        }))}
+        onClose={() => setShowEsperaDaTroca(false)}
+      />
+
       {/* A explicacao das multas que entram no total (DEC-1). */}
       <Modal visible={showMultas} transparent animationType="fade" onRequestClose={() => setShowMultas(false)}>
-        <Box flex={1} bg="rgba(0,0,0,0.45)" justifyContent="center" px={24}>
-          <VStack bg="$white" borderRadius="$card" p="$6" gap="$3" testID="explicacao-multas">
-            <Text fontFamily="$heading" fontSize="$lg" color="$forest">Multa pendente</Text>
+        <Box flex={1} bg={veuDoTema(tema)} justifyContent="center" px={24}>
+          <VStack bg="$painel" borderRadius="$card" p="$6" gap="$3" testID="explicacao-multas">
+            <Text fontFamily="$heading" fontSize="$lg" color="$brandTextPrimary">Multa pendente</Text>
             <Text size="sm" color="$brandTextSecondary">
               Entra no valor do seu próximo atendimento, separada do serviço.
             </Text>
             {multas.map((m) => (
               <HStack key={m.penaltyId} justifyContent="space-between" alignItems="flex-start" gap="$2">
                 <Text size="sm" color="$brandTextPrimary" flex={1}>{origemDaMulta(m)}</Text>
-                <Text fontFamily="$heading" fontSize="$sm" color="$forest">{reais(Number(m.amount) || 0)}</Text>
+                <Text fontFamily="$heading" fontSize="$sm" color="$brandTextPrimary">{reais(Number(m.amount) || 0)}</Text>
               </HStack>
             ))}
             {/* pagar-multa-avulso (DEC-83): pagar a multa a qualquer momento. */}

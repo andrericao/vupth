@@ -22,6 +22,18 @@ interface ConviteDeTrocaState {
    */
   buscasPedidas: number;
   pedirBusca: () => void;
+  /**
+   * ciclo-do-pedido-de-troca (DEC-282): o pedido encerrou (SWAP_OFFER_CLOSED / SWAP_REQUEST_CLOSED). Fecha o
+   * convite dele, tira da bolinha, esconde das listas ate a proxima busca e pede a busca.
+   */
+  encerrados: string[];
+  encerrar: (swapId: string) => void;
+  /**
+   * pedido-unico-de-troca (DEC-294): o toque no push do pedido abre a tela da troca de novo, mesmo que ela ja
+   * tenha aparecido nesta sessao (quem fechou sem responder). O push nao diz qual pedido (so o atendimento de quem
+   * recebe): esquece as ja mostradas e pede a busca, e a primeira que da para aceitar abre.
+   */
+  reabrir: () => void;
 }
 
 export const useConviteDeTrocaStore = create<ConviteDeTrocaState>((set, get) => ({
@@ -39,7 +51,24 @@ export const useConviteDeTrocaStore = create<ConviteDeTrocaState>((set, get) => 
   marcarVistas: () => set({ naoVistas: [] }),
   buscasPedidas: 0,
   pedirBusca: () => set({ buscasPedidas: get().buscasPedidas + 1 }),
+  encerrados: [],
+  encerrar: (swapId) => {
+    const { atual, naoVistas, encerrados, buscasPedidas } = get();
+    set({
+      atual: atual?.id === swapId ? null : atual,
+      naoVistas: naoVistas.filter((id) => id !== swapId),
+      encerrados: encerrados.includes(swapId) ? encerrados : [...encerrados, swapId],
+      buscasPedidas: buscasPedidas + 1,
+    });
+  },
+  reabrir: () => set({ jaMostradas: [], buscasPedidas: get().buscasPedidas + 1 }),
 }));
+
+/** Tira das listas os pedidos que o servidor ja disse que encerraram. */
+export function semEncerrados<T extends { id: string }>(lista: T[] | undefined, encerrados: string[]): T[] | undefined {
+  if (!lista || encerrados.length === 0) return lista;
+  return lista.filter((p) => !encerrados.includes(p.id));
+}
 
 /** A bolinha: algum pedido que ainda da para aceitar passou pelo convite e a lista nao abriu desde entao. */
 export function temPedidoNaoVisto(aceitaveis: { id: string }[], naoVistas: string[]): boolean {

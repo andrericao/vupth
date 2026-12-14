@@ -19,6 +19,13 @@ appId: ${APP_ID}
 - assertVisible:
     id: "tema-escuro"
     label: "12.05 · vê a opção Escuro"
+# conferencia-por-print (CLI-11): tema-escuro-liberado.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "12_janela_do_tema"
+      O_QUE: "A janela do Tema com Claro, Escuro e Automático (tema-escuro-liberado)."
+    label: "12.05p · print da janela do Tema"
 - tapOn:
     id: "cancelar-tema"
     label: "12.06 · fecha pelo Cancelar, sem mudar o tema"

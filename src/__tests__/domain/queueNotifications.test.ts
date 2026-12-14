@@ -89,6 +89,16 @@ describe('handleQueueNotification', () => {
     expect(() => handleQueueNotification(notif('SWAP_OFFER_CREATED'), fx())).not.toThrow();
   });
 
+  // pedido-unico-de-troca (DEC-294, 7): a recusa do meu pedido chama o efeito com o id; sem id, nada.
+  it('SWAP_OFFER_REFUSED → avisa a recusa pelo id do pedido', () => {
+    const f = { ...fx(), pedidoDeTrocaRecusado: jest.fn() };
+    handleQueueNotification({ ...notif('SWAP_OFFER_REFUSED'), swapId: 'of1' }, f);
+    handleQueueNotification(notif('SWAP_OFFER_REFUSED'), f);
+    expect(f.pedidoDeTrocaRecusado).toHaveBeenCalledTimes(1);
+    expect(f.pedidoDeTrocaRecusado).toHaveBeenCalledWith('of1');
+    expect(f.alert).not.toHaveBeenCalled();
+  });
+
   // vagas-e-monitoramento (CLI-1, DEC-191): o WS da vaga abre o convite ou marca "preenchida", sem alerta.
   it('VACANCY_OPEN e VACANCY_FILLED chamam os efeitos da vaga', () => {
     const f = { ...fx(), vagaAberta: jest.fn(), vagaPreenchida: jest.fn() };
@@ -99,5 +109,27 @@ describe('handleQueueNotification', () => {
     expect(f.alert).not.toHaveBeenCalled();
     expect(() => handleQueueNotification(notif('VACANCY_OPEN'), fx())).not.toThrow();
     expect(() => handleQueueNotification(notif('VACANCY_FILLED'), fx())).not.toThrow();
+  });
+
+  // codigo-de-inicio (DEC-303): o inicio sem codigo pergunta "Foi você?", sem alerta com OK.
+  it('START_WITHOUT_CODE → pergunta pelo atendimento; sem o efeito, não quebra', () => {
+    const f = { ...fx(), inicioSemCodigo: jest.fn() };
+    handleQueueNotification(notif('START_WITHOUT_CODE'), f);
+    expect(f.inicioSemCodigo).toHaveBeenCalledWith(notif('START_WITHOUT_CODE').attendanceId);
+    expect(f.alert).not.toHaveBeenCalled();
+    expect(() => handleQueueNotification(notif('START_WITHOUT_CODE'), fx())).not.toThrow();
+  });
+
+  // aceite-agendado: a resposta tira o pedido do aparelho (o de outro dia ficava para sempre).
+  it('CUT_* com o id do pedido tira o pedido do aparelho e avisa; sem o id, só avisa', () => {
+    for (const type of ['CUT_ACCEPTED', 'CUT_REFUSED', 'CUT_EXPIRED'] as const) {
+      const f = { ...fx(), pedidoDeCorteRespondido: jest.fn() };
+      handleQueueNotification({ ...notif(type), cutRequestId: 'c1' }, f);
+      expect(f.pedidoDeCorteRespondido).toHaveBeenCalledWith('c1');
+      expect(f.alert).toHaveBeenCalledTimes(1);
+      const g = { ...fx(), pedidoDeCorteRespondido: jest.fn() };
+      handleQueueNotification(notif(type), g);
+      expect(g.pedidoDeCorteRespondido).not.toHaveBeenCalled();
+    }
   });
 });

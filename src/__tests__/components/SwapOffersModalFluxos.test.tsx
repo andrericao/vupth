@@ -5,12 +5,13 @@ import { renderWithProviders } from '../utils/renderWithProviders';
 import { SwapOffersModal } from '@components/SwapOffersModal';
 import { swapOfferService } from '@services/swapOfferService';
 import { useAuthStore } from '@stores/authStore';
+import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
 
 // cobertura-98 (08/10): aceitar e cancelar uma troca, com os erros, e a lista vazia.
 
 jest.mock('expo-secure-store');
 jest.mock('@services/swapOfferService', () => ({
-  swapOfferService: { listAcceptable: jest.fn(), listMine: jest.fn(), accept: jest.fn(), cancel: jest.fn() },
+  swapOfferService: { listAcceptable: jest.fn(), listMine: jest.fn(), accept: jest.fn(), cancel: jest.fn(), refuse: jest.fn() },
 }));
 jest.mock('@services/queueService', () => ({ queueService: { getQueue: jest.fn().mockRejectedValue(new Error('x')) } }));
 
@@ -38,6 +39,8 @@ beforeEach(() => {
   svc.listMine.mockResolvedValue({ data: [minha] });
   svc.accept.mockResolvedValue({});
   svc.cancel.mockResolvedValue({});
+  svc.refuse.mockResolvedValue({});
+  useConviteDeTrocaStore.setState({ encerrados: [] });
 });
 
 describe('SwapOffersModal — aceitar', () => {
@@ -143,5 +146,42 @@ describe('SwapOffersModal — o que sobra (cobertura-98)', () => {
       <SwapOffersModal visible={false} professionalId="p1" establishmentId="e1" onClose={onClose} onChanged={onChanged} />,
     );
     await waitFor(() => expect(svc.listAcceptable).not.toHaveBeenCalled());
+  });
+});
+
+// pedido-unico-de-troca (DEC-294, 7): Recusar tira o pedido da lista; ele segue aberto aos outros.
+describe('SwapOffersModal — recusar', () => {
+  it('recusa: chama o servidor e o pedido sai da lista', async () => {
+    const { findByTestId, queryByText } = montar();
+    const botao = await findByTestId('recusar-of1');
+    await act(async () => {
+      fireEvent.press(botao);
+    });
+    expect(svc.refuse).toHaveBeenCalledWith('of1', 'tk');
+    await waitFor(() => expect(queryByText('Aceitar troca')).toBeNull());
+    expect(useConviteDeTrocaStore.getState().encerrados).toContain('of1');
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it('pedido já encerrado: avisa e sai da lista', async () => {
+    svc.refuse.mockRejectedValue({ response: { status: 409, data: { code: 'SWAP_UNAVAILABLE' } } });
+    const { findByTestId, queryByText } = montar();
+    const botao = await findByTestId('recusar-of1');
+    await act(async () => {
+      fireEvent.press(botao);
+    });
+    expect(alertSpy).toHaveBeenCalledWith('Pedido de troca', 'Este pedido não está mais disponível.');
+    await waitFor(() => expect(queryByText('Aceitar troca')).toBeNull());
+  });
+
+  it('outra falha: sai da lista sem aviso', async () => {
+    svc.refuse.mockRejectedValue(new Error('rede'));
+    const { findByTestId, queryByText } = montar();
+    const botao = await findByTestId('recusar-of1');
+    await act(async () => {
+      fireEvent.press(botao);
+    });
+    expect(alertSpy).not.toHaveBeenCalled();
+    await waitFor(() => expect(queryByText('Aceitar troca')).toBeNull());
   });
 });

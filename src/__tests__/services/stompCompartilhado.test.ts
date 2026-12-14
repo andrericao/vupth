@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { assinar, estadoDaConexao } from '@services/stompCompartilhado';
+import { assinar, estadoDaConexao, publicar, TETO_DO_CONNECTED_MS, TETO_DO_REFRESH_MS } from '@services/stompCompartilhado';
 
 // C17 (reportado pelo Partner): o Client abria DUAS conexões STOMP — uma do
 // tópico da loja e outra do canal pessoal. Agora é uma só, com as assinaturas
@@ -15,6 +15,7 @@ type MockClient = {
   subscribe: jest.Mock;
   activate: jest.Mock;
   deactivate: jest.Mock;
+  publish: jest.Mock;
 };
 
 jest.mock('@stomp/stompjs', () => ({
@@ -25,6 +26,7 @@ jest.mock('@stomp/stompjs', () => ({
       subscribe: jest.fn(() => ({ unsubscribe: jest.fn() })),
       activate: jest.fn(),
       deactivate: jest.fn(() => Promise.resolve()),
+      publish: jest.fn(),
     };
     mockClientes.push(c);
     return c;
@@ -158,6 +160,61 @@ describe('o token do CONNECT', () => {
     const c = mockClientes[0];
     await c.config.beforeConnect();
     expect(c.connectHeaders).toEqual({ Authorization: `Bearer ${vencido}` });
+    sair();
+  });
+
+  // ws-com-teto (13/12, Xiaomi em "Conectando…" sem falha): o refresh preso não segura o socket para sempre.
+  it('o refresh que não responde desiste no teto e conecta com o token atual', async () => {
+    jest.useFakeTimers();
+    try {
+      ler.mockResolvedValue(vencido);
+      mockRenovar.mockReturnValue(new Promise(() => {}));
+      const sair = assinar('/topic/a', 'public', jest.fn());
+      const c = mockClientes[0];
+      const antes = c.config.beforeConnect();
+      await jest.advanceTimersByTimeAsync(TETO_DO_REFRESH_MS);
+      await antes;
+      expect(c.connectHeaders).toEqual({ Authorization: `Bearer ${vencido}` });
+      sair();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('o socket sem CONNECTED desiste no teto (connectionTimeout) e o reconnectDelay tenta de novo', () => {
+    const sair = assinar('/topic/a', 'public', jest.fn());
+    expect(mockClientes[0].config.connectionTimeout).toBe(TETO_DO_CONNECTED_MS);
+    expect(mockClientes[0].config.reconnectDelay).toBeGreaterThan(0);
+    expect(TETO_DO_REFRESH_MS).toBeLessThan(TETO_DO_CONNECTED_MS);
+    sair();
+  });
+
+  // ws-ainda-conectando (DEC-364): o código e o motivo do fechamento vão só ao logcat.
+  it('o fechamento do socket escreve o código e o motivo no logcat', () => {
+    const aviso = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sair = assinar('/topic/a', 'public', jest.fn());
+    mockClientes[0].config.onWebSocketClose({ code: 1006, reason: '' });
+    mockClientes[0].config.onWebSocketClose({ code: 1000, reason: 'bye' });
+    mockClientes[0].config.onWebSocketClose(undefined);
+    expect(aviso).toHaveBeenNthCalledWith(1, '[vupth-ws] fechou · código 1006 · motivo (vazio) · ws://teste');
+    expect(aviso).toHaveBeenNthCalledWith(2, '[vupth-ws] fechou · código 1000 · motivo bye · ws://teste');
+    expect(aviso).toHaveBeenNthCalledWith(3, '[vupth-ws] fechou · código ? · motivo (vazio) · ws://teste');
+    aviso.mockRestore();
+    sair();
+  });
+
+  it('o recibo do aviso (DEC-305) só sai com a conexão de pé', () => {
+    expect(publicar('/app/alerts/ack', { id: 'x' })).toBe(false);
+    const sair = assinar('/user/queue/alerts', 'personal', jest.fn());
+    const c = mockClientes[mockClientes.length - 1];
+    expect(publicar('/app/alerts/ack', { id: 'x' })).toBe(false);
+    conectou(c);
+    expect(publicar('/app/alerts/ack', { id: 'x' })).toBe(true);
+    expect(c.publish).toHaveBeenCalledWith({ destination: '/app/alerts/ack', body: '{"id":"x"}' });
+    c.publish.mockImplementation(() => {
+      throw new Error('caiu');
+    });
+    expect(publicar('/app/alerts/ack', { id: 'y' })).toBe(false);
     sair();
   });
 });

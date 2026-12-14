@@ -22,6 +22,13 @@ appId: ${APP_ID}
 - assertVisible:
     id: "aviso-abrir-cancelar"
     label: "30.05 · o pedido tem o Cancelar"
+# conferencia-por-print (CLI-11, lote 3).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "30_pedido_avisar_quando_abrir"
+      O_QUE: "A loja fechada com o pedido Avisar quando abrir (só hoje) e o Cancelar (avisar-quando-abrir-tela)."
+    label: "30.05p · print do pedido Avisar quando abrir"
 - tapOn:
     text: "Perfil"
     label: "30.06 · toca em Perfil"
@@ -32,6 +39,13 @@ appId: ${APP_ID}
 - assertVisible:
     text: "Avisar quando abrir · só hoje"
     label: "30.08 · o aviso está na lista"
+# conferencia-por-print (CLI-11, lote 3).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "30_avisos_de_hoje_no_perfil"
+      O_QUE: "Perfil → Avisos de hoje: o pedido na lista, com o Cancelar (avisar-quando-abrir-tela)."
+    label: "30.08p · print dos Avisos de hoje no Perfil"
 - tapOn:
     id: "aviso-de-hoje-cancelar-.*"
     label: "30.09 · cancela pelo Perfil"

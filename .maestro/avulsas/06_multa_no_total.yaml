@@ -2,7 +2,7 @@
 # 06 confere a multa da saida: a API nao cria multa, entao a 05 roda antes.
 appId: ${APP_ID}
 env:
-  APP_ID: com.vupth.client.preview
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
 ---

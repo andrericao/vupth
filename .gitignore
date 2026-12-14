@@ -47,3 +47,6 @@ coverage/
 .maestro/versao-verificada.txt
 # Falhas dos testes do pre-push (DEC-22, fora do repositorio — DEC-28 ajustada: so o log do Maestro sobe)
 .logs-teste/
+
+# Dump da hierarquia de tela do Maestro (maestro hierarchy), so local.
+hierarchy.txt

@@ -14,6 +14,13 @@ appId: ${APP_ID}
 - tapOn:
     text: "Criar conta grátis"
     label: "02.01 · toca em Criar conta grátis"
+# conferencia-por-print (CLI-11, lote 4).
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "02_criar_conta_termos"
+      O_QUE: "A tela Criar conta: Termos de uso e Política de privacidade num bloco próprio, separado do formulário e dos botões (termos-e-politica-nas-telas-de-entrada)."
+    label: "02.01p · print da tela Criar conta"
 - tapOn:
     text: "E-mail"
     label: "02.02 · toca em E-mail"

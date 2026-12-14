@@ -48,6 +48,11 @@ export const TERMOS: Grupo[] = [
         corpo:
           "Você pode sair da fila ou excluir sua conta a qualquer momento pelo aplicativo. Sair da fila quando falta 1 hora ou menos para o início do serviço gera multa de R$ 3,00; quando faltam 30 minutos ou menos, a multa é de R$ 5,00. Também há multa por atraso: no 1º e no 2º atraso você só troca de lugar, e o 3º atraso gera multa de R$ 5,00. A multa é cobrada no seu próximo atendimento, junto com o serviço. Trocar de lugar com outro cliente não tem custo. Veja Multas. Ao excluir a conta, seus dados pessoais são apagados, exceto o que a lei manda guardar; o atendimento continua para as outras partes, sem identificar você. Veja a Política de privacidade.",
       },
+      {
+        titulo: "6. Pagamento",
+        corpo:
+          "O preço mostrado é o total e já inclui as taxas. Enquanto o pagamento pelo app não estiver ligado, você paga direto ao profissional. Com ele ligado, você paga por Pix pelo app, pelo gateway Asaas, que divide o valor entre o profissional e o Vupth; a multa pendente entra na mesma cobrança. Veja Por que o preço muda conforme o valor.",
+      },
     ],
   },
 ];
@@ -59,12 +64,12 @@ export const PRIVACIDADE: Grupo[] = [
       {
         titulo: "1. Quem somos",
         corpo:
-          "A Vupth é mantida pela empresa Os Paulo's, responsável pelos seus dados. Esta política vale para o app do cliente e para o app do profissional (Vupth Parceiros). Contato: contato@vupth.com.",
+          "A Vupth é mantida por André Henrique de Oliveira Paulo, pessoa física, responsável pelos seus dados. Esta política vale para o app do cliente e para o app do profissional (Vupth Parceiros). Contato: contato@vupth.com.",
       },
       {
         titulo: "2. Com quem compartilhamos",
         corpo:
-          "Só com os serviços que fazem o app funcionar: a hospedagem do servidor e do banco de dados, o envio de notificações (Google Firebase e Expo) e o envio de e-mails, como o código de recuperação de senha. Não vendemos seus dados.",
+          "Só com os serviços que fazem o app funcionar: a hospedagem do servidor e do banco de dados, o envio de notificações (Google Firebase e Expo) e o envio de e-mails, como o código de recuperação de senha, e, quando o pagamento pelo app estiver ligado, o gateway de pagamento Asaas, que processa o pagamento. Não vendemos seus dados.",
       },
       {
         titulo: "3. Notificações",
@@ -105,8 +110,19 @@ export const PRIVACIDADE: Grupo[] = [
   },
 ];
 
-/** A tela com as duas abas. `onBack` troca o voltar (no modal do rodape, fecha o modal). */
-export function TermosEPrivacidade({ abaInicial = "uso", onBack }: { abaInicial?: Aba; onBack?: () => void }) {
+/**
+ * A tela com as duas abas. `onBack` troca o voltar (no modal do rodape, fecha o modal). `semVoltar`
+ * tira o voltar (leitura-obrigatoria-dos-termos, DEC-324: a leitura nao tem saida).
+ */
+export function TermosEPrivacidade({
+  abaInicial = "uso",
+  onBack,
+  semVoltar = false,
+}: {
+  abaInicial?: Aba;
+  onBack?: () => void;
+  semVoltar?: boolean;
+}) {
   const [aba, setAba] = useState<Aba>(abaInicial);
   const grupos = aba === "uso" ? TERMOS : PRIVACIDADE;
 
@@ -118,7 +134,7 @@ export function TermosEPrivacidade({ abaInicial = "uso", onBack }: { abaInicial?
       showsVerticalScrollIndicator={false}
     >
       <Box px={16}>
-        <ScreenHeader title="Termos e Privacidade" onBack={onBack} />
+        <ScreenHeader title="Termos e Privacidade" onBack={onBack} root={semVoltar} />
       </Box>
 
       <HStack px={16} gap="$2">

@@ -6,6 +6,7 @@ import { Box, Center, HStack, Text } from "@gluestack-ui/themed";
 import type { FotoEscolhida, Recorte } from "@services/fotoDePerfil";
 import { criarPartida, distancia, posicaoCentral, recorteDaPosicao, reposicionar, tamanhoCobrindo, toquesAtivos } from "@domain/foto/enquadramento";
 import type { Enquadre } from "@domain/foto/enquadramento";
+import { BarraDeStatusClara } from "@components/BarraDeStatusClara";
 
 type Props = {
   foto: FotoEscolhida | null;
@@ -148,6 +149,7 @@ function Ajuste({ foto, onUsar, onCancelar, testID, gh: ghInjetado }: { foto: Fo
 
   return (
     <Modal visible transparent={false} animationType="fade" onRequestClose={onCancelar}>
+      <BarraDeStatusClara />
       {/* tema-fixo: a tela do ajuste é um visor de foto, forest com texto branco nos dois temas (como no Partner) */}
       <Box flex={1} bg="$forest" alignItems="center" justifyContent="space-between" px="$4" style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
         <Center mt="$10" gap="$1">

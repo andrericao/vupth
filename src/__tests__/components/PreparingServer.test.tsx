@@ -4,6 +4,9 @@ import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { MARCA_TEXTO, PreparingServer, RESPIRACAO, tamanhoDoV, temposDoMarcaTexto } from '@components/PreparingServer';
+import { useTemaStore } from '@stores/temaStore';
+import { coresDoTema, type Tema } from '@domain/tema';
+import { contraste } from '@domain/contrast';
 
 // abertura-dicas (21/11, DEC-232): V parado em cima, dica no meio com marca-texto, respiração B,
 // mínimo de 4 s e sem animação com reduzir movimento.
@@ -243,5 +246,36 @@ describe('PreparingServer', () => {
     });
     await esvaziarPromessas();
     expect(onSaiu).not.toHaveBeenCalled();
+  });
+});
+
+// A abertura e forest nos dois temas (o splash nativo). O V, o titulo e o marca-texto tinham `background` do tema, que no
+// escuro e #0E0E0E: quase pretos sobre o forest (1,39:1). Aqui cada tema le a cor RESOLVIDA e mede o contraste.
+describe.each(['claro', 'escuro'] as Tema[])('PreparingServer no tema %s', (tema) => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    useTemaStore.setState({ preferencia: tema });
+  });
+  afterEach(() => {
+    useTemaStore.setState({ preferencia: 'automatico' });
+    jest.restoreAllMocks();
+  });
+
+  it('V, titulo e marca-texto sao brancos sobre o forest do splash, a 4,5:1 ou mais', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const forest = coresDoTema(tema).forest;
+    const branco = coresDoTema('claro').background;
+    const { getByTestId, unmount } = render(<PreparingServer />);
+    await esvaziarPromessas();
+    await esvaziarPromessas();
+    const estilo = (id: string) => StyleSheet.flatten(getByTestId(id).props.style);
+    expect(estilo('abertura').backgroundColor).toBe(forest);
+    expect(estilo('abertura-v').tintColor).toBe(branco);
+    expect(estilo('abertura-titulo').color).toBe(branco);
+    expect(estilo('abertura-marca-0').backgroundColor).toBe(branco);
+    expect(estilo('abertura-marca-0').color).toBe(forest);
+    expect(contraste(branco, forest)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(forest, branco)).toBeGreaterThanOrEqual(4.5);
+    unmount();
   });
 });

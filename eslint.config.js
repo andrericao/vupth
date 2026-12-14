@@ -14,7 +14,9 @@ module.exports = defineConfig([
     // tudo. Aviso do Andre em 27/08, depois de pisar nisso no parceiro.
     // .maestro/scripts roda no JS do Maestro (globais http, json, output), nao
     // no app — fora do lint, como no Partner.
-    ignores: ['coverage/', '.expo/', 'node_modules/', '.claude/', 'dist/', 'web-build/', '.maestro/'],
+    ignores: ['coverage/', '.expo/', 'node_modules/', '.claude/', 'dist/', 'web-build/', '.maestro/',
+      // landing-cliente-nova: a biblioteca de animação (Motion) vem pronta e minificada.
+      'site/public/clientes/assets/motion.js'],
   },
   {
     // tools/ roda no Node (ex.: a catraca da cobertura), fora do app.

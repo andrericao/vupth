@@ -18,6 +18,17 @@ export function carregarClipboard(): Clipboard | null {
   }
 }
 
+type Leitor = { getStringAsync: () => Promise<string> };
+
+/** Le a area de transferencia; vazio = este binario nao sabe ler (ou falhou). */
+export async function lerTextoCopiado(leitor: Leitor | null = carregarClipboard() as unknown as Leitor | null): Promise<string> {
+  try {
+    return (await leitor?.getStringAsync()) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 /** Copia o texto. `false` = este binario nao sabe copiar (ou falhou). */
 export async function copiarTexto(texto: string, clipboard: Clipboard | null = carregarClipboard()): Promise<boolean> {
   if (!clipboard) return false;

@@ -11,6 +11,23 @@ import { useAuthStore } from "@stores/authStore";
 
 const TOKEN_KEY = "vupth_access_token";
 
+// ws-com-teto (13/12, Xiaomi preso em "Conectando…" com 0 conexões e 0 falhas): duas esperas sem fim.
+// (1) O refresh do beforeConnect esperava o axios (até 90 s) e, preso, o socket nem era criado.
+// (2) Sem `connectionTimeout`, um socket aberto sem o CONNECTED do servidor ficava esperando para sempre.
+// Com os tetos, a tentativa desiste, conta como falha no painel e o `reconnectDelay` tenta de novo.
+export const TETO_DO_REFRESH_MS = 10_000;
+export const TETO_DO_CONNECTED_MS = 20_000;
+
+function comTeto<T>(promessa: Promise<T> | T, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(`sem resposta em ${ms} ms`)), ms);
+    Promise.resolve(promessa).then(
+      (v) => { clearTimeout(t); resolve(v); },
+      (e) => { clearTimeout(t); reject(e); },
+    );
+  });
+}
+
 // UMA conexao STOMP para o app inteiro (C17, reportado pelo Partner): ate 26/09
 // o Client abria DUAS — uma do topico da loja (`useQueueSocket`) e outra do
 // canal pessoal (`useQueueNotifications`) —, o dobro de sockets no servidor para
@@ -61,6 +78,7 @@ function conectar() {
   const c = new Client({
     webSocketFactory: () => new WebSocket(WS_URL),
     reconnectDelay: 5000,
+    connectionTimeout: TETO_DO_CONNECTED_MS,
     beforeConnect: async () => {
       let token = await SecureStore.getItemAsync(TOKEN_KEY);
       if (token && (renovarNaProxima || precisaRenovar(token))) {
@@ -69,7 +87,7 @@ function conectar() {
         // com o que houver — o interceptor do axios trata a sessao morta no
         // proximo request HTTP.
         try {
-          await useAuthStore.getState().refreshTokens();
+          await comTeto(useAuthStore.getState().refreshTokens(), TETO_DO_REFRESH_MS);
           token = await SecureStore.getItemAsync(TOKEN_KEY);
         } catch {
           // segue com o token atual
@@ -82,6 +100,11 @@ function conectar() {
     onConnect: (frame) => {
       canaisVivos().forEach((canal) => diag().markConnected(canal, frame?.headers ?? {}));
       assinaturas.forEach(assinarNoStomp);
+    },
+    // ws-ainda-conectando (DEC-364): o fechamento limpo (sem onWebSocketError) deixava o painel em "Conectando…"
+    // sem pista. O código e o motivo vão SÓ ao logcat (tag ReactNativeJS), para ler no aparelho pelo cabo.
+    onWebSocketClose: (event: any) => {
+      console.warn(`[vupth-ws] fechou · código ${event?.code ?? "?"} · motivo ${event?.reason || "(vazio)"} · ${WS_URL}`);
     },
     onWebSocketError: (event: any) => {
       const motivo = event?.message ?? event?.reason ?? event?.type ?? "erro sem descricao";
@@ -137,6 +160,20 @@ export function assinar(destino: string, canal: WsChannel, aoReceber: (m: IMessa
     if (!canaisVivos().has(canal)) diag().markClosed(canal);
     if (assinaturas.size === 0) desconectar();
   };
+}
+
+/**
+ * Envia um frame SEND (o recibo do aviso ao vivo, DEC-305). Sem conexao, nao envia: sem o recibo, o servidor
+ * manda o push em 10 s e o aviso nao se perde.
+ */
+export function publicar(destino: string, corpo: unknown): boolean {
+  if (!cliente?.connected) return false;
+  try {
+    cliente.publish({ destination: destino, body: JSON.stringify(corpo) });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** So para testes: quantas conexoes existem (0 ou 1) e quantas assinaturas. */

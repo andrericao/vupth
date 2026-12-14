@@ -1,4 +1,6 @@
 import {
+  mensagemDaContestacao,
+  podeContestarNaoRecebi,
   avisoDaPendencia,
   pendenciasDoErro,
   podeAvisarQuePagou,
@@ -67,7 +69,8 @@ describe('pixDoPagamento', () => {
     expect(pixDoPagamento({ ...base, gateway: { provider: 'ASAAS', mode: 'SANDBOX', pix_copy_paste: 'asaas', pix_qr_image: 'img' } })).toEqual({
       codigo: 'asaas', qrImagem: 'img', viaAsaas: true, teste: true,
     });
-    expect(pixDoPagamento({ ...base, gateway: { provider: 'ASAAS', mode: 'REAL' } })).toMatchObject({ codigo: 'prof', teste: false, viaAsaas: true });
+    // DEC-337: com gateway sem codigo, o do profissional NAO entra no lugar.
+    expect(pixDoPagamento({ ...base, gateway: { provider: 'ASAAS', mode: 'REAL' } })).toMatchObject({ codigo: null, teste: false, viaAsaas: true });
   });
 
   it('sem pagamento: vazio', () => {
@@ -81,5 +84,23 @@ describe('precisaConfirmarRecebi (F4)', () => {
     expect(precisaConfirmarRecebi({ status: 'PAID', amount: 1, declared: false })).toBe(false);
     expect(precisaConfirmarRecebi({ status: 'PENDING', amount: 1, declared: true })).toBe(false);
     expect(precisaConfirmarRecebi(null)).toBe(false);
+  });
+});
+
+describe('contestar-nao-recebi (DEC-304)', () => {
+  const pendente = { status: 'PENDING' as const, amount: 10 };
+  it('só com o pagamento pendente, ainda sem contestação, depois da recusa ou do "Já paguei"', () => {
+    expect(podeContestarNaoRecebi(pendente, true)).toBe(true);
+    expect(podeContestarNaoRecebi({ ...pendente, claimed_at: '2026-12-09T10:00:00Z' }, false)).toBe(true);
+    expect(podeContestarNaoRecebi(pendente, false)).toBe(false);
+    expect(podeContestarNaoRecebi({ ...pendente, contested: true }, true)).toBe(false);
+    expect(podeContestarNaoRecebi({ status: 'PAID', amount: 10 }, true)).toBe(false);
+    expect(podeContestarNaoRecebi(null, true)).toBe(false);
+  });
+
+  it('as frases do erro', () => {
+    expect(mensagemDaContestacao({ response: { data: { code: 'PAYMENT_RECEIPT_INVALID' } } })).toMatch(/10 MB/);
+    expect(mensagemDaContestacao({ response: { data: { code: 'PAYMENT_INVALID_STATUS' } } })).toMatch(/não pode mais/);
+    expect(mensagemDaContestacao(new Error('rede'))).toBe('Não foi possível enviar agora. Tente de novo.');
   });
 });

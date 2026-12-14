@@ -1,0 +1,1 @@
+09_entrar_termos — A tela Entrar: Termos de uso e Política de privacidade num bloco próprio, separado do formulário e dos botões (termos-e-politica-nas-telas-de-entrada).

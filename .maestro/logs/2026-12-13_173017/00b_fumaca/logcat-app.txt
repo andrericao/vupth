@@ -1,0 +1,28 @@
+--------- beginning of main
+12-13 17:46:59.126 D/AndroidRuntime( 8209): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-13 17:46:59.227 I/AndroidRuntime( 8209): Using default boot image
+12-13 17:46:59.228 I/AndroidRuntime( 8209): Leaving lock profiling enabled
+12-13 17:47:00.147 D/AndroidRuntime( 8209): Calling main entry com.android.commands.am.Am
+12-13 17:47:30.834 D/Sentry  ( 8383): io.sentry.auto-init read: false
+12-13 17:47:33.935 W/ReactNativeJS( 8383): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+12-13 17:47:34.547 I/ReactNativeJS( 8383): Running "main"
+12-13 17:47:36.361 W/ReactNativeJS( 8383): SafeAreaView has been deprecated and will be removed in a future release. Please use 'react-native-safe-area-context' instead. See https://github.com/th3rdwave/react-native-safe-area-context
+12-13 17:47:36.870 I/ReactNativeJS( 8383): Running "main"
+12-13 17:50:03.762 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:50:29.061 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:50:54.527 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:51:12.856 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:52:51.877 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:53:17.201 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:53:42.526 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:54:07.964 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:54:43.345 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:55:04.131 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:55:29.410 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:55:54.678 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:56:10.572 D/Sentry  ( 9935): io.sentry.auto-init read: false
+12-13 17:56:13.351 I/ReactNativeJS( 9935): Running "main"
+12-13 17:56:36.450 W/ReactNativeJS( 8383): [vupth-ws] fechou · código 1000 · motivo (vazio) · wss://vupth-backend-ia.onrender.com/ws/websocket
+12-13 17:56:43.692 D/Sentry  (10289): io.sentry.auto-init read: false
+12-13 17:56:45.969 I/AndroidRuntime( 8209): VM exiting with result code 0.
+12-13 17:56:46.100 I/ReactNativeJS(10289): Running "main"

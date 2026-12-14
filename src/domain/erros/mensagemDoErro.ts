@@ -32,6 +32,11 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   OPEN_WATCH_PROFESSIONAL_INVALID: 'Este profissional não é desta loja.',
   OPEN_WATCH_NOT_FOUND: 'Este aviso já não existe.',
   ESTABLISHMENT_UNAVAILABLE: 'Esta loja não está disponível agora.',
+  // loja-e-profissional-indisponivel (DEC-273): a trava do CPF.
+  STORE_UNAVAILABLE: 'Loja indisponível no momento.',
+  PROFESSIONAL_UNAVAILABLE: 'Este profissional não está disponível. Escolha outro.',
+  // sem-agendar-consigo-mesmo (BAK-1, 8e9effb9): 422 em fila, agendar, pedir corte e encaixe.
+  SELF_BOOKING_NOT_ALLOWED: 'Você não pode marcar um horário com você mesmo. Escolha outro profissional.',
   ESTABLISHMENT_NOT_OPEN: 'A loja está fechada agora.',
   ESTABLISHMENT_NOBODY_WORKING: 'Nenhum profissional está atendendo agora.',
   PROFESSIONAL_NOT_FOUND: 'Não encontramos este profissional.',
@@ -47,8 +52,8 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   ATTENDANCE_INVALID_STATUS: 'Isso não é possível no estado atual do atendimento.',
   CLIENT_ALREADY_IN_QUEUE: 'Você já está em uma fila.',
   CLIENT_NOT_IN_QUEUE: 'Você não está na fila.',
-  CUT_REQUEST_EXPIRED: 'O pedido de corte expirou.',
-  CUT_REQUEST_NOT_PENDING: 'Este pedido de corte já foi respondido.',
+  CUT_REQUEST_EXPIRED: 'O pedido de atendimento expirou.',
+  CUT_REQUEST_NOT_PENDING: 'Este pedido de atendimento já foi respondido.',
   PENALTY_NOT_FOUND: 'Não encontramos esta multa.',
   PENALTY_ALREADY_CONTESTED: 'Esta multa já foi contestada. Aguarde a análise.',
   PENALTY_CONTEST_EXPIRED: 'O prazo de 7 dias para contestar esta multa acabou.',
@@ -64,6 +69,8 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   PIX_KEY_NOT_SET: 'O Pix deste profissional ainda não está disponível.',
   QUEUE_SWAP_ALREADY_PENDING: 'Já existe uma troca pendente.',
   QUEUE_SWAP_NOT_ALLOWED: 'A troca não é possível agora.',
+  // ciclo-do-pedido-de-troca (DEC-282): 409 de quem age sobre um pedido encerrado.
+  SWAP_UNAVAILABLE: 'Este pedido não está mais disponível.',
   QUEUE_SWAP_NOT_FOUND: 'Não encontramos esta troca.',
   QUEUE_SWAP_OFFER_NOT_ALLOWED: 'Esta oferta de troca não é possível agora.',
   QUEUE_SWAP_OFFER_NOT_FOUND: 'Não encontramos esta oferta de troca.',

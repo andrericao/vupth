@@ -1,5 +1,4 @@
 import { createElement } from 'react';
-import { StyleSheet } from 'react-native';
 import { act, fireEvent } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -53,7 +52,7 @@ jest.mock('@theme/liberacao', () => ({ ESCURO_LIBERADO: true }));
 jest.mock('@hooks/usePagamentoAdiantado', () => ({ ...jest.requireActual('@hooks/usePagamentoAdiantado'), usePagamentoAdiantado: () => false }));
 jest.mock('@services/paymentService', () => ({ paymentService: { get: jest.fn(), claim: jest.fn() } }));
 jest.mock('@services/swapOfferService', () => ({
-  swapOfferService: { listAcceptable: jest.fn(), listMine: jest.fn(), accept: jest.fn(), cancel: jest.fn() },
+  swapOfferService: { listAcceptable: jest.fn(), listMine: jest.fn(), accept: jest.fn(), cancel: jest.fn(), refuse: jest.fn(), markSeen: jest.fn(() => Promise.resolve()) },
 }));
 jest.mock('@services/queueService', () => ({ queueService: { getQueue: jest.fn() } }));
 jest.mock('@services/intentionsService', () => ({
@@ -275,7 +274,7 @@ describe.each(TEMAS)('caixas no tema %s', (tema) => {
     expect(cores).toContain(marcado);
   });
 
-  it('ConviteDeTroca: painel, textos, o botao da marca e o trilho da barra', () => {
+  it('ConviteDeTroca: painel, textos, o botao da marca e o Recusar', () => {
     act(() =>
       useConviteDeTrocaStore.getState().mostrar({
         id: 'of1', status: 'OPEN', direction: 'LATER', requesterClientId: null, requesterAttendanceId: 'x',
@@ -289,11 +288,10 @@ describe.each(TEMAS)('caixas no tema %s', (tema) => {
       ['Alguém quer adiar a vez', 'textPrimary', 'painel'],
       [textoDoConvite('LATER').mensagem, 'textSecondary', 'painel'],
       ['Aceitar', 'onGreen', 'green'],
+      ['Recusar', 'textPrimary', 'painel'],
     ]);
     const c = coresDoTema(tema);
-    const barra = tela.getByTestId('convite-tempo');
-    expect(estilo(barra).backgroundColor).toBe(c.trilho);
-    expect(StyleSheet.flatten(barra.props.children.props.style).backgroundColor).toBe(c.textPrimary);
+    expect(estilo(tela.getByTestId('convite-recusar')).borderColor).toBe(c.border);
     tela.unmount();
     act(() => useConviteDeTrocaStore.getState().fechar());
   });
@@ -372,7 +370,7 @@ describe.each(TEMAS)('caixas no tema %s', (tema) => {
         visible
         title="Mais opções"
         subtitle="Escolha uma."
-        options={[{ key: 'corte', title: 'Pedir corte', description: 'O profissional responde.', icon: Icone, onPress: jest.fn() }]}
+        options={[{ key: 'corte', title: 'Pedir atendimento', description: 'O profissional responde.', icon: Icone, onPress: jest.fn() }]}
         onClose={jest.fn()}
       />,
     );
@@ -380,7 +378,7 @@ describe.each(TEMAS)('caixas no tema %s', (tema) => {
     conferir(tela, tema, [
       ['Mais opções', 'textPrimary', 'painel'],
       ['Escolha uma.', 'textSecondary', 'painel'],
-      ['Pedir corte', 'textPrimary', 'sobrePainel'],
+      ['Pedir atendimento', 'textPrimary', 'sobrePainel'],
       ['O profissional responde.', 'textSecondary', 'sobrePainel'],
       ['Fechar', 'textPrimary', 'painel'],
     ]);

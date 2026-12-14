@@ -136,7 +136,7 @@ describe('ServiceSelection — escolher', () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     fireEvent.press(tela.getByTestId('primary-queue'));
     expect(alerta.mock.calls[0][0]).toBe('Multa pendente');
-    expect(alerta.mock.calls[0][1]).toBe('Você tem R$ 5,00 em multa. Ela entra no valor deste corte.');
+    expect(alerta.mock.calls[0][1]).toBe('Você tem R$ 5,00 em multa. Ela entra no valor deste atendimento.');
     let botoes = alerta.mock.calls[0][2] as { text: string; onPress?: () => void }[];
     expect(botoes.map((b) => b.text)).toEqual(['Cancelar', 'Continuar']);
     expect(mockNavigate).not.toHaveBeenCalledWith('queueStatus', expect.anything());
@@ -200,7 +200,7 @@ describe('ServiceSelection — loja fechada', () => {
     [{ response: { data: { code: 'PROFESSIONAL_AGENDA_ONLY' } } }, MENSAGEM_SO_AGENDA, {}],
     [{ response: { data: { code: 'CUT_REQUEST_NOT_ALLOWED' } } }, /^Este profissional não está recebendo/, { professionalName: '' }],
     [{ response: { data: { message: 'Falhou' } } }, 'Falhou', {}],
-    [{}, 'Erro ao enviar o pedido de corte', {}],
+    [{}, 'Erro ao enviar o pedido de atendimento', {}],
   ])('a recusa do corte vira uma frase: %#', async (erro, texto, params) => {
     mockCreateCut.mockRejectedValue(erro);
     const msg = await pedirCorte(params);

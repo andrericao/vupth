@@ -10,10 +10,11 @@ import {
   ScrollView,
   Center,
 } from "@gluestack-ui/themed";
-import { User, Smartphone, Palette, LifeBuoy, Ticket, Bug, MessageSquare } from "lucide-react-native";
+import { User, Smartphone, Palette, LifeBuoy, Ticket, Bug, MessageSquare, History } from "lucide-react-native";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { ScreenHeader } from "@components/ScreenHeader";
+import { useBarraDeStatusClaraNaTela } from "@components/BarraDeStatusClara";
 import { nomeDeExibicao } from "@domain/auth/displayName";
 import { Button } from "@components/Button";
 import { MenuItem, Grupo } from "@components/MenuDoPerfil";
@@ -25,6 +26,9 @@ import { AvisosDeVaga } from "@components/AvisosDeVaga";
 import { sentryLigado } from "@utils/sentry";
 import { LinksLegais } from "@components/LinksLegais";
 import { useAuthStore } from "@stores/authStore";
+import { useFaltas } from "@hooks/useFaltas";
+import { useMultasPendentes } from "@hooks/useMultasPendentes";
+import { resumoDosRecentes } from "@domain/perfil/recentes";
 import { fs } from "@stores/fonteStore";
 import { SUPORTE_URL } from "@utils/suporte";
 import { CUPOM_LIGADO } from "@domain/campanhas";
@@ -35,10 +39,15 @@ export function Settings() {
   const navigation = useNavigation<AppNavigatorRoutesProps>();
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  // Com conta, o topo e o cabecalho forest: icones claros na barra de status.
+  useBarraDeStatusClaraNaTela(isAuthenticated);
   const logout = useAuthStore((s) => s.logout);
   const [reportando, setReportando] = useState(false);
   const [feedback, setFeedback] = useState(false);
   const { cores } = useTema();
+  // perfil-em-menus (CLI-12): o resumo do "Recentes" (a multa ou as faltas).
+  const { data: faltas } = useFaltas();
+  const { data: multas } = useMultasPendentes();
 
   // Mesma regra da Home, numa funcao so — eram duas copias que ja divergiam
   // (aqui caia no e-mail, la caia no texto de visitante).
@@ -87,13 +96,22 @@ export function Settings() {
           loja. Sem conta, o cabecalho e o mesmo da aba Atendimentos: titulo
           em Archivo sobre o fundo claro. */}
       {isAuthenticated ? (
-        <VStack bg="$forest" style={{ paddingTop: insets.top + 24 }} pb={32} px={16} gap="$3" alignItems="center">
+        <VStack
+          // tema-fixo: o cabecalho do perfil e o forest com texto branco, igual nos dois temas (hero verde).
+          bg="$forest"
+          style={{ paddingTop: insets.top + 24 }}
+          pb={32}
+          px={16}
+          gap="$3"
+          alignItems="center"
+        >
           <Center width={88} height={88} borderRadius={44} bg="$brandGreen">
-            <Text fontFamily="$display" fontSize={fs(32)} color="$forest">
+            <Text fontFamily="$display" fontSize={fs(32)} color="$onGreen">
               {initials}
             </Text>
           </Center>
           <VStack gap="$1" alignItems="center">
+            {/* tema-fixo: o nome e branco sobre o forest do cabecalho, nos dois temas. */}
             <Text fontFamily="$display" fontSize={fs(24)} letterSpacing={-0.8} color="$white">
               {nomeDoTopo}
             </Text>
@@ -120,10 +138,18 @@ export function Settings() {
               {/* dados-cadastrais-no-submenu (17/10): nome e e-mail como resumo; Dados
                   pessoais, E-mail, Senha e Endereços moram na tela que isto abre. */}
               <MenuItem
-                icon={<User size={20} color="#163300" />}
+                icon={<User size={20} color={cores.textPrimary} />}
                 label="Dados cadastrais"
                 value={[nomeDoTopo, user?.email].filter(Boolean).join(" · ")}
                 onPress={() => navigation.navigate("dadosCadastrais")}
+              />
+              {/* perfil-em-menus (CLI-12): faltas, multas pendentes e as últimas atividades. */}
+              <MenuItem
+                icon={<History size={20} color={cores.forest} />}
+                label="Recentes"
+                value={resumoDosRecentes(faltas, multas)}
+                onPress={() => navigation.navigate("recentes")}
+                testID="perfil-recentes"
                 last
               />
             </Grupo>
@@ -168,7 +194,7 @@ export function Settings() {
         <VStack mt="$6">
           <Grupo label="Aparência">
             <MenuItem
-              icon={<Palette size={20} color="#163300" />}
+              icon={<Palette size={20} color={cores.textPrimary} />}
               label={ESCURO_LIBERADO ? "Tema e tamanho da fonte" : "Tamanho da fonte"}
               onPress={() => navigation.navigate("aparencia")}
               last
@@ -182,7 +208,7 @@ export function Settings() {
         <VStack mt="$6">
           <Grupo label="Promoções">
             <MenuItem
-              icon={<Ticket size={20} color="#163300" />}
+              icon={<Ticket size={20} color={cores.textPrimary} />}
               label="Cupom"
               onPress={() => navigation.navigate("promocoes")}
               last
@@ -200,7 +226,7 @@ export function Settings() {
         <VStack mt="$6">
           <Grupo label="Ajuda">
             <MenuItem
-              icon={<LifeBuoy size={20} color="#163300" />}
+              icon={<LifeBuoy size={20} color={cores.textPrimary} />}
               label="Suporte"
               onPress={() => Linking.openURL(SUPORTE_URL)}
             />
@@ -231,7 +257,7 @@ export function Settings() {
               />
             )}
             <MenuItem
-              icon={<Smartphone size={20} color="#163300" />}
+              icon={<Smartphone size={20} color={cores.textPrimary} />}
               label="Versão do app"
               onPress={() => navigation.navigate("sistema")}
               last

@@ -18,6 +18,7 @@ describe('de qual backend o bundle fala', () => {
       // banco de PRODUCAO. Ver CANAL_PARA_ENV.
       expect(resolveApiEnv('preview', 'dev')).toBe('staging');
       expect(resolveApiEnv('development', 'dev')).toBe('staging');
+      expect(resolveApiEnv('teste', 'dev')).toBe('staging');
       expect(resolveApiEnv('production', 'staging')).toBe('prod');
     });
 
@@ -30,7 +31,7 @@ describe('de qual backend o bundle fala', () => {
     });
 
     it('cobre todos os canais declarados no eas.json', () => {
-      expect(Object.keys(CANAL_PARA_ENV).sort()).toEqual(['development', 'preview', 'production']);
+      expect(Object.keys(CANAL_PARA_ENV).sort()).toEqual(['development', 'preview', 'production', 'teste']);
     });
 
     it('nenhum canal alem do `production` fala com o Railway', () => {

@@ -21,7 +21,7 @@ jest.mock('react-native-safe-area-context', () => {
   const real = jest.requireActual('react-native-safe-area-context');
   return { ...real, SafeAreaProvider: ({ children }: { children: unknown }) => children };
 });
-jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], FontDisplay: { SWAP: 'swap' } }));
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
   getCurrentPositionAsync: jest.fn(),

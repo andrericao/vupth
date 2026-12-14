@@ -9,21 +9,33 @@
   Permissions-Policy: geolocation=(), camera=(), microphone=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
-# Cache (lighthouse-clientes). Cada caminho em um bloco só: o Pages junta os valores de blocos que casam na
-# mesma URL. A fonte não muda de nome sem mudar de conteúdo; o resto guarda um dia e o config.js, 5 min.
-/clientes/fonts/*
+# landing-cliente-nova (30/11): a demonstração do app roda num iframe da própria página. Só /clientes/prototipo/
+# pode ser enquadrado, e só pela nossa origem: troca o frame-ancestors e o X-Frame-Options do bloco /* (o "!" tira o
+# valor de cima; sem ele o Pages juntaria os dois e o 'none' continuaria valendo).
+/clientes/prototipo/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+  X-Frame-Options: SAMEORIGIN
+
+# Cache (lighthouse-clientes, landing-cliente-nova). Cada caminho em um bloco só: o Pages junta os valores de blocos
+# que casam na mesma URL. A página pede css, js, protótipo e capa com ?v=<hash>; fontes e imagens não mudam de nome
+# sem mudar de conteúdo. O resto guarda um dia.
+/clientes/assets/fontes/*
   Cache-Control: public, max-age=31536000, immutable
-/clientes/landing.css
+/clientes/assets/app/*
   Cache-Control: public, max-age=86400
-/clientes/landing.js
+/clientes/assets/marca/*
+  Cache-Control: public, max-age=86400
+/clientes/assets/motion.js
+  Cache-Control: public, max-age=31536000, immutable
+/clientes/estilo.css
+  Cache-Control: public, max-age=86400
+/clientes/lp.js
+  Cache-Control: public, max-age=86400
+/clientes/motion-live.js
   Cache-Control: public, max-age=86400
 /clientes/config.js
-  Cache-Control: public, max-age=300
-/clientes/v.svg
-  Cache-Control: public, max-age=86400
-/clientes/og.png
-  Cache-Control: public, max-age=86400
-/clientes/google-play-pt-br.png
   Cache-Control: public, max-age=86400
 /favicon.svg
   Cache-Control: public, max-age=86400

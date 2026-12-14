@@ -22,6 +22,10 @@ function mapaDeFontes(sources) {
 }
 
 /** O que mudou entre a base (do build instalado) e o projeto de agora. */
+function chavesForaDaPasta(fontes) {
+  return Object.keys(fontes || {}).filter((chave) => chave.includes('../'));
+}
+
 function diferencas(base, atual) {
   const mudou = [];
   for (const k of Object.keys(atual)) {
@@ -31,6 +35,10 @@ function diferencas(base, atual) {
   for (const k of Object.keys(base)) if (!(k in atual)) mudou.push(`saiu: ${k}`);
   return mudou.sort();
 }
+
+// O que muda sem tocar no app instalado: o eas.json so configura os PROXIMOS builds (perfis, canais). Sem isto,
+// acrescentar um perfil (app-de-teste, 11/12) parava o OTA da dev ate um build novo do preview.
+const FORA_DO_BINARIO = ['file:eas.json'];
 
 /** Decide: { ok, motivo, mudancas }. Falha fechado em qualquer entrada invalida. */
 function decidir(base, atualFingerprint) {
@@ -42,6 +50,9 @@ function decidir(base, atualFingerprint) {
   }
   if (atualFingerprint.hash === base.hash) return { ok: true, codigo: 0, motivo: 'o nativo e o mesmo do build instalado', mudancas: [] };
   const mudancas = diferencas(base.fontes, mapaDeFontes(atualFingerprint.sources));
+  if (mudancas.length > 0 && mudancas.every((m) => FORA_DO_BINARIO.includes(m.replace(/^\w+: /, '')))) {
+    return { ok: true, codigo: 0, motivo: `so mudou o que nao vai no app instalado (${mudancas.join(', ')})`, mudancas };
+  }
   return {
     ok: false,
     codigo: 1,
@@ -61,6 +72,13 @@ function principal(argv) {
     if (argv[0] === '--atualizar-base') {
       const fp = gerarFingerprint();
       const base = { hash: fp.hash, buildId: argv[1] || null, geradoEm: new Date().toISOString(), fontes: mapaDeFontes(fp.sources) };
+      // #260 (12/12): gerada num worktree com o node_modules em link, a base saiu com "dir:../vupth/node_modules/…" e o CI
+      // bloqueava todo OTA. Recusa a base com caminho para fora da pasta: gere numa pasta com o node_modules de verdade.
+      const fora = chavesForaDaPasta(base.fontes);
+      if (fora.length) {
+        console.error(`base NAO gravada: caminho fora da pasta (node_modules em link?): ${fora.slice(0, 3).join(', ')}`);
+        return 2;
+      }
       fs.writeFileSync(BASE, JSON.stringify(base, null, 2) + '\n');
       console.log(`base gravada: ${fp.hash} (build ${base.buildId ?? '?'})`);
       return 0;
@@ -90,5 +108,5 @@ function principal(argv) {
   }
 }
 
-module.exports = { mapaDeFontes, diferencas, decidir };
+module.exports = { mapaDeFontes, diferencas, decidir, chavesForaDaPasta };
 if (require.main === module) process.exit(principal(process.argv.slice(2)));

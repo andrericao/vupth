@@ -17,11 +17,14 @@
 /*
   # Sem CSP, um <script> injetado le o token e o manda p/ fora. Com ele, o
   # navegador simplesmente nao executa o que nao veio da nossa origem.
+  # static.cloudflareinsights.com (script) e cloudflareinsights.com (connect): o beacon do Cloudflare Web
+  # Analytics, que o proprio Cloudflare injeta. Sem eles o navegador o bloqueava e escrevia um erro no
+  # console (app-web-rapido, 29/11). So esses dois enderecos; nenhum script de terceiro alem dele.
   # 'unsafe-inline' em style-src: o React Native Web injeta estilos inline —
   # sem isso a pagina sobe sem CSS nenhum.
   # connect-src precisa listar o backend E o WebSocket (wss:), senao a fila
   # para de atualizar sem erro visivel.
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://vupth-backend-ia.onrender.com https://api.vupth.com https://vupth-backend-ia-production.up.railway.app wss://vupth-backend-ia.onrender.com wss://api.vupth.com wss://vupth-backend-ia-production.up.railway.app; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://vupth-backend-ia.onrender.com https://api.vupth.com https://vupth-backend-ia-production.up.railway.app wss://vupth-backend-ia.onrender.com wss://api.vupth.com wss://vupth-backend-ia-production.up.railway.app; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
   # Impede que o app seja embutido em iframe de terceiro (clickjacking).
   X-Frame-Options: DENY
   # Nao deixa o navegador "adivinhar" o tipo de um arquivo servido.

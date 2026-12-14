@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SectionList, TouchableOpacity, Alert, Linking, Share, Pressable, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,7 +17,7 @@ import { linkParaCompartilhar, raizDoSite } from "@routes/linking";
 import { textoDeDivulgacao } from "@domain/divulgacao";
 import { API_ENV } from "@services/api";
 
-import { ScreenHeader, HeaderIconButton } from "@components/ScreenHeader";
+import { ScreenHeader, HeaderIconButton, corDoIconeDoCabecalho } from "@components/ScreenHeader";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { Button } from "@components/Button";
@@ -25,6 +25,8 @@ import { SkeletonList } from "@components/Skeleton";
 import { PlaceAvatar } from "@components/PlaceAvatar";
 import { LiveDot } from "@components/LiveDot";
 import { ProfessionalWithQueue } from "@domain/professional/types";
+import { semOProprio } from "@domain/professional/proprio";
+import { useAuthStore } from "@stores/authStore";
 import { agruparPorExpediente, emIntervalo, estaNoExpediente, filaFechada } from "@domain/professional/expediente";
 import { resolveRating } from "@domain/establishment/rating";
 import { NotaDaLoja } from "@components/NotaDaLoja";
@@ -40,6 +42,7 @@ import { proximaAbertura, resumoDeHoje, semanaParaExibir } from "@domain/establi
 import { useQueueSocket } from "@hooks/useQueueSocket";
 import { useFavoritesStore } from "@stores/favoritesStore";
 import { fs } from "@stores/fonteStore";
+import { useTema } from "@hooks/useTema";
 
 type RouteParams = {
   establishmentId: string;
@@ -76,6 +79,7 @@ function ProfessionalRow({
   fora: boolean;
   onPress: () => void;
 }) {
+  const { cores } = useTema();
   const queueCount = professional.queue_count ?? 0;
   const r = resolveRating(
     professional.rating_average,
@@ -100,7 +104,7 @@ function ProfessionalRow({
             <PlaceAvatar name={professional.name} photoUrl={professional.profile_image_url} />
           )}
           <VStack flex={1}>
-            <Text fontFamily="$heading" fontSize="$sm" color="$forest">
+            <Text fontFamily="$heading" fontSize="$sm" color="$brandTextPrimary">
               {professional.name}
             </Text>
             {/* ⚠️ Com a LOJA FECHADA, "Sem fila · Agora" convidava a ir agora
@@ -167,9 +171,9 @@ function ProfessionalRow({
             testID={`info-${professional.id}`}
             hitSlop={8}
           >
-            <Info size={18} color="#163300" />
+            <Info size={18} color={cores.textPrimary} />
           </TouchableOpacity>
-          <ChevronRight size={18} color="#454745" />
+          <ChevronRight size={18} color={cores.textSecondary} />
         </HStack>
       </Box>
     </TouchableOpacity>
@@ -178,6 +182,7 @@ function ProfessionalRow({
 
 export function EstablishmentDetail() {
   const insets = useSafeAreaInsets();
+  const { cores } = useTema();
   const route = useRoute();
   const navigation = useNavigation<AppNavigatorRoutesProps>();
   const { establishmentId, profissional: profissionalDoLink } = route.params as RouteParams;
@@ -189,7 +194,10 @@ export function EstablishmentDetail() {
   // agendar (modelo de 04/09) ficava sem sentido.
   const { data: horarios } = useEstablishmentHours(establishmentId);
   const [mostrarSemana, setMostrarSemana] = useState(false);
-  const { data: professionals = [] } = useProfessionalsWithQueue(establishmentId);
+  const { data: todosOsProfissionais = [] } = useProfessionalsWithQueue(establishmentId);
+  // sem-agendar-consigo-mesmo (André, 01/12): o profissional que entra como cliente não se vê na lista.
+  const usuario = useAuthStore((s) => s.user);
+  const professionals = useMemo(() => semOProprio(todosOsProfissionais, usuario), [todosOsProfissionais, usuario]);
 
   // Tempo real: atualiza a fila via WebSocket; o polling vira fallback (backend 18b)
   useQueueSocket(establishmentId);
@@ -287,6 +295,23 @@ export function EstablishmentDetail() {
     );
   }
 
+  // loja-e-profissional-indisponivel (DEC-273): loja travada pelo link direto. Sem os botões de entrar e sem a
+  // lista (entrar devolveria 409); só o nome e o aviso. Não é "não encontrada": a loja existe e pode voltar.
+  if (establishment.available === false) {
+    return (
+      <VStack flex={1} bg="$brandBackground">
+        <Box px={16}>
+          <ScreenHeader title={establishment.name} />
+        </Box>
+        <Center flex={1} px={24} testID="loja-indisponivel">
+          <Text fontFamily="$heading" size="md" color="$brandTextPrimary" textAlign="center">
+            Loja indisponível no momento
+          </Text>
+        </Center>
+      </VStack>
+    );
+  }
+
   const isOpen = isEffectivelyOpen(establishment);
   const agora = new Date();
   const hojeTexto = resumoDeHoje(horarios, agora);
@@ -324,17 +349,18 @@ export function EstablishmentDetail() {
   }
   // Um so botao de favorito pros dois ramos (com foto e sem): antes cada ramo
   // desenhava o proprio, e eles ja tinham saido com tamanhos diferentes.
+  const chao = showPhoto ? "foto" : "claro";
   const favorito = (
     <HeaderIconButton
       onPress={handleToggleFavorite}
-      ground={showPhoto ? "foto" : "claro"}
+      ground={chao}
       testID="favorite-button"
       accessibilityLabel={isFavorite ? "Remover dos favoritos" : "Salvar nos favoritos"}
       accessibilityState={{ selected: isFavorite }}
     >
       {/* Favoritado ENCHE o coracao: o estado nao pode depender so de uma
           diferenca sutil de cor. */}
-      <Heart size={20} color="#163300" fill={isFavorite ? "#163300" : "none"} />
+      <Heart size={20} color={corDoIconeDoCabecalho(chao, cores)} fill={isFavorite ? corDoIconeDoCabecalho(chao, cores) : "none"} />
     </HeaderIconButton>
   );
 
@@ -342,11 +368,11 @@ export function EstablishmentDetail() {
     <HStack gap="$2">
       <HeaderIconButton
         onPress={handleCompartilhar}
-        ground={showPhoto ? "foto" : "claro"}
+        ground={chao}
         testID="compartilhar-loja"
         accessibilityLabel="Compartilhar a loja"
       >
-        <Share2 size={20} color="#163300" />
+        <Share2 size={20} color={corDoIconeDoCabecalho(chao, cores)} />
       </HeaderIconButton>
       {favorito}
     </HStack>
@@ -398,7 +424,7 @@ export function EstablishmentDetail() {
             fontSize={fs(26)}
             lineHeight={fs(30)}
             letterSpacing={-1}
-            color="$forest"
+            color="$brandTextPrimary"
           >
             {establishment.name}
           </Text>
@@ -452,7 +478,7 @@ export function EstablishmentDetail() {
             testID="horario-hoje"
           >
             <HStack alignItems="center" gap="$2" mt="$2">
-              <Clock size={14} color="#454745" />
+              <Clock size={14} color={cores.textSecondary} />
               <Text size="sm" color="$brandTextSecondary">
                 {hojeTexto}
                 {reabre ? ` · ${reabre}` : ""}
@@ -460,7 +486,7 @@ export function EstablishmentDetail() {
               {semana.length > 0 && (
                 <ChevronDown
                   size={14}
-                  color="#454745"
+                  color={cores.textSecondary}
                   style={{ transform: [{ rotate: mostrarSemana ? "180deg" : "0deg" }] }}
                 />
               )}
@@ -479,11 +505,11 @@ export function EstablishmentDetail() {
             testID="endereco-da-loja"
           >
             <HStack alignItems="flex-start" gap="$2" mt="$2">
-              <MapPin size={14} color="#454745" style={{ marginTop: 3 }} />
+              <MapPin size={14} color={cores.textSecondary} style={{ marginTop: 3 }} />
               <Text size="sm" color="$brandTextSecondary" flex={1}>
                 {endereco}
                 {mapa ? (
-                  <Text size="sm" color="$forest" fontFamily="$heading">
+                  <Text size="sm" color="$brandTextPrimary" fontFamily="$heading">
                     {"  "}Como chegar
                   </Text>
                 ) : null}
@@ -518,14 +544,14 @@ export function EstablishmentDetail() {
 
       <VStack flex={1} px={16} pt="$5">
         <HStack justifyContent="space-between" alignItems="center" mb="$3">
-          <Text fontFamily="$display" fontSize="$lg" color="$forest">
+          <Text fontFamily="$display" fontSize="$lg" color="$brandTextPrimary">
             Quem está atendendo
           </Text>
           {isOpen && (
             <Box bg="$greenTint" borderRadius="$full" px="$3" py="$1">
               <HStack alignItems="center" gap="$1">
-                <LiveDot size={5} color="#163300" />
-                <Text size="2xs" fontFamily="$heading" color="$forest">
+                <LiveDot size={5} color={cores.onGreenTint} />
+                <Text size="2xs" fontFamily="$heading" color="$onGreenTint">
                   Ao vivo
                 </Text>
               </HStack>
@@ -604,7 +630,7 @@ export function EstablishmentDetail() {
             onPress={() =>
               Alert.alert(
                 "Fechada agora",
-                "A loja não está recebendo clientes neste momento. Escolha um profissional para AGENDAR um horário ou SOLICITAR um corte (o profissional responde em até 5 minutos).",
+                "A loja não está recebendo clientes neste momento. Escolha um profissional para AGENDAR um horário ou SOLICITAR um atendimento (o profissional responde em até 5 minutos).",
               )
             }
           >
@@ -615,10 +641,10 @@ export function EstablishmentDetail() {
               py="$3"
             >
               <HStack alignItems="center" gap="$2">
-                <Info size={18} color="#163300" />
-                <Text size="xs" color="$forest" fontFamily="$heading" flex={1}>
+                <Info size={18} color={cores.onAccentPeach} />
+                <Text size="xs" color="$onAccentPeach" fontFamily="$heading" flex={1}>
                   Fechada agora — escolha um profissional para agendar ou
-                  solicitar um corte.
+                  solicitar um atendimento.
                 </Text>
               </HStack>
             </Box>
