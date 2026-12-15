@@ -2,7 +2,7 @@
 // a busca na origem do Partner e a entrega sem trocar o endereço da barra.
 // ORIGEM_PARCEIROS (variável do projeto no Pages) troca a origem sem mexer no código; no preview da dev,
 // https://dev.vupth-partner.pages.dev/apresentacao/parceiros. O CSP da página do Partner vem junto na resposta.
-export const ORIGEM_PADRAO = 'https://parceiro.vupth.com/apresentacao/parceiros';
+export const ORIGEM_PADRAO = 'https://apresentacao.vupth.com/parceiros';
 
 export function destino(url, origem) {
   const base = (origem || ORIGEM_PADRAO).replace(/\/+$/, '');
