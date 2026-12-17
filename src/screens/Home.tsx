@@ -13,6 +13,7 @@ import { primeiroNome } from "@domain/auth/displayName";
 import { useBuscaDeLojas, useEstablishments, usePraOntem, useVitrinePaginada } from "@hooks/useEstablishments";
 import { vitrinePaginada } from "@domain/establishment/paginacao";
 import { ordenarPraOntem, rotuloPraOntem } from "@domain/establishment/praOntem";
+import { LimparBusca } from "@components/LimparBusca";
 import { ScreenHeader } from "@components/ScreenHeader";
 import { useClientAttendances } from "@hooks/useAttendances";
 import { useCardFechado } from "@hooks/useCardFechado";
@@ -304,6 +305,8 @@ export function Home() {
             tintColor={cores.textPrimary}
           />
         }
+        // limpar-a-busca (DEC-369): sem isto, com o teclado aberto, o 1o toque no X so fecharia o teclado.
+        keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <>
       {/* A saudacao e o TITULO da Home, nao um par sobreposto: como eyebrow
@@ -382,6 +385,7 @@ export function Home() {
               testID="busca-home"
             />
           </Box>
+          <LimparBusca texto={search} aoLimpar={() => setSearch("")} />
           {/* Era um icone SOLTO: parecia botao e nao fazia nada (QA Alexia).
               Agora abre o filtro e MOSTRA quando ha um ativo — lista filtrada
               sem indicacao visivel e o usuario achando que sumiu loja. */}
