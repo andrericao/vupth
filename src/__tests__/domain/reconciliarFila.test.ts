@@ -121,10 +121,17 @@ describe('o estado montado a partir do servidor', () => {
     expect(fila.serviceMinutes).toBe(45);
   });
 
+  it('mostra a loja que o servidor manda ao reabrir o app (nome-da-loja-na-fila)', () => {
+    // Print da bateria de 17/12: a fila reconstruída dizia " · 30 min", sem a loja.
+    expect(filaDoAtendimento(att({ establishmentName: 'Barbearia Y' })).establishmentName).toBe('Barbearia Y');
+    // O nome de quem chama ganha; vazio não apaga o do servidor.
+    expect(filaDoAtendimento(att({ establishmentName: 'Barbearia Y' }), 'Barbearia X').establishmentName).toBe('Barbearia X');
+    expect(filaDoAtendimento(att({ establishmentName: 'Barbearia Y' }), '').establishmentName).toBe('Barbearia Y');
+  });
+
   it('sem o nome da loja, monta assim mesmo — a tela sabe se virar', () => {
-    // O historico nao traz esse campo. Falhar aqui deixaria o cliente sem fila
-    // por causa de um rotulo.
-    expect(filaDoAtendimento(att()).establishmentName).toBe('');
+    // Falhar aqui deixaria o cliente sem fila por causa de um rotulo.
+    expect(filaDoAtendimento(att({ establishmentName: null })).establishmentName).toBe('');
     expect(filaDoAtendimento(att(), 'Barbearia X').establishmentName).toBe('Barbearia X');
   });
 
