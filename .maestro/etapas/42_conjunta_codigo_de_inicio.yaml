@@ -19,7 +19,7 @@ appId: ${APP_ID}
 - evalScript: ${output.CODIGO = maestro.copiedText.trim()}
 - evalScript: "${output.CODIGO_ERRADO = output.CODIGO === '000' ? '111' : '000'}"
 - assertTrue:
-    condition: "${/^[0-9]{3}$/.test(output.CODIGO)}"
+    condition: "${/^[0-9][0-9][0-9]$/.test(output.CODIGO)}"
     label: "42.04 · o código tem 3 dígitos"
 - runFlow:
     file: ../apoio/para_o_andre.yaml
