@@ -82,20 +82,24 @@ appId: ${APP_ID}
 - tapOn:
     id: "card-da-fila"
     label: "21.0D · abre a fila"
-# Conta nova: na primeira vez em que abre a fila, a caixa da estimativa cobre a tela (17/12 19:15, 21.0E).
-- extendedWaitUntil:
-    visible: "(Atrasado|Sobre o tempo estimado)"
-    timeout: ${30000 * LENTO}
-    label: "21.0Da · a fila abre (ou a caixa da estimativa por cima)"
-- waitForAnimationToEnd:
-    timeout: 3000
-- runFlow:
-    when:
-      visible: "Sobre o tempo estimado"
+# Conta nova: na primeira vez em que abre a fila, vem a caixa da estimativa (17/12 19:15, 21.0E) e a do Android
+# pedindo notificacoes (19:40). Fecha o que vier, ate 4 voltas, ate o Atrasado aparecer.
+- repeat:
+    times: 4
+    while:
+      notVisible: "Atrasado"
     commands:
-      - tapOn:
-          text: "Entendi"
-    label: "21.0Db · fecha a caixa da estimativa, se vier"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runFlow:
+          when:
+            visible: "Sobre o tempo estimado"
+          commands:
+            - tapOn:
+                text: "Entendi"
+      - runFlow:
+          file: ../apoio/fechar_aviso.yaml
+    label: "21.0Da · fecha as caixas por cima da fila"
 - extendedWaitUntil:
     visible: "Atrasado"
     timeout: ${30000 * LENTO}
