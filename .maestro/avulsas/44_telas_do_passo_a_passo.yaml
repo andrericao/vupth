@@ -104,6 +104,18 @@ env:
     timeout: ${90000 * LENTO}
     optional: true
     label: "44.18 · o card do atendimento no Início"
+- tapOn:
+    id: "card-da-fila"
+    optional: true
+    label: "44.18b · abre a fila"
+- extendedWaitUntil:
+    visible: ".*Em atendimento.*"
+    timeout: ${30000 * LENTO}
+    optional: true
+    label: "44.19 · a fila mostra Em atendimento"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_06b_em_atendimento
 - runScript:
     file: ../scripts/fila_pela_api.js
     env:
