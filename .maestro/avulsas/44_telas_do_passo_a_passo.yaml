@@ -95,23 +95,11 @@ env:
       EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
       EMAIL_PROF: ${output.EMAIL_PROF}
     label: "44.17 · o profissional inicia"
-- launchApp:
-    stopApp: true
-    label: "44.17 · o profissional inicia · reabre o app (traz o estado do servidor)"
-- extendedWaitUntil:
-    visible:
-      id: "card-da-fila"
-    timeout: ${90000 * LENTO}
-    optional: true
-    label: "44.18 · o card do atendimento no Início"
-- tapOn:
-    id: "card-da-fila"
-    optional: true
-    label: "44.18b · abre a fila"
+# Sem reabrir o app: o toque no card do Início caiu numa loja quando a lista se moveu (rodada de 17/12, 17h40).
+# A tela da fila fica aberta e se atualiza sozinha (tempo real ou a consulta de ate 2 min).
 - extendedWaitUntil:
     visible: ".*Em atendimento.*"
-    timeout: ${30000 * LENTO}
-    optional: true
+    timeout: ${150000 * LENTO}
     label: "44.19 · a fila mostra Em atendimento"
 - waitForAnimationToEnd:
     timeout: 3000
@@ -153,25 +141,28 @@ env:
     id: "pix-ok"
     optional: true
     label: "44.25 · fecha"
+# A faixa de avaliar aparece uma vez so; o caminho fixo e o convite em Atendimentos (o mesmo da 22).
+- tapOn:
+    text: "Atendimentos"
+    label: "44.26 · toca em Atendimentos"
 - extendedWaitUntil:
     visible:
-      id: "faixa-avaliar-abrir"
-    timeout: ${15000 * LENTO}
-    optional: true
-    label: "44.26 · a faixa de avaliar"
+      id: "convite-avaliar"
+    timeout: ${60000 * LENTO}
+    label: "44.27 · o convite de avaliar"
 - tapOn:
-    id: "faixa-avaliar-abrir"
-    optional: true
-    label: "44.27 · avaliar"
+    id: "convite-avaliar"
+    label: "44.28 · abre o detalhe"
+- tapOn:
+    text: "Avaliar atendimento"
+    label: "44.28b · Avaliar atendimento"
 - extendedWaitUntil:
     visible:
       id: "star-5"
     timeout: ${15000 * LENTO}
-    optional: true
-    label: "44.28 · a avaliação"
+    label: "44.28c · a avaliação"
 - tapOn:
     id: "star-5"
-    optional: true
     label: "44.29 · cinco estrelas"
 - waitForAnimationToEnd:
     timeout: 3000
