@@ -1,0 +1,43 @@
+# Etapa avulsa 42 (codigo-de-inicio, DEC-303/368): o cliente mostra o código e o profissional o digita.
+# Client e Partner no mesmo celular: precisa do APK do Partner e do vupth-partner clonado ao lado do vupth.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "42"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "42.P0 · prepara a etapa"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "42.PD · entra na fila pela API"
+# Reabrir o app traz a fila ativa do servidor (o mesmo da 21a).
+- stopApp:
+    label: "42.PE · fecha o app"
+- launchApp:
+    permissions:
+      location: deny
+      notifications: deny
+    label: "42.PF · abre o app de novo (traz a fila ativa)"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "42.PG · fecha as caixas"
+- runFlow:
+    file: ../etapas/42_conjunta_codigo_de_inicio.yaml
+    env:
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      NOME_CLIENTE: ${output.NOME_CLIENTE}
+    label: "42.E1 · roda 42_conjunta_codigo_de_inicio"

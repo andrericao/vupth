@@ -16,6 +16,8 @@
 //   pode-marcar-falta: EMAIL_PROF, ATENDIMENTO_ID — pergunta ao servidor se o "Não chegou" ja vale
 //     (GET /attendances/{id}/no-show-status). Saida: output.PODE_MARCAR ("sim"|"nao"). Nao entra com o
 //     cliente; o token do profissional fica em output.TOKEN_PROF (um login so, por causa do 429).
+//   iniciar-sem-codigo: EMAIL_PROF, ATENDIMENTO_ID — o profissional inicia com o motivo, sem o codigo (DEC-303):
+//     o cliente recebe o START_WITHOUT_CODE. Nao entra com o cliente
 
 // PATCH/PUT sem corpo: o http do Maestro (OkHttp) recusa ("method PATCH must
 // have a request body", bateria 09/10 20:30, 10.07) — vai um "{}".
@@ -36,7 +38,7 @@ function pedir(metodo, url, corpo, token) {
   return r.body ? json(r.body) : null;
 }
 
-var token = ACAO === "pode-marcar-falta" ? null : pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
+var token = ACAO === "pode-marcar-falta" || ACAO === "iniciar-sem-codigo" ? null : pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
 if (ACAO === "pode-marcar-falta") {
   // bateria 2026-11-13_090946 (PJ2.05): 11 min de relogio nao bastaram. A tolerancia conta do horario
   // COMUNICADO ao cliente (LateArrivalService.noShowAvailableAt), nao da entrada: quem sabe e o servidor.
@@ -44,6 +46,9 @@ if (ACAO === "pode-marcar-falta") {
   var falta = pedir("GET", "/attendances/" + ATENDIMENTO_ID + "/no-show-status", null, output.TOKEN_PROF);
   output.PODE_MARCAR = falta && falta.can_mark_no_show ? "sim" : "nao";
   console.log("no-show-status: pode=" + output.PODE_MARCAR + " motivo=" + (falta && falta.reason) + " faltam=" + (falta && falta.seconds_left) + "s");
+} else if (ACAO === "iniciar-sem-codigo") {
+  var tokenDoProf = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
+  pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/start", { without_code_reason: "teste automatico da bateria" }, tokenDoProf);
 } else if (ACAO === "entrar") {
   var at = pedir("POST", "/attendances", {
     professionalId: PROF_ID,
@@ -89,5 +94,5 @@ if (ACAO === "pode-marcar-falta") {
 } else if (ACAO === "cancelar-oferta") {
   try { pedir("DELETE", "/swap-offers/" + OFERTA_ID, null, token); } catch (e) { console.log("oferta nao cancelada: " + e); }
 } else {
-  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, cancelar-oferta ou pode-marcar-falta, veio: " + ACAO);
+  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, cancelar-oferta, pode-marcar-falta ou iniciar-sem-codigo, veio: " + ACAO);
 }

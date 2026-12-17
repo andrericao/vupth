@@ -1,0 +1,100 @@
+# Código de início (DEC-303/368), o caminho principal: o cliente vê o código na fila; no Partner, o código errado
+# é recusado e o certo inicia o atendimento; de volta ao Client, não vem "Foi você?" (isso é só do início sem código).
+# Vale com a chave vupth.start-code.required ligada ou desligada: o servidor confere o código digitado nas duas.
+# Começa logado, já na fila (entrou pela API). env: EMAIL_PROF, NOME_CLIENTE
+appId: ${APP_ID}
+---
+- runFlow:
+    file: 21a_fila_pelo_card.yaml
+    label: "42.01 · abre a fila pelo card do Início"
+- scrollUntilVisible:
+    element:
+      id: "codigo-de-inicio-valor"
+    direction: DOWN
+    timeout: ${30000 * LENTO}
+    label: "42.02 · o cliente vê o Código de início"
+- copyTextFrom:
+    id: "codigo-de-inicio-valor"
+    label: "42.03 · lê o código"
+- evalScript: ${output.CODIGO = maestro.copiedText.trim()}
+- evalScript: "${output.CODIGO_ERRADO = output.CODIGO === '000' ? '111' : '000'}"
+- assertTrue:
+    condition: "${/^[0-9]{3}$/.test(output.CODIGO)}"
+    label: "42.04 · o código tem 3 dígitos"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "42_codigo_na_fila"
+      O_QUE: "A fila do cliente com o Código de início (3 dígitos) e a frase que manda dizer ao profissional."
+    label: "42.05 · print do código na fila"
+- runFlow:
+    file: ../apoio/abrir_partner.yaml
+    label: "42.06 · abre o Partner como o profissional"
+- tapOn:
+    waitToSettleTimeoutMs: 3000
+    id: "aba-fila"
+    label: "42.07 · no Partner, toca na aba Fila"
+- extendedWaitUntil:
+    visible: ${NOME_CLIENTE}
+    timeout: ${60000 * LENTO}
+    label: "42.08 · espera ${NOME_CLIENTE} na fila"
+- tapOn:
+    waitToSettleTimeoutMs: 3000
+    text: "Iniciar próximo"
+    label: "42.09 · toca em Iniciar próximo"
+- extendedWaitUntil:
+    visible:
+      id: "codigo-de-inicio-campo"
+    timeout: ${20000 * LENTO}
+    label: "42.0A · o Partner pede o código do cliente"
+- tapOn:
+    id: "codigo-de-inicio-campo"
+    label: "42.0B · toca no campo"
+- inputText: ${output.CODIGO_ERRADO}
+- hideKeyboard
+- tapOn:
+    id: "codigo-de-inicio-iniciar"
+    label: "42.0C · tenta iniciar com o código errado"
+- extendedWaitUntil:
+    visible: ".*Código errado.*"
+    timeout: ${20000 * LENTO}
+    label: "42.0D · o código errado é recusado"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "42_codigo_errado"
+      O_QUE: "No Partner, o código errado: a mensagem com as tentativas que restam, e o atendimento não começa."
+    label: "42.0E · print do código errado"
+- tapOn:
+    id: "codigo-de-inicio-campo"
+    label: "42.0F · volta ao campo"
+- eraseText: 3
+- inputText: ${output.CODIGO}
+- hideKeyboard
+- tapOn:
+    id: "codigo-de-inicio-iniciar"
+    label: "42.0G · inicia com o código certo"
+- extendedWaitUntil:
+    notVisible:
+      id: "codigo-de-inicio"
+    timeout: ${20000 * LENTO}
+    label: "42.0H · o modal fecha"
+- extendedWaitUntil:
+    visible: "Finalizar"
+    timeout: ${20000 * LENTO}
+    label: "42.0I · o atendimento começou"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "42_iniciado_com_codigo"
+      O_QUE: "No Partner, o atendimento em andamento depois do código certo."
+    label: "42.0J · print do atendimento iniciado"
+- launchApp:
+    appId: ${APP_ID}
+    stopApp: false
+    label: "42.0K · volta ao Client (sem limpar)"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    text: "Foi você\\?"
+    label: "42.0L · com o código certo, o Client não pergunta Foi você?"

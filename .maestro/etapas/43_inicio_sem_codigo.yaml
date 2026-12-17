@@ -1,0 +1,43 @@
+# Início sem código (DEC-303): com o app do cliente aberto, o profissional inicia sem o código, com motivo (API); o
+# Client pergunta "Foi você?" pelo WebSocket e o cliente confirma.
+# Começa logado, já na fila (entrou pela API). env: EMAIL_PROF (e o output.ATENDIMENTO_ID)
+appId: ${APP_ID}
+---
+- runFlow:
+    file: 21a_fila_pelo_card.yaml
+    label: "43.01 · abre a fila pelo card do Início"
+- scrollUntilVisible:
+    element:
+      id: "codigo-de-inicio-valor"
+    direction: DOWN
+    timeout: ${30000 * LENTO}
+    label: "43.02 · o cliente vê o Código de início"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "iniciar-sem-codigo"
+      EMAIL_PROF: ${EMAIL_PROF}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "43.03 · o profissional inicia sem o código, com motivo (API)"
+- extendedWaitUntil:
+    visible: "Foi você\\?"
+    timeout: ${60000 * LENTO}
+    label: "43.04 · o Client pergunta Foi você?"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "43_foi_voce"
+      O_QUE: "A pergunta Foi você?, com Não fui eu e Fui eu, depois do início sem código."
+    label: "43.05 · print da pergunta"
+- tapOn:
+    text: "Fui eu"
+    label: "43.06 · confirma"
+- extendedWaitUntil:
+    notVisible: "Foi você\\?"
+    timeout: ${20000 * LENTO}
+    label: "43.07 · a pergunta fecha"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    text: "Não foi possível enviar a sua resposta.*"
+    label: "43.08 · a resposta foi aceita"
