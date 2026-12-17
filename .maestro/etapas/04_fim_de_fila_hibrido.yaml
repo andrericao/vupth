@@ -52,6 +52,9 @@ appId: ${APP_ID}
     file: ../apoio/escolher_servico.yaml
     label: "04.01 · roda escolher_servico"
 - assertVisible:
+    text: "SELECIONAR SERVIÇOS"
+    label: "04.01a · o título da tela (DEC-381)"
+- assertVisible:
     id: "primary-queue"
     label: "04.02 · vê primary-queue"
 # DEC-178 (André, 03/11): na tela só Entrar na fila e Mais opções; o agendar mora no menu.
