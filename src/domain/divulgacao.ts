@@ -17,7 +17,7 @@ export function ehIOS(userAgent: string | undefined | null): boolean {
 /** O app esta publicado. Desligar aqui esconde a faixa sem mexer no resto. */
 export const APP_NO_AR = true;
 
-/** A pagina do app na Google Play (faixa-baixar-app-play, 18/12); antes a faixa baixava o APK pelo `/baixar`. */
+/** A pagina do app na Google Play (faixa-baixar-app-play, 18/12); o `/baixar` tambem leva a ela. */
 export const LINK_DA_PLAY = "https://play.google.com/store/apps/details?id=com.vupth.client";
 
 // link-ao-baixar (Andre, 09/10): quem recebe o link e ja tem o app abre nele; quem

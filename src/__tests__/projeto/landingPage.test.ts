@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
+import { LINK_DA_PLAY } from '@domain/divulgacao';
 
 // landing-cliente-nova (30/11): a landing da Design (vupth-docs/landing-page-client-1) substitui a de 28/11, no mesmo
 // endereço. Antes, landing-page (CLI, 28/11). DEC-257: mora em site/, o projeto
@@ -185,7 +186,7 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
       expect(appConfig).not.toMatch(/host:\s*["']vupth\.com["']/);
     });
 
-    it('a raiz leva a /clientes/, os endereços antigos aos novos, e o /baixar ao APK, como no app', () => {
+    it('a raiz leva a /clientes/, os endereços antigos aos novos, e o /baixar à Google Play, como no app', () => {
       const redir = fs.readFileSync(path.join(site, 'public/_redirects'), 'utf8');
       const doApp = fs.readFileSync(path.join(raiz, 'public/_redirects'), 'utf8');
       expect(redir).toMatch(/^\/\s+\/clientes\/\s+302$/m);
@@ -195,9 +196,9 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
       expect(redir).toMatch(/^\/apresentacao\/parceiros\/\*\s+\/parceiros\/:splat\s+301$/m);
       // o mais específico vem antes: senão /apresentacao/* engoliria o /apresentacao/parceiros
       expect(redir.indexOf('/apresentacao/parceiros/*')).toBeLessThan(redir.indexOf('/apresentacao/*'));
-      const apk = (t: string) => /^\/baixar\s+(\S+)\s+302$/m.exec(t)?.[1];
-      expect(apk(redir)).toBeDefined();
-      expect(apk(redir)).toBe(apk(doApp));
+      const baixar = (t: string) => /^\/baixar\s+(\S+)\s+302$/m.exec(t)?.[1];
+      expect(baixar(redir)).toBe(LINK_DA_PLAY);
+      expect(baixar(doApp)).toBe(LINK_DA_PLAY);
       expect(redir).not.toMatch(/^\/\*/m);
     });
 

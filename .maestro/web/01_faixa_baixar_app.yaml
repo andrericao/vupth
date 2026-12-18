@@ -1,24 +1,37 @@
 # Maestro web (faixa-baixar-app-play, André 18/12): a faixa oferece a Google Play e fecha no X, só até recarregar.
-# Roda no navegador do PC, sem celular e fora da bateria.sh:
+# Roda no Chrome do celular (nada a instalar no PC), fora da bateria.sh, com a trava do Maestro:
 #   maestro test -e URL=<endereço do Client web> .maestro/web/01_faixa_baixar_app.yaml
-url: ${URL}
+appId: com.android.chrome
 ---
-- launchApp
+- openLink:
+    link: ${URL}
+    browser: true
+    label: "W1.01 · abre o Client web no Chrome"
 - extendedWaitUntil:
-    visible: "Baixar no Google Play"
+    visible: "Baixar (o VUPTH )?no Google Play"
     timeout: 90000
-    label: "W1.01 · a faixa mostra Baixar no Google Play"
+    label: "W1.02 · a faixa mostra Baixar no Google Play"
 - takeScreenshot: para-o-andre_w1_faixa_google_play
 - tapOn:
     text: "Fechar"
-    label: "W1.02 · fecha a faixa no X"
-- assertNotVisible:
-    text: "Baixar no Google Play"
-    label: "W1.03 · a faixa saiu"
-- launchApp:
-    clearState: false
-    label: "W1.04 · carrega a página de novo"
+    label: "W1.03 · fecha a faixa no X"
 - extendedWaitUntil:
-    visible: "Baixar no Google Play"
+    notVisible: "Baixar (o VUPTH )?no Google Play"
+    timeout: 5000
+    label: "W1.04 · a faixa saiu"
+- openLink:
+    link: ${URL}
+    browser: true
+    label: "W1.05 · carrega a página de novo"
+- extendedWaitUntil:
+    visible: "Baixar (o VUPTH )?no Google Play"
     timeout: 90000
-    label: "W1.05 · recarregou: a faixa voltou"
+    label: "W1.06 · recarregou: a faixa voltou"
+- tapOn:
+    text: "Baixar (o VUPTH )?no Google Play"
+    label: "W1.07 · toca em Baixar no Google Play"
+- extendedWaitUntil:
+    notVisible: "Baixar (o VUPTH )?no Google Play"
+    timeout: 30000
+    label: "W1.08 · saiu da página"
+- takeScreenshot: para-o-andre_w1_google_play
