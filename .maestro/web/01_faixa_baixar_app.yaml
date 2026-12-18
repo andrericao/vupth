@@ -1,0 +1,24 @@
+# Maestro web (faixa-baixar-app-play, André 18/12): a faixa oferece a Google Play e fecha no X, só até recarregar.
+# Roda no navegador do PC, sem celular e fora da bateria.sh:
+#   maestro test -e URL=<endereço do Client web> .maestro/web/01_faixa_baixar_app.yaml
+url: ${URL}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Baixar no Google Play"
+    timeout: 90000
+    label: "W1.01 · a faixa mostra Baixar no Google Play"
+- takeScreenshot: para-o-andre_w1_faixa_google_play
+- tapOn:
+    text: "Fechar"
+    label: "W1.02 · fecha a faixa no X"
+- assertNotVisible:
+    text: "Baixar no Google Play"
+    label: "W1.03 · a faixa saiu"
+- launchApp:
+    clearState: false
+    label: "W1.04 · carrega a página de novo"
+- extendedWaitUntil:
+    visible: "Baixar no Google Play"
+    timeout: 90000
+    label: "W1.05 · recarregou: a faixa voltou"
