@@ -79,10 +79,12 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
     expect(html).toContain(`<meta name="twitter:image" content="${og}">`);
   });
 
-  it('"Para profissionais" leva à apresentação do parceiro', () => {
+  it('"Sou profissional" leva à apresentação do profissional, nunca direto ao app web (DEC-366)', () => {
     const links = html.match(/<a class="link-parceiros" href="([^"]+)"/g) ?? [];
     expect(links.length).toBeGreaterThanOrEqual(1);
-    for (const l of links) expect(l).toContain('href="https://parceiro.vupth.com/apresentacao"');
+    for (const l of links) expect(l).toContain('href="https://apresentacao.vupth.com/parceiros"');
+    expect(html.match(/>Sou profissional<\/a>/g)).toHaveLength(links.length);
+    expect(html).not.toContain('https://parceiro.vupth.com');
   });
 
   it('download só pela Play (DEC-266): nenhum link ao APK na página nem no protótipo', () => {
@@ -280,10 +282,16 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
       afterEach(() => { global.fetch = realFetch; });
 
       it('monta o destino na origem do Partner, com o resto do caminho e a busca', () => {
-        expect(fn.ORIGEM_PADRAO).toBe('https://parceiro.vupth.com/apresentacao/parceiros');
-        expect(fn.destino('https://apresentacao.vupth.com/parceiros/', undefined)).toBe(`${fn.ORIGEM_PADRAO}/`);
+        expect(fn.ORIGEM_PADRAO).toBe('https://apresentacao.vupth.com/parceiros');
+        expect(fn.destino('https://dev.vupth-site.pages.dev/parceiros/', undefined)).toBe(`${fn.ORIGEM_PADRAO}/`);
         expect(fn.destino('https://apresentacao.vupth.com/parceiros/landing.css?v=2', 'https://x.dev/ap/'))
           .toBe('https://x.dev/ap/landing.css?v=2');
+      });
+
+      it('não entra em laço: no próprio endereço público, busca direto no Partner (DEC-366)', () => {
+        const doPartner = 'https://parceiro.vupth.com/apresentacao/parceiros';
+        expect(fn.destino('https://apresentacao.vupth.com/parceiros/', undefined)).toBe(`${doPartner}/`);
+        expect(fn.destino('https://apresentacao.vupth.com/parceiros/landing.css?v=2', 'https://apresentacao.vupth.com/parceiros/')).toBe(`${doPartner}/landing.css?v=2`);
       });
 
       it('sem a barra final, redireciona para ela', async () => {

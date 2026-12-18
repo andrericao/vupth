@@ -3,10 +3,14 @@
 // ORIGEM_PARCEIROS (variável do projeto no Pages) troca a origem sem mexer no código; no preview da dev,
 // https://dev.vupth-partner.pages.dev/apresentacao/parceiros. O CSP da página do Partner vem junto na resposta.
 export const ORIGEM_PADRAO = 'https://apresentacao.vupth.com/parceiros';
+// De onde a página vem de verdade. A origem padrão (DEC-366) é o endereço público, que é este mesmo site: buscar nele
+// daqui seria o site chamando a si mesmo, em laço. Nesse caso a busca vai direto ao Partner.
+export const ORIGEM_DO_PARTNER = 'https://parceiro.vupth.com/apresentacao/parceiros';
 
 export function destino(url, origem) {
-  const base = (origem || ORIGEM_PADRAO).replace(/\/+$/, '');
   const u = new URL(url);
+  const pedida = origem || ORIGEM_PADRAO;
+  const base = (new URL(pedida).host === u.host ? ORIGEM_DO_PARTNER : pedida).replace(/\/+$/, '');
   const resto = u.pathname.replace(/^\/parceiros\/?/, '');
   return `${base}/${resto}${u.search}`;
 }
