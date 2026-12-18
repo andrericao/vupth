@@ -3,8 +3,8 @@ import * as SecureStore from 'expo-secure-store';
 import { authService } from '../services/authService';
 import { pushService } from '../services/pushService';
 import { registerAuthStore, renovarSessao } from '../services/api';
-import { useQueueStore } from './queueStore';
-import { limparCacheSalvo } from '../services/queryPersist';
+import { limparAoEncerrarSessao, limparPreferenciasDaConta } from '../services/dadosDaConta';
+import { comPrazo } from '../utils/comPrazo';
 import { modoCookieWeb, SESSAO_POR_COOKIE } from '../services/modoCookieWeb';
 
 interface AuthUser {
@@ -41,6 +41,33 @@ const USER_KEY = 'vupth_user';
 // Expo Push Token registrado (gravado pelo usePushRegistration nativo); o logout
 // desregistra no backend. Só existe após um build COM o módulo nativo de push.
 const PUSH_TOKEN_KEY = 'vupth_push_token';
+/** Servidor dormindo ou sem rede: passado isto, o aparelho e limpo mesmo assim (o pedido segue no ar). */
+export const PRAZO_DO_SAIR_MS = 15_000;
+
+/** Desregistra o push e encerra a sessao no servidor. Nada aqui impede o aparelho de ser limpo. */
+async function encerrarNoServidor(accessToken: string): Promise<void> {
+  // Lido antes de qualquer limpeza: o servidor precisa dele para encerrar a sessao (DEC-419).
+  const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
+
+  // Desregistra o push token deste device (best-effort; no-op se não houver
+  // token — só existe após build com o módulo nativo de push).
+  try {
+    const pushToken = await SecureStore.getItemAsync(PUSH_TOKEN_KEY);
+    if (pushToken) {
+      await pushService.unregisterDevice(pushToken, accessToken);
+      await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY);
+    }
+  } catch {}
+
+  try {
+    await authService.logout(accessToken, refreshToken);
+  } catch (e) {
+    // O logout pede o token de acesso valido, e ele vence em 1 h: vencido, renova e tenta mais uma vez.
+    if ((e as { response?: { status?: number } })?.response?.status !== 401 || modoCookieWeb()) return;
+    const novo = await renovarSessao();
+    await authService.logout(novo, await SecureStore.getItemAsync(REFRESH_KEY));
+  }
+}
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
@@ -81,33 +108,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     const { accessToken } = get();
     if (accessToken) {
-      // Desregistra o push token deste device (best-effort; no-op se não houver
-      // token — só existe após build com o módulo nativo de push).
       try {
-        const pushToken = await SecureStore.getItemAsync(PUSH_TOKEN_KEY);
-        if (pushToken) {
-          await pushService.unregisterDevice(pushToken, accessToken);
-          await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY);
-        }
-      } catch {}
-
-      try {
-        await authService.logout(accessToken);
+        await comPrazo(encerrarNoServidor(accessToken), PRAZO_DO_SAIR_MS);
       } catch {}
     }
 
     await SecureStore.deleteItemAsync(TOKEN_KEY);
     await SecureStore.deleteItemAsync(REFRESH_KEY);
     await SecureStore.deleteItemAsync(USER_KEY);
-    await useQueueStore.getState().leaveQueue();
-    await limparCacheSalvo();
 
+    // O cache, a fila e a sessao saem da memoria no MESMO passo: com a sessao ainda aberta, as telas montadas
+    // recolocavam a fila a partir do historico (limpar-dados-ao-sair).
+    const limpeza = limparAoEncerrarSessao();
     set({
       user: null,
       accessToken: null,
       refreshToken: null,
       isAuthenticated: false,
     });
+    await limpeza;
+    await limparPreferenciasDaConta();
   },
 
   // O mesmo refresh do interceptor (um por vez): grava os tokens e o estado.
@@ -177,4 +197,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 }));
 
-registerAuthStore((state) => useAuthStore.setState(state));
+registerAuthStore((state) => {
+  // A sessao caiu sozinha (o refresh foi recusado): o visitante tambem nao ve os dados da conta.
+  if (state.isAuthenticated === false) void limparAoEncerrarSessao();
+  useAuthStore.setState(state);
+});
