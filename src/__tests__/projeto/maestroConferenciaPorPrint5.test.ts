@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { validateLogin } from "@domain/auth/validateAuth";
 
 // conferencia-por-print, lote 5 (DEC-333): o que ainda era teste manual do Client ganha etapa e print.
 const ROOT = path.resolve(__dirname, "../../..");
@@ -9,6 +10,7 @@ const PRINTS: [string, string, string][] = [
   [".maestro/etapas/04_fim_de_fila_hibrido.yaml", "04_so_agendar", "fluxo-sem-tela-duplicada"],
   [".maestro/etapas/04_fim_de_fila_hibrido.yaml", "04_so_entrar_na_fila", "fluxo-sem-tela-duplicada"],
   [".maestro/etapas/45_saida_sem_multa.yaml", "45_saida_sem_multa", "saida-sem-multa-no-primeiro"],
+  [".maestro/etapas/20_esqueci_senha.yaml", "20_entrar_senha_limpa", "cache-nas-telas-de-requisitos"],
 ];
 
 describe("conferência por print, lote 5", () => {
@@ -25,6 +27,12 @@ describe("conferência por print, lote 5", () => {
     const etapa = ler(".maestro/etapas/45_saida_sem_multa.yaml");
     expect(etapa.indexOf('text: ".*multa.*"')).toBeGreaterThan(etapa.indexOf("45.09"));
     expect(etapa.indexOf('text: ".*multa.*"')).toBeLessThan(etapa.indexOf("dialogo-botao-destrutivo"));
+  });
+
+  it("a 20 prova a senha limpa pelo erro do app, com o mesmo texto do validateLogin", () => {
+    const etapa = ler(".maestro/etapas/20_esqueci_senha.yaml");
+    expect(etapa.indexOf("20.0N")).toBeGreaterThan(etapa.indexOf("20.0M"));
+    expect(etapa).toContain(`text: "${validateLogin("a@b.com", "").errors.password}"`);
   });
 
   it("a 45 roda na bateria completa", () => {
