@@ -46,14 +46,18 @@ header { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; }
 .voltar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--greenTint); color: var(--onGreenTint); }
 .voltar svg { width: 20px; height: 20px; }
 h1 { margin-top: 5px; font: 800 26px/30px Archivo, sans-serif; letter-spacing: -1px; }
-form { display: grid; gap: 16px; padding-top: 40px; }
+form { padding-top: 40px; }
+.campos { display: grid; gap: 16px; }
+.atual, .rotulado { display: grid; gap: 4px; }
+.atual span, .rotulado span { font-size: 14px; color: var(--textSecondary); }
+.atual strong { font: 700 16px/1.5 Archivo, sans-serif; overflow-wrap: anywhere; }
 .campo { min-height: 48px; display: flex; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; background: var(--background); }
 .campo input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--textPrimary); font: 400 16px Inter, sans-serif; }
 .botao { width: 100%; min-height: 54px; padding: 0 16px; border-radius: 999px; font: 700 16px Archivo, sans-serif; }
 .botao:active { transform: scale(.97); }
 .primario { background: var(--green); color: var(--onGreen); }
 .secundario { background: var(--sobrePainel); color: var(--textPrimary); }
-form .botao { margin-top: 16px; }
+form .botao { margin-top: 32px; }
 .nota { margin-top: 16px; text-align: center; font-size: 14px; color: var(--textSecondary); }
 
 /* O mesmo cartão do DialogoVupth com tipo "informacao". */

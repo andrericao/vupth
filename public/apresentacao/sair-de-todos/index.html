@@ -10,21 +10,28 @@
 <body>
 <div class="barra" role="group" aria-label="Controles da prévia">
   <span>Prévia, só visual</span>
+  <button type="button" id="trocar-campo">Campo: senha</button>
   <button type="button" id="trocar-tema">Tema: claro</button>
 </div>
 <main class="tela">
   <header>
     <span class="voltar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span>
-    <h1>ALTERAR SENHA</h1>
+    <h1 id="tela">ALTERAR SENHA</h1>
   </header>
   <form id="formulario" autocomplete="off">
-    <!-- Campos prontos e travados: ninguém digita a senha de verdade numa prévia. -->
-    <div class="campo"><input type="password" value="Exemplo123" readonly tabindex="-1" autocomplete="off" aria-label="Senha atual (exemplo)"></div>
-    <div class="campo"><input type="password" value="Exemplo456" readonly tabindex="-1" autocomplete="off" aria-label="Nova senha (exemplo)"></div>
-    <div class="campo"><input type="password" value="Exemplo456" readonly tabindex="-1" autocomplete="off" aria-label="Confirmar nova senha (exemplo)"></div>
+    <!-- Campos prontos e travados: ninguém digita a senha ou o e-mail de verdade numa prévia. -->
+    <div class="campos" id="campos-senha">
+      <div class="campo"><input type="password" value="Exemplo123" readonly tabindex="-1" autocomplete="off" aria-label="Senha atual (exemplo)"></div>
+      <div class="campo"><input type="password" value="Exemplo456" readonly tabindex="-1" autocomplete="off" aria-label="Nova senha (exemplo)"></div>
+      <div class="campo"><input type="password" value="Exemplo456" readonly tabindex="-1" autocomplete="off" aria-label="Confirmar nova senha (exemplo)"></div>
+    </div>
+    <div class="campos" id="campos-email" hidden>
+      <div class="atual"><span>E-mail atual</span><strong>ana@exemplo.com</strong></div>
+      <div class="rotulado"><span>Novo e-mail</span><div class="campo"><input type="text" value="ana.nova@exemplo.com" readonly tabindex="-1" autocomplete="off" aria-label="Novo e-mail (exemplo)"></div></div>
+    </div>
     <button type="submit" class="botao primario" id="salvar">Salvar</button>
   </form>
-  <p class="nota">Senhas de exemplo. Toque em Salvar.</p>
+  <p class="nota">Dados de exemplo. Toque em Salvar.</p>
 </main>
 <div class="veu" id="veu" hidden>
   <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo" aria-describedby="mensagem">
