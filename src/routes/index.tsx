@@ -57,7 +57,7 @@ export function Routes(){
 	return(
 		<SafeAreaProvider initialMetrics={initialWindowMetrics}>
 		<Box flex={1} bg="$brandBackground">
-		{/* Na web: "Baixar o app" ou "Continuar na web" (link-de-divulgacao). */}
+		{/* Na web: o app na Google Play, com o X para fechar (faixa-baixar-app-play). */}
 		<FaixaBaixarApp />
 		{/* Na web a navegacao entra no historico do navegador — sem isto o voltar
 		    do celular saia do site (ver linking.ts). No aparelho, so a producao abre
