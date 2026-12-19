@@ -16,6 +16,8 @@
 //   pode-marcar-falta: EMAIL_PROF, ATENDIMENTO_ID — pergunta ao servidor se o "Não chegou" ja vale
 //     (GET /attendances/{id}/no-show-status). Saida: output.PODE_MARCAR ("sim"|"nao"). Nao entra com o
 //     cliente; o token do profissional fica em output.TOKEN_PROF (um login so, por causa do 429).
+//   iniciar, finalizar: EMAIL_PROF — o profissional inicia, ou finaliza sem marcar que recebeu, o atendimento em aberto
+//     do cliente (telas-do-passo-a-passo, DEC-380)
 
 // PATCH/PUT sem corpo: o http do Maestro (OkHttp) recusa ("method PATCH must
 // have a request body", bateria 09/10 20:30, 10.07) — vai um "{}".
@@ -61,6 +63,14 @@ if (ACAO === "pode-marcar-falta") {
   for (var i = 0; i < meus.length; i++) {
     if (fim.indexOf(meus[i].status) < 0) pedir("PUT", "/attendances/" + meus[i].id + "/cancel", null, token);
   }
+} else if (ACAO === "iniciar" || ACAO === "finalizar") {
+  var doCliente = pedir("GET", "/attendances/client/me", null, token) || [];
+  var encerrados = ["FINISHED", "CANCELLED", "REMOVED", "NO_SHOW"];
+  var aberto = doCliente.filter(function (a) { return encerrados.indexOf(a.status) < 0; })[0];
+  if (!aberto) throw new Error("o cliente nao tem atendimento em aberto");
+  var tokenPro = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
+  if (ACAO === "iniciar") pedir("PATCH", "/attendances/" + aberto.id + "/start", null, tokenPro);
+  else pedir("PATCH", "/attendances/" + aberto.id + "/finish", { payment_received: false }, tokenPro);
 } else if (ACAO === "final") {
   // O da frente vai para o final: quem estava atras sobe (queda brusca, DEC-128; Backend 85730dc).
   pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/move-to-end", null, token);
@@ -89,5 +99,5 @@ if (ACAO === "pode-marcar-falta") {
 } else if (ACAO === "cancelar-oferta") {
   try { pedir("DELETE", "/swap-offers/" + OFERTA_ID, null, token); } catch (e) { console.log("oferta nao cancelada: " + e); }
 } else {
-  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, cancelar-oferta ou pode-marcar-falta, veio: " + ACAO);
+  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, iniciar, finalizar, cancelar-oferta ou pode-marcar-falta, veio: " + ACAO);
 }
