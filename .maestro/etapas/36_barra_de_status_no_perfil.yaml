@@ -14,6 +14,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 3000
 # O Xiaomi segue o tema do aparelho: com ele no escuro (18/12), os dois prints saiam escuros e nao provavam nada.
+# O voltar e o da tela: o do Android chegava com a janela do tema ainda fechando e se perdia (18/12, 36.A6).
 # A etapa escolhe o Claro, e no fim o Escuro e o Automático de volta.
 - tapOn:
     text: "Tema e tamanho da fonte"
@@ -27,9 +28,16 @@ appId: ${APP_ID}
 - tapOn:
     id: "salvar-tema"
     label: "36.A4 · salva"
+- extendedWaitUntil:
+    notVisible:
+      id: "salvar-tema"
+    timeout: ${10000 * LENTO}
+    label: "36.A4b · a janela fechou"
 - waitForAnimationToEnd:
     timeout: 3000
-- back:
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
     label: "36.A5 · volta ao Perfil"
 - extendedWaitUntil:
     visible: "CONTA"
@@ -74,9 +82,16 @@ appId: ${APP_ID}
 - tapOn:
     id: "salvar-tema"
     label: "36.B4 · salva"
+- extendedWaitUntil:
+    notVisible:
+      id: "salvar-tema"
+    timeout: ${10000 * LENTO}
+    label: "36.B4b · a janela fechou"
 - waitForAnimationToEnd:
     timeout: 3000
-- back:
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
     label: "36.B5 · volta ao Perfil"
 - extendedWaitUntil:
     visible: "CONTA"
@@ -102,9 +117,16 @@ appId: ${APP_ID}
 - tapOn:
     id: "salvar-tema"
     label: "36.C4 · salva"
+- extendedWaitUntil:
+    notVisible:
+      id: "salvar-tema"
+    timeout: ${10000 * LENTO}
+    label: "36.C4b · a janela fechou"
 - waitForAnimationToEnd:
     timeout: 3000
-- back:
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
     label: "36.C5 · volta ao Perfil"
 - extendedWaitUntil:
     visible: "CONTA"
