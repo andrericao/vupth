@@ -1,0 +1,60 @@
+# ws-ainda-conectando (PR #271): no Android o frame CONNECTED nunca era lido, e o tempo real ficava em "Conectando...".
+# Com a fila aberta, o diagnóstico (7 toques na versão) tem de mostrar o canal pessoal conectado e com identidade.
+# Começa com o cliente já na fila, pela API, e o app reaberto no Início.
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Início"
+    label: "47.01 · toca em Início"
+- extendedWaitUntil:
+    visible:
+      id: "card-da-fila"
+    timeout: ${60000 * LENTO}
+    label: "47.02 · espera card-da-fila"
+- tapOn:
+    id: "card-da-fila"
+    label: "47.03 · abre a fila (liga o tempo real)"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Perfil"
+    retryTapIfNoChange: true
+    label: "47.04 · toca em Perfil"
+- scrollUntilVisible:
+    element:
+      text: "Versão do app"
+    direction: DOWN
+    label: "47.05 · rola até Versão do app"
+- tapOn:
+    text: "Versão do app"
+    label: "47.06 · abre Versão do app"
+- extendedWaitUntil:
+    visible:
+      id: "version-line"
+    timeout: ${15000 * LENTO}
+    label: "47.07 · vê a linha da versão"
+- repeat:
+    times: 7
+    commands:
+      - tapOn:
+          id: "version-line"
+          label: "47.08 · toca na versão"
+- extendedWaitUntil:
+    visible:
+      id: "ws-diagnostics"
+    timeout: ${15000 * LENTO}
+    label: "47.09 · abre o diagnóstico"
+# Só mostra isto depois de ler o CONNECTED. Anônimo, sem o frame ou ainda conectando não passa, em nenhum canal.
+- extendedWaitUntil:
+    visible: "Conectado( como .+)?, (heartbeat de|mas o servidor não manda) .*"
+    timeout: ${60000 * LENTO}
+    label: "47.10 · conectado, com o CONNECTED lido"
+- assertNotVisible:
+    text: "(Conectando\\.\\.\\.|.*ANÔNIMO.*|.*sem o frame CONNECTED|Falhou o handshake.*)"
+    label: "47.11 · nenhum canal conectando, anônimo ou com falha"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "47_tempo_real_conectado"
+      O_QUE: "No diagnóstico do tempo real, os canais aparecem conectados, sem \"Conectando...\"."
+    label: "47.12 · print do diagnóstico"
