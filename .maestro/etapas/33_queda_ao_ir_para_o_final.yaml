@@ -24,6 +24,10 @@ appId: ${APP_ID}
     label: "33.05 · fecha as caixas"
 # conferencia-por-print (CLI-11, lote 2): aqui o cliente e o 2º, Aguardando. Na 05 ele estava sozinho e o print
 # saia em "Sua vez chegou!" (Xiaomi, 11/12).
+# nome-da-loja-na-fila: o cliente entrou pela API e o app montou a fila pelo servidor; a loja vinha em branco.
+- assertVisible:
+    text: "Loja C.*"
+    label: "33.05o · a fila mostra o nome da loja"
 - runFlow:
     file: ../apoio/para_o_andre.yaml
     env:
