@@ -1,0 +1,41 @@
+# Etapa avulsa 45 (saida-sem-multa-no-primeiro): roda num maestro test proprio. Conta nova, sem atendimento
+# concluido, entra na fila pela API; o app reabre com a fila ativa (como a 21a).
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "45"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "45.P0 · prepara a etapa"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "45.PD · entra na fila pela API"
+- stopApp:
+    label: "45.PE · fecha o app"
+- launchApp:
+    permissions:
+      location: deny
+      notifications: deny
+    label: "45.PF · abre o app de novo (traz a fila ativa)"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "45.PG · fecha as caixas"
+- runFlow:
+    file: ../etapas/45_saida_sem_multa.yaml
+    label: "45.E1 · roda 45_saida_sem_multa"

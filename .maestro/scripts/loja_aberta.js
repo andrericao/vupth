@@ -66,6 +66,22 @@ var dias = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", 
 });
 pedir("PUT", "/professional/me/hours/weekly", { days: dias }, sessao.access_token);
 
+// O profissional nasce com Almoco 12:00 e Janta 18:00 (dias uteis). Perto da hora o Partner abre "Hora da
+// janta" por cima da Fila (21b, 17/12 18:09, PJ1.02c), e a Janta tira do dia a refeicao da 39 depois das
+// 15:00 (39.10). A loja de teste fica sem refeicoes. A listagem e do dia: hoje e daqui a 2 dias pegam as de
+// dias uteis tambem no fim de semana.
+var refeicoes = "/api/v1/professionals/" + p.id + "/intervals";
+var tiradas = {};
+[0, 2].forEach(function (mais) {
+  var dia = new Date(Date.now() + mais * 86400000).toISOString().slice(0, 10);
+  (pedir("GET", refeicoes + "?date=" + dia, null, sessao.access_token) || []).forEach(function (r) {
+    if (!r.intervalId || tiradas[r.intervalId]) return;
+    pedir("DELETE", refeicoes + "/" + r.intervalId, null, sessao.access_token);
+    tiradas[r.intervalId] = true;
+  });
+});
+console.log("refeicoes tiradas: " + Object.keys(tiradas).length);
+
 // Trabalhando: a loja abre sozinha (open_status derivado, S1 fatia 2).
 pedir("PATCH", "/professional/me/status", { status: "WORKING" }, sessao.access_token);
 // loja-nasce-fechada-e-reset (Backend 5f00a07): o profissional nasce com a fila fechada e ela so abre na mao.
