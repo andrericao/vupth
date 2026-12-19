@@ -196,8 +196,10 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
   });
 
   describe('apresentacao.vupth.com (DEC-257/260): a apresentação só no navegador', () => {
-    it('o app não serve a apresentação (o App Link cobre app.vupth.com inteiro)', () => {
-      expect(fs.existsSync(path.join(raiz, 'public/apresentacao'))).toBe(false);
+    it('na produção o app não serve a apresentação (o App Link cobre app.vupth.com inteiro); só na dev (DEC-428)', () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { previaLiberada } = require('../../../functions/apresentacao/[[rota]].js');
+      expect(['app.vupth.com', 'vupth.pages.dev', 'dev.vupth.pages.dev'].map(previaLiberada)).toEqual([false, false, true]);
       expect(fs.existsSync(path.join(raiz, 'public/landing'))).toBe(false);
       const appConfig = fs.readFileSync(path.join(raiz, 'app.config.js'), 'utf8');
       expect(appConfig).not.toMatch(/host:\s*["']vupth\.com["']/);

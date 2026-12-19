@@ -116,6 +116,7 @@ export async function onRequest(context) {
   if (request.method !== 'GET' || resp.status !== 200 || !tipo.includes('text/html')) return resp;
 
   const u = new URL(request.url);
+  if (u.pathname.startsWith('/apresentacao/')) return resp; // a apresentação traz as próprias metatags (DEC-428)
   const id = idDaLoja(u.pathname);
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
   const { loja, motivo } = id ? await buscarLoja(apiDoHost(u.hostname, env), id, cache) : { loja: null, motivo: null };
