@@ -43,10 +43,12 @@ describe('AuthService', () => {
   it('logout deve enviar Bearer token no header', async () => {
     mock.onPost('/auth/logout').reply((config) => {
       expect(config.headers?.Authorization).toBe('Bearer my-token');
+      // Sem o corpo o servidor recusa e a sessão fica viva (DEC-419).
+      expect(JSON.parse(config.data)).toEqual({ refresh_token: 'my-refresh' });
       return [204, null];
     });
 
-    const response = await authService.logout('my-token');
+    const response = await authService.logout('my-token', 'my-refresh');
 
     expect(response.status).toBe(204);
   });

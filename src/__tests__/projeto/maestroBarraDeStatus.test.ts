@@ -22,6 +22,13 @@ describe("Maestro 36 — barra de status no Perfil", () => {
     expect(etapa).toContain('id: "busca-home"');
   });
 
+  it("escolhe o Claro antes dos dois prints, tira um no Escuro e devolve o Automático", () => {
+    const ordem = ["tema-claro", "36_perfil_barra_clara", "36_inicio_barra_escura", "tema-escuro", "36_perfil_no_escuro", "tema-automatico"];
+    const onde = ordem.map((t) => etapa.indexOf(t));
+    expect(onde.every((i) => i > 0)).toBe(true);
+    expect(onde).toEqual([...onde].sort((x, y) => x - y));
+  });
+
   it("as telas de topo forest usam a barra clara", () => {
     expect(ler("src/screens/Settings.tsx")).toContain("useBarraDeStatusClaraNaTela(isAuthenticated)");
     expect(ler("src/components/PreparingServer.tsx")).toContain("<BarraDeStatusClara />");

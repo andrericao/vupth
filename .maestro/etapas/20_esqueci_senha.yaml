@@ -68,3 +68,28 @@ appId: ${APP_ID}
     visible: ${EMAIL_SEM_CONTA}
     timeout: ${15000 * LENTO}
     label: "20.0I · o cadastro abre com o e-mail no campo"
+# cache-nas-telas-de-requisitos (CLI-30; conferencia-por-print, lote 5): a tela Entrar fica montada por baixo do
+# cadastro. Ao voltar, a senha digitada em 20.0D nao pode seguir la. Entrar com ela vazia da o erro do proprio app,
+# sem servidor; o texto "Senha" nao prova nada, porque a dica do campo fica na arvore mesmo com ele preenchido.
+- back:
+    label: "20.0J · volta à tela Entrar"
+- extendedWaitUntil:
+    visible:
+      id: "primary-login"
+    timeout: ${15000 * LENTO}
+    label: "20.0K · a tela Entrar voltou"
+- assertNotVisible:
+    text: "Senha é obrigatória"
+    label: "20.0L · sem erro antes de tocar em Entrar"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "20_entrar_senha_limpa"
+      O_QUE: "De volta à tela Entrar: o campo da senha vazio, sem os pontinhos da senha digitada antes (cache-nas-telas-de-requisitos)."
+    label: "20.0Lp · print da tela Entrar com a senha limpa"
+- tapOn:
+    id: "primary-login"
+    label: "20.0M · toca em Entrar sem digitar a senha"
+- assertVisible:
+    text: "Senha é obrigatória"
+    label: "20.0N · a senha de antes sumiu"
