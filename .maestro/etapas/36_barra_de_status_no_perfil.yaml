@@ -13,6 +13,30 @@ appId: ${APP_ID}
     label: "36.02 · logado: vê CONTA"
 - waitForAnimationToEnd:
     timeout: 3000
+# O Xiaomi segue o tema do aparelho: com ele no escuro (18/12), os dois prints saiam escuros e nao provavam nada.
+# A etapa escolhe o Claro, e no fim o Escuro e o Automático de volta.
+- tapOn:
+    text: "Tema e tamanho da fonte"
+    label: "36.A1 · abre Tema e tamanho da fonte"
+- tapOn:
+    id: "aparencia-tema"
+    label: "36.A2 · toca na linha Tema"
+- tapOn:
+    id: "tema-claro"
+    label: "36.A3 · escolhe Claro"
+- tapOn:
+    id: "salvar-tema"
+    label: "36.A4 · salva"
+- waitForAnimationToEnd:
+    timeout: 3000
+- back:
+    label: "36.A5 · volta ao Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "36.A6 · vê CONTA"
+- waitForAnimationToEnd:
+    timeout: 3000
 - runFlow:
     file: ../apoio/para_o_andre.yaml
     env:
@@ -34,3 +58,57 @@ appId: ${APP_ID}
       NOME: "36_inicio_barra_escura"
       O_QUE: "no topo claro do Início, a hora, a bateria e as notificações voltam escuras"
     label: "36.06 · print do topo do Início"
+- tapOn:
+    text: "Perfil"
+    retryTapIfNoChange: true
+    label: "36.07 · volta ao Perfil"
+- tapOn:
+    text: "Tema e tamanho da fonte"
+    label: "36.B1 · abre Tema e tamanho da fonte"
+- tapOn:
+    id: "aparencia-tema"
+    label: "36.B2 · toca na linha Tema"
+- tapOn:
+    id: "tema-escuro"
+    label: "36.B3 · escolhe Escuro"
+- tapOn:
+    id: "salvar-tema"
+    label: "36.B4 · salva"
+- waitForAnimationToEnd:
+    timeout: 3000
+- back:
+    label: "36.B5 · volta ao Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "36.B6 · vê CONTA"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "36_perfil_no_escuro"
+      O_QUE: "O Perfil no tema escuro: todos os ícones das linhas aparecem, o de Recentes também (icone-recentes-no-escuro)."
+    label: "36.08 · print do Perfil no escuro"
+- tapOn:
+    text: "Tema e tamanho da fonte"
+    label: "36.C1 · abre Tema e tamanho da fonte"
+- tapOn:
+    id: "aparencia-tema"
+    label: "36.C2 · toca na linha Tema"
+- tapOn:
+    id: "tema-automatico"
+    label: "36.C3 · escolhe Automático"
+- tapOn:
+    id: "salvar-tema"
+    label: "36.C4 · salva"
+- waitForAnimationToEnd:
+    timeout: 3000
+- back:
+    label: "36.C5 · volta ao Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "36.C6 · vê CONTA"
+- waitForAnimationToEnd:
+    timeout: 3000
