@@ -147,11 +147,11 @@ export function TermosEPrivacidade({
           const ativa = aba === key;
           return (
             <TouchableOpacity key={key} onPress={() => setAba(key)} style={{ flex: 1 }} testID={`tab-${key}`}>
-              <Center bg={ativa ? "$forest" : "$brandSurface"} borderRadius="$full" py={11} px={16}>
+              <Center bg={ativa ? "$selecionado" : "$brandSurface"} borderRadius="$full" py={11} px={16}>
                 <Text
                   fontFamily="$heading"
                   fontSize={fs(14)}
-                  color={ativa ? "$brandGreen" : "$brandTextSecondary"}
+                  color={ativa ? "$onSelecionado" : "$brandTextSecondary"}
                 >
                   {label}
                 </Text>
