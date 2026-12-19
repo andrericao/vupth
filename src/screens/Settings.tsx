@@ -145,7 +145,7 @@ export function Settings() {
               />
               {/* perfil-em-menus (CLI-12): faltas, multas pendentes e as últimas atividades. */}
               <MenuItem
-                icon={<History size={20} color={cores.forest} />}
+                icon={<History size={20} color={cores.textPrimary} />}
                 label="Recentes"
                 value={resumoDosRecentes(faltas, multas)}
                 onPress={() => navigation.navigate("recentes")}
