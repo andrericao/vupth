@@ -40,7 +40,8 @@ sessao = renovar(sessao.refresh_token);
 
 // Sem horario a loja nao abre (422 ESTABLISHMENT_HOURS_REQUIRED). O dia todo,
 // para a bateria rodar a qualquer hora (perto da meia-noite, o bateria.sh espera).
-pedir("PATCH", "/establishment/" + est.id + "/general-infos", { opening_time: "00:00", closing_time: "23:59" }, sessao.access_token);
+// contatos-na-loja (DEC-405): a loja de teste tem telefone e Instagram, para a etapa 03 conferir as duas linhas.
+pedir("PATCH", "/establishment/" + est.id + "/general-infos", { opening_time: "00:00", closing_time: "23:59", phone: "(11) 3333-4444", instagram: "@lojadeteste" }, sessao.access_token);
 
 var p = pedir("POST", "/professional/quick-create", { name: prof, establishmentId: est.id, specialty: "Corte" }, sessao.access_token);
 sessao = renovar(sessao.refresh_token);
