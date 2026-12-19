@@ -131,6 +131,9 @@ async function trocarTokens(): Promise<string> {
 		refresh_token: refreshToken,
 	});
 
+	// limpar-dados-ao-sair: saiu da conta com a renovacao no ar — os tokens novos nao voltam ao aparelho.
+	if ((await SecureStore.getItemAsync(REFRESH_KEY)) !== refreshToken) throw new Error("Sessao encerrada durante a renovacao");
+
 	await SecureStore.setItemAsync(TOKEN_KEY, data.access_token);
 	await SecureStore.setItemAsync(REFRESH_KEY, data.refresh_token);
 
