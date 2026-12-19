@@ -33,6 +33,12 @@ describe("prévia: sair de todos os aparelhos", () => {
     expect(css.replace(/(:root|\[data-tema="escuro"\]) \{[^}]*\}/g, "")).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
   });
 
+  it("os textos são os da DEC-430", () => {
+    for (const texto of ["Sair de todos os aparelhos?", "Sai dos outros aparelhos; este continua conectado.", "Sair de todos", "Manter os outros"]) {
+      expect(ler("previa.js")).toContain(`'${texto}'`);
+    }
+  });
+
   it("não chama o servidor, não guarda nada e não deixa digitar senha", () => {
     expect(ler("previa.js")).not.toMatch(/fetch|XMLHttpRequest|sendBeacon|WebSocket|Storage|cookie/);
     const html = ler("index.html");
