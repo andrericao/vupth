@@ -50,3 +50,6 @@ coverage/
 
 # Dump da hierarquia de tela do Maestro (maestro hierarchy), so local.
 hierarchy.txt
+
+# log-do-maestro-so-no-pc (DEC-383): log e print da bateria ficam so no PC.
+.maestro/logs/

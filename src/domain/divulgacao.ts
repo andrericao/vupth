@@ -14,19 +14,11 @@ export function ehIOS(userAgent: string | undefined | null): boolean {
   return /iPhone|iPad|iPod/i.test(userAgent ?? "");
 }
 
-/**
- * O `/baixar` ja aponta para o APK (bucket R2 de producao, `public/_redirects`).
- * Desligar aqui esconde a faixa sem mexer no resto.
- */
-export const APK_NO_AR = true;
+/** O app esta publicado. Desligar aqui esconde a faixa sem mexer no resto. */
+export const APP_NO_AR = true;
 
-/**
- * O endereco fixo do APK: o site redireciona `/baixar` para o APK mais novo
- * (bucket R2). Quando houver Play Store, so o destino do `/baixar` muda.
- */
-export function linkDeBaixar(raiz: string): string {
-  return `${raiz.replace(/\/+$/, "")}/baixar`;
-}
+/** A pagina do app na Google Play (faixa-baixar-app-play, 18/12); o `/baixar` tambem leva a ela. */
+export const LINK_DA_PLAY = "https://play.google.com/store/apps/details?id=com.vupth.client";
 
 // link-ao-baixar (Andre, 09/10): quem recebe o link e ja tem o app abre nele; quem
 // escolhe baixar leva o link na area de transferencia e o app, recem-instalado,
@@ -39,13 +31,13 @@ export function ehAndroid(userAgent: string | undefined | null): boolean {
 
 /**
  * "Abrir no app": o intent do Android para a pagina atual no app de producao;
- * sem o app, o navegador vai para o `/baixar`.
+ * sem o app, o navegador vai para a Google Play.
  */
 export function linkDeAbrirNoApp(pagina: string, raiz: string): string {
   const base = raiz.replace(/\/+$/, "");
   const caminho = pagina.replace(/^https?:\/\/[^/?#]+/i, "").split("#")[0] || "/";
   const host = base.replace(/^https?:\/\//i, "");
-  const reserva = encodeURIComponent(linkDeBaixar(base));
+  const reserva = encodeURIComponent(LINK_DA_PLAY);
   return `intent://${host}${caminho}#Intent;scheme=https;package=com.vupth.client;S.browser_fallback_url=${reserva};end`;
 }
 
