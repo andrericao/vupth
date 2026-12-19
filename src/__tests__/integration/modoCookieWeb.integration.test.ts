@@ -85,7 +85,7 @@ describe('modo cookie — entrar, voltar e sair', () => {
 
   it('sair: POST /auth/web/logout', async () => {
     mock.onPost('/auth/web/logout').reply(204);
-    await authService.logout('sessao-por-cookie');
+    await authService.logout('sessao-por-cookie', null);
     expect(mock.history.post.map((p) => p.url)).toEqual(['/auth/web/logout']);
   });
 

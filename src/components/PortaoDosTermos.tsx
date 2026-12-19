@@ -50,7 +50,7 @@ export function PortaoDosTermos({ sair = () => BackHandler.exitApp() }: Deps = {
     return () => sub.remove();
   }, [logado, refetch]);
 
-  async function li() {
+  async function concordar() {
     if (registrando) return;
     setRegistrando(true);
     setErro(null);
@@ -80,7 +80,7 @@ export function PortaoDosTermos({ sair = () => BackHandler.exitApp() }: Deps = {
                 {erro}
               </Text>
             ) : null}
-            <Button title="Li" onPress={li} isLoading={registrando} isDisabled={registrando} testID="portao-dos-termos-li" />
+            <Button title="Concordar" onPress={concordar} isLoading={registrando} isDisabled={registrando} testID="portao-dos-termos-li" />
           </VStack>
         </Box>
       )}
