@@ -105,13 +105,15 @@ describe.each(TEMAS)('perfil e conta no tema %s', (tema) => {
     expect(fundoDe(inicial)).toBe(c.green);
     legivel(c.onGreen, c.green);
     let achados = 0;
-    for (const nome of ['User', 'Palette', 'Ticket', 'LifeBuoy', 'Smartphone']) {
+    for (const nome of ['User', 'History', 'Palette', 'Ticket', 'LifeBuoy', 'Smartphone']) {
       for (const icone of icones(tela, nome)) {
         achados += 1;
         expect([nome, icone.props.color]).toEqual([nome, c.textPrimary]);
       }
     }
     expect(achados).toBeGreaterThanOrEqual(2);
+    // icone-recentes-no-escuro (print da 36, 18/12): era forest, quase sumia no grafite.
+    expect(icones(tela, 'History')).toHaveLength(1);
     legivel(c.textPrimary, c.surface, 3);
   });
 
