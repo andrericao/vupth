@@ -1,0 +1,169 @@
+# Telas reais do app para o passo a passo da apresentação (telas-do-passo-a-passo, DEC-380 e 382): do Início à avaliação,
+# um print por tela (passo_NN_nome.png), sem abertura, avisos nem esperas. A mesma loja, o mesmo profissional, o mesmo
+# cliente e o mesmo valor em todas. Não é etapa da bateria: só fotografa. O profissional age pela API, com contas de teste.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "44"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "44.P0 · prepara a conta e a loja"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "44.04 · fecha as caixas"
+- tapOn:
+    text: "Início"
+    label: "44.05 · Início"
+- extendedWaitUntil:
+    visible:
+      id: "busca-home"
+    timeout: ${60000 * LENTO}
+    optional: true
+    label: "44.06 · a lista de lojas"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_01_inicio
+- tapOn:
+    id: "busca-home"
+    label: "44.07 · toca na busca"
+- inputText: "C${output.TAG}"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ${output.LOJA}
+    timeout: ${30000 * LENTO}
+    label: "44.08 · a busca acha a loja"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_02_busca
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "44.09 · abre a loja"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_03_loja
+- tapOn:
+    id: "professional-${output.PROF_ID}"
+    label: "44.10 · escolhe o profissional"
+- extendedWaitUntil:
+    visible:
+      id: "service-${output.SERVICO_ID}"
+    timeout: ${30000 * LENTO}
+    label: "44.11 · os serviços aparecem"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_04_servicos
+- tapOn:
+    id: "service-${output.SERVICO_ID}"
+    label: "44.12 · marca o serviço"
+- extendedWaitUntil:
+    visible:
+      id: "primary-queue"
+    timeout: ${15000 * LENTO}
+    label: "44.13 · Entrar na fila aparece"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_05_confirmar
+- tapOn:
+    id: "primary-queue"
+    label: "44.14 · Entrar na fila"
+- runFlow:
+    file: ../apoio/confirmar_chegada.yaml
+    label: "44.15 · confirma a chegada, se vier"
+- runFlow:
+    file: ../apoio/esperar_a_fila.yaml
+    label: "44.16 · a fila abre"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_06_sua_vez
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "iniciar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "44.17 · o profissional inicia"
+# Sem reabrir o app: o toque no card do Início caiu numa loja quando a lista se moveu (rodada de 17/12, 17h40).
+# A tela da fila fica aberta e se atualiza sozinha (tempo real ou a consulta de ate 2 min).
+- extendedWaitUntil:
+    visible: ".*Em atendimento.*"
+    timeout: ${150000 * LENTO}
+    label: "44.19 · a fila mostra Em atendimento"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_06b_em_atendimento
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "finalizar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "44.20 · o profissional finaliza, sem marcar que recebeu"
+- launchApp:
+    stopApp: true
+    label: "44.20 · o profissional finaliza, sem marcar que recebeu · reabre o app (traz o estado do servidor)"
+- extendedWaitUntil:
+    visible:
+      id: "(aviso-de-pendencia|pix-do-atendimento)"
+    timeout: ${90000 * LENTO}
+    optional: true
+    label: "44.21 · o pagamento"
+- tapOn:
+    id: "pendencia-pagar"
+    optional: true
+    label: "44.22 · Pagar"
+- extendedWaitUntil:
+    visible:
+      id: "pix-ja-paguei"
+    timeout: ${20000 * LENTO}
+    optional: true
+    label: "44.23 · o modal do pagamento"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_07_pagamento
+- tapOn:
+    id: "pix-ja-paguei"
+    optional: true
+    label: "44.24 · Já paguei"
+- tapOn:
+    id: "pix-ok"
+    optional: true
+    label: "44.25 · fecha"
+# A faixa de avaliar aparece uma vez so; o caminho fixo e o convite em Atendimentos (o mesmo da 22).
+- tapOn:
+    text: "Atendimentos"
+    label: "44.26 · toca em Atendimentos"
+- extendedWaitUntil:
+    visible:
+      id: "convite-avaliar"
+    timeout: ${60000 * LENTO}
+    label: "44.27 · o convite de avaliar"
+- tapOn:
+    id: "convite-avaliar"
+    label: "44.28 · abre o detalhe"
+- tapOn:
+    text: "Avaliar atendimento"
+    label: "44.28b · Avaliar atendimento"
+- extendedWaitUntil:
+    visible:
+      id: "star-5"
+    timeout: ${15000 * LENTO}
+    label: "44.28c · a avaliação"
+- tapOn:
+    id: "star-5"
+    label: "44.29 · cinco estrelas"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_08_avaliacao
