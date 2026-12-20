@@ -1,0 +1,81 @@
+# A foto do Passo 7 "Pague" do "Como funciona" (DEC-436): a janela do pagamento pendente no Início, com os mesmos nomes
+# ficticios das outras telas. Não é etapa da bateria: só fotografa. Rode com o aparelho no tema claro e com a chave do
+# codigo de inicio desligada (o profissional inicia pela API, sem codigo).
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runScript:
+    file: ../scripts/loja_aberta.js
+    env:
+      TAG: "${TAG}48"
+      NOME_LOJA: "Barbearia Modelo"
+      NOME_PROF: "João Silva"
+      NOME_SERVICO: "Corte a máquina"
+      PRECO: "28.9"
+      BASE: "27"
+    label: "48.01 · monta a Barbearia Modelo pela API"
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "48"
+      LOJA: "0"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "48.P0 · prepara a conta"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "48.02 · o cliente entra na fila"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "iniciar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "48.03 · o profissional inicia"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "finalizar"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "48.04 · o profissional finaliza, sem marcar que recebeu"
+- launchApp:
+    stopApp: true
+    label: "48.05 · reabre o app (traz o estado do servidor)"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "48.06 · fecha as caixas"
+- extendedWaitUntil:
+    visible:
+      id: "(aviso-de-pendencia|pix-do-atendimento)"
+    timeout: ${90000 * LENTO}
+    label: "48.07 · a pendência aparece no Início"
+- takeScreenshot: passo_07_aviso
+- tapOn:
+    id: "pendencia-pagar"
+    optional: true
+    label: "48.08 · Pagar"
+- extendedWaitUntil:
+    visible:
+      id: "pix-ja-paguei"
+    timeout: ${20000 * LENTO}
+    label: "48.09 · a janela Pagamento pendente, com Já paguei"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_07_pagamento
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "sair-da-ativa"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+    label: "48.10 · nada fica em aberto na fila"

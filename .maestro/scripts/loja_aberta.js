@@ -3,6 +3,8 @@
 // depender dele. Solo shop: o dono e o proprio profissional.
 //
 // Entradas (env do runScript): API, SENHA, TAG
+// Opcionais (foto do passo a passo, DEC-436): NOME_LOJA, NOME_PROF, NOME_SERVICO e PRECO com BASE (o que o
+//   profissional recebe), para a tela sair com nomes apresentaveis. Sem eles, os nomes de teste de sempre.
 // Saidas: output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
 //         output.SERVICO_ID, output.EMAIL_PROF
 
@@ -28,8 +30,11 @@ function renovar(refresh) {
   return pedir("POST", "/auth/refresh", { refresh_token: refresh });
 }
 
-var loja = "Loja C" + TAG;
-var prof = "Prof" + TAG;
+var loja = typeof NOME_LOJA !== "undefined" && NOME_LOJA ? NOME_LOJA : "Loja C" + TAG;
+var prof = typeof NOME_PROF !== "undefined" && NOME_PROF ? NOME_PROF : "Prof" + TAG;
+var corte = typeof NOME_SERVICO !== "undefined" && NOME_SERVICO ? NOME_SERVICO : "Corte " + TAG;
+var preco = typeof PRECO !== "undefined" && PRECO ? Number(PRECO) : 42.9;
+var base = typeof BASE !== "undefined" && BASE ? Number(BASE) : 40;
 var email = "prop_c" + TAG + "@teste.com";
 
 pedir("POST", "/auth/register", { email: email, password: SENHA });
@@ -49,13 +54,13 @@ sessao = renovar(sessao.refresh_token);
 var servico = pedir("POST", "/establishment/" + est.id + "/service-items", {
   establishmentId: est.id,
   serviceItemType: "CORTE_MAQUINA",
-  customName: "Corte " + TAG,
+  customName: corte,
   // preco-sobre-o-total (DEC-54): R$ 40 para o profissional, sem absorcao —
   // o cliente paga 42,90 (o menor X,90 em que preco - 4% - 2% >= 40). O preco
   // antigo leva 422 do Backend novo. Os mesmos campos do preparo.js do Partner.
-  price: 42.9,
-  pro_receives: 40,
-  base_price: 40,
+  price: preco,
+  pro_receives: base,
+  base_price: base,
   estimatedMinutes: 30
 }, sessao.access_token);
 
