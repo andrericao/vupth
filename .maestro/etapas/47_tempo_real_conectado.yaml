@@ -16,6 +16,10 @@ appId: ${APP_ID}
     label: "47.03 · abre a fila (liga o tempo real)"
 - waitForAnimationToEnd:
     timeout: 5000
+# Na primeira fila o Android pede a permissao de notificacao por cima da tela, e o Perfil some (Xiaomi, 20/12).
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "47.03b · fecha o pedido de notificação"
 - tapOn:
     text: "Perfil"
     retryTapIfNoChange: true
