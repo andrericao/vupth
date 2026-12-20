@@ -87,7 +87,7 @@ var tiradas = {};
 });
 console.log("refeicoes tiradas: " + Object.keys(tiradas).length);
 
-// Chave Pix do profissional (so a foto da apresentacao a passa, e ficticia): tipo telefone, titular = o profissional.
+// Chave Pix do profissional, quando a etapa a passa (ficticia): tipo telefone, titular = o profissional.
 if (typeof CHAVE_PIX !== "undefined" && CHAVE_PIX) {
   pedir("PUT", "/professional/me/pix", { key_type: "PHONE", key: CHAVE_PIX, holder_name: prof }, sessao.access_token);
 }
