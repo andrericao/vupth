@@ -10,7 +10,7 @@ import {
   HStack,
   Center,
 } from "@gluestack-ui/themed";
-import { Info, Heart, ChevronRight, Clock, ChevronDown, MapPin, Share2 } from "lucide-react-native";
+import { Info, Heart, ChevronRight, Clock, ChevronDown, MapPin, Share2, Phone, AtSign } from "lucide-react-native";
 import { copiarTexto } from "@utils/copiar";
 import { FotoAmpliada } from "@components/FotoAmpliada";
 import { linkParaCompartilhar, raizDoSite } from "@routes/linking";
@@ -36,6 +36,7 @@ import { formatSpecialty } from "@domain/establishment/serviceType";
 import { ehSoAgenda, type Intencao } from "@domain/professional/modo";
 import { isEffectivelyOpen } from "@domain/establishment/types";
 import { enderecoEmUmaLinha, linkDoMapa } from "@domain/establishment/endereco";
+import { contatosDaLoja } from "@domain/establishment/contatos";
 import { formatWaitTime } from "@domain/queue/types";
 import { useEstablishment, useEstablishmentHours, useProfessionalsWithQueue } from "@hooks/useEstablishments";
 import { proximaAbertura, resumoDeHoje, semanaParaExibir } from "@domain/establishment/horarios";
@@ -319,6 +320,7 @@ export function EstablishmentDetail() {
   const semana = semanaParaExibir(horarios, agora);
   const endereco = enderecoEmUmaLinha(establishment.address);
   const mapa = linkDoMapa(establishment.address);
+  const contatos = contatosDaLoja(establishment);
   const showPhoto = !!establishment.urlImage && !heroFailed;
   const minWait =
     trabalhando.length > 0
@@ -516,6 +518,25 @@ export function EstablishmentDetail() {
               </Text>
             </HStack>
           </TouchableOpacity>
+        )}
+
+        {/* contatos-na-loja (DEC-405): so texto, como o telefone do profissional; some quando a loja nao preencheu. */}
+        {contatos.telefone && (
+          <HStack alignItems="center" gap="$2" mt="$2" testID="telefone-da-loja">
+            <Phone size={14} color={cores.textSecondary} />
+            <Text size="sm" color="$brandTextSecondary" selectable>
+              {contatos.telefone}
+            </Text>
+          </HStack>
+        )}
+        {contatos.instagram && (
+          <HStack alignItems="center" gap="$2" mt="$2" testID="instagram-da-loja">
+            <AtSign size={14} color={cores.textSecondary} />
+            <Text size="sm" color="$brandTextSecondary" selectable>
+              {contatos.instagram.slice(1)}
+              <Text size="sm" color="$brandTextSecondary"> · Instagram</Text>
+            </Text>
+          </HStack>
         )}
 
         {mostrarSemana && semana.length > 0 && (
