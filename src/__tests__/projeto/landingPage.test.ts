@@ -155,7 +155,7 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
     expect(fs.statSync(path.join(pasta, 'assets/marca/og-landing.png')).size).toBeLessThan(300 * 1024);
   });
 
-  it('Como funciona: as 7 telas aprovadas, na ordem do mockup, leves e com alt (DEC-393)', () => {
+  it('Como funciona: as 8 telas aprovadas, na ordem do mockup, leves e com alt (DEC-393)', () => {
     const titulos = [...html.matchAll(/<li class="passo-tela" id="passo-(\d)">\s*<h3><span class="passo-numero">Passo \d<\/span>([^<]+)<\/h3>\s*<p>[^<]{10,}<\/p>\s*<div class="passo-moldura">\s*<img src="assets\/app\/passos\/0(\d)\.webp[^"]*" alt="[^"]{10,}"/g)];
     expect(titulos.map((m) => [m[1], m[3], m[2]])).toEqual([
       ['1', '1', 'Escolha o local'],
@@ -164,13 +164,14 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
       ['4', '4', 'Selecione os serviços'],
       ['5', '5', 'Entre na fila'],
       ['6', '6', 'Sua vez chegou'],
-      ['7', '7', 'Avalie'],
+      ['7', '7', 'Pague'],
+      ['8', '8', 'Avalie'],
     ]);
-    for (let n = 1; n <= 7; n++) expect(fs.statSync(path.join(pasta, `assets/app/passos/0${n}.webp`)).size).toBeLessThan(40 * 1024);
-    // DEC-436: cada print leva "Passo N" e a descrição; a 6 e a 7 (mais baixas) cabem inteiras na moldura
+    for (let n = 1; n <= 8; n++) expect(fs.statSync(path.join(pasta, `assets/app/passos/0${n}.webp`)).size).toBeLessThan(40 * 1024);
+    // DEC-436: cada print leva "Passo N" e a descrição; a 8 (mais baixa) cabe inteira na moldura
     const passos = [...html.matchAll(/<span class="passo-numero">Passo (\d)<\/span>[^<]+<\/h3>\s*<p>[^<]{10,}<\/p>/g)];
-    expect(passos.map((m) => m[1])).toEqual(['1', '2', '3', '4', '5', '6', '7']);
-    expect(css).toMatch(/#passo-6 img,\s*#passo-7 img \{\s*object-fit: contain;/);
+    expect(passos.map((m) => m[1])).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+    expect(css).toMatch(/#passo-8 img \{\s*object-fit: contain;/);
     // no celular, um print por vez: a tela ocupa a largura toda e o vão esconde a seguinte
     expect(css).toMatch(/\.passo-tela \{\s*flex-basis: 100%;[^}]*scroll-snap-stop: always;/);
     // arrasta para o lado e para em cada tela

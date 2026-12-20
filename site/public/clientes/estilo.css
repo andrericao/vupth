@@ -1162,14 +1162,13 @@ h2 {
   object-position: top;
 }
 
-/* As telas 6 e 7 são mais baixas que a moldura: o cover cortava as laterais (DEC-436). */
-#passo-6 img,
-#passo-7 img {
+/* A tela 8 é mais baixa que a moldura: o cover cortava as laterais (DEC-436). */
+#passo-8 img {
   object-fit: contain;
 }
 
 /* A sobra embaixo continua a cor da própria foto (o véu do modal). */
-#passo-7 .passo-moldura {
+#passo-8 .passo-moldura {
   background: linear-gradient(rgba(22, 51, 0, 0.35) 0 0), var(--fundo);
 }
 
