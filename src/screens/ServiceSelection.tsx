@@ -611,7 +611,7 @@ export function ServiceSelection() {
   return (
     <VStack flex={1} pb={30} bg="$brandBackground">
       <Box px={16}>
-        <ScreenHeader title="O QUE VOCÊ QUER?" />
+        <ScreenHeader title="SELECIONAR SERVIÇOS" />
         {/* O nome leva a "Informacoes do profissional" (foto, servicos, o
             telefone so como texto). O contato saiu daqui (Andre, 05/10). O
             recuo de 52 alinha com o titulo, como o subtitulo do cabecalho. */}
