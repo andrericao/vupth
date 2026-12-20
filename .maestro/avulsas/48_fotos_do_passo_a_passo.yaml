@@ -1,6 +1,6 @@
-# A foto do Passo 7 "Pague" do "Como funciona" (DEC-436): a janela do pagamento pendente no Início, com os mesmos nomes
-# ficticios das outras telas. Não é etapa da bateria: só fotografa. Rode com o aparelho no tema claro e com a chave do
-# codigo de inicio desligada (o profissional inicia pela API, sem codigo).
+# As fotos dos Passos 6 "Sua vez chegou" (com o código de atendimento) e 7 "Pague" do "Como funciona" (DEC-436), com os
+# mesmos nomes ficticios das outras telas. Não é etapa da bateria: só fotografa. Rode com o aparelho no tema claro e com
+# a chave do codigo de inicio ligada.
 appId: ${APP_ID}
 env:
   APP_ID: ${APP_ID || 'com.vupth.client.preview'}
@@ -36,6 +36,27 @@ env:
       LOJA_ID: ${output.LOJA_ID}
       SERVICO_ID: ${output.SERVICO_ID}
     label: "48.02 · o cliente entra na fila"
+- launchApp:
+    stopApp: true
+    label: "48.02b · reabre o app na fila"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "48.02c · fecha as caixas"
+- extendedWaitUntil:
+    visible:
+      id: "codigo-de-inicio-valor"
+    timeout: ${90000 * LENTO}
+    label: "48.02d · o código de atendimento aparece"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "48.02e · fecha o aviso do tempo estimado, se veio depois"
+- extendedWaitUntil:
+    visible: "Sua vez chegou!"
+    timeout: ${60000 * LENTO}
+    label: "48.02f · a vez chegou"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: passo_06_codigo
 - runScript:
     file: ../scripts/fila_pela_api.js
     env:
@@ -71,6 +92,9 @@ env:
       id: "pix-ja-paguei"
     timeout: ${20000 * LENTO}
     label: "48.09 · a janela Pagamento pendente, com Já paguei"
+- assertVisible:
+    id: "pix-chave"
+    label: "48.09b · o Pix do profissional aparece (DEC-438)"
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: passo_07_pagamento
