@@ -156,8 +156,8 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
   });
 
   it('Como funciona: as 7 telas aprovadas, na ordem do mockup, leves e com alt (DEC-393)', () => {
-    const titulos = [...html.matchAll(/<li class="passo-tela" id="passo-(\d)">[\s\S]*?<img src="assets\/app\/passos\/0(\d)\.webp[^"]*" alt="[^"]{10,}"[\s\S]*?<\/span>([^<]+)<\/h3>/g)];
-    expect(titulos.map((m) => [m[1], m[2], m[3]])).toEqual([
+    const titulos = [...html.matchAll(/<li class="passo-tela" id="passo-(\d)">\s*<h3><span class="passo-numero">Passo \d<\/span>([^<]+)<\/h3>\s*<p>[^<]{10,}<\/p>\s*<div class="passo-moldura">\s*<img src="assets\/app\/passos\/0(\d)\.webp[^"]*" alt="[^"]{10,}"/g)];
+    expect(titulos.map((m) => [m[1], m[3], m[2]])).toEqual([
       ['1', '1', 'Escolha o local'],
       ['2', '2', 'Busque pelo nome'],
       ['3', '3', 'Escolha o profissional'],
@@ -171,6 +171,8 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
     const passos = [...html.matchAll(/<span class="passo-numero">Passo (\d)<\/span>[^<]+<\/h3>\s*<p>[^<]{10,}<\/p>/g)];
     expect(passos.map((m) => m[1])).toEqual(['1', '2', '3', '4', '5', '6', '7']);
     expect(css).toMatch(/#passo-6 img,\s*#passo-7 img \{\s*object-fit: contain;/);
+    // no celular, um print por vez: a tela ocupa a largura toda e o vão esconde a seguinte
+    expect(css).toMatch(/\.passo-tela \{\s*flex-basis: 100%;[^}]*scroll-snap-stop: always;/);
     // arrasta para o lado e para em cada tela
     expect(css).toMatch(/\.carrossel-passos \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
     expect(html).not.toContain('Três toques');
