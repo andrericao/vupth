@@ -167,6 +167,10 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
       ['7', '7', 'Avalie'],
     ]);
     for (let n = 1; n <= 7; n++) expect(fs.statSync(path.join(pasta, `assets/app/passos/0${n}.webp`)).size).toBeLessThan(40 * 1024);
+    // DEC-436: cada print leva "Passo N" e a descrição; a 6 e a 7 (mais baixas) cabem inteiras na moldura
+    const passos = [...html.matchAll(/<span class="passo-numero">Passo (\d)<\/span>[^<]+<\/h3>\s*<p>[^<]{10,}<\/p>/g)];
+    expect(passos.map((m) => m[1])).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+    expect(css).toMatch(/#passo-6 img,\s*#passo-7 img \{\s*object-fit: contain;/);
     // arrasta para o lado e para em cada tela
     expect(css).toMatch(/\.carrossel-passos \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
     expect(html).not.toContain('Três toques');
