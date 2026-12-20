@@ -15,7 +15,7 @@ env:
       NOME_PROF: "João Silva"
       NOME_SERVICO: "Corte a máquina"
       PRECO: "28.9"
-      BASE: "27"
+      BASE: "26"
       CHAVE_PIX: "(11) 11111-1111"
     label: "48.01 · monta a Barbearia Modelo pela API"
 - runFlow:
