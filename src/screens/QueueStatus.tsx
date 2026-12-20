@@ -1215,6 +1215,8 @@ export function QueueStatus() {
           <Heading
             fontFamily="$heading"
             fontSize="$4xl"
+            // sem a altura propria, o Heading usa a do tamanho padrao e corta o "g" de "Agora"
+            lineHeight="$4xl"
             color={timeColor}
             testID="queue-time"
           >
