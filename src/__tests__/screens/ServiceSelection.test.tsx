@@ -133,6 +133,12 @@ describe('ServiceSelection — portão de auth (modo visitante)', () => {
   });
 
   // aviso-de-chegada-na-entrada (André, 22/10).
+  it('o título da tela é "SELECIONAR SERVIÇOS" (DEC-381)', async () => {
+    const { getByText, findByTestId } = renderWithProviders(<ServiceSelection />);
+    await findByTestId('service-s1', {}, { timeout: 15000 });
+    expect(getByText('SELECIONAR SERVIÇOS')).toBeTruthy();
+  });
+
   it('Entrar na fila com menos de 1 h: avisa o horário; Cancelar não entra, Confirmar entra', async () => {
     useAuthStore.setState({ isAuthenticated: true });
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
