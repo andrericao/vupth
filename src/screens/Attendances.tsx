@@ -163,7 +163,7 @@ export function Attendances() {
   // carrega coisas que o historico nao tem, como a ancora do progresso).
   useEffect(() => {
     // Visitante nao tem fila (limpar-dados-ao-sair): sem sessao, historico nenhum a recoloca.
-    if (!accessToken || activeQueue || history.length === 0) return;
+    if (!accessToken || (activeQueue && !filaEncerrada(activeQueue.status)) || history.length === 0) return;
     const ativo = atendimentoAtivo(history);
     if (ativo) useQueueStore.getState().joinQueue(filaDoAtendimento(ativo));
   }, [accessToken, activeQueue, history]);
