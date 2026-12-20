@@ -4,7 +4,7 @@
 //
 // Entradas (env do runScript): API, SENHA, TAG
 // Opcionais (foto do passo a passo, DEC-436): NOME_LOJA, NOME_PROF, NOME_SERVICO e PRECO com BASE (o que o
-//   profissional recebe), para a tela sair com nomes apresentaveis. Sem eles, os nomes de teste de sempre.
+//   profissional recebe), para a tela sair com nomes apresentaveis; CHAVE_PIX (telefone). Sem eles, os nomes de teste de sempre.
 // Saidas: output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
 //         output.SERVICO_ID, output.EMAIL_PROF
 
@@ -86,6 +86,11 @@ var tiradas = {};
   });
 });
 console.log("refeicoes tiradas: " + Object.keys(tiradas).length);
+
+// Chave Pix do profissional (so a foto da apresentacao a passa, e ficticia): tipo telefone, titular = o profissional.
+if (typeof CHAVE_PIX !== "undefined" && CHAVE_PIX) {
+  pedir("PUT", "/professional/me/pix", { key_type: "PHONE", key: CHAVE_PIX, holder_name: prof }, sessao.access_token);
+}
 
 // Trabalhando: a loja abre sozinha (open_status derivado, S1 fatia 2).
 pedir("PATCH", "/professional/me/status", { status: "WORKING" }, sessao.access_token);
