@@ -8,6 +8,7 @@ import { copiarTexto } from "@utils/copiar";
 import {
   Pagamento,
   avisoDaPendencia,
+  chavePixLegivel,
   pixDoPagamento,
   podeAvisarQuePagou,
   podeContestarNaoRecebi,
@@ -116,10 +117,17 @@ export function ModalDePagamento() {
     };
   }, [pagando, accessToken]);
 
-  // pix-do-profissional-ao-concluir (André, 31/10, DEC-129): o modal existe, mas SEM informação de Pix (nem
-  // chave nem QR nem copia e cola): so a confirmacao "ja pagou ou nao". "Já paguei" e "Fechar" sempre a vista.
+  // modal-mostra-pix-do-profissional (DEC-438, sobre a DEC-78 e a DEC-129): com a chave cadastrada, o QR e o "Copiar Pix"
+  // do profissional. So sem chave nenhuma o modal fica na confirmacao "ja pagou ou nao". "Já paguei" e "Fechar" a vista.
   // pagamento-pelo-asaas (DEC-119): com `gateway`, a confirmacao e automatica (webhook).
   const pix = pixDoPagamento(pagamento);
+  const chave = pix.viaAsaas ? null : chavePixLegivel(pagamento?.pix_key, pagamento?.key_type);
+  // Do gateway, ate o webhook dizer PAID. Do profissional, so enquanto falta pagar: depois do "Já paguei" ou da
+  // contestacao, o QR na tela faria pagar duas vezes.
+  const mostraPix =
+    pagamento != null &&
+    !!pix.codigo &&
+    (pix.viaAsaas ? pagamento.status !== "PAID" : podeAvisarQuePagou(pagamento.status) && !pagamento.contested);
   async function copiarPix() {
     if (pix.codigo && (await copiarTexto(pix.codigo))) setPixCopiado(true);
   }
@@ -263,13 +271,18 @@ export function ModalDePagamento() {
                 />
               ) : null}
               {/* modal-com-gateway (DEC-337): com o Asaas ligado, o QR e o "Copiar Pix" da cobranca do gateway; o Pix do
-                  profissional ou da loja nao aparece aqui. Sem gateway, vale a DEC-129 (so "ja pagou ou nao"). */}
-              {pix.viaAsaas && pix.codigo && pagamento.status !== "PAID" ? (
-                <View testID="pix-do-gateway" style={{ gap: 10 }}>
+                  profissional ou da loja nao aparece aqui. Sem gateway, o Pix do profissional, se houver chave (DEC-438). */}
+              {mostraPix && pix.codigo ? (
+                <View testID={pix.viaAsaas ? "pix-do-gateway" : "pix-do-profissional"} style={{ gap: 10 }}>
                   {/* tema-fixo: QR escuro sobre branco nos dois temas; o leitor do banco nao le o codigo invertido */}
                   <View style={{ alignSelf: "center", padding: 8, backgroundColor: FUNDO_DO_QR, borderRadius: 12 }}>
                     <QRCode value={pix.codigo} size={180} color={cores.forest} backgroundColor={FUNDO_DO_QR} />
                   </View>
+                  {chave ? (
+                    <Text selectable testID="pix-chave" style={{ color: cores.textPrimary, fontSize: fs(14), textAlign: "center" }}>
+                      Chave Pix: {chave}
+                    </Text>
+                  ) : null}
                   <Botao titulo={pixCopiado ? "Copiado" : "Copiar Pix"} testID="pix-copiar" onPress={copiarPix} />
                 </View>
               ) : null}

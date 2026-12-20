@@ -7,6 +7,7 @@
 #   LOJA         "1" = monta a loja de teste pela API (loja_aberta.js)
 #   CONTA        "1" = cria o cliente pela API e entra no app com ele
 #   ABERTURA     "1" = passa a abertura e confere a versao (a 01 faz isso nela)
+#   CHAVE_PIX    (opcional) o telefone, ficticio, que vira a chave Pix do profissional (DEC-438)
 #   FILA_FECHADA "1" = o profissional fecha a fila pela API (fechar_fila.js)
 #   PROF_FORA    "1" = o profissional fica em Fora pela API (profissional_fora.js)
 # Saidas (output): TAG, EMAIL_CLIENTE, NOME_CLIENTE e as da loja_aberta.js
@@ -31,6 +32,7 @@ appId: ${APP_ID}
             API: ${API}
             SENHA: ${SENHA}
             TAG: ${output.TAG}
+            CHAVE_PIX: "${typeof CHAVE_PIX !== 'undefined' && CHAVE_PIX ? CHAVE_PIX : ''}"
     label: "${ETAPA}.P3 · monta a loja pela API"
 - runFlow:
     when:

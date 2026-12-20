@@ -40,16 +40,27 @@ appId: ${APP_ID}
       visible:
         id: "pix-do-atendimento"
     commands:
-      # pix-do-profissional-ao-concluir (31/10, DEC-129): o modal tem so "Já paguei" e "Fechar"; sem chave, QR nem copia e cola.
+      # modal-mostra-pix-do-profissional (DEC-438): o profissional da 22 tem chave (a avulsa a cadastra): QR, chave e Copiar Pix.
       - assertVisible:
           id: "pix-ja-paguei"
-          label: "22.04b2 · o Já paguei e o Fechar a vista, sem informação de Pix"
-      - assertNotVisible:
-          id: "pix-dropdown"
-          label: "22.04b3 · sem drop down de Pix"
-      - assertNotVisible:
+          label: "22.04b2 · o Já paguei a vista"
+      - assertVisible:
           id: "pix-chave"
-          label: "22.04b4 · sem a chave Pix"
+          text: "Chave Pix: \\(11\\) 11111-1111"
+          label: "22.04b3 · a chave Pix do profissional, com a máscara"
+      - runFlow:
+          file: ../apoio/para_o_andre.yaml
+          env:
+            NOME: "22_pagamento_com_pix"
+            O_QUE: "O modal de pagamento com o QR, a chave e o Copiar Pix do profissional; Já paguei e Fechar inteiros na tela (DEC-438)."
+          label: "22.04b3p · print do modal com o Pix"
+      - tapOn:
+          id: "pix-copiar"
+          label: "22.04b4 · toca em Copiar Pix"
+      - extendedWaitUntil:
+          visible: "Copiado"
+          timeout: ${10000 * LENTO}
+          label: "22.04b5 · o botão diz Copiado"
       - assertVisible:
           id: "preco-saiba-mais"
           label: "22.04d2 · e o Saiba mais do preço (politica-de-preco-saiba-mais)"
