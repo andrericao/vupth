@@ -42,6 +42,9 @@ env:
 - runFlow:
     file: ../apoio/fechar_aviso.yaml
     label: "48.02c · fecha as caixas"
+- runFlow:
+    file: ../etapas/21a_fila_pelo_card.yaml
+    label: "48.02c2 · abre a fila pelo card do Início"
 - extendedWaitUntil:
     visible:
       id: "codigo-de-inicio-valor"
