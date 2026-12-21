@@ -70,5 +70,5 @@ env:
     file: ../apoio/para_o_andre.yaml
     env:
       NOME: "21a_fila_e_codigo"
-      O_QUE: "A fila do cliente: sem o Código de início com a chave desligada; com ele, ligada (DEC-375)."
+      O_QUE: "A fila do cliente: sem o Código de atendimento com a chave desligada; com ele, ligada (DEC-375)."
     label: "21.C4 · print da fila"
