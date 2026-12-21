@@ -22,6 +22,20 @@ appId: ${APP_ID}
 - tapOn:
     text: "Esqueci minha senha"
     label: "20.06 · toca em Esqueci minha senha"
+# entrada-no-escuro (#279, DEC-433): a etapa roda com o aparelho no escuro e no claro.
+- extendedWaitUntil:
+    visible:
+      id: "forgot-send"
+    timeout: ${15000 * LENTO}
+    label: "20.06a · a tela Esqueci a senha abriu"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "20_esqueci_a_senha"
+      O_QUE: "A tela Esqueci a senha segue o tema do aparelho: fundo, campo e textos legíveis, no claro e no escuro (entrada-no-escuro)."
+    label: "20.06p · print da tela Esqueci a senha"
 - tapOn:
     id: "forgot-send"
     label: "20.07 · pede o código"
