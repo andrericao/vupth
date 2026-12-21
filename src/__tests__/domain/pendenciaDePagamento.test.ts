@@ -5,6 +5,7 @@ import {
   pendenciasDoErro,
   podeAvisarQuePagou,
   precisaConfirmarRecebi,
+  chavePixLegivel,
   pixDoPagamento,
   reais,
   textoDoStatus,
@@ -75,6 +76,16 @@ describe('pixDoPagamento', () => {
 
   it('sem pagamento: vazio', () => {
     expect(pixDoPagamento(null)).toEqual({ codigo: null, qrImagem: null, viaAsaas: false, teste: false });
+  });
+});
+
+describe('chavePixLegivel (DEC-438)', () => {
+  it('o telefone aparece com a máscara; as outras chaves, iguais; sem chave, nada', () => {
+    expect(chavePixLegivel('+5511111111111', 'PHONE')).toBe('(11) 11111-1111');
+    expect(chavePixLegivel('+551133334444', 'PHONE')).toBe('(11) 3333-4444');
+    expect(chavePixLegivel('+1555', 'PHONE')).toBe('+1555');
+    expect(chavePixLegivel('a@b.com', 'EMAIL')).toBe('a@b.com');
+    expect(chavePixLegivel(null, 'PHONE')).toBeNull();
   });
 });
 

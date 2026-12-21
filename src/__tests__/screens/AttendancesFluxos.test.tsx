@@ -574,6 +574,13 @@ describe('Atendimentos — o que sobra (cobertura-98)', () => {
     expect(mockJoin).toHaveBeenCalledWith(expect.objectContaining({ attendanceId: 'v1' }));
   });
 
+  it('atendimento ativo no histórico e, no aparelho, só a fila antiga encerrada: a fila nova entra', () => {
+    contagem({ activeQueue: { attendanceId: 'velho', status: 'FINISHED' }, isInQueue: false });
+    historico([{ ...REALIZADO, id: 'v1', status: 'SCHEDULED', scheduledTime: new Date().toISOString() }]);
+    renderWithProviders(<Attendances />);
+    expect(mockJoin).toHaveBeenCalledWith(expect.objectContaining({ attendanceId: 'v1' }));
+  });
+
   it('o convite sem o nome do profissional abre a avaliação mesmo assim', () => {
     contagem({ activeQueue: null, isInQueue: false });
     historico([{ ...REALIZADO, professionalName: undefined }]);

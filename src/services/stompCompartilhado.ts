@@ -44,8 +44,8 @@ function comTeto<T>(promessa: Promise<T> | T, ms: number): Promise<T> {
 //   conectar quando vence em ate 2 min, ou depois de um ERROR INVALID_TOKEN
 //   (renovar-token-no-ws, 03/10 — pre-requisito para o Backend recusar o
 //   CONNECT invalido);
-// - sem `forceBinaryWSFrames`/`appendMissingNULLonIncoming` (01/08: atrapalham
-//   o parse com o Spring correto);
+// - COM `forceBinaryWSFrames`/`appendMissingNULLonIncoming` (13/12, ws-ainda-conectando: sem eles o
+//   CONNECTED nunca era lido no Android; a retirada de 01/08 deixou o canal em "Conectando…");
 // - C18: o Android suspende o processo e o socket morre sem evento — ao voltar
 //   ao primeiro plano desconectado, reconecta.
 
@@ -79,6 +79,11 @@ function conectar() {
     webSocketFactory: () => new WebSocket(WS_URL),
     reconnectDelay: 5000,
     connectionTimeout: TETO_DO_CONNECTED_MS,
+    // ws-ainda-conectando (13/12, logcat do Xiaomi com o #267): o socket abria e fechava com 1000 a cada ~26 s
+    // (o teto de 20 s + o reconnectDelay): o CONNECTED nunca era lido. O WebSocket do React Native corta o NULL
+    // do fim do frame, e o stompjs fica esperando o fim. O Partner (mesmo RN 0.81 e stompjs 7) liga os dois.
+    forceBinaryWSFrames: true,
+    appendMissingNULLonIncoming: true,
     beforeConnect: async () => {
       let token = await SecureStore.getItemAsync(TOKEN_KEY);
       if (token && (renovarNaProxima || precisaRenovar(token))) {
