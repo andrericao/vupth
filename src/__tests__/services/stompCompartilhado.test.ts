@@ -203,6 +203,14 @@ describe('o token do CONNECT', () => {
     sair();
   });
 
+  // ws-ainda-conectando (13/12): sem os dois, o WebSocket do React Native corta o NULL e o CONNECTED não é lido.
+  it('liga forceBinaryWSFrames e appendMissingNULLonIncoming, como o Partner', () => {
+    const sair = assinar('/topic/a', 'public', jest.fn());
+    expect(mockClientes[0].config.forceBinaryWSFrames).toBe(true);
+    expect(mockClientes[0].config.appendMissingNULLonIncoming).toBe(true);
+    sair();
+  });
+
   it('o recibo do aviso (DEC-305) só sai com a conexão de pé', () => {
     expect(publicar('/app/alerts/ack', { id: 'x' })).toBe(false);
     const sair = assinar('/user/queue/alerts', 'personal', jest.fn());

@@ -82,6 +82,11 @@ var tiradas = {};
 });
 console.log("refeicoes tiradas: " + Object.keys(tiradas).length);
 
+// Chave Pix do profissional, quando a etapa a passa (ficticia): tipo telefone, titular = o profissional.
+if (typeof CHAVE_PIX !== "undefined" && CHAVE_PIX) {
+  pedir("PUT", "/professional/me/pix", { key_type: "PHONE", key: CHAVE_PIX, holder_name: prof }, sessao.access_token);
+}
+
 // Trabalhando: a loja abre sozinha (open_status derivado, S1 fatia 2).
 pedir("PATCH", "/professional/me/status", { status: "WORKING" }, sessao.access_token);
 // loja-nasce-fechada-e-reset (Backend 5f00a07): o profissional nasce com a fila fechada e ela so abre na mao.
