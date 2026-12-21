@@ -9,14 +9,32 @@ const mockBuscar = jest.fn();
 jest.mock('@services/codigoDeInicioService', () => ({
   codigoDeInicioService: { buscar: (...a: unknown[]) => mockBuscar(...a) },
 }));
+let mockLigado = true;
+const mockChave = jest.fn();
+jest.mock('@hooks/useRecursos', () => ({
+  useRecurso: (chave: string) => {
+    mockChave(chave);
+    return mockLigado;
+  },
+}));
 jest.mock('expo-secure-store');
 
 // codigo-de-inicio (DEC-303): a linha do código na fila.
 describe('CodigoDeInicio', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockLigado = true;
     useCodigoDeInicioStore.setState({ codigos: {} });
     useAuthStore.setState({ accessToken: 'tk' });
+  });
+
+  it('com a chave desligada, nada aparece nem é buscado, mesmo com código guardado (DEC-375)', () => {
+    mockLigado = false;
+    useCodigoDeInicioStore.setState({ codigos: { a1: '137' } });
+    const { queryByTestId } = renderWithProviders(<CodigoDeInicio attendanceId="a1" cor="cor-de-teste" />);
+    expect(mockChave).toHaveBeenCalledWith('codigo_de_inicio');
+    expect(queryByTestId('codigo-de-inicio')).toBeNull();
+    expect(mockBuscar).not.toHaveBeenCalled();
   });
 
   it('busca o código, guarda no aparelho e mostra', async () => {
