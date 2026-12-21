@@ -30,6 +30,22 @@ type Alvo = {
   __vupthAlertOriginal?: typeof Alert.alert;
 };
 
+/** Quanto o aviso pedido na abertura espera a nossa caixa antes de cair no Alert do sistema. */
+export const ESPERA_DO_HOST_MS = 3000;
+
+/** Chama `pronto(true)` quando o host montar, ou `pronto(false)` se ele nao vier no prazo. Uma vez so. */
+function esperarHost(pronto: (montou: boolean) => void) {
+  const fim = (montou: boolean) => {
+    clearTimeout(prazo);
+    parar();
+    pronto(montou);
+  };
+  const parar = useDialogoStore.subscribe((s) => {
+    if (s.hostMontado) fim(true);
+  });
+  const prazo = setTimeout(() => fim(false), ESPERA_DO_HOST_MS);
+}
+
 export function dialogoNativoInstalado(alvo: Alvo = Alert as unknown as Alvo): boolean {
   return alvo.__vupthDialogo === true;
 }
@@ -50,17 +66,16 @@ export function instalarDialogoNativo(deps: {
   const hostMontado = deps.hostMontado ?? (() => useDialogoStore.getState().hostMontado);
 
   alvo.__vupthAlertOriginal = original;
-  alvo.alert = ((titulo: string, mensagem?: string, botoes?: any[], opcoes?: OpcoesDoAlert) => {
-    if (!hostMontado()) {
-      // Repassa exatamente o que veio: sem opcoes, a mesma chamada de antes. So o
-      // tipo e o selo ficam de fora — o Alert do sistema nao os conhece.
-      if (opcoes === undefined) original(titulo, mensagem, botoes);
-      else {
-        const { tipo, selo, ...doSistema } = opcoes;
-        original(titulo, mensagem, botoes, doSistema);
-      }
-      return;
+  const abrirNoSistema = (titulo: string, mensagem?: string, botoes?: any[], opcoes?: OpcoesDoAlert) => {
+    // Repassa exatamente o que veio: sem opcoes, a mesma chamada de antes. So o
+    // tipo e o selo ficam de fora — o Alert do sistema nao os conhece.
+    if (opcoes === undefined) original(titulo, mensagem, botoes);
+    else {
+      const { tipo, selo, ...doSistema } = opcoes;
+      original(titulo, mensagem, botoes, doSistema);
     }
+  };
+  const abrirNoApp = (titulo: string, mensagem?: string, botoes?: any[], opcoes?: OpcoesDoAlert) => {
     const lista = botoes && botoes.length > 0 ? botoes : [{ text: "OK" }];
     abrirDialogo({
       titulo,
@@ -72,6 +87,18 @@ export function instalarDialogoNativo(deps: {
       tipo: opcoes?.tipo,
       selo: opcoes?.selo,
     }).then((indice) => lista[indice]?.onPress?.());
+  };
+  alvo.alert = ((titulo: string, mensagem?: string, botoes?: any[], opcoes?: OpcoesDoAlert) => {
+    if (!hostMontado()) {
+      // pergunta-na-caixa-do-app (20/12): o toque no push com o app fechado pede "Foi você?" ANTES de o host montar, e a
+      // pergunta saia na caixa do Android. Espera o host; se ele nao vier, o Alert do sistema, para nunca ficar mudo.
+      esperarHost((montou) => {
+        if (montou) abrirNoApp(titulo, mensagem, botoes, opcoes);
+        else abrirNoSistema(titulo, mensagem, botoes, opcoes);
+      });
+      return;
+    }
+    abrirNoApp(titulo, mensagem, botoes, opcoes);
   }) as typeof Alert.alert;
   alvo.__vupthDialogo = true;
   return true;
