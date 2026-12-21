@@ -1,7 +1,11 @@
 import { HStack, Text, VStack } from '@gluestack-ui/themed';
 
 import { useCodigoDeInicio } from '@hooks/useCodigoDeInicio';
+import { useRecurso } from '@hooks/useRecursos';
 import { fs } from '@stores/fonteStore';
+
+/** A chave no /features/me (DEC-375): so vem quando o Andre liga a obrigatoriedade do codigo. */
+export const CHAVE_DO_CODIGO = 'codigo_de_inicio';
 
 interface Props {
   attendanceId: string | null | undefined;
@@ -9,9 +13,10 @@ interface Props {
   cor: string;
 }
 
-/** A linha "Código de início" da fila (DEC-303). Sem código, nada aparece. */
+/** A linha "Código de início" da fila (DEC-303). Com a chave desligada, o codigo nem e buscado (DEC-375). */
 export function CodigoDeInicio({ attendanceId, cor }: Props) {
-  const codigo = useCodigoDeInicio(attendanceId);
+  const ligado = useRecurso(CHAVE_DO_CODIGO);
+  const codigo = useCodigoDeInicio(ligado ? attendanceId : null);
   if (!codigo) return null;
   return (
     <VStack gap="$0.5" testID="codigo-de-inicio">
