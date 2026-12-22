@@ -113,8 +113,11 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(dados.tolerance_minutes).toBe(30);
     // aviso-agendado: a tela sai primeiro; o "Agendado" vem depois que a janela fechou.
     expect(props.onAgendado).toHaveBeenCalled();
-    expect(alerta).not.toHaveBeenCalledWith('Agendado', expect.anything());
     await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/)));
+    // A ordem, e nao o relogio: com o PC carregado o adiamento ja tinha passado antes da conferencia e o teste
+    // falhava sem defeito (teste no PC de 22/12, 104 s nesta suite). A tela sai antes do "Agendado".
+    const aviso = alerta.mock.calls.findIndex(([titulo]) => titulo === 'Agendado');
+    expect(props.onAgendado.mock.invocationCallOrder[0]).toBeLessThan(alerta.mock.invocationCallOrder[aviso]);
     alerta.mockRestore();
   });
 
