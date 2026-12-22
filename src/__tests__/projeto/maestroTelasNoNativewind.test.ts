@@ -17,6 +17,16 @@ describe("Maestro 50 — telas no NativeWind", () => {
     }
   });
 
+  it("Alterar e-mail: os ids que a etapa usa existem na tela migrada", () => {
+    const tela = ler("src/screens/EditEmail.tsx");
+    // o "antes" roda no app da dev, sem ids novos: a etapa acha a tela pelo texto
+    expect(etapa).toContain('visible: "E-mail atual"');
+    expect(tela).toContain(">E-mail atual<");
+    for (const nome of ["50_email_claro_", "50_email_escuro_", "50_email_letra4_"]) {
+      expect(etapa).toContain(`NOME: "${nome}\${VERSAO_DA_TELA}"`);
+    }
+  });
+
   it("três prints por tela, com antes/depois no nome", () => {
     for (const nome of ["50_recentes_claro_", "50_recentes_escuro_", "50_recentes_letra4_"]) {
       expect(etapa).toContain(`NOME: "${nome}\${VERSAO_DA_TELA}"`);
