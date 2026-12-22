@@ -11,8 +11,6 @@ import { horariosOcupadosDeHoje } from "@domain/encaixe/horarios";
 import { formatClockTime } from "@domain/queue/types";
 import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
 
-/** Espera entre fechar a janela de agendar e abrir o "Agendado": a janela e a tela saem antes (aviso-agendado). */
-export const ESPERA_DO_AVISO_AGENDADO_MS = 400;
 import { intentionsService } from "@services/intentionsService";
 import { establishmentService } from "@services/establishmentService";
 import { useAuthStore } from "@stores/authStore";
@@ -24,6 +22,9 @@ import { OPCOES_DE_TOLERANCIA_MIN, TOLERANCIA_PADRAO_MIN, rotuloDaTolerancia } f
 import { alertaTipado } from "@utils/alertaTipado";
 import { mensagemDoCupom } from "@domain/campanhas";
 import { usePagamentoAdiantado, AVISO_DE_PAGAMENTO_ADIANTADO } from "@hooks/usePagamentoAdiantado";
+
+/** Espera entre fechar a janela de agendar e abrir o "Agendado": a janela e a tela saem antes (aviso-agendado). */
+export const ESPERA_DO_AVISO_AGENDADO_MS = 400;
 
 type Props = {
   visible: boolean;
