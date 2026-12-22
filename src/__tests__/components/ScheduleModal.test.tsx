@@ -60,7 +60,7 @@ describe('ScheduleModal — barra de encaixe', () => {
     await act(async () => {});
     expect(getAllByText('Agendar')).toHaveLength(2); // o título e o botão
     expect(queryByText('Confirmar')).toBeNull();
-    expect(queryByText('Pedir')).toBeNull();
+    expect(queryByText('Solicitar')).toBeNull();
   });
 
   // agendar-com-pagamento-adiantado (DEC-105/115): 3 faltas avisam em uma linha; agendar nao e barrado.
@@ -271,7 +271,7 @@ describe('ScheduleModal — modo corte', () => {
     const onEscolher = jest.fn();
     const { getByTestId, getByText, props } = abrir({ corte: { onEscolher } });
     await act(async () => {});
-    expect(getByText('Pedir atendimento')).toBeTruthy();
+    expect(getByText('Solicitar atendimento')).toBeTruthy();
     expect(getByText('O profissional responde em 5 min.')).toBeTruthy();
     fireEvent.press(getByTestId('corte-assim-que-abrir'));
     expect(onEscolher).toHaveBeenCalledWith(null);
@@ -291,19 +291,19 @@ describe('ScheduleModal — modo corte', () => {
   // avisasse que dava para rolar. Os botões saem da rolagem e ficam no rodapé da
   // caixa: o que cresce com a fonte do aparelho é o miolo, que rola; os botões
   // aparecem sempre.
-  it('"Pedir" e "Cancelar" ficam no rodapé fixo, fora da rolagem', async () => {
+  it('"Solicitar" e "Cancelar" ficam no rodapé fixo, fora da rolagem', async () => {
     const { getByTestId } = abrir({ corte: { onEscolher: jest.fn() } });
     await act(async () => {});
     const rolagem = within(getByTestId('agenda-rolagem'));
     expect(rolagem.queryByText('Cancelar')).toBeNull();
-    expect(rolagem.queryByText('Pedir')).toBeNull();
+    expect(rolagem.queryByText('Solicitar')).toBeNull();
     expect(rolagem.queryByTestId('confirmar-agendamento')).toBeNull();
     const rodape = within(getByTestId('agenda-rodape'));
     expect(rodape.getByText('Cancelar')).toBeTruthy();
-    expect(rodape.getByText('Pedir')).toBeTruthy();
+    expect(rodape.getByText('Solicitar')).toBeTruthy();
     expect(rodape.getByTestId('confirmar-agendamento')).toBeTruthy();
     // O miolo (título, "Assim que abrir", dias) é o que rola.
-    expect(rolagem.getByText('Pedir atendimento')).toBeTruthy();
+    expect(rolagem.getByText('Solicitar atendimento')).toBeTruthy();
     expect(rolagem.getByTestId('corte-assim-que-abrir')).toBeTruthy();
   });
 
@@ -325,8 +325,8 @@ describe('ScheduleModal — modo corte', () => {
     // O 1º botão é o "Assim que abrir"; depois vêm hoje e amanhã.
     fireEvent.press(getAllByRole('button')[2]);
     fireEvent.press(await findByTestId('horario-09:30'));
-    // cancelar-fora-da-caixa (CLI-7): o botão diz só "Pedir" — o horário já está escolhido acima.
-    expect(getByText('Pedir')).toBeTruthy();
+    // cancelar-fora-da-caixa (CLI-7): o botão diz só "Solicitar" (DEC-459) — o horário já está escolhido acima.
+    expect(getByText('Solicitar')).toBeTruthy();
     await act(async () => {
       fireEvent.press(getByTestId('confirmar-agendamento'));
     });
