@@ -47,6 +47,18 @@ describe("Maestro 49 — loja aberta libera o dia", () => {
     expect(etapa).toMatch(/assertNotVisible:\s*\n\s*id: "agenda-nao-liberada"/);
   });
 
+  it("depois, o dia não liberado (amanhã) segue só com a solicitação (DEC-460)", () => {
+    const agendou = etapa.indexOf('visible: "Agendado"');
+    const amanha = etapa.indexOf('text: "Dia \\\\d+"');
+    const naoLiberado = etapa.indexOf('visible:\n      id: "agenda-nao-liberada"');
+    const enviado = etapa.indexOf('visible: "Pedido enviado.*"');
+    expect(amanha).toBeGreaterThan(agendou);
+    expect(naoLiberado).toBeGreaterThan(amanha);
+    expect(enviado).toBeGreaterThan(naoLiberado);
+    expect(etapa).toContain('NOME: "49_amanha_nao_liberado"');
+    expect(ler("src/components/DaySelector.tsx")).toContain("`Dia ${day.dayNumber}`");
+  });
+
   it("fica fora da bateria padrão até o conserto do Backend chegar ao staging (BAK abrir-loja-libera-o-dia)", () => {
     expect(ler(".maestro/bateria.sh")).not.toMatch(/ETAPAS_PADRAO="[^"]*\b49\b/);
   });
