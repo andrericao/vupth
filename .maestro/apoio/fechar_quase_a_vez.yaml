@@ -1,0 +1,14 @@
+# Fecha o aviso "É quase a sua vez!" do app, se estiver na tela. Desde o #271 (ws-ainda-conectando, 21/12) o tempo
+# real conecta no Android e o aviso chega ao vivo como modal (DEC-305), na hora, cobrindo o passo seguinte
+# (bateria completa 2026-12-21_153350: 05.01, 33.10 e 39.08). O aviso tem um botao so (OK).
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible: "É quase a sua vez!"
+    commands:
+      - tapOn:
+          id: "dialogo-botao-0"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
