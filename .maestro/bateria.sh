@@ -3,7 +3,7 @@
 #
 #   bash .maestro/bateria.sh              # pergunta: completa ou so as que nao passaram
 #   bash .maestro/bateria.sh --sem-atualizacao   # pula a 00 (ou --com-atualizacao); sem a flag, pergunta
-#   bash .maestro/bateria.sh --fumaca     # SO a versao (00) e a fumaca (00b, teto de 10 min); a 1a fase
+#   bash .maestro/bateria.sh --fumaca     # SO a versao (00) e a fumaca (00b, teto de 20 min no celular); a 1a fase
 #   bash .maestro/bateria.sh --regressao  # a regressao completa; recusa se a fumaca nao passou neste commit
 #   VUPTH_APP=teste bash .maestro/bateria.sh   # no app "VUPTH teste": o commit esperado e o da branch do item
 #   bash .maestro/bateria.sh --completa   # roda todas, sem perguntar
@@ -18,9 +18,8 @@
 # autofill e o corretor (restaurar.sh), mesmo se a rodada falhar.
 #
 # Ao fim, o relatorio etapa a etapa (✅/❌/⏭), na tela e em relatorio.txt.
-# Os logs e prints de cada rodada caem em .maestro/logs/<data>, versionada
-# (DEC-29): ao fim, a bateria commita SO a pasta .maestro/logs/ e da push, e a
-# equipe le o erro no GitHub, no PC ou na nuvem. Rodada
+# Os logs e prints de cada rodada caem em .maestro/logs/<data>, so no PC
+# (DEC-383). Rodada
 # verde nao guarda nada; rodada vermelha apaga as antigas e fica so a dela —
 # a mesma regra do Partner (limpar-logs, 05/10).
 
@@ -203,13 +202,13 @@ echo ""
 # commit errado no aparelho, nenhuma etapa diz nada.
 #
 # Uma etapa so: ETAPAS="05 06" bash .maestro/bateria.sh
-ETAPAS_PADRAO="00b 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 16b 16c 17 18 19 20 21a 21b 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 39"
-# Fases (André, 01/11): 1) a versao (00) so confere a atualizacao; 2) a fumaca (00b) tem teto de 10 min contados do
+ETAPAS_PADRAO="00b 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 16b 16c 17 18 19 20 21a 21b 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 39 45 46 47"
+# Fases (André, 01/11): 1) a versao (00) so confere a atualizacao; 2) a fumaca (00b) tem teto (20 min no celular) contado do
 # inicio dela; 3) passou, a vez vai para as outras equipes; 4) so depois a regressao completa. A regressao nao
 # repete a fumaca, mas recusa rodar se a fumaca nao passou NESTE commit (aprovados.txt).
-# Teto por perfil: celular 600 s (André, 06/11: "temos que saber até onde passou"; a de 05/11 passou verde em 8min57s,
+# Teto por perfil: celular 1200 s (DEC-367, 17/12: as de 13/12 estouraram os 600 s na 00b.04, ainda avancando;
 # o preparo com login + o L0 gastam ~4min30s); emulador 600 s POR CHAMADA (a fumaca la sao duas, ver fumaca_em_duas).
-case "$PERFIL" in emulador) FUMACA_PRAZO="${FUMACA_PRAZO:-600}" ;; *) FUMACA_PRAZO="${FUMACA_PRAZO:-600}" ;; esac
+case "$PERFIL" in emulador) FUMACA_PRAZO="${FUMACA_PRAZO:-600}" ;; *) FUMACA_PRAZO="${FUMACA_PRAZO:-1200}" ;; esac
 case "$FASE" in
   fumaca) ETAPAS=${ETAPAS:-"00b"} ;;
   regressao) ETAPAS=${ETAPAS:-"${ETAPAS_PADRAO#00b }"} ;;
@@ -557,22 +556,5 @@ else
   echo "Logs e prints em: ${RODADA#$REPO/}"
 fi
 
-# DEC-28/29: os logs vao para o GitHub. Commit so de .maestro/logs/ (o pathspec
-# deixa de fora o que mais estiver mudado na pasta). O push so sai se o que sobe
-# for so os logs — codigo sem push espera o push do Andre.
-cd "$REPO" || exit "$STATUS"
-# app-de-teste: na branch do item os logs ficam so no PC, para nao entrarem no PR.
-[ "$CANAL" = teste ] && exit "$STATUS"
-git add -A .maestro/logs/
-if ! git diff --cached --quiet -- .maestro/logs/; then
-  git commit -q -m "chore(logs): bateria Maestro $(basename "$RODADA") — $([ "$STATUS" -eq 0 ] && echo verde || echo FALHA)" -- .maestro/logs/
-  git pull -q --rebase --autostash origin "$BRANCH_PASTA" 2>/dev/null
-  if git diff --name-only "origin/$BRANCH_PASTA"..HEAD | grep -qv '^.maestro/logs/'; then
-    echo "📝 Logs commitados; sobem no proximo push (ha codigo sem push na $BRANCH_PASTA)."
-  elif git push -q origin "HEAD:$BRANCH_PASTA"; then
-    echo "📤 Logs no GitHub (origin/$BRANCH_PASTA)."
-  else
-    echo "⚠️  Push dos logs falhou — sobem no proximo push."
-  fi
-fi
+# DEC-383: log e print ficam so no PC (.gitignore). Nada de commit nem push aqui.
 exit "$STATUS"

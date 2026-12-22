@@ -980,6 +980,9 @@ export function QueueStatus() {
                 )}
               </VStack>
 
+              {/* codigo-em-caixinhas (DEC-398): o codigo de atendimento logo abaixo da frase, em tres caixinhas. */}
+              <CodigoDeInicio attendanceId={attendanceId} cor={cores.onGreen} />
+
               {passed > 0 && initial != null && (
                 <Text fontFamily="$body" fontSize={fs(13)} fontWeight="$semibold" color={`${cores.onGreen}CC`} textAlign="center">
                   Você já passou {passed} {passed === 1 ? "pessoa" : "pessoas"}
@@ -991,8 +994,6 @@ export function QueueStatus() {
             {/* Informações embaixo, nesta ordem: pessoas à frente (some se o profissional ocultar), início estimado
                 (hora do cálculo, sem segundos) e valor do serviço. A ~44 px do botão Opções. */}
             <VStack gap="$2.5" style={{ marginBottom: 44 }} testID="faixa-das-informacoes">
-              {/* codigo-de-inicio (DEC-303): o cliente diz o codigo ao profissional para comecar. */}
-              <CodigoDeInicio attendanceId={attendanceId} cor={cores.onGreen} />
               {peopleAhead != null && (
                 <HStack justifyContent="space-between" alignItems="baseline">
                   <Text fontFamily="$body" fontSize={fs(13)} color={cores.onGreen}>Pessoas à frente</Text>
@@ -1214,6 +1215,8 @@ export function QueueStatus() {
           <Heading
             fontFamily="$heading"
             fontSize="$4xl"
+            // sem a altura propria, o Heading usa a do tamanho padrao e corta o "g" de "Agora"
+            lineHeight="$4xl"
             color={timeColor}
             testID="queue-time"
           >

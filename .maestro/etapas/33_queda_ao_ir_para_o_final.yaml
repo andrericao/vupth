@@ -24,6 +24,10 @@ appId: ${APP_ID}
     label: "33.05 · fecha as caixas"
 # conferencia-por-print (CLI-11, lote 2): aqui o cliente e o 2º, Aguardando. Na 05 ele estava sozinho e o print
 # saia em "Sua vez chegou!" (Xiaomi, 11/12).
+# nome-da-loja-na-fila: o cliente entrou pela API e o app montou a fila pelo servidor; a loja vinha em branco.
+- assertVisible:
+    text: "Loja C.*"
+    label: "33.05o · a fila mostra o nome da loja"
 - runFlow:
     file: ../apoio/para_o_andre.yaml
     env:
@@ -73,6 +77,13 @@ appId: ${APP_ID}
       - runFlow:
           file: ../apoio/esperar_o_sistema.yaml
     label: "33.09 · puxa para atualizar até a faixa aparecer (fecha o aviso da queda se ele vier tarde)"
+# Bateria 2026-12-22_022446 (33.10): com a faixa ja na tela, o "Sua vez adiantou" chegou DEPOIS da 33.09b e cobriu
+# a faixa. Espera ele chegar (ate 20 s) antes de fechar.
+- extendedWaitUntil:
+    visible: "Sua vez adiantou.*"
+    timeout: ${20000 * LENTO}
+    optional: true
+    label: "33.09a · espera o aviso da queda (até 20 s)"
 - runFlow:
     when:
       visible: "Sua vez adiantou.*"
@@ -81,6 +92,10 @@ appId: ${APP_ID}
           text: "Ok"
           optional: true
     label: "33.09b · fecha o aviso da queda, se ainda cobre a faixa"
+# Quem subiu vira o proximo: o "É quase a sua vez!" ao vivo cobre a faixa (bateria 2026-12-21_153350, 33.10).
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "33.09c · fecha o 'É quase a sua vez!', se cobre a faixa"
 - assertVisible:
     id: "faixa-da-tolerancia"
     label: "33.10 · quem subiu vê a faixa sem custo"

@@ -18,6 +18,18 @@ env:
       ABERTURA: "1"
       FILA_FECHADA: "0"
     label: "21.P0 · prepara a etapa"
+# DEC-104: o atraso de quem nunca concluiu um atendimento nao conta (LateArrivalService), e o aviso vem
+# sem "Este é o seu 1º atraso" (bateria 2026-12-17_104426, 21.0B). Um corte concluido pela API antes.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "concluir"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "21.PC · um corte concluído pela API (a conta deixa de ser isenta)"
 - runScript:
     file: ../scripts/fila_pela_api.js
     env:

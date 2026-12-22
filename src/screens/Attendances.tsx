@@ -162,10 +162,11 @@ export function Attendances() {
   // servidor manda, e nunca o contrario: com fila local, nao se toca (ela
   // carrega coisas que o historico nao tem, como a ancora do progresso).
   useEffect(() => {
-    if (activeQueue || history.length === 0) return;
+    // Visitante nao tem fila (limpar-dados-ao-sair): sem sessao, historico nenhum a recoloca.
+    if (!accessToken || (activeQueue && !filaEncerrada(activeQueue.status)) || history.length === 0) return;
     const ativo = atendimentoAtivo(history);
     if (ativo) useQueueStore.getState().joinQueue(filaDoAtendimento(ativo));
-  }, [activeQueue, history]);
+  }, [accessToken, activeQueue, history]);
   const [cancellingSwapId, setCancellingSwapId] = useState<string | null>(null);
 
   // CONVITE para avaliar, no lugar de pedágio: quem fugiu do popup uma vez não

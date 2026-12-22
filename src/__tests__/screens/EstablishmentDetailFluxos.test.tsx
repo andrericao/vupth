@@ -115,6 +115,24 @@ describe('EstablishmentDetail — loja indisponível (DEC-273)', () => {
   });
 });
 
+describe('EstablishmentDetail — contatos da loja (DEC-405)', () => {
+  it('preenchidos: telefone e Instagram como texto', () => {
+    mockLoja = { ...LOJA, phone: '(11) 98888-7777', instagram: 'https://instagram.com/barbearia/' };
+    const { getByTestId, getByText } = renderWithProviders(<EstablishmentDetail />);
+    expect(getByTestId('telefone-da-loja')).toBeTruthy();
+    expect(getByText('(11) 98888-7777')).toBeTruthy();
+    expect(getByTestId('instagram-da-loja')).toBeTruthy();
+    expect(getByText(/^barbearia/)).toBeTruthy();
+  });
+
+  it('vazios: nenhuma das duas linhas', () => {
+    mockLoja = { ...LOJA, phone: null, instagram: '  ' };
+    const { queryByTestId } = renderWithProviders(<EstablishmentDetail />);
+    expect(queryByTestId('telefone-da-loja')).toBeNull();
+    expect(queryByTestId('instagram-da-loja')).toBeNull();
+  });
+});
+
 describe('EstablishmentDetail — com foto', () => {
   it('o nome sobre a foto, avaliações e distância, e a foto ampliada', () => {
     const { getByText, getByTestId } = renderWithProviders(<EstablishmentDetail />);

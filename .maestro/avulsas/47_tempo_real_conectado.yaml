@@ -1,0 +1,49 @@
+# Etapa avulsa 47 (ws-ainda-conectando): roda num maestro test proprio. Conta nova entra na fila pela API e o app
+# reabre com a fila ativa (como a 46). No fim, a entrada e desfeita pela API.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "47"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "47.P0 · prepara a etapa"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "47.PD · entra na fila pela API"
+- stopApp:
+    label: "47.PE · fecha o app"
+- launchApp:
+    permissions:
+      location: deny
+      notifications: deny
+    label: "47.PF · abre o app de novo (traz a fila ativa)"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "47.PG · fecha as caixas"
+- runFlow:
+    file: ../etapas/47_tempo_real_conectado.yaml
+    label: "47.E1 · roda 47_tempo_real_conectado"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "sair-da-ativa"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+    label: "47.PH · desfaz a entrada pela API"

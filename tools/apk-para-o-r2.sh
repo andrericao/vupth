@@ -4,10 +4,9 @@
 #   bash tools/apk-para-o-r2.sh
 #
 # Pega o ultimo build `prod-apk` terminado no EAS, baixa e sobe no bucket R2
-# de PRODUCAO do Backend (o das fotos), em `apk/vupth.apk` (nome fixo). O site
-# redireciona `/baixar` para ele
-# (public/_redirects), entao o link que circula nunca muda. Rodar depois de
-# cada `eas build --profile prod-apk`.
+# de PRODUCAO do Backend (o das fotos), em `apk/vupth.apk` (nome fixo).
+# Desde 18/12 o `/baixar` leva a Google Play (public/_redirects) e o site nao
+# aponta mais para este arquivo: so rodar para quem precisar do APK direto.
 #
 # Precisa: login no EAS (`eas whoami`), jq, curl 7.75+ (assina o S3 sozinho) e
 # as mesmas chaves S3 do Backend, as de PRODUCAO, no ambiente:
@@ -41,4 +40,4 @@ curl -fsS --aws-sigv4 "aws:amz:auto:s3" \
   -T "$TMP/vupth.apk" \
   "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com/$R2_BUCKET/apk/vupth.apk"
 
-echo "Pronto: /baixar entrega o $VERSAO."
+echo "Pronto: o APK $VERSAO esta no R2 (o /baixar leva a Google Play)."

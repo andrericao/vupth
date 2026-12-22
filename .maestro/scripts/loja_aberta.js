@@ -3,6 +3,8 @@
 // depender dele. Solo shop: o dono e o proprio profissional.
 //
 // Entradas (env do runScript): API, SENHA, TAG
+// Opcionais (foto do passo a passo, DEC-436): NOME_LOJA, NOME_PROF, NOME_SERVICO e PRECO com BASE (o que o
+//   profissional recebe), para a tela sair com nomes apresentaveis; CHAVE_PIX (telefone). Sem eles, os nomes de teste de sempre.
 // Saidas: output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
 //         output.SERVICO_ID, output.EMAIL_PROF
 
@@ -28,8 +30,11 @@ function renovar(refresh) {
   return pedir("POST", "/auth/refresh", { refresh_token: refresh });
 }
 
-var loja = "Loja C" + TAG;
-var prof = "Prof" + TAG;
+var loja = typeof NOME_LOJA !== "undefined" && NOME_LOJA ? NOME_LOJA : "Loja C" + TAG;
+var prof = typeof NOME_PROF !== "undefined" && NOME_PROF ? NOME_PROF : "Prof" + TAG;
+var corte = typeof NOME_SERVICO !== "undefined" && NOME_SERVICO ? NOME_SERVICO : "Corte " + TAG;
+var preco = typeof PRECO !== "undefined" && PRECO ? Number(PRECO) : 42.9;
+var base = typeof BASE !== "undefined" && BASE ? Number(BASE) : 40;
 var email = "prop_c" + TAG + "@teste.com";
 
 pedir("POST", "/auth/register", { email: email, password: SENHA });
@@ -40,7 +45,8 @@ sessao = renovar(sessao.refresh_token);
 
 // Sem horario a loja nao abre (422 ESTABLISHMENT_HOURS_REQUIRED). O dia todo,
 // para a bateria rodar a qualquer hora (perto da meia-noite, o bateria.sh espera).
-pedir("PATCH", "/establishment/" + est.id + "/general-infos", { opening_time: "00:00", closing_time: "23:59" }, sessao.access_token);
+// contatos-na-loja (DEC-405): a loja de teste tem telefone e Instagram, para a etapa 03 conferir as duas linhas.
+pedir("PATCH", "/establishment/" + est.id + "/general-infos", { opening_time: "00:00", closing_time: "23:59", phone: "(11) 3333-4444", instagram: "@lojadeteste" }, sessao.access_token);
 
 var p = pedir("POST", "/professional/quick-create", { name: prof, establishmentId: est.id, specialty: "Corte" }, sessao.access_token);
 sessao = renovar(sessao.refresh_token);
@@ -48,13 +54,13 @@ sessao = renovar(sessao.refresh_token);
 var servico = pedir("POST", "/establishment/" + est.id + "/service-items", {
   establishmentId: est.id,
   serviceItemType: "CORTE_MAQUINA",
-  customName: "Corte " + TAG,
+  customName: corte,
   // preco-sobre-o-total (DEC-54): R$ 40 para o profissional, sem absorcao —
   // o cliente paga 42,90 (o menor X,90 em que preco - 4% - 2% >= 40). O preco
   // antigo leva 422 do Backend novo. Os mesmos campos do preparo.js do Partner.
-  price: 42.9,
-  pro_receives: 40,
-  base_price: 40,
+  price: preco,
+  pro_receives: base,
+  base_price: base,
   estimatedMinutes: 30
 }, sessao.access_token);
 
@@ -64,6 +70,27 @@ var dias = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", 
   return { day: dia, closed: false, opens: "00:00", closes: "23:59" };
 });
 pedir("PUT", "/professional/me/hours/weekly", { days: dias }, sessao.access_token);
+
+// O profissional nasce com Almoco 12:00 e Janta 18:00 (dias uteis). Perto da hora o Partner abre "Hora da
+// janta" por cima da Fila (21b, 17/12 18:09, PJ1.02c), e a Janta tira do dia a refeicao da 39 depois das
+// 15:00 (39.10). A loja de teste fica sem refeicoes. A listagem e do dia: hoje e daqui a 2 dias pegam as de
+// dias uteis tambem no fim de semana.
+var refeicoes = "/api/v1/professionals/" + p.id + "/intervals";
+var tiradas = {};
+[0, 2].forEach(function (mais) {
+  var dia = new Date(Date.now() + mais * 86400000).toISOString().slice(0, 10);
+  (pedir("GET", refeicoes + "?date=" + dia, null, sessao.access_token) || []).forEach(function (r) {
+    if (!r.intervalId || tiradas[r.intervalId]) return;
+    pedir("DELETE", refeicoes + "/" + r.intervalId, null, sessao.access_token);
+    tiradas[r.intervalId] = true;
+  });
+});
+console.log("refeicoes tiradas: " + Object.keys(tiradas).length);
+
+// Chave Pix do profissional, quando a etapa a passa (ficticia): tipo telefone, titular = o profissional.
+if (typeof CHAVE_PIX !== "undefined" && CHAVE_PIX) {
+  pedir("PUT", "/professional/me/pix", { key_type: "PHONE", key: CHAVE_PIX, holder_name: prof }, sessao.access_token);
+}
 
 // Trabalhando: a loja abre sozinha (open_status derivado, S1 fatia 2).
 pedir("PATCH", "/professional/me/status", { status: "WORKING" }, sessao.access_token);

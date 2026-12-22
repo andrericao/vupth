@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
+import { LINK_DA_PLAY } from '@domain/divulgacao';
 
 // landing-cliente-nova (30/11): a landing da Design (vupth-docs/landing-page-client-1) substitui a de 28/11, no mesmo
 // endereço. Antes, landing-page (CLI, 28/11). DEC-257: mora em site/, o projeto
@@ -79,10 +80,12 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
     expect(html).toContain(`<meta name="twitter:image" content="${og}">`);
   });
 
-  it('"Para profissionais" leva à apresentação do parceiro', () => {
+  it('"Sou profissional" leva à apresentação do profissional, nunca direto ao app web (DEC-366)', () => {
     const links = html.match(/<a class="link-parceiros" href="([^"]+)"/g) ?? [];
     expect(links.length).toBeGreaterThanOrEqual(1);
-    for (const l of links) expect(l).toContain('href="https://parceiro.vupth.com/apresentacao"');
+    for (const l of links) expect(l).toContain('href="https://apresentacao.vupth.com/parceiros"');
+    expect(html.match(/>Sou profissional<\/a>/g)).toHaveLength(links.length);
+    expect(html).not.toContain('https://parceiro.vupth.com');
   });
 
   it('download só pela Play (DEC-266): nenhum link ao APK na página nem no protótipo', () => {
@@ -152,6 +155,30 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
     expect(fs.statSync(path.join(pasta, 'assets/marca/og-landing.png')).size).toBeLessThan(300 * 1024);
   });
 
+  it('Como funciona: as 8 telas aprovadas, na ordem do mockup, leves e com alt (DEC-393)', () => {
+    const titulos = [...html.matchAll(/<li class="passo-tela" id="passo-(\d)">\s*<h3><span class="passo-numero">Passo \d<\/span>([^<]+)<\/h3>\s*<p>[^<]{10,}<\/p>\s*<div class="passo-moldura">\s*<img src="assets\/app\/passos\/0(\d)\.webp[^"]*" alt="[^"]{10,}"/g)];
+    expect(titulos.map((m) => [m[1], m[3], m[2]])).toEqual([
+      ['1', '1', 'Escolha o local'],
+      ['2', '2', 'Busque pelo nome'],
+      ['3', '3', 'Escolha o profissional'],
+      ['4', '4', 'Selecione os serviços'],
+      ['5', '5', 'Entre na fila'],
+      ['6', '6', 'Sua vez chegou'],
+      ['7', '7', 'Pague'],
+      ['8', '8', 'Avalie'],
+    ]);
+    for (let n = 1; n <= 8; n++) expect(fs.statSync(path.join(pasta, `assets/app/passos/0${n}.webp`)).size).toBeLessThan(40 * 1024);
+    // DEC-436: cada print leva "Passo N" e a descrição; a 8 (mais baixa) cabe inteira na moldura
+    const passos = [...html.matchAll(/<span class="passo-numero">Passo (\d)<\/span>[^<]+<\/h3>\s*<p>[^<]{10,}<\/p>/g)];
+    expect(passos.map((m) => m[1])).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+    expect(css).toMatch(/#passo-8 img \{\s*object-fit: contain;/);
+    // no celular, um print por vez: a tela ocupa a largura toda e o vão esconde a seguinte
+    expect(css).toMatch(/\.passo-tela \{\s*flex-basis: 100%;[^}]*scroll-snap-stop: always;/);
+    // arrasta para o lado e para em cada tela
+    expect(css).toMatch(/\.carrossel-passos \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
+    expect(html).not.toContain('Três toques');
+  });
+
   it('rodapé com suporte, termos e privacidade', () => {
     expect(html).toContain('https://suporte.vupth.com/');
     expect(html).toContain('href="https://suporte.vupth.com/termos"');
@@ -176,14 +203,16 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
   });
 
   describe('apresentacao.vupth.com (DEC-257/260): a apresentação só no navegador', () => {
-    it('o app não serve a apresentação (o App Link cobre app.vupth.com inteiro)', () => {
-      expect(fs.existsSync(path.join(raiz, 'public/apresentacao'))).toBe(false);
+    it('na produção o app não serve a apresentação (o App Link cobre app.vupth.com inteiro); só na dev (DEC-428)', () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { previaLiberada } = require('../../../functions/apresentacao/[[rota]].js');
+      expect(['app.vupth.com', 'vupth.pages.dev', 'dev.vupth.pages.dev'].map(previaLiberada)).toEqual([false, false, true]);
       expect(fs.existsSync(path.join(raiz, 'public/landing'))).toBe(false);
       const appConfig = fs.readFileSync(path.join(raiz, 'app.config.js'), 'utf8');
       expect(appConfig).not.toMatch(/host:\s*["']vupth\.com["']/);
     });
 
-    it('a raiz leva a /clientes/, os endereços antigos aos novos, e o /baixar ao APK, como no app', () => {
+    it('a raiz leva a /clientes/, os endereços antigos aos novos, e o /baixar à Google Play, como no app', () => {
       const redir = fs.readFileSync(path.join(site, 'public/_redirects'), 'utf8');
       const doApp = fs.readFileSync(path.join(raiz, 'public/_redirects'), 'utf8');
       expect(redir).toMatch(/^\/\s+\/clientes\/\s+302$/m);
@@ -193,9 +222,9 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
       expect(redir).toMatch(/^\/apresentacao\/parceiros\/\*\s+\/parceiros\/:splat\s+301$/m);
       // o mais específico vem antes: senão /apresentacao/* engoliria o /apresentacao/parceiros
       expect(redir.indexOf('/apresentacao/parceiros/*')).toBeLessThan(redir.indexOf('/apresentacao/*'));
-      const apk = (t: string) => /^\/baixar\s+(\S+)\s+302$/m.exec(t)?.[1];
-      expect(apk(redir)).toBeDefined();
-      expect(apk(redir)).toBe(apk(doApp));
+      const baixar = (t: string) => /^\/baixar\s+(\S+)\s+302$/m.exec(t)?.[1];
+      expect(baixar(redir)).toBe(LINK_DA_PLAY);
+      expect(baixar(doApp)).toBe(LINK_DA_PLAY);
       expect(redir).not.toMatch(/^\/\*/m);
     });
 
@@ -280,10 +309,16 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
       afterEach(() => { global.fetch = realFetch; });
 
       it('monta o destino na origem do Partner, com o resto do caminho e a busca', () => {
-        expect(fn.ORIGEM_PADRAO).toBe('https://parceiro.vupth.com/apresentacao/parceiros');
-        expect(fn.destino('https://apresentacao.vupth.com/parceiros/', undefined)).toBe(`${fn.ORIGEM_PADRAO}/`);
+        expect(fn.ORIGEM_PADRAO).toBe('https://apresentacao.vupth.com/parceiros');
+        expect(fn.destino('https://dev.vupth-site.pages.dev/parceiros/', undefined)).toBe(`${fn.ORIGEM_PADRAO}/`);
         expect(fn.destino('https://apresentacao.vupth.com/parceiros/landing.css?v=2', 'https://x.dev/ap/'))
           .toBe('https://x.dev/ap/landing.css?v=2');
+      });
+
+      it('não entra em laço: no próprio endereço público, busca direto no Partner (DEC-366)', () => {
+        const doPartner = 'https://parceiro.vupth.com/apresentacao/parceiros';
+        expect(fn.destino('https://apresentacao.vupth.com/parceiros/', undefined)).toBe(`${doPartner}/`);
+        expect(fn.destino('https://apresentacao.vupth.com/parceiros/landing.css?v=2', 'https://apresentacao.vupth.com/parceiros/')).toBe(`${doPartner}/landing.css?v=2`);
       });
 
       it('sem a barra final, redireciona para ela', async () => {
