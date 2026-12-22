@@ -69,7 +69,12 @@ if (ACAO === "pode-marcar-falta") {
   var aberto = doCliente.filter(function (a) { return encerrados.indexOf(a.status) < 0; })[0];
   if (!aberto) throw new Error("o cliente nao tem atendimento em aberto");
   var tokenPro = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
-  if (ACAO === "iniciar") pedir("PATCH", "/attendances/" + aberto.id + "/start", null, tokenPro);
+  if (ACAO === "iniciar") {
+    // codigo-de-inicio (DEC-303): com a chave ligada o inicio pede o codigo, que so o cliente le; desligada, vai sem ele.
+    var codigo = null;
+    try { codigo = pedir("GET", "/attendances/" + aberto.id + "/start-code", null, token).code; } catch (e) { console.log("sem codigo de inicio: " + e); }
+    pedir("PATCH", "/attendances/" + aberto.id + "/start", codigo ? { code: codigo } : null, tokenPro);
+  }
   else pedir("PATCH", "/attendances/" + aberto.id + "/finish", { payment_received: false }, tokenPro);
 } else if (ACAO === "final") {
   // O da frente vai para o final: quem estava atras sobe (queda brusca, DEC-128; Backend 85730dc).

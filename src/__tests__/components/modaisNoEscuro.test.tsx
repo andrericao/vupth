@@ -510,7 +510,7 @@ describe.each(TEMAS)('caixas com dados no tema %s', (tema) => {
 
   it('ModalDePagamento: o aviso (faixa e selo de dinheiro) e o Pix, no painel do tema', async () => {
     (paymentService.get as jest.Mock).mockResolvedValue({
-      data: { status: 'PENDING', services_value: 40, penalties_value: 5, amount: 45, pix_copy_paste: '000201pix', holder_name: 'Carlos Lima' },
+      data: { status: 'PENDING', services_value: 40, penalties_value: 5, amount: 45, pix_copy_paste: '000201pix', pix_key: 'carlos@barbearia.com', key_type: 'EMAIL', holder_name: 'Carlos Lima' },
     });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const c = coresDoTema(tema);
@@ -535,10 +535,10 @@ describe.each(TEMAS)('caixas com dados no tema %s', (tema) => {
       ['Pagamento', 'textPrimary', 'painel'],
       ['Serviço', 'textSecondary', 'painel'],
       ['R$ 40,00', 'textPrimary', 'painel'],
+      ['Chave Pix: carlos@barbearia.com', 'textPrimary', 'painel'],
+      ['Copiar Pix', 'onGreen', 'green'],
       ['Já paguei', 'onGreen', 'green'],
     ]);
-    // DEC-129: sem chave, QR nem copia e cola no modal
-    expect(pix.queryByTestId('pix-codigo')).toBeNull();
     pix.unmount();
     act(() => usePendenciaStore.getState().fechar());
   });

@@ -1,5 +1,5 @@
 import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
-import { act, fireEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { ScheduleModal } from '@components/ScheduleModal';
@@ -111,8 +111,10 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(new Date(dados.desiredTime).getHours()).toBe(9);
     // tolerancia-do-agendamento (DEC-313): sem escolher, vai a padrão (30).
     expect(dados.tolerance_minutes).toBe(30);
-    expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/));
+    // aviso-agendado: a tela sai primeiro; o "Agendado" vem depois que a janela fechou.
     expect(props.onAgendado).toHaveBeenCalled();
+    expect(alerta).not.toHaveBeenCalledWith('Agendado', expect.anything());
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/)));
     alerta.mockRestore();
   });
 
@@ -131,6 +133,8 @@ describe('ScheduleModal — barra de encaixe', () => {
       fireEvent.press(getByTestId('confirmar-agendamento'));
     });
     expect((intentionsService.create as jest.Mock).mock.calls[0][0]).toHaveProperty('tolerance_minutes', 60);
+    // aviso-agendado: o "Agendado" adiado sai aqui, e nao no teste seguinte (CI do #296, linha do PAYMENT_PENDING).
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Agendado', expect.any(String)));
     (Alert.alert as jest.Mock).mockRestore();
   });
 
@@ -180,6 +184,8 @@ describe('ScheduleModal — barra de encaixe', () => {
     });
     expect(intentionsService.create).toHaveBeenCalledTimes(1);
     agora.mockRestore();
+    // aviso-agendado: o "Agendado" adiado sai aqui, e nao no teste seguinte.
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.any(String)));
     alerta.mockRestore();
   });
 

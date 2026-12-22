@@ -1126,7 +1126,7 @@ h2 {
 .carrossel-passos {
   list-style: none;
   margin: 36px -24px 0;
-  padding: 4px 24px 18px;
+  padding: 4px 24px 64px;
   display: flex;
   gap: 24px;
   overflow-x: auto;
@@ -1162,11 +1162,22 @@ h2 {
   object-position: top;
 }
 
+/* A tela 8 é mais baixa que a moldura: o cover cortava as laterais (DEC-436). */
+#passo-8 img {
+  object-fit: contain;
+}
+
+/* A sobra embaixo continua a cor da própria foto (o véu do modal). */
+#passo-8 .passo-moldura {
+  background: linear-gradient(rgba(22, 51, 0, 0.35) 0 0), var(--fundo);
+}
+
 .passo-tela h3 {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 18px 0 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 6px;
   font-family: "Archivo", sans-serif;
   font-weight: 700;
   font-size: 19px;
@@ -1177,25 +1188,28 @@ h2 {
   display: grid;
   place-items: center;
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
   background: var(--verde);
   color: var(--floresta);
   font-family: "DM Mono", monospace;
+  letter-spacing: 0;
   font-size: 12.5px;
   font-weight: 500;
 }
 
+/* O texto fica acima do print (DEC-436): duas linhas reservadas, para os prints começarem na mesma altura. */
 .passo-tela p {
-  margin: 0;
+  margin: 0 0 16px;
+  min-height: 3.1em;
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--floresta-suave);
 }
 
 .como-nota {
-  margin: 40px 0 0;
+  margin: 0;
   max-width: 62ch;
   padding-top: 22px;
   border-top: 1px solid rgba(22, 51, 0, 0.16);
@@ -2469,16 +2483,15 @@ h2 {
   }
   .carrossel-passos {
     margin: 28px -18px 0;
-    padding: 4px 18px 18px;
+    padding: 4px 18px 64px;
     scroll-padding: 0 18px;
-    gap: 16px;
+    gap: 36px;
   }
+  /* Um print por vez (DEC-436): a tela ocupa a largura toda e a seguinte não aparece pela borda. */
   .passo-tela {
-    flex-basis: 72vw;
-    max-width: 260px;
-  }
-  .como-nota {
-    margin-top: 30px;
+    flex-basis: 100%;
+    padding: 0 max(0px, calc((100% - 300px) / 2));
+    scroll-snap-stop: always;
   }
   .rodape {
     padding: 40px 18px 84px;

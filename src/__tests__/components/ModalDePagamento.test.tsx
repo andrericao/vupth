@@ -100,10 +100,9 @@ describe('ModalDePagamento', () => {
     expect(usePendenciaStore.getState().aviso).toBeNull();
   });
 
-  // pix-do-profissional-ao-concluir (André, 31/10, DEC-129): o modal existe, mas SEM Pix (nem chave, nem QR,
-  // nem copia e cola): so "ja pagou ou nao".
-  it('o pagamento: serviço, multa, total, para quem, e só "Já paguei" e "Fechar" — sem chave, QR ou copia e cola', async () => {
-    get.mockResolvedValue({ data: { ...PIX, pix_key: 'carlos@barbearia.com' } });
+  // modal-mostra-pix-do-profissional (DEC-438): com a chave cadastrada, o QR, a chave e o "Copiar Pix" do profissional.
+  it('com a chave do profissional: serviço, multa, total, para quem, QR, chave, "Copiar Pix", "Já paguei" e "Fechar"', async () => {
+    get.mockResolvedValue({ data: { ...PIX, pix_key: '+5511111111111', key_type: 'PHONE' } });
     act(() => usePendenciaStore.getState().pagar('a1'));
     const tela = montar();
     expect(tela.getByText('Carregando...')).toBeTruthy();
@@ -112,10 +111,15 @@ describe('ModalDePagamento', () => {
     expect(tela.getByText('Para: Carlos Lima')).toBeTruthy();
     expect(tela.getByTestId('pix-ja-paguei')).toBeTruthy();
     expect(tela.getByTestId('pix-ok')).toBeTruthy();
-    for (const id of ['pix-dropdown', 'pix-codigo', 'pix-qr', 'pix-chave', 'pix-copiar', 'pix-copiar-chave', 'pix-profissional', 'pix-combinado']) {
-      expect(tela.queryByTestId(id)).toBeNull();
-    }
-    expect(tela.queryByText('carlos@barbearia.com')).toBeNull();
+    expect(tela.getByTestId('pix-do-profissional')).toBeTruthy();
+    expect(tela.queryByTestId('pix-do-gateway')).toBeNull();
+    expect(tela.queryByText('A confirmação é automática.')).toBeNull();
+    expect(tela.getByText('Chave Pix: (11) 11111-1111')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(tela.getByTestId('pix-copiar'));
+    });
+    expect(mockCopiar).toHaveBeenCalledWith('000201pix');
+    expect(tela.getByText('Copiado')).toBeTruthy();
     // politica-de-preco-saiba-mais (DEC-91): o total leva ao artigo do Suporte.
     expect(tela.getByTestId('preco-saiba-mais')).toBeTruthy();
 
@@ -127,6 +131,8 @@ describe('ModalDePagamento', () => {
     expect(invalidar).toHaveBeenCalledWith({ queryKey: ['pagamentos-pendentes'] });
     expect(tela.getByTestId('pix-status').props.children).toBe('Aguardando o profissional confirmar');
     expect(tela.queryByTestId('pix-ja-paguei')).toBeNull();
+    // avisou que pagou: o QR sai da tela, para ninguém pagar duas vezes
+    expect(tela.queryByTestId('pix-do-profissional')).toBeNull();
     fireEvent.press(tela.getByTestId('pix-ok'));
     expect(usePendenciaStore.getState().pagando).toBeNull();
   });
@@ -137,8 +143,20 @@ describe('ModalDePagamento', () => {
     const tela = montar();
     expect(await tela.findByTestId('pix-ja-paguei')).toBeTruthy();
     expect(tela.getByTestId('pix-ok')).toBeTruthy();
-    expect(tela.queryByTestId('pix-combinado')).toBeNull();
+    expect(tela.queryByTestId('pix-do-profissional')).toBeNull();
+    expect(tela.queryByTestId('pix-copiar')).toBeNull();
     expect(usePendenciaStore.getState().pagando).toBe('a1');
+  });
+
+  it('já pago ou contestado: sem o QR do profissional', async () => {
+    for (const extra of [{ status: 'PAID' }, { status: 'PENDING', contested: true }]) {
+      get.mockResolvedValue({ data: { ...PIX, pix_key: 'carlos@barbearia.com', key_type: 'EMAIL', ...extra } });
+      act(() => usePendenciaStore.getState().pagar('a1'));
+      const tela = montar();
+      expect(await tela.findByTestId('pix-status')).toBeTruthy();
+      expect(tela.queryByTestId('pix-do-profissional')).toBeNull();
+      tela.unmount();
+    }
   });
 
   it('sem serviço, multa e quem: só o total', async () => {
@@ -310,13 +328,12 @@ describe('ModalDePagamento — pelo Asaas', () => {
     expect(tela.getByTestId('pix-ja-paguei')).toBeTruthy();
   });
 
-  it('sem gateway: o "Já paguei", sem chave nem drop down', async () => {
-    get.mockResolvedValue({ data: { ...PIX, pix_key: 'chave@prof.com' } });
+  it('sem gateway: o Pix do profissional e o "Já paguei", sem faixa de teste', async () => {
+    get.mockResolvedValue({ data: { ...PIX, pix_key: 'chave@prof.com', key_type: 'EMAIL' } });
     act(() => usePendenciaStore.getState().pagar('a1'));
     const tela = montar();
     expect(await tela.findByTestId('pix-ja-paguei')).toBeTruthy();
-    expect(tela.queryByTestId('pix-dropdown')).toBeNull();
-    expect(tela.queryByTestId('pix-chave')).toBeNull();
+    expect(tela.getByText('Chave Pix: chave@prof.com')).toBeTruthy();
     expect(tela.queryByTestId('pagamento-de-teste')).toBeNull();
   });
 

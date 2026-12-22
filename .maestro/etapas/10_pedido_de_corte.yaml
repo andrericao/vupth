@@ -58,12 +58,13 @@ appId: ${APP_ID}
       true: ${typeof SUPERVISAO !== 'undefined' && SUPERVISAO == '2'}
     commands:
       - extendedWaitUntil:
-          visible: "Pedido aceito"
+          visible: "(Pedido aceito|Pedido de atendimento aceito)"
           timeout: ${300000 * LENTO}
           label: "10.0A · espera o Andre aceitar o pedido no Partner (até 5 min)"
-# O app confere o historico a cada 15 s enquanto ha pedido esperando.
+# O app confere o historico a cada 15 s enquanto ha pedido esperando. Desde o #271 o aviso ao vivo do Backend chega
+# antes, com o titulo da DEC-279 ("Pedido de atendimento aceito"; bateria 2026-12-21_153350, 10.08): vale os dois.
 - extendedWaitUntil:
-    visible: "Pedido aceito"
+    visible: "(Pedido aceito|Pedido de atendimento aceito)"
     timeout: ${60000 * LENTO}
     label: "10.08 · espera Pedido aceito"
 - runFlow:
