@@ -206,7 +206,7 @@ export function ScheduleModal({
       {/* O rotulo nao vira "Agendando..." (guia de texto, regra 6): o botao
           desabilitado com o spinner ja diz que esta enviando. */}
       <Button
-        title={corte ? "Pedir" : solicitar ? "Solicitar agendamento" : "Agendar"}
+        title={corte ? "Solicitar" : solicitar ? "Solicitar agendamento" : "Agendar"}
         isLoading={enviando}
         isDisabled={horario == null || enviando}
         opacity={horario == null ? 0.5 : 1}
@@ -221,7 +221,8 @@ export function ScheduleModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <CaixaDeModal testID="agenda-caixa" rolagemTestID="agenda-rolagem" rodapeTestID="agenda-rodape-caixa" rodape={rodape}>
         <Heading fontFamily="$heading" fontSize="$lg">
-          {corte ? "Pedir atendimento" : solicitar ? "Solicitar agendamento" : "Agendar"}
+          {/* DEC-459: loja fechada = "Solicitar atendimento"; dia nao liberado = "Solicitar agendamento". */}
+          {corte ? "Solicitar atendimento" : solicitar ? "Solicitar agendamento" : "Agendar"}
         </Heading>
         <Text size="sm" color="$brandTextSecondary" mt="$1">
           {corte

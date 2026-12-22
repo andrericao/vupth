@@ -5,7 +5,7 @@ import { renderWithProviders } from '../utils/renderWithProviders';
 import { QueueStatus } from '@screens/QueueStatus';
 
 // cobertura-98 (08/10): entrar na fila — o servidor sem acordar, a loja fechada
-// com o "Pedir atendimento", a fila fechada do profissional e os outros erros.
+// com o "Solicitar atendimento", a fila fechada do profissional e os outros erros.
 
 const mockGoBack = jest.fn();
 const mockLeave = jest.fn();
@@ -175,7 +175,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
   it('oferece o pedido de corte, envia, guarda e volta', async () => {
     mockCreate.mockRejectedValue(lojaFechada);
     const { findByText } = renderWithProviders(<QueueStatus />);
-    const botao = await findByText('Pedir atendimento');
+    const botao = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao);
     });
@@ -197,7 +197,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     mockParams = { professionalId: 'p1', establishmentId: 'e1', serviceItemIds: ['s1'] };
     mockCreate.mockRejectedValue(lojaFechada);
     const { findByText } = renderWithProviders(<QueueStatus />);
-    const botao = await findByText('Pedir atendimento');
+    const botao = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao);
     });
@@ -208,7 +208,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     mockCreate.mockRejectedValue(lojaFechada);
     mockCutCreate.mockRejectedValue({ response: { data: { code: 'CUT_REQUEST_NOT_ALLOWED' } } });
     const { findByText } = renderWithProviders(<QueueStatus />);
-    const botao = await findByText('Pedir atendimento');
+    const botao = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao);
     });
@@ -219,14 +219,14 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     mockCreate.mockRejectedValue(lojaFechada);
     mockCutCreate.mockRejectedValueOnce({ response: { data: { message: 'Limite' } } });
     const { findByText } = renderWithProviders(<QueueStatus />);
-    const botao = await findByText('Pedir atendimento');
+    const botao = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao);
     });
     await waitFor(() => expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'Limite'));
 
     mockCutCreate.mockRejectedValueOnce(new Error('x'));
-    const botao2 = await findByText('Pedir atendimento');
+    const botao2 = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao2);
     });

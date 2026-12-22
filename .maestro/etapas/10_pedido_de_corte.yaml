@@ -27,8 +27,17 @@ appId: ${APP_ID}
     text: "Cancelar"
     label: "10.0Aa · o Cancelar aparece inteiro"
 - assertVisible:
-    text: "Pedir"
-    label: "10.0Ab · o botão diz Pedir"
+    text: "Solicitar"
+    label: "10.0Ab · o botão diz Solicitar (DEC-459)"
+- assertVisible:
+    text: "Solicitar atendimento"
+    label: "10.0Ac · o título diz Solicitar atendimento (DEC-459)"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "10_solicitar_atendimento"
+      O_QUE: "Loja fechada: o modal diz 'Solicitar atendimento' no título e 'Solicitar' no botão, no lugar de 'Pedir' (DEC-459). A Design revisa o texto."
+    label: "10.0Ap · print do Solicitar atendimento"
 - tapOn:
     id: "corte-assim-que-abrir"
     label: "10.0B · toca em Assim que abrir"
