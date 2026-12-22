@@ -727,7 +727,7 @@ export function QueueStatus() {
           </Text>
           {canRequestCut && (
             <Button
-              title="Pedir atendimento"
+              title="Solicitar atendimento"
               mt="$4"
               isLoading={isRequestingCut}
               onPress={async () => {

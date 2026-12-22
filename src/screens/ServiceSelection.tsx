@@ -537,11 +537,11 @@ export function ServiceSelection() {
     cut: {
       key: "cut",
       icon: Scissors,
-      title: "Pedir atendimento",
+      title: "Solicitar atendimento", // DEC-459: no lugar de "Solicitar corte" (serve so a corte)
       // DEC-27: o cliente sempre pode pedir; quem decide e o profissional.
       description: profissionalFora
-        ? "A fila está fechada — peça o atendimento e o profissional decide."
-        : "A loja está fechada — peça o atendimento e o profissional decide.",
+        ? "A fila está fechada — solicite o atendimento e o profissional decide."
+        : "A loja está fechada — solicite o atendimento e o profissional decide.",
       disabled: isRequestingCut,
       onPress: abrirPedidoDeCorte,
     },
