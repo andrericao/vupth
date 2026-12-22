@@ -49,6 +49,10 @@ describe("Maestro — a etapa apaga o que criou (DEC-469)", () => {
     expect(script).not.toMatch(/throw /);
   });
 
+  it("o que a limpeza fez vai ao relatorio da rodada (sobra na rodada verde)", () => {
+    expect(ler(".maestro/bateria.sh")).toMatch(/grep -h "JsConsole: limpeza" "\$pasta\/maestro\.log"[\s\S]*relatorio\.txt/);
+  });
+
   it("a conta de consulta das campanhas (25, 26) entra como EXTRA", () => {
     expect(ler(".maestro/apoio/limpar.yaml")).toContain("output.EMAIL_CONSULTA");
   });
