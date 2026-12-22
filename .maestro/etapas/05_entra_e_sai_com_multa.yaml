@@ -14,10 +14,19 @@ appId: ${APP_ID}
       LOJA_ID: ${output.LOJA_ID}
       SERVICO_ID: ${output.SERVICO_ID}
     label: "05.00 · um corte concluido pela API (a conta deixa de ser isenta)"
-# O corte da 05.00 gera o "É quase a sua vez!" ao vivo, que cobre o botao (bateria 2026-12-21_153350, 05.01).
+# O corte da 05.00 gera avisos ao vivo que cobrem o botao: "É quase a sua vez!" (bateria 2026-12-21_153350) e,
+# por ultimo, "Pagamento efetuado" (bateria 2026-12-22_022446). Espera o ultimo chegar e fecha todos.
 - runFlow:
-    file: ../apoio/fechar_quase_a_vez.yaml
-    label: "05.00b · fecha o 'É quase a sua vez!' do corte da 05.00, se vier"
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "05.00b · fecha os avisos do corte da 05.00 que ja chegaram"
+- extendedWaitUntil:
+    visible: "Pagamento efetuado"
+    timeout: ${20000 * LENTO}
+    optional: true
+    label: "05.00c · espera o 'Pagamento efetuado' do corte da 05.00 (ate 20 s)"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "05.00d · fecha os avisos do corte da 05.00"
 - tapOn:
     id: "primary-queue"
     label: "05.01 · toca em primary-queue"

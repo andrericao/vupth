@@ -50,7 +50,7 @@ appId: ${APP_ID}
     commands:
       # O cliente entra como 1o: o "É quase a sua vez!" ao vivo cobre a loja (bateria 2026-12-21_153350, 39.08).
       - runFlow:
-          file: ../apoio/fechar_quase_a_vez.yaml
+          file: ../apoio/fechar_avisos_ao_vivo.yaml
       - swipe:
           direction: DOWN
           duration: 400
@@ -58,7 +58,7 @@ appId: ${APP_ID}
           file: ../apoio/esperar_o_sistema.yaml
     label: "39.07 · puxa para atualizar até a loja mostrar 1 na fila"
 - runFlow:
-    file: ../apoio/fechar_quase_a_vez.yaml
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
     label: "39.07b · fecha o 'É quase a sua vez!', se cobre a loja"
 - assertVisible:
     text: "1 na fila"
