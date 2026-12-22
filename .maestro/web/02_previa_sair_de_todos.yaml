@@ -1,0 +1,33 @@
+# Prévia "Sair de todos os aparelhos?" (DEC-430, André 19/12): ele aprova olhando os prints, antes do código no app.
+# Roda no Chrome do celular, fora da bateria.sh, com a trava do Maestro, depois que a prévia estiver na dev:
+#   maestro test -e URL=https://dev.vupth.pages.dev .maestro/web/02_previa_sair_de_todos.yaml
+appId: com.android.chrome
+---
+- runFlow:
+    file: previa_sair_de_todos_um_caso.yaml
+    env:
+      CAMPO: "senha"
+      TEMA: "claro"
+      FEITO: "Senha atualizada"
+    label: "W2 · senha, tema claro"
+- runFlow:
+    file: previa_sair_de_todos_um_caso.yaml
+    env:
+      CAMPO: "senha"
+      TEMA: "escuro"
+      FEITO: "Senha atualizada"
+    label: "W2 · senha, tema escuro"
+- runFlow:
+    file: previa_sair_de_todos_um_caso.yaml
+    env:
+      CAMPO: "email"
+      TEMA: "claro"
+      FEITO: "E-mail atualizado"
+    label: "W2 · email, tema claro"
+- runFlow:
+    file: previa_sair_de_todos_um_caso.yaml
+    env:
+      CAMPO: "email"
+      TEMA: "escuro"
+      FEITO: "E-mail atualizado"
+    label: "W2 · email, tema escuro"
