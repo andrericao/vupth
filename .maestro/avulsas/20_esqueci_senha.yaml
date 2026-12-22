@@ -4,6 +4,10 @@ env:
   APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
 ---
 - runFlow:
     file: ../apoio/preparo.yaml

@@ -8,6 +8,10 @@ env:
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
   NOME_CAMPANHA: "MAESTRO CLIENT CUPOM"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
 ---
 - evalScript:
     script: "${output.EMAIL_CONSULTA = 'campanha_c' + (typeof TAG !== 'undefined' && TAG ? String(TAG) : String(Date.now()).slice(-6)) + '25' + '@teste.com'}"
