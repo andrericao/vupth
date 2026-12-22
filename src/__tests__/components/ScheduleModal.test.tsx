@@ -1,5 +1,5 @@
 import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
-import { act, fireEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { ScheduleModal } from '@components/ScheduleModal';
@@ -111,8 +111,10 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(new Date(dados.desiredTime).getHours()).toBe(9);
     // tolerancia-do-agendamento (DEC-313): sem escolher, vai a padrão (30).
     expect(dados.tolerance_minutes).toBe(30);
-    expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/));
+    // aviso-agendado: a tela sai primeiro; o "Agendado" vem depois que a janela fechou.
     expect(props.onAgendado).toHaveBeenCalled();
+    expect(alerta).not.toHaveBeenCalledWith('Agendado', expect.anything());
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/)));
     alerta.mockRestore();
   });
 

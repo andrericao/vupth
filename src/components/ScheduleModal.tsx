@@ -10,6 +10,9 @@ import { horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } fr
 import { horariosOcupadosDeHoje } from "@domain/encaixe/horarios";
 import { formatClockTime } from "@domain/queue/types";
 import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
+
+/** Espera entre fechar a janela de agendar e abrir o "Agendado": a janela e a tela saem antes (aviso-agendado). */
+export const ESPERA_DO_AVISO_AGENDADO_MS = 400;
 import { intentionsService } from "@services/intentionsService";
 import { establishmentService } from "@services/establishmentService";
 import { useAuthStore } from "@stores/authStore";
@@ -167,8 +170,11 @@ export function ScheduleModal({
       );
       const quando = `${String(horario.getDate()).padStart(2, "0")}/${String(horario.getMonth() + 1).padStart(2, "0")} às ${formatClockTime(horario)}`;
       close();
-      Alert.alert("Agendado", `Seu horário ficou para ${quando}. Ele aparece em Atendimentos.`);
       onAgendado?.();
+      // aviso-agendado (bateria 2026-12-22_022446, 07.05): o agendamento era criado e o "Agendado" nao aparecia no
+      // Android. Ele abria no mesmo instante em que esta janela fechava e a tela saia (onAgendado volta ao Inicio).
+      // Abre depois que as duas terminam.
+      setTimeout(() => Alert.alert("Agendado", `Seu horário ficou para ${quando}. Ele aparece em Atendimentos.`), ESPERA_DO_AVISO_AGENDADO_MS);
     } catch (error: any) {
       // Pagamento pendente (CLI-30): fecha a agenda e mostra o aviso com o "Pagar".
       const pendencias = pendenciasDoErro(error);
