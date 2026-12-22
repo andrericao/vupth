@@ -133,6 +133,8 @@ describe('ScheduleModal — barra de encaixe', () => {
       fireEvent.press(getByTestId('confirmar-agendamento'));
     });
     expect((intentionsService.create as jest.Mock).mock.calls[0][0]).toHaveProperty('tolerance_minutes', 60);
+    // aviso-agendado: o "Agendado" adiado sai aqui, e nao no teste seguinte (CI do #296, linha do PAYMENT_PENDING).
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Agendado', expect.any(String)));
     (Alert.alert as jest.Mock).mockRestore();
   });
 
@@ -182,6 +184,8 @@ describe('ScheduleModal — barra de encaixe', () => {
     });
     expect(intentionsService.create).toHaveBeenCalledTimes(1);
     agora.mockRestore();
+    // aviso-agendado: o "Agendado" adiado sai aqui, e nao no teste seguinte.
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.any(String)));
     alerta.mockRestore();
   });
 
