@@ -1,0 +1,24 @@
+# Do Perfil: Tema e tamanho da fonte → Tamanho da letra → PASSO (0 a 4) → Salvar → volta ao Perfil.
+# env: PASSO
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Tema e tamanho da fonte"
+- tapOn:
+    id: "aparencia-fonte"
+- tapOn:
+    id: "fonte-${PASSO}"
+- tapOn:
+    id: "salvar-fonte"
+- extendedWaitUntil:
+    notVisible:
+      id: "salvar-fonte"
+    timeout: ${10000 * LENTO}
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}

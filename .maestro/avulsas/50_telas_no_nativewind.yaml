@@ -1,0 +1,21 @@
+# Etapa avulsa 50 (nativewind-no-app-de-teste, DEC-454): prints das telas migradas. Fora da bateria padrão.
+# VERSAO_DA_TELA: "antes" (app da dev) ou "depois" (app de teste com a branch).
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+  VERSAO_DA_TELA: ${VERSAO_DA_TELA || 'depois'}
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "50"
+      LOJA: "0"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "50.P0 · prepara a etapa"
+- runFlow:
+    file: ../etapas/50_telas_no_nativewind.yaml
+    label: "50.E1 · roda 50_telas_no_nativewind"

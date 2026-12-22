@@ -1,0 +1,24 @@
+# Do Perfil: Tema e tamanho da fonte → Tema → TEMA (claro | escuro | automatico) → Salvar → volta ao Perfil.
+# env: TEMA
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Tema e tamanho da fonte"
+- tapOn:
+    id: "aparencia-tema"
+- tapOn:
+    id: "tema-${TEMA}"
+- tapOn:
+    id: "salvar-tema"
+- extendedWaitUntil:
+    notVisible:
+      id: "salvar-tema"
+    timeout: ${10000 * LENTO}
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}

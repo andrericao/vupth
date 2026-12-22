@@ -1,0 +1,43 @@
+import fs from "fs";
+import path from "path";
+
+// nativewind-no-app-de-teste (DEC-454): a etapa 50 printa cada tela migrada no claro, no escuro e com a letra +4,
+// antes (app da dev) e depois (app de teste com a branch), para o André comparar.
+const ROOT = path.resolve(__dirname, "../../..");
+const ler = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
+
+describe("Maestro 50 — telas no NativeWind", () => {
+  const etapa = ler(".maestro/etapas/50_telas_no_nativewind.yaml");
+
+  it("Recentes: os ids que a etapa usa existem na tela migrada", () => {
+    const tela = ler("src/screens/Recentes.tsx");
+    for (const id of ["recentes-faltas", "recentes-multas", "recentes-atividades"]) {
+      expect(etapa).toContain(`id: "${id}"`);
+      expect(tela).toContain(`testID="${id}"`);
+    }
+  });
+
+  it("três prints por tela, com antes/depois no nome", () => {
+    for (const nome of ["50_recentes_claro_", "50_recentes_escuro_", "50_recentes_letra4_"]) {
+      expect(etapa).toContain(`NOME: "${nome}\${VERSAO_DA_TELA}"`);
+    }
+    expect(ler(".maestro/bateria.sh")).toContain('-e VERSAO_DA_TELA="${VERSAO_DA_TELA:-depois}"');
+  });
+
+  it("termina como começou: claro e letra Normal", () => {
+    const fim = etapa.slice(etapa.lastIndexOf('PASSO: "0"'));
+    expect(fim).toContain('TEMA: "claro"');
+  });
+
+  it("os apoios usam os ids da Aparência", () => {
+    const aparencia = ler("src/screens/Aparencia.tsx");
+    expect(ler(".maestro/apoio/escolher_tema.yaml")).toContain('id: "tema-${TEMA}"');
+    expect(ler(".maestro/apoio/escolher_fonte.yaml")).toContain('id: "fonte-${PASSO}"');
+    expect(aparencia).toContain("testID={`tema-${p}`}");
+    expect(aparencia).toContain("testID={`fonte-${p}`}");
+  });
+
+  it("fica fora da bateria padrão (só roda a pedido, nas duas versões)", () => {
+    expect(ler(".maestro/bateria.sh")).not.toMatch(/ETAPAS_PADRAO="[^"]*\b50\b/);
+  });
+});

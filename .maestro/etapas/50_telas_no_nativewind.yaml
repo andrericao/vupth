@@ -1,0 +1,98 @@
+# nativewind-no-app-de-teste (DEC-454): as telas que vao para o NativeWind, printadas no claro, no escuro e com a
+# letra maior (+4), para o André comparar com o print de antes (a mesma etapa rodada no app da dev).
+# Hoje: Recentes. Cada tela nova entra aqui, com os seus prints. Termina no claro e na letra Normal.
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Perfil"
+    retryTapIfNoChange: true
+    label: "50.01 · toca em Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "50.02 · logado: vê CONTA"
+- runFlow:
+    file: ../apoio/escolher_tema.yaml
+    env:
+      TEMA: "claro"
+    label: "50.03 · tema claro"
+- tapOn:
+    text: "Recentes"
+    label: "50.04 · abre Recentes"
+- extendedWaitUntil:
+    visible:
+      id: "recentes-faltas"
+    timeout: ${15000 * LENTO}
+    label: "50.05 · vê as faltas"
+- assertVisible:
+    id: "recentes-multas"
+    label: "50.06 · vê as multas"
+- assertVisible:
+    id: "recentes-atividades"
+    label: "50.07 · vê as últimas atividades"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_recentes_claro_${VERSAO_DA_TELA}"
+      O_QUE: "Recentes no claro (${VERSAO_DA_TELA}): títulos FALTAS, MULTAS PENDENTES e ÚLTIMAS ATIVIDADES, textos e espaços iguais aos de antes."
+    label: "50.08 · print de Recentes no claro"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.09 · volta ao Perfil"
+- runFlow:
+    file: ../apoio/escolher_tema.yaml
+    env:
+      TEMA: "escuro"
+    label: "50.10 · tema escuro"
+- tapOn:
+    text: "Recentes"
+    label: "50.11 · abre Recentes"
+- extendedWaitUntil:
+    visible:
+      id: "recentes-faltas"
+    timeout: ${15000 * LENTO}
+    label: "50.12 · vê as faltas"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_recentes_escuro_${VERSAO_DA_TELA}"
+      O_QUE: "Recentes no escuro (${VERSAO_DA_TELA}): fundo grafite e textos legíveis, nada branco."
+    label: "50.13 · print de Recentes no escuro"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.14 · volta ao Perfil"
+- runFlow:
+    file: ../apoio/escolher_fonte.yaml
+    env:
+      PASSO: "4"
+    label: "50.15 · letra +4"
+- tapOn:
+    text: "Recentes"
+    label: "50.16 · abre Recentes"
+- extendedWaitUntil:
+    visible:
+      id: "recentes-faltas"
+    timeout: ${15000 * LENTO}
+    label: "50.17 · vê as faltas"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_recentes_letra4_${VERSAO_DA_TELA}"
+      O_QUE: "Recentes no escuro com a letra +4 (${VERSAO_DA_TELA}): os textos crescem como no resto do app."
+    label: "50.18 · print de Recentes com a letra +4"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.19 · volta ao Perfil"
+- runFlow:
+    file: ../apoio/escolher_fonte.yaml
+    env:
+      PASSO: "0"
+    label: "50.20 · volta a letra Normal"
+- runFlow:
+    file: ../apoio/escolher_tema.yaml
+    env:
+      TEMA: "claro"
+    label: "50.21 · volta ao claro"
