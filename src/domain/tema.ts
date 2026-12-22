@@ -124,3 +124,25 @@ export function coresNoGluestack(tema: Tema): CoresDoGluestack {
     ...NOMES_DE_PAPEL.map((papel) => [papel, cores[papel]]),
   ]) as CoresDoGluestack;
 }
+
+// nativewind-no-app-de-teste (DEC-454): as telas que vao para o NativeWind leem a cor de uma VARIAVEL CSS
+// (`bg-vupth-surface` = rgb(var(--vupth-surface))). O TemaDoApp define as variaveis do tema com `vars()`; trocar
+// de tema troca as variaveis, sem mexer em classe. Mesma regra do Partner (src/theme/tema.ts).
+
+/** "#9FE870" -> "159 232 112": o formato que `rgb(var(--x) / <alpha-value>)` espera. */
+export function canais(hex: string): string {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) throw new Error(`cor invalida no tokens.json: ${hex}`);
+  return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`;
+}
+
+/** surfaceAlt -> --vupth-surface-alt (o tailwind.config.js usa a mesma regra). */
+export function nomeDaVariavel(nome: string): string {
+  return `--vupth-${nome.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`)}`;
+}
+
+/** As variaveis CSS do tema, prontas para o `vars()` do NativeWind. */
+export function varsDoTema(tema: Tema): Record<string, string> {
+  const cores = coresDoTema(tema);
+  return Object.fromEntries(NOMES_DE_COR.map((nome) => [nomeDaVariavel(nome), canais(cores[nome])]));
+}

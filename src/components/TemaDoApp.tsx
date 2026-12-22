@@ -1,5 +1,11 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { View } from 'react-native';
 import { Theme } from '@gluestack-style/react';
+import { vars } from 'nativewind';
+
+import { varsDaFonte } from '@domain/fonte';
+import { varsDoTema } from '@domain/tema';
+import { useFonteStore } from '@stores/fonteStore';
 
 import { useAplicarTema } from '@hooks/useAplicarTema';
 import { useTema } from '@hooks/useTema';
@@ -22,7 +28,14 @@ import { useTemaStore } from '@stores/temaStore';
  * tela aparece.
  */
 export function TemaDoApp({ children }: { children: ReactNode }) {
-  const { escuro } = useTema();
+  const { escuro, tema } = useTema();
+  const passoDaFonte = useFonteStore((s) => s.passo);
+  // nativewind-no-app-de-teste (DEC-454): as variaveis CSS do tema e da letra, para as telas que usam `className`
+  // (bg-vupth-surface, text-md). Memo: o vars() devolve um objeto novo a cada chamada.
+  const estilo = useMemo(
+    () => [{ flex: 1 }, vars({ ...varsDoTema(tema), ...varsDaFonte(passoDaFonte) })],
+    [tema, passoDaFonte],
+  );
   const restaurar = useTemaStore((s) => s.restaurar);
   useEffect(() => {
     restaurar();
@@ -30,7 +43,7 @@ export function TemaDoApp({ children }: { children: ReactNode }) {
   useAplicarTema();
   return (
     <Theme name={escuro ? 'escuro' : 'claro'} style={{ flex: 1 }}>
-      {children}
+      <View style={estilo}>{children}</View>
     </Theme>
   );
 }

@@ -1,7 +1,12 @@
 module.exports = function(api) {
   api.cache(true);
   return {
-    presets: ['babel-preset-expo'],
+    // nativewind-no-app-de-teste (DEC-454): jsxImportSource "nativewind" habilita a prop `className` em qualquer
+    // componente e o preset processa as classes. NAO afeta as telas que seguem no Gluestack v1 (props $token).
+    presets: [
+      ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
+      'nativewind/babel',
+    ],
     plugins: [
       [
         'module-resolver',

@@ -1,3 +1,4 @@
+import "./global.css"; // nativewind-no-app-de-teste (DEC-454): as classes Tailwind das telas no NativeWind
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
