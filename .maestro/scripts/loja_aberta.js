@@ -5,6 +5,7 @@
 // Entradas (env do runScript): API, SENHA, TAG
 // Opcionais (foto do passo a passo, DEC-436): NOME_LOJA, NOME_PROF, NOME_SERVICO e PRECO com BASE (o que o
 //   profissional recebe), para a tela sair com nomes apresentaveis; CHAVE_PIX (telefone). Sem eles, os nomes de teste de sempre.
+//   SEM_SEMANA "1" (abrir-loja-libera-o-dia, DEC-456): o profissional NAO monta a semana; so a loja abre.
 // Saidas: output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
 //         output.SERVICO_ID, output.EMAIL_PROF
 
@@ -69,7 +70,10 @@ var servico = pedir("POST", "/establishment/" + est.id + "/service-items", {
 var dias = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"].map(function (dia) {
   return { day: dia, closed: false, opens: "00:00", closes: "23:59" };
 });
-pedir("PUT", "/professional/me/hours/weekly", { days: dias }, sessao.access_token);
+// abrir-loja-libera-o-dia (DEC-456, etapa 49): sem a semana, so a loja aberta libera o dia de hoje.
+if (!(typeof SEM_SEMANA !== "undefined" && SEM_SEMANA === "1")) {
+  pedir("PUT", "/professional/me/hours/weekly", { days: dias }, sessao.access_token);
+}
 
 // O profissional nasce com Almoco 12:00 e Janta 18:00 (dias uteis). Perto da hora o Partner abre "Hora da
 // janta" por cima da Fila (21b, 17/12 18:09, PJ1.02c), e a Janta tira do dia a refeicao da 39 depois das
