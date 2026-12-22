@@ -358,6 +358,10 @@ rodar() {
     "$fluxo" 2>&1 | tee "$pasta/console.txt"
   local volta="${PIPESTATUS[0]}"
   kill "$logcat" "$logcat_app" 2>/dev/null
+  # teste-apaga-o-que-criou (DEC-469): o que a limpeza da etapa apagou (ou nao) fica no relatorio, que sobra
+  # tambem na rodada verde (a pasta da etapa verde e apagada).
+  grep -h "JsConsole: limpeza" "$pasta/maestro.log" 2>/dev/null | sed "s/.*JsConsole: /   🧹 $nome · /" |
+    tee -a "$RODADA/relatorio.txt"
   tail -n 3000 "$pasta/logcat.txt" > "$pasta/logcat.tmp" 2>/dev/null && mv "$pasta/logcat.tmp" "$pasta/logcat.txt"
   return "$volta"
 }
