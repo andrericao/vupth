@@ -20,6 +20,9 @@ jest.mock('@services/attendanceService', () => ({
   attendanceService: { listClientHistory: jest.fn() },
 }));
 
+const mockAgenda = jest.fn();
+jest.mock('@services/intentionsService', () => ({ intentionsService: { getClientAgenda: (...a: unknown[]) => mockAgenda(...a) } }));
+
 const mockHistory = attendanceService.listClientHistory as jest.Mock;
 
 const pedido = (over: Partial<PedidoDeCorte> = {}): PedidoDeCorte => ({
@@ -116,6 +119,43 @@ describe('usePedidoDeCorte', () => {
     await waitFor(() => expect(mockHistory).toHaveBeenCalled());
     expect(Alert.alert).not.toHaveBeenCalled();
     expect(usePedidoDeCorteStore.getState().pedidos).toHaveLength(1);
+  });
+
+  // solicitar-nos-dois-modos (DEC-484): antes, passado o horário, isto virava "Pedido não aceito".
+  it('aceito como agendamento: avisa o horário, limpa o pedido e não cria fila', async () => {
+    const quando = Date.now() - 5 * 60_000;
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ desejadoEm: quando, expiraEm: quando })] });
+    mockHistory.mockResolvedValue({ data: [] });
+    mockAgenda.mockResolvedValue({ data: { frames: [], intentions: [{ professionalId: 'p1', desiredTime: new Date(quando).toISOString() }] } });
+
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Pedido aceito', expect.stringMatching(/^Carlos aceitou\. Seu horário ficou para /)));
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
+    expect(useQueueStore.getState().activeQueue).toBeNull();
+  });
+
+  it('a leitura dos agendamentos falhou: o pedido com hora espera, sem dizer "não aceito"', async () => {
+    const quando = Date.now() - 5 * 60_000;
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ desejadoEm: quando, expiraEm: quando })] });
+    mockHistory.mockResolvedValue({ data: [] });
+    mockAgenda.mockRejectedValue(new Error('sem rede'));
+
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+
+    await waitFor(() => expect(mockAgenda).toHaveBeenCalled());
+    await waitFor(() => expect(client.getQueryState(['client-intentions'])?.status).toBe('error'));
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(usePedidoDeCorteStore.getState().pedidos).toHaveLength(1);
+  });
+
+  it('pedido "assim que abrir" não lê os agendamentos', async () => {
+    usePedidoDeCorteStore.setState({ pedidos: [pedido()] });
+    mockHistory.mockResolvedValue({ data: [] });
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+    await waitFor(() => expect(mockHistory).toHaveBeenCalled());
+    expect(mockAgenda).not.toHaveBeenCalled();
   });
 
   it('sem pedido guardado, nenhum request', () => {

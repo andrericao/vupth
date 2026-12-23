@@ -1,4 +1,5 @@
 import { ClientAttendance } from '@services/attendanceService';
+import type { IntentionResponse } from '@services/intentionsService';
 
 import { quandoDoPedido } from './horarioDoCorte';
 import { estaAtivo } from './reconciliar';
@@ -31,6 +32,8 @@ export interface PedidoDeCorte {
    * para outro dia (DEC-27, Backend d8039b5): vale ate o profissional decidir.
    */
   expiraEm: number | null;
+  /** ms — o dia e a hora pedidos (o `desired_time` do servidor, já com o ajuste). Ausente = "assim que abrir". */
+  desejadoEm?: number;
 }
 
 /** O timer do servidor nega no prazo; a folga cobre relogio e poll atrasados. */
@@ -38,6 +41,7 @@ export const FOLGA_DO_PRAZO_MS = 60_000;
 
 export type DesfechoDoPedido =
   | { tipo: 'aceito'; atendimento: ClientAttendance }
+  | { tipo: 'agendado'; quando: number }
   | { tipo: 'sem_resposta' }
   | { tipo: 'aguardando' };
 
@@ -50,27 +54,42 @@ export function desfechoDoPedido(
   pedido: PedidoDeCorte,
   historico: ClientAttendance[],
   agora: number,
+  /** Os agendamentos do cliente; `undefined` = ainda não se sabe (a leitura não chegou ou falhou). */
+  agendamentos?: Pick<IntentionResponse, 'professionalId' | 'desiredTime'>[],
 ): DesfechoDoPedido {
+  // solicitar-nos-dois-modos (DEC-484): com dia e hora, o aceite pode virar AGENDAMENTO, fora da fila (sempre em quem
+  // só usa agenda). Sem olhar a agenda, o prazo passava e o app dizia "Pedido não aceito" a quem foi aceito.
+  const { desejadoEm } = pedido;
+  if (
+    desejadoEm != null &&
+    agendamentos?.some((i) => i.professionalId === pedido.professionalId && Date.parse(i.desiredTime) === desejadoEm)
+  ) {
+    return { tipo: 'agendado', quando: desejadoEm };
+  }
   const atendimento = historico.find(
     (a) => a.professionalId === pedido.professionalId && estaAtivo(a.status),
   );
   if (atendimento) return { tipo: 'aceito', atendimento };
+  // Sem saber dos agendamentos, não dá para dizer que ninguém respondeu.
+  if (desejadoEm != null && agendamentos === undefined) return { tipo: 'aguardando' };
   if (pedido.expiraEm != null && agora > pedido.expiraEm + FOLGA_DO_PRAZO_MS) return { tipo: 'sem_resposta' };
   return { tipo: 'aguardando' };
 }
 
 /** Monta o pedido a partir da resposta do `POST /attendances/cut-requests`. */
 export function pedidoDaResposta(
-  resposta: { id: string; created_at?: string | null; expires_at?: string | null },
+  resposta: { id: string; created_at?: string | null; expires_at?: string | null; desired_time?: string | null },
   contexto: Pick<PedidoDeCorte, 'professionalId' | 'professionalName' | 'establishmentId' | 'establishmentName'>,
   agora: number,
 ): PedidoDeCorte {
   const criadoEm = Date.parse(resposta.created_at ?? '') || agora;
+  const desejado = Date.parse(resposta.desired_time ?? '');
+  const base = { id: resposta.id, ...contexto, criadoEm, ...(Number.isNaN(desejado) ? {} : { desejadoEm: desejado }) };
   // `expires_at: null` = pedido para outro dia, sem prazo (DEC-27). Sem o campo
   // (backend anterior) ou ilegivel, vale o contrato antigo: 5 minutos.
-  if (resposta.expires_at === null) return { id: resposta.id, ...contexto, criadoEm, expiraEm: null };
+  if (resposta.expires_at === null) return { ...base, expiraEm: null };
   const expiraEm = Date.parse(resposta.expires_at ?? '') || criadoEm + 5 * 60_000;
-  return { id: resposta.id, ...contexto, criadoEm, expiraEm };
+  return { ...base, expiraEm };
 }
 
 /**
@@ -136,6 +155,18 @@ export function mensagemDoCancelamentoDoPedido(erro: unknown): string {
 export function pedidoJaEncerrado(erro: unknown): boolean {
   const r = (erro as { response?: { status?: number; data?: { code?: string } } })?.response;
   return r?.data?.code === 'CUT_REQUEST_NOT_PENDING' || r?.status === 404;
+}
+
+/** O aceite que virou agendamento: para quando ficou e onde ver. */
+export function avisoDoPedidoAgendado(
+  pedido: Pick<PedidoDeCorte, 'professionalName'>,
+  quando: number,
+  agoraMs: number,
+): { titulo: string; mensagem: string } {
+  return {
+    titulo: 'Pedido aceito',
+    mensagem: `${pedido.professionalName || 'O profissional'} aceitou. Seu horário ficou para ${quandoDoPedido(new Date(quando), agoraMs)}. Ele aparece em Atendimentos.`,
+  };
 }
 
 /** O aviso de que o pedido venceu sem aceite (a resposta chega pelo vigia de `usePedidoDeCorte`). */
