@@ -1,5 +1,4 @@
-import { TouchableOpacity } from "react-native";
-import { VStack, HStack, Text, Center, ScrollView } from "@gluestack-ui/themed";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { BellRing, Check } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -26,6 +25,8 @@ const PROMESSAS = [
  *
  * A terceira promessa — "nada alem disso" — e o que responde a desconfianca
  * real de quem ja levou spam de outro app.
+ *
+ * nativewind-no-app-de-teste (DEC-454): no NativeWind.
  */
 export function PushPermission() {
   const { cores } = useTema();
@@ -51,55 +52,51 @@ export function PushPermission() {
     // Rolagem obrigatoria (regra do projeto): o circulo de 260px mais a lista
     // de promessas nao cabe em telefone pequeno.
     <ScrollView
-      flex={1}
-      bg="$brandBackground"
+      className="flex-1 bg-vupth-background"
       contentContainerStyle={{ flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
-      <VStack flex={1} bg="$brandBackground" style={{ paddingTop: top }}>
-      <Center flex={1} px={16}>
-        <Center width={260} height={260} borderRadius={130} bg="$greenTint">
-          <BellRing size={92} color={cores.onGreenTint} />
-        </Center>
-      </Center>
+      <View className="flex-1 bg-vupth-background" style={{ paddingTop: top }}>
+        <View className="flex-1 items-center justify-center px-4">
+          <View className="h-[260px] w-[260px] items-center justify-center rounded-full bg-vupth-greenTint">
+            <BellRing size={92} color={cores.onGreenTint} />
+          </View>
+        </View>
 
-      <VStack px={16} gap="$3">
-        <Text
-          fontFamily="$display"
-          fontSize={fs(32)}
-          lineHeight={fs(34)}
-          letterSpacing={-1.4}
-          color="$brandTextPrimary"
-        >
-          PODE FECHAR O APP
-        </Text>
-        <Text size="md" color="$brandTextSecondary" lineHeight={fs(23)}>
-          Avisamos quando faltarem 2 pessoas. Sem isso, mantenha o app aberto.
-        </Text>
-        <VStack gap="$2.5" mt="$1.5">
-          {PROMESSAS.map((p) => (
-            <HStack key={p} gap="$2.5" alignItems="center">
-              <Check size={16} color={cores.textPrimary} />
-              <Text size="sm" fontWeight="$medium" color="$brandTextPrimary">
-                {p}
-              </Text>
-            </HStack>
-          ))}
-        </VStack>
-      </VStack>
-
-      <VStack px={16} pt="$7" gap="$3" alignItems="center" style={{ paddingBottom: bottom + 32 }} testID="push-rodape">
-        {/* Nao pedimos a permissao aqui: quem pede e o `usePushRegistration`,
-            assim que esta tela e respondida. Ela aparece na primeira entrada
-            numa fila (ligar-push-permission, 05/10), sobre a tela da fila. */}
-        <Button title="Avisar" onPress={aceitar} testID="push-accept" />
-        <TouchableOpacity onPress={recusar} testID="push-skip">
-          <Text size="sm" fontWeight="$semibold" color="$brandTextSecondary">
-            Agora não
+        <View className="gap-3 px-4">
+          <Text
+            className="font-display text-f32 tracking-[-1.4px] text-vupth-textPrimary"
+            style={{ lineHeight: fs(34) }}
+          >
+            PODE FECHAR O APP
           </Text>
-        </TouchableOpacity>
-      </VStack>
-      </VStack>
+          <Text className="font-body text-md text-vupth-textSecondary" style={{ lineHeight: fs(23) }}>
+            Avisamos quando faltarem 2 pessoas. Sem isso, mantenha o app aberto.
+          </Text>
+          <View className="mt-1.5 gap-2.5">
+            {PROMESSAS.map((p) => (
+              <View key={p} className="flex-row items-center gap-2.5">
+                <Check size={16} color={cores.textPrimary} />
+                <Text className="shrink font-body text-sm font-medium text-vupth-textPrimary">{p}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View
+          className="items-center gap-3 px-4 pt-7"
+          style={{ paddingBottom: bottom + 32 }}
+          testID="push-rodape"
+        >
+          {/* Nao pedimos a permissao aqui: quem pede e o `usePushRegistration`,
+              assim que esta tela e respondida. Ela aparece na primeira entrada
+              numa fila (ligar-push-permission, 05/10), sobre a tela da fila. */}
+          <Button title="Avisar" onPress={aceitar} testID="push-accept" />
+          <TouchableOpacity onPress={recusar} testID="push-skip">
+            <Text className="font-body text-sm font-semibold text-vupth-textSecondary">Agora não</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
     </ScrollView>
   );
 }

@@ -60,7 +60,7 @@ export function EditEmail() {
           <View className="gap-4">
             <View className="gap-1">
               <Text className="font-body text-sm text-vupth-textSecondary">E-mail atual</Text>
-              <Text className="font-heading text-md text-vupth-textPrimary" testID="email-atual">{user?.email}</Text>
+              <Text className="font-heading text-md text-vupth-textSecondary" testID="email-atual">{user?.email}</Text>
             </View>
 
             <View className="gap-1">

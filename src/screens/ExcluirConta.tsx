@@ -1,6 +1,5 @@
-import { TouchableOpacity } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { VStack, Text, Box, ScrollView } from "@gluestack-ui/themed";
 
 import { ScreenHeader } from "@components/ScreenHeader";
 import { ExcluirPorLink } from "@components/ExcluirPorLink";
@@ -21,6 +20,8 @@ type Secao = { titulo: string; corpo: string };
  * e-mail (?token=), sem entrar na conta.
  *
  * ⚠️ RASCUNHO juridico, como a tela de Termos.
+ *
+ * nativewind-no-app-de-teste (DEC-454): no NativeWind (o ExcluirPorLink segue como esta).
  */
 export const COMO_EXCLUIR: Secao[] = [
   {
@@ -54,25 +55,22 @@ export function ExcluirConta() {
 
   return (
     <ScrollView
-      flex={1}
-      bg="$brandBackground"
+      className="flex-1 bg-vupth-background"
       contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
       showsVerticalScrollIndicator={false}
     >
-      <Box px={16}>
+      <View className="px-4">
         <ScreenHeader title="Excluir conta" />
-      </Box>
+      </View>
 
-      <VStack px={16} pt={8} gap="$4.5">
+      <View className="gap-[18px] px-4 pt-2">
         {COMO_EXCLUIR.map((s) => (
-          <VStack key={s.titulo} gap="$1.5">
-            <Text fontFamily="$heading" fontSize={fs(15)} color="$brandTextPrimary">
-              {s.titulo}
-            </Text>
-            <Text size="xs" color="$brandTextSecondary" lineHeight={fs(20)}>
+          <View key={s.titulo} className="gap-1.5">
+            <Text className="font-heading text-f15 text-vupth-textPrimary">{s.titulo}</Text>
+            <Text className="font-body text-xs text-vupth-textSecondary" style={{ lineHeight: fs(20) }}>
               {s.corpo}
             </Text>
-          </VStack>
+          </View>
         ))}
 
         <ExcluirPorLink token={token} />
@@ -84,23 +82,16 @@ export function ExcluirConta() {
           accessibilityRole="button"
           testID="ir-para-o-perfil"
         >
-          <Box
-            // tema-fixo: o botao e a pilula forest com texto verde, igual nos dois temas.
-            bg="$forest"
-            borderRadius="$full"
-            py={14}
-            alignItems="center"
-          >
-            <Text fontFamily="$heading" fontSize={fs(14)} color="$brandGreen">
-              Ir para o Perfil
-            </Text>
-          </Box>
+          {/* tema-fixo: o botao e a pilula forest com texto verde, igual nos dois temas. */}
+          <View className="items-center rounded-full bg-vupth-forest py-[14px]">
+            <Text className="font-heading text-f14 text-vupth-green">Ir para o Perfil</Text>
+          </View>
         </TouchableOpacity>
 
-        <Text fontFamily="$mono" fontSize={fs(11)} color="$brandTextSecondary" mt="$2">
+        <Text className="mt-2 font-mono text-f11 text-vupth-textSecondary">
           Rascunho de 8 de outubro de 2026
         </Text>
-      </VStack>
+      </View>
     </ScrollView>
   );
 }
