@@ -318,6 +318,57 @@ describe('ScheduleModal — modo corte', () => {
     expect(rolagem.flexShrink).toBe(1);
   });
 
+  // dia-liberado-agenda-direto (DEC-460): o servidor recusa o pedido com horário em dia liberado.
+  const agendaDeAmanha = (liberada: boolean) =>
+    (intentionsService.getPublicAgenda as jest.Mock).mockResolvedValue({
+      data: { frame: null, blocks: [], days: [{ date: dataISO(amanha()), closed: !liberada, store_open: true, agenda_released: liberada }] },
+    });
+
+  it('dia liberado: vira "Agendar", agenda direto e não manda o pedido; "Assim que abrir" continua', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    (intentionsService.create as jest.Mock).mockResolvedValue({ data: {} });
+    mockAdiantado.mockReturnValue(true);
+    agendaDeAmanha(true);
+    const onEscolher = jest.fn();
+    const onAgendado = jest.fn();
+    const t = abrir({ corte: { onEscolher }, onAgendado, couponCampaignId: 'camp-1' });
+    await act(async () => {});
+    expect(t.getByText('Solicitar atendimento')).toBeTruthy(); // sem dia escolhido, ainda é o pedido
+    expect(t.queryByTestId('pagamento-adiantado')).toBeNull();
+    fireEvent.press(t.getByLabelText(`Dia ${amanha().getDate()}`));
+    fireEvent.press(await t.findByTestId('horario-09:30'));
+    expect(t.getAllByText('Agendar')).toHaveLength(2); // o título e o botão
+    expect(t.queryByText('Solicitar atendimento')).toBeNull();
+    expect(t.getByTestId('corte-assim-que-abrir')).toBeTruthy();
+    expect(t.getByTestId('tolerancia')).toBeTruthy();
+    expect(t.getByTestId('pagamento-adiantado')).toBeTruthy();
+    mockAdiantado.mockReturnValue(false);
+    // Perto da meia-noite, o aviso de chegada (menos de 1 h) não entra: 09:30 de amanhã está sempre a mais de 9 h.
+    await act(async () => {
+      fireEvent.press(t.getByTestId('confirmar-agendamento'));
+    });
+    expect(intentionsService.create).toHaveBeenCalledWith(
+      expect.objectContaining({ coupon_campaign_id: 'camp-1' }), 'tk',
+    );
+    expect(onEscolher).not.toHaveBeenCalled();
+    expect(onAgendado).toHaveBeenCalled();
+  });
+
+  it('dia não liberado: segue como solicitação', async () => {
+    agendaDeAmanha(false);
+    const onEscolher = jest.fn();
+    const t = abrir({ corte: { onEscolher } });
+    await act(async () => {});
+    fireEvent.press(t.getByLabelText(`Dia ${amanha().getDate()}`));
+    fireEvent.press(await t.findByTestId('horario-09:30'));
+    expect(t.getByText('Solicitar atendimento')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(t.getByTestId('confirmar-agendamento'));
+    });
+    expect(onEscolher).toHaveBeenCalledWith(expect.any(Date));
+    expect(intentionsService.create).not.toHaveBeenCalled();
+  });
+
   it('com dia e horário escolhidos, devolve o horário — sem criar intenção', async () => {
     const onEscolher = jest.fn();
     const { getAllByRole, findByTestId, getByTestId, getByText, props } = abrir({ corte: { onEscolher } });
