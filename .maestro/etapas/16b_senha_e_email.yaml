@@ -58,9 +58,12 @@ appId: ${APP_ID}
 - tapOn:
     text: "E-mail"
     label: "16.10 · toca em E-mail"
+# No fim do campo: o eraseText apaga so a esquerda do cursor. Com o toque no meio sobrava um pedaco do e-mail atual, e o
+# app salvava outro endereco, livre ("E-mail atualizado!", bateria 2026-12-23_100945, 16.11f).
 - tapOn:
     text: "novo@email.com"
-    label: "16.11 · toca no novo e-mail"
+    point: "95%,50%"
+    label: "16.11 · toca no fim do novo e-mail"
 # O campo nasce com o e-mail atual (bateria 10/10 15:32, 16.15: o novo foi
 # digitado no fim dele e o backend devolveu "Field validation error").
 - eraseText:
@@ -70,6 +73,9 @@ appId: ${APP_ID}
 - inputText:
     text: ${EMAIL_DE_OUTRA}
     label: "16.11c · digita o e-mail de outra conta"
+- assertVisible:
+    text: ${EMAIL_DE_OUTRA}
+    label: "16.11c2 · o campo tem só o e-mail de outra conta"
 - hideKeyboard:
     label: "16.11d · fecha o teclado"
 - tapOn:
@@ -93,6 +99,7 @@ appId: ${APP_ID}
     label: "16.11i · o e-mail atual não mudou"
 - tapOn:
     text: ${EMAIL_DE_OUTRA}
+    point: "95%,50%"
     label: "16.11j · toca no campo do novo e-mail"
 - eraseText:
     charactersToErase: 80
@@ -100,6 +107,9 @@ appId: ${APP_ID}
 - inputText:
     text: "client_c${TAG}novo@teste.com"
     label: "16.12 · digita o novo e-mail"
+- assertVisible:
+    text: "client_c${TAG}novo@teste.com"
+    label: "16.12b · o campo tem só o novo e-mail"
 - hideKeyboard:
     label: "16.13 · fecha o teclado"
 - tapOn:

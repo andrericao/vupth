@@ -65,6 +65,11 @@ describe("Maestro — a etapa apaga o que criou (DEC-469)", () => {
     const etapa = ler(".maestro/etapas/16b_senha_e_email.yaml");
     expect(etapa).toContain('visible: "Este e-mail já está em uso.*"');
     expect(etapa).toContain('NOME: "16b_email_repetido"');
+    // O toque vai no fim do campo (o eraseText so apaga a esquerda do cursor), e o texto e conferido antes do Salvar.
+    expect(etapa.match(/point: "95%,50%"/g)).toHaveLength(2);
+    const conferido = etapa.indexOf("16.11c2");
+    expect(conferido).toBeGreaterThan(etapa.indexOf("16.11c ·"));
+    expect(etapa.indexOf("16.11e ·")).toBeGreaterThan(conferido);
     expect(ler("src/domain/erros/mensagemDoErro.ts")).toContain("EMAIL_NOT_AVAILABLE: 'Este e-mail já está em uso.'");
   });
 
