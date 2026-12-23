@@ -110,8 +110,13 @@ export function horariosDoDia(p: {
 }
 
 /** A mensagem de cada recusa do servidor ao criar o agendamento. */
-/** 409 AGENDA_SLOT_TAKEN: o texto do contrato do Backend (BAK-15). */
-export const MENSAGEM_HORARIO_OCUPADO = 'Este horário já está ocupado. Escolha outro.';
+/** 409 AGENDA_SLOT_TAKEN, ao agendar e ao remarcar: o texto da DEC-492. */
+export const MENSAGEM_HORARIO_OCUPADO = 'Este horário acabou de ser ocupado. Escolha outro.';
+
+/** A recusa diz que a agenda mostrada envelheceu: a tela busca os horários de novo (horario-ocupado-recusa, DEC-492). */
+export function agendaEnvelheceu(code?: string): boolean {
+  return code === 'AGENDA_SLOT_TAKEN' || code === 'PROFESSIONAL_AGENDA_FULL';
+}
 
 export function mensagemDoAgendamento(status?: number, code?: string): string {
   switch (code) {
