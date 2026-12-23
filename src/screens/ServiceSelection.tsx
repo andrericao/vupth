@@ -270,10 +270,11 @@ export function ServiceSelection() {
     if (!horario || !accessToken || enviandoEncaixe) return;
     setEnviandoEncaixe(true);
     try {
+      // encaixe-sem-a-fila (varredura 12): sem saber quem está na frente, o pedido não sai. Antes, a falha da leitura
+      // virava "0 clientes antes" e o profissional via um pedido errado.
       const fila = await queueService
         .getQueue(professionalId, establishmentId, accessToken)
-        .then((r) => r.data?.attendancesInQueue ?? [])
-        .catch(() => []);
+        .then((r) => r.data?.attendancesInQueue ?? []);
       const { data } = await encaixeService.criar(
         {
           professional_id: professionalId,
@@ -922,6 +923,11 @@ export function ServiceSelection() {
         serviceItemIds={selectedIds}
         minutosDoServico={totalMinutes}
         corte={{ onEscolher: handleRequestCut }}
+        // DEC-460: no dia liberado esta janela tambem agenda direto.
+        couponCampaignId={cupomId}
+        onCupomInvalido={() => setCupomEscolhido(null)}
+        onPrecisaLogin={goToLoginAndComeBack}
+        onAgendado={() => navigation.navigate("home", undefined, { pop: true })}
       />
     </VStack>
   );

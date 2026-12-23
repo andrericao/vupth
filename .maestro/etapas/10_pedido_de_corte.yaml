@@ -38,6 +38,29 @@ appId: ${APP_ID}
       NOME: "10_solicitar_atendimento"
       O_QUE: "Loja fechada: o modal diz 'Solicitar atendimento' no título e 'Solicitar' no botão, no lugar de 'Pedir' (DEC-459). A Design revisa o texto."
     label: "10.0Ap · print do Solicitar atendimento"
+# dia-liberado-agenda-direto (DEC-460): a loja de teste tem a semana montada; no dia liberado a janela agenda
+# direto. Não confirma: volta ao "Assim que abrir", que segue como pedido.
+- tapOn:
+    text: "Dia \\d+"
+    index: 0
+    label: "10.0Aq · escolhe o primeiro dia depois de hoje (liberado)"
+- extendedWaitUntil:
+    visible:
+      id: "horario-.*"
+    timeout: ${30000 * LENTO}
+    label: "10.0Ar · os horários do dia aparecem"
+- assertVisible:
+    text: "Agendar"
+    label: "10.0As · o dia liberado diz Agendar"
+- assertNotVisible:
+    text: "Solicitar atendimento"
+    label: "10.0At · sem Solicitar atendimento no dia liberado"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "10_dia_liberado_agenda_direto"
+      O_QUE: "Loja fechada, dia já liberado: a janela diz Agendar e mostra os horários; 'Assim que abrir' continua (DEC-460)."
+    label: "10.0Au · print do dia liberado"
 - tapOn:
     id: "corte-assim-que-abrir"
     label: "10.0B · toca em Assim que abrir"

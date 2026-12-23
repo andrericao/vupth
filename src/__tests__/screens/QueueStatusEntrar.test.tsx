@@ -297,6 +297,27 @@ describe('QueueStatus — pagamento pendente (CLI-30)', () => {
   });
 });
 
+// testes-de-dinheiro (varredura de QA): este ramo nao era percorrido por teste nenhum.
+describe('QueueStatus — limite de multas (DEC-83)', () => {
+  it('409 PENALTY_LIMIT_REACHED: limpa a fila, avisa o valor, volta, e o "Pagar multa" abre a multa', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { useMultaStore } = require('@stores/multaStore');
+    useMultaStore.getState().fechar();
+    mockCreate.mockRejectedValue({ response: { status: 409, data: { code: 'PENALTY_LIMIT_REACHED', limit: 2, total: '8.00' } } });
+    renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
+    expect(mockLeave).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+    const [titulo, mensagem, botoes] = alertSpy.mock.calls[0];
+    expect(titulo).toBe('Multas pendentes');
+    expect(mensagem).toBe('Você tem 2 multas pendentes (R$ 8,00). Pague para marcar um atendimento.');
+    expect(useMultaStore.getState().aberta).toBe(false);
+    act(() => (botoes as { text: string; onPress?: () => void }[]).find((b) => b.text === 'Pagar multa')!.onPress!());
+    expect(useMultaStore.getState().aberta).toBe(true);
+    useMultaStore.getState().fechar();
+  });
+});
+
 describe('QueueStatus — tela de erro (cobertura-98)', () => {
   it('o voltar do cabeçalho volta', async () => {
     mockCreate.mockRejectedValue({ response: { status: 500, data: { message: 'Falhou' } } });
