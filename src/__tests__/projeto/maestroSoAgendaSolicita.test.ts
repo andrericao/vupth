@@ -17,7 +17,7 @@ describe("Maestro 53 — só agenda também recebe solicitação", () => {
   });
 
   it("solicita, o profissional aceita e o dia passa a agendar direto, nesta ordem", () => {
-    const passos = ["53.03", "53.05", "53.06", "53.08", "53.09 ", "53.16", "53.17"].map((p) => etapa.indexOf(p));
+    const passos = ["53.03", "53.05", "53.06", "53.08", "53.09", "53.16", "53.17"].map((p) => etapa.indexOf(`label: "${p} ·`));
     expect(passos.every((p) => p > 0)).toBe(true);
     expect([...passos].sort((a, b) => a - b)).toEqual(passos);
   });
