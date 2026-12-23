@@ -922,6 +922,11 @@ export function ServiceSelection() {
         serviceItemIds={selectedIds}
         minutosDoServico={totalMinutes}
         corte={{ onEscolher: handleRequestCut }}
+        // DEC-460: no dia liberado esta janela tambem agenda direto.
+        couponCampaignId={cupomId}
+        onCupomInvalido={() => setCupomEscolhido(null)}
+        onPrecisaLogin={goToLoginAndComeBack}
+        onAgendado={() => navigation.navigate("home", undefined, { pop: true })}
       />
     </VStack>
   );
