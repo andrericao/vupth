@@ -1,0 +1,54 @@
+# Etapa avulsa 51 (folga-sem-solicitacao, DEC-461): semana montada, com depois de amanhã de folga.
+# Começa na escolha do serviço, com o serviço marcado.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "51"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+      FOLGA: "1"
+    label: "51.P0 · prepara a etapa (semana montada, depois de amanhã de folga)"
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "51.L1 · abre a loja de teste"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "51.L2 · escolhe o serviço"
+- runFlow:
+    file: ../etapas/51_folga_sem_solicitacao.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      DIA_ABERTO: ${output.DIA_ABERTO}
+      DIA_FOLGA: ${output.DIA_FOLGA}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "51.E1 · roda 51_folga_sem_solicitacao"

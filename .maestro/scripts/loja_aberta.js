@@ -6,7 +6,8 @@
 // Opcionais (foto do passo a passo, DEC-436): NOME_LOJA, NOME_PROF, NOME_SERVICO e PRECO com BASE (o que o
 //   profissional recebe), para a tela sair com nomes apresentaveis; CHAVE_PIX (telefone). Sem eles, os nomes de teste de sempre.
 //   SEM_SEMANA "1" (abrir-loja-libera-o-dia, DEC-456): o profissional NAO monta a semana; so a loja abre.
-// Saidas: output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
+//   FOLGA "1" (folga-sem-solicitacao, DEC-461): a semana e montada com o dia de depois de amanha fechado.
+// Saidas: output.DIA_ABERTO e output.DIA_FOLGA (com FOLGA), output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
 //         output.SERVICO_ID, output.EMAIL_PROF
 
 function pedir(metodo, url, corpo, token) {
@@ -70,6 +71,15 @@ var servico = pedir("POST", "/establishment/" + est.id + "/service-items", {
 var dias = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"].map(function (dia) {
   return { day: dia, closed: false, opens: "00:00", closes: "23:59" };
 });
+// folga-sem-solicitacao (DEC-461, etapa 51): depois de amanha e folga; amanha segue aberto, para comparar.
+if (typeof FOLGA !== "undefined" && FOLGA === "1") {
+  var hoje = new Date();
+  var amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
+  var folga = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 2);
+  dias[(folga.getDay() + 6) % 7] = { day: dias[(folga.getDay() + 6) % 7].day, closed: true, opens: null, closes: null };
+  output.DIA_ABERTO = String(amanha.getDate());
+  output.DIA_FOLGA = String(folga.getDate());
+}
 // abrir-loja-libera-o-dia (DEC-456, etapa 49): sem a semana, so a loja aberta libera o dia de hoje.
 if (!(typeof SEM_SEMANA !== "undefined" && SEM_SEMANA === "1")) {
   pedir("PUT", "/professional/me/hours/weekly", { days: dias }, sessao.access_token);

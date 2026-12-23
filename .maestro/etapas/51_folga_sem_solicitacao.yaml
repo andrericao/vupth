@@ -1,0 +1,42 @@
+# folga-sem-solicitacao (DEC-461): o dia fechado na semana do profissional é folga. O dia some do seletor (como o
+# dia em que a loja não abre) e não há "Solicitar agendamento"; o dia liberado agenda direto.
+# Continua na escolha de serviços, com o serviço marcado. env: DIA_ABERTO (amanhã), DIA_FOLGA (depois de amanhã)
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "more-options"
+    label: "51.01 · toca em Mais opções"
+- tapOn:
+    id: "more-option-schedule"
+    label: "51.02 · toca em Agendar, no menu"
+# O seletor mostra todos os dias até a agenda chegar: espera a barra de Hoje, que só aparece com ela.
+- tapOn:
+    text: "Hoje"
+    label: "51.03 · escolhe o dia: Hoje"
+- extendedWaitUntil:
+    notVisible: "Buscando horários.*"
+    timeout: ${30000 * LENTO}
+    label: "51.04 · a agenda chegou"
+- assertVisible:
+    text: "Dia ${DIA_ABERTO}"
+    label: "51.05 · amanhã, liberado, aparece"
+- assertNotVisible:
+    text: "Dia ${DIA_FOLGA}"
+    label: "51.06 · depois de amanhã, folga, não aparece"
+- tapOn:
+    text: "Dia ${DIA_ABERTO}"
+    label: "51.07 · escolhe amanhã"
+- extendedWaitUntil:
+    visible:
+      id: "horario-.*"
+    timeout: ${30000 * LENTO}
+    label: "51.08 · amanhã tem horários"
+- assertNotVisible:
+    text: "Solicitar agendamento"
+    label: "51.09 · sem Solicitar agendamento"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "51_folga_some_do_seletor"
+      O_QUE: "O dia de folga do profissional (depois de amanhã) não aparece no seletor, e amanhã agenda direto, sem Solicitar agendamento (DEC-461)."
+    label: "51.09p · print do seletor sem a folga"
