@@ -226,6 +226,26 @@ describe('ScheduleModal — barra de encaixe', () => {
     alerta.mockRestore();
   });
 
+  it('duas multas pendentes (409 PENALTY_LIMIT_REACHED, DEC-83): fecha e mostra o aviso com "Pagar multa"', async () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    (intentionsService.create as jest.Mock).mockRejectedValue({
+      response: { status: 409, data: { code: 'PENALTY_LIMIT_REACHED', limit: 2, total: 8 } },
+    });
+    const { getAllByRole, findByTestId, getByTestId, props } = abrir();
+    await act(async () => {});
+    fireEvent.press(getAllByRole('button')[1]);
+    fireEvent.press(await findByTestId('horario-09:00'));
+    await act(async () => {
+      fireEvent.press(getByTestId('confirmar-agendamento'));
+    });
+    expect(props.onClose).toHaveBeenCalled();
+    expect(props.onAgendado).not.toHaveBeenCalled();
+    expect(alerta).toHaveBeenCalledTimes(1);
+    expect(alerta.mock.calls[0][0]).toBe('Multas pendentes');
+    expect((alerta.mock.calls[0][2] as { text: string }[]).map((b) => b.text)).toEqual(['Agora não', 'Pagar multa']);
+    alerta.mockRestore();
+  });
+
   it('visitante: confirmar leva ao login, sem agendar', async () => {
     useAuthStore.setState({ accessToken: null });
     const { getAllByRole, findByTestId, getByTestId, props } = abrir();
@@ -371,6 +391,16 @@ describe('ScheduleModal — o que sobra (cobertura-98)', () => {
     const t = abrir();
     await act(async () => {});
     expect(t.queryByLabelText(`Dia ${amanha().getDate()}`)).toBeNull();
+  });
+
+  it('folga do profissional (DEC-461): a loja abre, mas o dia some e não há Solicitar', async () => {
+    horas({ closed: false, opens: '09:00', closes: '11:00' });
+    agendaComDia({ closed: true, store_open: true, agenda_released: false, day_off: true });
+    const t = abrir({ onSolicitar: jest.fn() });
+    await act(async () => {});
+    expect(t.queryByLabelText(`Dia ${amanha().getDate()}`)).toBeNull();
+    expect(t.getByLabelText('Hoje')).toBeTruthy();
+    expect(t.queryByText('Solicitar agendamento')).toBeNull();
   });
 
   it('a loja abre e o profissional não liberou: Solicitar, com o horário, e o pedido sai pelo dono da tela', async () => {

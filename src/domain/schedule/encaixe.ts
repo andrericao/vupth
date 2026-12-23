@@ -16,6 +16,8 @@ export interface DiaDaAgenda {
   store_open?: boolean;
   /** A agenda do próprio profissional não fecha o dia. false com a loja aberta = pede Solicitar. */
   agenda_released?: boolean;
+  /** folga-sem-solicitacao (DEC-461, Backend PR #209): dia fechado na semana do profissional. false hoje com a loja aberta. */
+  day_off?: boolean;
   /** agenda-so-no-expediente (CLI-18): o horário que vale no dia, a loja ∩ a agenda do profissional ("HH:mm[:ss]"). */
   opens?: string | null;
   closes?: string | null;
@@ -31,7 +33,8 @@ export interface AgendaPublica {
 
 /**
  * agenda-da-semana-nao-liberada (24/10): o que o dia pede. `fechado` = a loja nunca abre (o dia some);
- * `solicitar` = a loja abre e o profissional não liberou (o cliente solicita); `livre` = agenda direto.
+ * `solicitar` = a loja abre e o profissional não montou a semana (o cliente solicita); `livre` = agenda direto.
+ * Folga (`day_off`, DEC-461) = `fechado`: o profissional montou a semana e fechou o dia; não recebe solicitação.
  * Sem o item do dia (Backend anterior), `null`: o app decide pelo horário da loja, como antes.
  */
 function diaDaAgenda(agenda: AgendaPublica | null | undefined, dia: Date): DiaDaAgenda | undefined {
@@ -42,7 +45,7 @@ function diaDaAgenda(agenda: AgendaPublica | null | undefined, dia: Date): DiaDa
 export function situacaoDoDia(agenda: AgendaPublica | null | undefined, dia: Date): 'fechado' | 'solicitar' | 'livre' | null {
   const d = diaDaAgenda(agenda, dia);
   if (!d) return null;
-  if (d.store_open === false) return 'fechado';
+  if (d.store_open === false || d.day_off === true) return 'fechado';
   if (d.agenda_released === false) return 'solicitar';
   return 'livre';
 }
@@ -117,6 +120,8 @@ export function mensagemDoAgendamento(status?: number, code?: string): string {
   switch (code) {
     case 'INTENTION_OUTSIDE_BUSINESS_HOURS':
       return 'Esse horário está fora do expediente. Escolha outro.';
+    case 'INTENTION_OUTSIDE_PROFESSIONAL_HOURS':
+      return 'Esse horário está fora do expediente do profissional. Escolha outro.';
     case 'INTENTION_HORIZON_EXCEEDED':
       return 'Dá para agendar até 30 dias à frente.';
     case 'INTENTION_BEFORE_QUEUE_END':

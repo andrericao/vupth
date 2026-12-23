@@ -52,6 +52,8 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   ATTENDANCE_INVALID_STATUS: 'Isso não é possível no estado atual do atendimento.',
   CLIENT_ALREADY_IN_QUEUE: 'Você já está em uma fila.',
   CLIENT_NOT_IN_QUEUE: 'Você não está na fila.',
+  CUT_REQUEST_DAY_OFF: 'O profissional não atende neste dia. Escolha outro.',
+  CUT_REQUEST_DAY_RELEASED: 'Este dia já está liberado. Escolha um horário e agende direto.',
   CUT_REQUEST_EXPIRED: 'O pedido de atendimento expirou.',
   CUT_REQUEST_NOT_PENDING: 'Este pedido de atendimento já foi respondido.',
   PENALTY_NOT_FOUND: 'Não encontramos esta multa.',
