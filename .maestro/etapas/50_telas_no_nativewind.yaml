@@ -1,6 +1,6 @@
 # nativewind-no-app-de-teste (DEC-454): as telas que vao para o NativeWind, printadas no claro, no escuro e com a
 # letra maior (+4), para o André comparar com o print de antes (a mesma etapa rodada no app da dev).
-# Hoje: Recentes e Alterar e-mail. Cada tela nova entra aqui, com os seus prints. Termina no claro e na letra Normal.
+# Hoje: Recentes, Alterar e-mail e Sistema. Cada tela nova entra aqui, com os seus prints. Termina no claro e na letra Normal.
 appId: ${APP_ID}
 ---
 - tapOn:
@@ -73,6 +73,12 @@ appId: ${APP_ID}
     timeout: ${15000 * LENTO}
     label: "50.09h · vê CONTA"
 - runFlow:
+    file: ../apoio/print_sistema.yaml
+    env:
+      NOME: "50_sistema_claro_${VERSAO_DA_TELA}"
+      O_QUE: "Sistema no claro (${VERSAO_DA_TELA}): o botão Verificar atualização e a linha da versão."
+    label: "50.09i · print de Sistema"
+- runFlow:
     file: ../apoio/escolher_tema.yaml
     env:
       TEMA: "escuro"
@@ -128,6 +134,12 @@ appId: ${APP_ID}
     timeout: ${15000 * LENTO}
     label: "50.14h · vê CONTA"
 - runFlow:
+    file: ../apoio/print_sistema.yaml
+    env:
+      NOME: "50_sistema_escuro_${VERSAO_DA_TELA}"
+      O_QUE: "Sistema no escuro (${VERSAO_DA_TELA}): o botão Verificar atualização e a linha da versão."
+    label: "50.14i · print de Sistema"
+- runFlow:
     file: ../apoio/escolher_fonte.yaml
     env:
       PASSO: "4"
@@ -182,6 +194,12 @@ appId: ${APP_ID}
     visible: "CONTA"
     timeout: ${15000 * LENTO}
     label: "50.19h · vê CONTA"
+- runFlow:
+    file: ../apoio/print_sistema.yaml
+    env:
+      NOME: "50_sistema_letra4_${VERSAO_DA_TELA}"
+      O_QUE: "Sistema no escuro com a letra +4 (${VERSAO_DA_TELA}): o botão Verificar atualização e a linha da versão."
+    label: "50.19i · print de Sistema"
 - runFlow:
     file: ../apoio/escolher_fonte.yaml
     env:

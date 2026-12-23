@@ -20,7 +20,24 @@ export type No = ReturnType<Tela['getByTestId']>;
 /** [texto na tela, cor do texto, cor do fundo em que ele esta, qual das ocorrencias (0 por padrao)] */
 export type Caso = [string, NomeDeCor, NomeDeCor, number?];
 
-export const estilo = (no: No) => (StyleSheet.flatten(no.props.style) ?? {}) as Record<string, string | undefined>;
+/**
+ * nativewind-no-app-de-teste (DEC-454): no jest o NativeWind nao roda, entao `text-vupth-X` e `bg-vupth-X` chegam como
+ * classe. Aqui viram a cor do token no tema montado; o tailwindDoTema.test.ts trava a classe contra o tokens.json.
+ */
+function coresDasClasses(className: unknown): Record<string, string> {
+  if (typeof className !== 'string') return {};
+  const cores = coresDoTema(useTemaStore.getState().preferencia === 'escuro' ? 'escuro' : 'claro');
+  const achadas: Record<string, string> = {};
+  for (const [, tipo, nome] of className.matchAll(/(?:^|\s)(text|bg)-vupth-([A-Za-z]+)(?=\s|$)/g)) {
+    const cor = cores[nome as NomeDeCor];
+    if (!cor) throw new Error(`classe sem token: ${tipo}-vupth-${nome}`);
+    achadas[tipo === 'bg' ? 'backgroundColor' : 'color'] = cor;
+  }
+  return achadas;
+}
+
+export const estilo = (no: No) =>
+  ({ ...coresDasClasses(no.props.className), ...(StyleSheet.flatten(no.props.style) ?? {}) }) as Record<string, string | undefined>;
 
 /**
  * O fundo de um no e o do primeiro ancestral que pinta um (o `transparent` do botao

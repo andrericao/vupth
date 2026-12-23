@@ -1,0 +1,34 @@
+# nativewind-no-app-de-teste (DEC-454): do Perfil, abre Versão do app (a tela Sistema), tira o print e volta.
+# env: NOME, O_QUE
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element:
+      text: "Versão do app"
+    label: "sistema · rola até Versão do app"
+- tapOn:
+    text: "Versão do app"
+    label: "sistema · abre a tela Sistema"
+- extendedWaitUntil:
+    visible:
+      id: "check-update"
+    timeout: ${15000 * LENTO}
+    label: "sistema · vê Verificar atualização"
+- assertVisible:
+    id: "version-line"
+    label: "sistema · vê a linha da versão"
+- runFlow:
+    file: para_o_andre.yaml
+    env:
+      NOME: ${NOME}
+      O_QUE: ${O_QUE}
+    label: "sistema · print"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "sistema · volta ao Perfil"
+- scrollUntilVisible:
+    element:
+      text: "CONTA"
+    direction: UP
+    label: "sistema · volta ao topo do Perfil"

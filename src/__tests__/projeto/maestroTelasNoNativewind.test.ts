@@ -27,6 +27,18 @@ describe("Maestro 50 — telas no NativeWind", () => {
     }
   });
 
+  it("Sistema: três prints, pelos ids da tela migrada", () => {
+    const apoio = ler(".maestro/apoio/print_sistema.yaml");
+    const tela = ler("src/screens/Sistema.tsx");
+    for (const id of ["check-update", "version-line"]) {
+      expect(apoio).toContain(`id: "${id}"`);
+      expect(tela).toContain(`testID="${id}"`);
+    }
+    for (const nome of ["50_sistema_claro_", "50_sistema_escuro_", "50_sistema_letra4_"]) {
+      expect(etapa).toContain(`NOME: "${nome}\${VERSAO_DA_TELA}"`);
+    }
+  });
+
   it("três prints por tela, com antes/depois no nome", () => {
     for (const nome of ["50_recentes_claro_", "50_recentes_escuro_", "50_recentes_letra4_"]) {
       expect(etapa).toContain(`NOME: "${nome}\${VERSAO_DA_TELA}"`);

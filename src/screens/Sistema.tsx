@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Alert, TouchableOpacity } from "react-native";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import * as Updates from "expo-updates";
 import Constants from "expo-constants";
-import { VStack, Text, Heading, Box, HStack, ScrollView } from "@gluestack-ui/themed";
 import { RefreshCw } from "lucide-react-native";
 
 import { ehNavegador } from "@utils/ehNavegador";
@@ -12,7 +11,6 @@ import { WsDiagnostics } from "@components/WsDiagnostics";
 import { PushDiagnostics } from "@components/PushDiagnostics";
 import { useComingSoonStore } from "@stores/comingSoonStore";
 import { COMING_SOON_LABELS, ComingSoonFeature } from "@domain/comingSoon";
-import { fs } from "@stores/fonteStore";
 import { useTema } from "@hooks/useTema";
 import { commitDoApp } from "@domain/versao";
 import { dataHoraBr } from "@domain/data/dataBrasileira";
@@ -21,6 +19,7 @@ import { dataHoraBr } from "@domain/data/dataBrasileira";
 // para esta, atras do item "Versão do app" — o mesmo desenho do partner
 // (Andre 2026-09-16: "o menu igual o do partner, a versao deve ser escondida").
 // Quem so quer mexer na conta nao ve numero de build nem painel tecnico.
+// nativewind-no-app-de-teste (DEC-454): no NativeWind (os diagnosticos seguem como estao).
 export function Sistema() {
   const { cores } = useTema();
   const [toquesNaVersao, setToquesNaVersao] = useState(0);
@@ -62,15 +61,14 @@ export function Sistema() {
 
   return (
     <ScrollView
-      flex={1}
-      bg="$brandBackground"
+      className="flex-1 bg-vupth-background"
       contentContainerStyle={{ flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
     >
-      <VStack flex={1} pb={30} px={16}>
+      <View className="flex-1 px-4 pb-[30px]">
         <ScreenHeader title="Sistema" subtitle="Versão do app e atualizações." />
 
-        <VStack pt={24} gap="$3" alignItems="center">
+        <View className="items-center gap-3 pt-6">
           {/* NO NAVEGADOR a tela mostra so a identificacao da versao — sem o
               botao e sem texto explicando como atualizar (Andre, 18/09; o
               partner fez igual). O caminho foi este: primeiro o aviso do
@@ -80,19 +78,12 @@ export function Sistema() {
               e a instrucao de recarregar e do navegador, nao do app. */}
           {!ehNavegador() && (
             <TouchableOpacity onPress={handleCheckUpdate} testID="check-update">
-              <HStack
-                bg="$brandSurface"
-                borderRadius="$full"
-                px={16}
-                py={12}
-                gap="$2"
-                alignItems="center"
-              >
+              <View className="flex-row items-center gap-2 rounded-full bg-vupth-surface px-4 py-3">
                 <RefreshCw size={15} color={cores.textPrimary} />
-                <Text fontFamily="$heading" fontSize={fs(13)} color="$brandTextPrimary">
+                <Text className="font-heading text-f13 text-vupth-textPrimary">
                   {isChecking ? "Verificando..." : "Verificar atualização"}
                 </Text>
-              </HStack>
+              </View>
             </TouchableOpacity>
           )}
 
@@ -108,7 +99,7 @@ export function Sistema() {
             testID="version-line"
           >
             {/* Junta so o que EXISTE: em dev o runtime e o canal vem vazios. */}
-            <Text fontFamily="$mono" fontSize={fs(10)} color="$brandTextSecondary" textAlign="center">
+            <Text className="text-center font-mono text-f10 text-vupth-textSecondary">
               {[Updates.runtimeVersion, Updates.channel, otaInfo, commitDoApp(Constants.expoConfig?.extra)].filter(Boolean).join(" · ")}
             </Text>
           </TouchableOpacity>
@@ -119,43 +110,38 @@ export function Sistema() {
               <PushDiagnostics />
             </>
           )}
-        </VStack>
+        </View>
 
         {/* [QA] Contador de toques em "em breve" — instrumentacao do TIME, nao
             do usuario. */}
         {toquesNaVersao >= 7 && awaited.length > 0 && (
-          <VStack mt="$8">
-            <Heading fontFamily="$heading" fontSize="$md" mb="$1">
+          <View className="mt-8">
+            <Text className="mb-1 font-heading text-md text-vupth-textPrimary">
               Funcionalidades aguardadas
-            </Heading>
-            <Text size="xs" color="$brandTextSecondary" mb="$3">
+            </Text>
+            <Text className="mb-3 font-body text-xs text-vupth-textSecondary">
               As mais tocadas fizeram mais falta — priorizar quando o backend liberar.
             </Text>
-            <Box borderRadius="$card" overflow="hidden">
+            <View className="overflow-hidden rounded-card">
               {awaited.map(([feature, count]) => (
-                <HStack
+                <View
                   key={feature}
-                  bg="$brandSurface"
-                  px="$4"
-                  py="$3"
-                  borderBottomWidth="$1"
-                  borderBottomColor="$brandBorder"
-                  alignItems="center"
+                  className="flex-row items-center border-b border-vupth-border bg-vupth-surface px-4 py-3"
                 >
-                  <Text size="sm" flex={1}>
+                  <Text className="flex-1 font-body text-sm text-vupth-textPrimary">
                     {COMING_SOON_LABELS[feature as ComingSoonFeature] ?? feature}
                   </Text>
-                  <Box bg="$greenTint" borderRadius="$full" px="$3" py="$1">
-                    <Text size="xs" fontFamily="$heading" color="$onGreenTint">
+                  <View className="rounded-full bg-vupth-greenTint px-3 py-1">
+                    <Text className="font-heading text-xs text-vupth-onGreenTint">
                       {count}×
                     </Text>
-                  </Box>
-                </HStack>
+                  </View>
+                </View>
               ))}
-            </Box>
-          </VStack>
+            </View>
+          </View>
         )}
-      </VStack>
+      </View>
     </ScrollView>
   );
 }
