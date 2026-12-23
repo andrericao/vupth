@@ -110,6 +110,7 @@ describe('os horários do dia — 24 horas e a faixa que vira o dia', () => {
 describe('a recusa do servidor ao agendar', () => {
   it('cada código tem a sua frase', () => {
     expect(mensagemDoAgendamento(422, 'INTENTION_OUTSIDE_BUSINESS_HOURS')).toMatch(/fora do expediente/);
+    expect(mensagemDoAgendamento(422, 'INTENTION_OUTSIDE_PROFESSIONAL_HOURS')).toMatch(/expediente do profissional/);
     expect(mensagemDoAgendamento(422, 'INTENTION_HORIZON_EXCEEDED')).toMatch(/30 dias/);
     expect(mensagemDoAgendamento(422, 'INTENTION_BEFORE_QUEUE_END')).toMatch(/fila de hoje/);
     expect(mensagemDoAgendamento(409, 'PROFESSIONAL_AGENDA_FULL')).toMatch(/ocupado/);
