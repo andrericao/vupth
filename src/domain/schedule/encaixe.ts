@@ -120,6 +120,8 @@ export function mensagemDoAgendamento(status?: number, code?: string): string {
   switch (code) {
     case 'INTENTION_OUTSIDE_BUSINESS_HOURS':
       return 'Esse horário está fora do expediente. Escolha outro.';
+    case 'INTENTION_OUTSIDE_PROFESSIONAL_HOURS':
+      return 'Esse horário está fora do expediente do profissional. Escolha outro.';
     case 'INTENTION_HORIZON_EXCEEDED':
       return 'Dá para agendar até 30 dias à frente.';
     case 'INTENTION_BEFORE_QUEUE_END':
