@@ -137,6 +137,15 @@ describe('situacaoDoDia', () => {
     expect(situacaoDoDia(agenda({ closed: false, store_open: true, agenda_released: true }), dia)).toBe('livre');
   });
 
+  it('folga (DEC-461): o profissional fechou o dia na semana dele: fechado, sem solicitar', () => {
+    expect(situacaoDoDia(agenda({ closed: true, store_open: true, agenda_released: false, day_off: true }), dia)).toBe('fechado');
+  });
+
+  it('sem folga (day_off=false): segue solicitar ou livre', () => {
+    expect(situacaoDoDia(agenda({ closed: true, store_open: true, agenda_released: false, day_off: false }), dia)).toBe('solicitar');
+    expect(situacaoDoDia(agenda({ closed: false, store_open: true, agenda_released: true, day_off: false }), dia)).toBe('livre');
+  });
+
   it('sem o item do dia ou sem agenda (Backend anterior): null, e o app decide pelo horário da loja', () => {
     expect(situacaoDoDia(agenda({}), new Date(2026, 9, 27))).toBeNull();
     expect(situacaoDoDia({ frame: null, blocks: [] }, dia)).toBeNull();

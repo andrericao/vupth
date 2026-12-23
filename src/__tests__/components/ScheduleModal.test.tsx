@@ -373,6 +373,16 @@ describe('ScheduleModal — o que sobra (cobertura-98)', () => {
     expect(t.queryByLabelText(`Dia ${amanha().getDate()}`)).toBeNull();
   });
 
+  it('folga do profissional (DEC-461): a loja abre, mas o dia some e não há Solicitar', async () => {
+    horas({ closed: false, opens: '09:00', closes: '11:00' });
+    agendaComDia({ closed: true, store_open: true, agenda_released: false, day_off: true });
+    const t = abrir({ onSolicitar: jest.fn() });
+    await act(async () => {});
+    expect(t.queryByLabelText(`Dia ${amanha().getDate()}`)).toBeNull();
+    expect(t.getByLabelText('Hoje')).toBeTruthy();
+    expect(t.queryByText('Solicitar agendamento')).toBeNull();
+  });
+
   it('a loja abre e o profissional não liberou: Solicitar, com o horário, e o pedido sai pelo dono da tela', async () => {
     horas({ closed: false, opens: '09:00', closes: '11:00' });
     agendaComDia({ closed: true, store_open: true, agenda_released: false });
