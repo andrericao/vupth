@@ -248,6 +248,33 @@ describe('QueueStatus — pagamento-no-concluido (CLI-34)', () => {
     }
   });
 
+  // testes-de-dinheiro (varredura de QA): o servidor responde, mas o pagamento ainda nao esta pendente.
+  it.each([
+    ['segue sem ficar pendente: tenta só duas vezes e não abre', 'AWAITING_CONFIRMATION', null],
+    ['fica pendente na segunda: abre', 'PENDING', 'a1'],
+  ])('a primeira resposta não é pendente e %s', async (_nome, segunda, aberto) => {
+    jest.useFakeTimers();
+    try {
+      mockPagamento
+        .mockResolvedValueOnce({ data: { status: 'AWAITING_CONFIRMATION', amount: 30 } })
+        .mockResolvedValue({ data: { status: segunda, amount: 30 } });
+      estado({ isFinished: true });
+      renderWithProviders(<QueueStatus />);
+      await act(async () => {});
+      expect(usePendenciaStore.getState().pagando).toBeNull();
+      await act(async () => {
+        jest.advanceTimersByTime(4000);
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(20000);
+      });
+      expect(mockPagamento).toHaveBeenCalledTimes(2);
+      expect(usePendenciaStore.getState().pagando).toBe(aberto);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   // pagar-sempre-disponivel (André, 25/10): a opcao de pagar nunca some; sem Pix o modal abre e diz que o pagamento e combinado.
   it('pendente mas o profissional não tem Pix: o modal abre mesmo assim (pagamento combinado, Já paguei)', async () => {
     mockPagamento.mockResolvedValue({ data: { status: 'PENDING', amount: 30, pix_copy_paste: null } });

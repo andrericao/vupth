@@ -129,8 +129,8 @@ describe('landing page do cliente (landing-cliente-nova, 30/11)', () => {
 
   it('dentro do CSP: só scripts nossos por arquivo, sem script inline nem atributo on*', () => {
     for (const doc of [html, proto]) {
-      expect(doc).not.toMatch(/<script>|<script(?![^>]*src=)[^>]*>|googleapis|gstatic|cdn\./);
-      expect(doc).not.toMatch(/ on[a-z]+="/);
+      expect(doc).not.toMatch(/<script>|<script(?![^>]*src=)[^>]*>|googleapis|gstatic|cdn\./i);
+      expect(doc).not.toMatch(/ on[a-z]+="/i);
     }
     expect(`${js}`).not.toMatch(/setAttribute\(["']style/);
   });

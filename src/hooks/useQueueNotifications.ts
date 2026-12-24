@@ -32,7 +32,6 @@ import { findMyPosition, QueueBroadcast } from "@domain/queue/broadcast";
 export function useQueueNotifications(enabled: boolean) {
   const updateQueue = useQueueStore((s) => s.updateQueue);
   const leaveQueue = useQueueStore((s) => s.leaveQueue);
-  const reanchorQueue = useQueueStore((s) => s.reanchorQueue);
   const establishmentId = useQueueStore((s) => s.activeQueue?.establishmentId);
 
   useEffect(() => {
@@ -78,12 +77,15 @@ export function useQueueNotifications(enabled: boolean) {
             // Nao estou na lista: pode ser transicao — quem conclui saida da
             // fila e o poll do /attendances/client/me (le o status real).
             if (!mine) return;
-            const current = useQueueStore.getState().activeQueue;
-            if (current && mine.status !== current.status) {
-              updateQueue({ status: mine.status as AttendanceStatus });
-            }
-            // Re-ancora o countdown pela fila recem-publicada.
-            reanchorQueue(mine.minutesAhead);
+            // posicao-em-tempo-real (DEC-499): alguem saiu, e quem esta depois ve a posicao e a previsao novas na hora.
+            // Numa gravacao so: em duas, a segunda partia da fila antiga e podia desfazer a primeira.
+            void updateQueue({
+              status: mine.status as AttendanceStatus,
+              // Como no servidor: 1 = o proximo; quem esta em atendimento nao conta.
+              position: mine.peopleAhead + 1,
+              enteredAt: Date.now(),
+              estimatedMinutes: mine.minutesAhead,
+            });
           } catch (e) {
             if (__DEV__) console.log("[ws] erro ao processar fila", e);
           }
@@ -94,5 +96,5 @@ export function useQueueNotifications(enabled: boolean) {
       sairPessoal();
       sairDaFila();
     };
-  }, [enabled, updateQueue, leaveQueue, reanchorQueue, establishmentId]);
+  }, [enabled, updateQueue, leaveQueue, establishmentId]);
 }

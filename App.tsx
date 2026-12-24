@@ -73,6 +73,7 @@ import { aplicarOtaNaAbertura } from "@services/otaNaAbertura";
 import { useReconciliarFila } from "@hooks/useReconciliarFila";
 import { useAvisoDeAtraso } from "@hooks/useAvisoDeAtraso";
 import { devePersistir, persisterDaAbertura, VALIDADE_MS } from "@services/queryPersist";
+import { medir } from "@services/medicao";
 import { confirmarAbertura, CONFIRMA_POR_TEMPO_MS, iniciarAbertura } from "./src/boot/aberturas";
 import { AvisoModoSeguro } from "@components/AvisoModoSeguro";
 import { capturarErro, registrarMotivo } from "@utils/sentry";
@@ -178,6 +179,7 @@ export default function App() {
       restorePedidosDeCorte(),
     ]).then(() => {
       if (!useAuthStore.getState().isAuthenticated) void limparDadosDaConta();
+      void medir("abriu_o_app", {});
     });
     restoreComingSoon();
     restoreLocation();

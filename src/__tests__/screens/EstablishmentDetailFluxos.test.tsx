@@ -1,4 +1,5 @@
-import { Alert, Linking } from 'react-native';
+import { useReducer } from 'react';
+import { Alert, Linking, Text } from 'react-native';
 import { fireEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
@@ -16,12 +17,19 @@ let mockErro = false;
 let mockProfs: unknown[] = [];
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
+let mockParams: Record<string, unknown> = { establishmentId: 'e1' };
 // avisar-quando-abrir (CLI-26): o componente usa React Query e tem teste proprio (AvisarQuandoAbrir.test.tsx).
 jest.mock('@components/AvisarQuandoAbrir', () => ({ AvisarQuandoAbrir: () => null }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn() }),
-  useRoute: () => ({ params: { establishmentId: 'e1' } }),
+  useRoute: () => ({ params: mockParams }),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
@@ -77,6 +85,7 @@ const prof = (id: string, over: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockLoja = { ...LOJA };
+  mockParams = { establishmentId: 'e1' };
   mockCarregando = false;
   mockErro = false;
   mockProfs = [prof('a', { queue_count: 2, estimated_wait_minutes: 30 }), prof('b', { estimated_wait_minutes: 10, queue_count: 1 })];
@@ -92,6 +101,41 @@ describe('EstablishmentDetail — estados', () => {
   it('não achada', () => {
     mockErro = true;
     expect(renderWithProviders(<EstablishmentDetail />).getByText('Estabelecimento não encontrado')).toBeTruthy();
+  });
+});
+
+// A mesma tela desenhada de novo, sem remontar: é o que acontece quando a busca da loja responde.
+function TelaQueRedesenha() {
+  const [, redesenhar] = useReducer((n: number) => n + 1, 0);
+  return (
+    <>
+      <Text testID="redesenhar" onPress={redesenhar} />
+      <EstablishmentDetail />
+    </>
+  );
+}
+
+describe('EstablishmentDetail — medição (DEC-501)', () => {
+  it('mede a visita uma vez, quando a loja carrega, com a origem', () => {
+    mockParams = { establishmentId: 'e1', origem: 'recentes' };
+    mockLoja = null;
+    mockCarregando = true;
+    const tela = renderWithProviders(<TelaQueRedesenha />);
+    expect(mockMedir).not.toHaveBeenCalled();
+    mockLoja = { ...LOJA };
+    mockCarregando = false;
+    fireEvent.press(tela.getByTestId('redesenhar'));
+    mockLoja = { ...LOJA, name: 'Outro nome' };
+    fireEvent.press(tela.getByTestId('redesenhar'));
+    expect(tela.getByText('Outro nome')).toBeTruthy();
+    expect(mockMedir.mock.calls).toEqual([['viu_a_loja', { origem: 'recentes', aberta: 'sim' }]]);
+  });
+
+  it('loja fechada, vinda de um link de profissional', () => {
+    mockParams = { establishmentId: 'e1', profissional: 'a' };
+    mockLoja = { ...LOJA, open_status: 'CLOSED', is_open: false };
+    renderWithProviders(<EstablishmentDetail />);
+    expect(mockMedir).toHaveBeenCalledWith('viu_a_loja', { origem: 'link', aberta: 'nao' });
   });
 });
 

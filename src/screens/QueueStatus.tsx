@@ -262,6 +262,12 @@ export function QueueStatus() {
       status: "SCHEDULED",
     });
 
+    // A fila do aparelho ainda é a desta entrada? Com a tela fechada, a pessoa pode já estar em outra.
+    const aindaEEstaEntrada = () => {
+      const fila = useQueueStore.getState().activeQueue;
+      return !!fila && !fila.attendanceId && fila.professionalId === professionalId;
+    };
+
     async function createAttendance() {
       setIsCreating(true);
       try {
@@ -269,7 +275,12 @@ export function QueueStatus() {
         // "infinito" enquanto o backend (hibernado) demora ~50s a responder.
         setCreateMsg(targetTime ? "Agendando..." : "Entrando na fila...");
         const ready = await waitForBackend({ isCancelled: () => !mountedRef.current });
-        if (!mountedRef.current) return;
+        // fila-sem-atendimento (varredura 13): saiu da tela antes de o servidor responder. Nada foi criado, e a fila
+        // otimista sai do aparelho; antes ela ficava no Início sem existir no servidor.
+        if (!mountedRef.current) {
+          if (aindaEEstaEntrada()) await leaveQueue();
+          return;
+        }
         if (!ready) {
           await leaveQueue();
           if (mountedRef.current) {
@@ -288,14 +299,15 @@ export function QueueStatus() {
           },
           accessToken!,
         );
+        // Criado: o id é guardado mesmo com a tela fechada. Sem ele, a fila não se atualizava e o "Sair" não chamava o servidor.
+        if (aindaEEstaEntrada()) await updateQueue({ attendanceId: data.id });
         if (mountedRef.current) {
-          await updateQueue({ attendanceId: data.id });
           const aviso = avisoDepoisDoIntervalo(data);
           if (aviso) alertaTipado(aviso.titulo, aviso.mensagem, undefined, { tipo: "informacao" });
         }
       } catch (error: any) {
         // Limpa a fila otimista para não deixar tarja/banner residual sem atendimento real.
-        await leaveQueue();
+        if (aindaEEstaEntrada()) await leaveQueue();
         if (mountedRef.current) {
           const status = error.response?.status;
           const code = error.response?.data?.code;
