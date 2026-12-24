@@ -6,13 +6,17 @@
 // não tinha como saber QUANDO a loja reabre — e a decisão do modelo híbrido
 // (04/09) depende disso para o agendar fazer sentido.
 
+import { formatClockTime } from "@domain/queue/types";
+
+import { horaDaLojaNoAparelho, instanteDaLoja } from "./fusoDaLoja";
+
 export type DiaDaSemana =
   | "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 
 /** Uma faixa de atendimento. `closed` verdadeiro nunca leva horário. */
 export interface FaixaDeHorario {
   closed: boolean;
-  /** "HH:mm", no fuso da loja. */
+  /** "HH:mm", no fuso da loja (Brasília, DEC-518). */
   opens?: string | null;
   closes?: string | null;
 }
@@ -66,12 +70,14 @@ export function diaDaData(data: Date): DiaDaSemana {
  * horário; `opens` igual a `closes` é 24 horas; `closes` antes de `opens` vira
  * a meia-noite — e aí a tela precisa dizer isso, senão "22:00 às 02:00" lê como
  * erro de digitação.
+ *
+ * DEC-518: o horário da loja é o de Brasília e aparece no fuso do aparelho.
  */
-export function textoDaFaixa(faixa: FaixaDeHorario): string {
+export function textoDaFaixa(faixa: FaixaDeHorario, dia: Date = new Date()): string {
   if (faixa.closed) return "Fechado";
-  const abre = faixa.opens ?? "";
-  const fecha = faixa.closes ?? "";
-  if (!abre || !fecha) return "Fechado";
+  if (!faixa.opens || !faixa.closes) return "Fechado";
+  const abre = horaDaLojaNoAparelho(dia, faixa.opens);
+  const fecha = horaDaLojaNoAparelho(dia, faixa.closes);
   if (abre === fecha) return "24 horas";
   const viraODia = fecha < abre;
   return `${abre} às ${fecha}${viraODia ? " (vira o dia)" : ""}`;
@@ -88,7 +94,7 @@ export function semanaParaExibir(
   return ORDEM.filter((d) => porDia.has(d)).map((dia) => ({
     dia,
     nome: NOME_DO_DIA[dia],
-    texto: textoDaFaixa(porDia.get(dia)!),
+    texto: textoDaFaixa(porDia.get(dia)!, hoje),
     ehHoje: dia === hojeDia,
   }));
 }
@@ -125,7 +131,7 @@ export function resumoDeHoje(
 ): string | null {
   const dia = horarioDeHoje(horarios, hoje);
   if (!dia) return null;
-  return dia.closed ? "Fechada hoje" : `Hoje, ${textoDaFaixa(dia)}`;
+  return dia.closed ? "Fechada hoje" : `Hoje, ${textoDaFaixa(dia, hoje)}`;
 }
 
 /**
@@ -143,8 +149,12 @@ export function proximaAbertura(
   const proximo = horarios.upcoming.find((d) => d.date > iso && !d.closed && d.opens);
   if (!proximo) return null;
   const amanha = dataISO(new Date(hoje.getTime() + 24 * 60 * 60 * 1000));
-  const quando = proximo.date === amanha ? "amanhã" : NOME_DO_DIA[proximo.day].toLowerCase();
-  return `Reabre ${quando}, ${proximo.opens}`;
+  const [ano, mes, dia] = proximo.date.split("-").map(Number);
+  const ms = instanteDaLoja(new Date(ano, mes - 1, dia), proximo.opens);
+  if (ms == null) return null;
+  const abre = new Date(ms);
+  const quando = dataISO(abre) === amanha ? "amanhã" : NOME_DO_DIA[diaDaData(abre)].toLowerCase();
+  return `Reabre ${quando}, ${formatClockTime(abre)}`;
 }
 
 /**
@@ -160,10 +170,12 @@ export function textoDaProximaAbertura(
   const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(proxima.date);
   const hora = /^(\d{2}):(\d{2})/.exec(proxima.opens);
   if (!partes || !hora) return null;
-  const dia = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]), 12);
+  const ms = instanteDaLoja(new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3])), `${hora[1]}:${hora[2]}`);
+  if (ms == null) return null;
+  const abre = new Date(ms);
   const iso = dataISO(hoje);
   const amanha = dataISO(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1, 12));
   const quando =
-    proxima.date === iso ? "hoje" : proxima.date === amanha ? "amanhã" : NOME_DO_DIA[diaDaData(dia)].toLowerCase();
-  return `Abre ${quando}, ${hora[1]}:${hora[2]}`;
+    dataISO(abre) === iso ? "hoje" : dataISO(abre) === amanha ? "amanhã" : NOME_DO_DIA[diaDaData(abre)].toLowerCase();
+  return `Abre ${quando}, ${formatClockTime(abre)}`;
 }
