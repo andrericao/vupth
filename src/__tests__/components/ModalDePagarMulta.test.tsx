@@ -48,8 +48,9 @@ describe('ModalDePagarMulta (pagar-multa-avulso)', () => {
     mockCopiar.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     const t = renderWithProviders(<ModalDePagarMulta />);
     act(() => useMultaStore.getState().abrir());
+    const copiar = await t.findByTestId('pagar-multa-copiar');
     await act(async () => {
-      fireEvent.press(await t.findByTestId('pagar-multa-copiar'));
+      fireEvent.press(copiar);
     });
     expect(mockCopiar).toHaveBeenCalledTimes(1);
     expect(t.queryByText('Copiado')).toBeNull();

@@ -255,8 +255,9 @@ describe('ModalDePagamento — pelo Asaas', () => {
     get.mockResolvedValue({ data: ASAAS });
     act(() => usePendenciaStore.getState().pagar('a1'));
     const tela = montar();
+    const copiar = await tela.findByTestId('pix-copiar');
     await act(async () => {
-      fireEvent.press(await tela.findByTestId('pix-copiar'));
+      fireEvent.press(copiar);
     });
     expect(mockCopiar).toHaveBeenCalledTimes(1);
     expect(tela.queryByText('Copiado')).toBeNull();
