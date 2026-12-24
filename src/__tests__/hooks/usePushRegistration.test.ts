@@ -14,6 +14,7 @@ import { PUSH_PERGUNTADO_KEY } from '@hooks/ofertaDePush';
 import { esquecerTrocaFeita } from '@domain/queue/trocaFeita';
 import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
 import { useVagaStore } from '@stores/vagaStore';
+import { useQuedaBruscaStore } from '@stores/quedaBruscaStore';
 const mockMostrarVaga = jest.fn();
 jest.mock('@utils/mostrarVaga', () => ({ mostrarVaga: (...a: unknown[]) => mockMostrarVaga(...a) }));
 
@@ -355,6 +356,36 @@ describe('usePushRegistration — com o app aberto', () => {
     usePendenciaStore.getState().fechar();
   });
 
+  // varredura-de-qa (DEC-488): os dois avisos com o app aberto que nao tinham caso.
+  it('SUDDEN_DROP com o app aberto abre o popup do horário novo, sem Alert', () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    useQuedaBruscaStore.getState().fechar();
+    renderHook(() => usePushRegistration());
+    const ate = '2026-12-23T15:10:00Z';
+    recebido?.({
+      request: { content: { title: 'Sua vez adiantou', body: 'x', data: { type: 'SUDDEN_DROP', attendanceId: 'a7', newTime: '2026-12-23T15:20:00Z', windowUntil: ate } } },
+    });
+    expect(useQuedaBruscaStore.getState()).toMatchObject({ queda: { attendanceId: 'a7', janelaAte: Date.parse(ate) }, opcoes: false });
+    expect(useQuedaBruscaStore.getState().queda?.horario).toMatch(/^\d{2}:20$/);
+    expect(alerta).not.toHaveBeenCalled();
+    useQuedaBruscaStore.getState().fechar();
+  });
+
+  it('PAYMENT_REFUSED com o app aberto pergunta; "Agora não" não abre nada e "Pagar" abre o pagamento recusado', () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    usePendenciaStore.getState().fechar();
+    renderHook(() => usePushRegistration());
+    recebido?.({ request: { content: { title: 'Pagamento não recebido', body: 'Confira o Pix.', data: { type: 'PAYMENT_REFUSED', attendanceId: 'a8' } } } });
+    expect(alerta).toHaveBeenCalledTimes(1);
+    const botoes = alerta.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    expect(botoes.map((b) => b.text)).toEqual(['Agora não', 'Pagar']);
+    botoes[0].onPress?.();
+    expect(usePendenciaStore.getState().pagando).toBeNull();
+    botoes[1].onPress?.();
+    expect(usePendenciaStore.getState()).toMatchObject({ pagando: 'a8', recusado: true });
+    usePendenciaStore.getState().fechar();
+  });
+
   // codigo-de-inicio (DEC-303): iniciou sem o código; a pergunta no lugar do aviso com OK.
   it('START_WITHOUT_CODE abre o "Foi você?", sem aviso com OK', () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
@@ -465,6 +496,35 @@ describe('usePushRegistration — toque na notificação', () => {
     tocou?.(resposta('n16', 'default', { type: 'AGENDA_OPENED', establishmentId: 'e1', professionalId: 'p1' }));
     expect(mockAbrirLoja).toHaveBeenCalledWith('e1', 'p1');
     expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n16');
+  });
+
+  // varredura-de-qa (DEC-488): os tres toques que nao tinham caso.
+  it.each(['OPEN_WATCH_OPENED', 'OPEN_WATCH_QUEUE_MOVING'])('%s: o toque leva à loja, no profissional', (type) => {
+    renderHook(() => usePushRegistration());
+    tocou?.(resposta('n-abriu', undefined, { type, establishment_id: 'e2', professional_id: 'p2' }));
+    expect(mockAbrirLoja).toHaveBeenCalledWith('e2', 'p2');
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-abriu');
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('SUDDEN_DROP: o toque abre o popup do horário; sem janela, sem prazo', () => {
+    useQuedaBruscaStore.getState().fechar();
+    renderHook(() => usePushRegistration());
+    tocou?.(resposta('n-queda', undefined, { type: 'SUDDEN_DROP', attendanceId: 'a7', newTime: 'null', windowUntil: 'null' }));
+    expect(useQuedaBruscaStore.getState().queda).toEqual({ attendanceId: 'a7', horario: null, janelaAte: null });
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-queda');
+    expect(mockNavigate).not.toHaveBeenCalled();
+    useQuedaBruscaStore.getState().fechar();
+  });
+
+  it('PAYMENT_CONFIRMED ("Recebi"): o toque abre o pagamento, sem o aviso de recusado', () => {
+    usePendenciaStore.getState().fechar();
+    renderHook(() => usePushRegistration());
+    tocou?.(resposta('n-recebi', undefined, { type: 'PAYMENT_CONFIRMED', attendanceId: 'a6' }));
+    expect(usePendenciaStore.getState()).toMatchObject({ pagando: 'a6', recusado: false });
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-recebi');
+    expect(mockNavigate).not.toHaveBeenCalled();
+    usePendenciaStore.getState().fechar();
   });
 
   it('PAYMENT_PENDING e PAYMENT_REFUSED (categoria PAGAR) abrem o pagamento do atendimento', () => {

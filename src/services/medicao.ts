@@ -1,5 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 
+import { useAuthStore } from "@stores/authStore";
 import { useModoSeguroStore } from "@stores/modoSeguroStore";
 
 // posthog-no-app (DEC-490, 493, 495 e 501): os 12 passos aprovados, por HTTP e sem biblioteca, no mesmo formato do
@@ -201,6 +202,8 @@ export async function medir<N extends NomeDoEvento>(
 ): Promise<void> {
   try {
     if (!medicaoDisponivel(config) || !eventoPermitido(nome, dados)) return;
+    // DEC-510: quem usa sem conta nao e medido (nao aceitou a Privacidade nem tem onde desligar).
+    if (!useAuthStore.getState().isAuthenticated) return;
     const quando = new Date().toISOString();
     if (await emModoSeguro()) return;
     const id = await identificador();

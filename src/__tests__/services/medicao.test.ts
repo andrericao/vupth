@@ -4,6 +4,8 @@ import { useModoSeguroStore } from '@stores/modoSeguroStore';
 
 // posthog-no-app (DEC-490, 493, 495 e 501): o que sai, o que nunca sai e quando nada sai.
 jest.mock('expo-secure-store');
+let mockComConta = true;
+jest.mock('@stores/authStore', () => ({ useAuthStore: { getState: () => ({ isAuthenticated: mockComConta }) } }));
 
 const ler = SecureStore.getItemAsync as jest.Mock;
 const gravar = SecureStore.setItemAsync as jest.Mock;
@@ -30,6 +32,7 @@ function abrirOApp() {
 const corpo = (i = 0) => JSON.parse(mockFetch.mock.calls[i][1].body);
 
 beforeEach(() => {
+  mockComConta = true;
   disco = {};
   ler.mockReset().mockImplementation(async (k: string) => disco[k] ?? null);
   gravar.mockReset().mockImplementation(async (k: string, v: string) => void (disco[k] = v));
@@ -116,6 +119,13 @@ describe('o envio', () => {
     expect(m.medicaoDisponivel()).toBe(false);
     await m.medir('abriu_o_app', {});
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('quem usa sem conta não é medido, e nada fica no aparelho (DEC-510)', async () => {
+    mockComConta = false;
+    await m.medir('abriu_o_app', {}, LIGADA);
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(gravar).not.toHaveBeenCalled();
   });
 
   it('sem rede, ou com o aparelho falhando: não lança', async () => {

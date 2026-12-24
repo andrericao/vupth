@@ -42,6 +42,23 @@ describe('ModalDePagarMulta (pagar-multa-avulso)', () => {
     expect(await t.findByText('Copiado')).toBeTruthy();
   });
 
+  // varredura-de-qa (DEC-488): sem copiar, o botao nao pode dizer que copiou.
+  it('copiar falhou: não diz Copiado, e tocar de novo copia', async () => {
+    mockPay.mockResolvedValue(pagamento('PENDING'));
+    mockCopiar.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const t = renderWithProviders(<ModalDePagarMulta />);
+    act(() => useMultaStore.getState().abrir());
+    const copiar = await t.findByTestId('pagar-multa-copiar');
+    await act(async () => {
+      fireEvent.press(copiar);
+    });
+    expect(mockCopiar).toHaveBeenCalledTimes(1);
+    expect(t.queryByText('Copiado')).toBeNull();
+    expect(t.getByText('Copiar o código Pix')).toBeTruthy();
+    fireEvent.press(t.getByTestId('pagar-multa-copiar'));
+    expect(await t.findByText('Copiado')).toBeTruthy();
+  });
+
   it('acompanha o pagamento e confirma quando cai', async () => {
     jest.useFakeTimers();
     mockPay.mockResolvedValue(pagamento('PENDING'));
