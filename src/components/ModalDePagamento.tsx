@@ -19,6 +19,7 @@ import {
 } from "@domain/pagamento/pendencia";
 import { CHAVE_PENDENTES } from "@hooks/usePagamentosPendentes";
 import { paymentService } from "@services/paymentService";
+import { medir } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { fs } from "@stores/fonteStore";
@@ -164,6 +165,7 @@ export function ModalDePagamento() {
     setEnviando(true);
     try {
       const { data } = await paymentService.claim(pagando, accessToken);
+      void medir("informou_pagamento", {});
       setRecusadoAoVivo(false);
       statusAnterior.current = data?.status ?? "AWAITING_CONFIRMATION";
       setPagamento((p) => ({ ...(p ?? data), ...data, status: data?.status ?? "AWAITING_CONFIRMATION" }));
