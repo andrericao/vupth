@@ -467,6 +467,17 @@ describe('usePushRegistration — toque na notificação', () => {
     expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n16');
   });
 
+  // aviso-de-horario-ocupado (DEC-515)
+  it('CUT_EXPIRED com SLOT_TAKEN: o toque leva aos horários do profissional; sem o motivo, não', () => {
+    renderHook(() => usePushRegistration());
+    const dados = { type: 'CUT_EXPIRED', cutRequestId: 'c1', establishmentId: 'e1', professionalId: 'p1' };
+    tocou?.(resposta('n40', 'default', dados));
+    expect(mockAbrirLoja).not.toHaveBeenCalled();
+    tocou?.(resposta('n41', 'default', { ...dados, reason: 'SLOT_TAKEN' }));
+    expect(mockAbrirLoja).toHaveBeenCalledWith('e1', 'p1');
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n41');
+  });
+
   it('PAYMENT_PENDING e PAYMENT_REFUSED (categoria PAGAR) abrem o pagamento do atendimento', () => {
     renderHook(() => usePushRegistration());
     tocou?.(resposta('n14', 'PAGAR', { type: 'PAYMENT_PENDING', attendanceId: 'a9' }));
