@@ -249,3 +249,35 @@ describe('as faixas', () => {
     ]);
   });
 });
+
+describe('medirRecusa', () => {
+  const antes = { ligada: process.env.EXPO_PUBLIC_MEDICAO, chave: process.env.EXPO_PUBLIC_POSTHOG_KEY };
+  const guardar = (nome: string, valor?: string) => {
+    if (valor === undefined) delete process.env[nome];
+    else process.env[nome] = valor;
+  };
+  beforeEach(() => {
+    guardar('EXPO_PUBLIC_MEDICAO', LIGADA.ligada);
+    guardar('EXPO_PUBLIC_POSTHOG_KEY', LIGADA.chave);
+  });
+  afterEach(() => {
+    guardar('EXPO_PUBLIC_MEDICAO', antes.ligada);
+    guardar('EXPO_PUBLIC_POSTHOG_KEY', antes.chave);
+  });
+  const esperar = () => new Promise((r) => setTimeout(r, 0));
+
+  it('a recusa do servidor (4xx) sai com o motivo, sem o código', async () => {
+    m.medirRecusa({ response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } });
+    await esperar();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(corpo().event).toBe('foi_recusado');
+    expect(corpo().properties.motivo).toBe('horario_ocupado');
+    expect(JSON.stringify(corpo())).not.toContain('AGENDA_SLOT_TAKEN');
+  });
+
+  it('sem rede, erro do servidor (5xx) ou erro nosso não contam como recusa', async () => {
+    for (const erro of [new Error('Network Error'), { response: { status: 503 } }, { response: {} }, null, undefined]) m.medirRecusa(erro);
+    await esperar();
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});

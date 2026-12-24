@@ -28,6 +28,14 @@ jest.mock('@hooks/useMeusCupons', () => ({ useMeusCupons: () => mockCupons }));
 jest.mock('@hooks/usePagamentoAdiantado', () => ({ ...jest.requireActual('@hooks/usePagamentoAdiantado'), usePagamentoAdiantado: () => false }));
 jest.mock('@hooks/useTabBarInset', () => ({ useTabBarInset: () => mockInset }));
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+const mockMedirRecusa = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+  medirRecusa: (...a: unknown[]) => mockMedirRecusa(...a),
+}));
 // pedir-encaixe (CLI-25): a chave 'encaixe' desligada aqui; o encaixe tem os proprios testes.
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 const mockPedirMonitoramento = jest.fn();
@@ -275,6 +283,20 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     return screen;
   }
 
+  it('medição: seguir com a escolha mede uma vez por visita, só com as faixas', async () => {
+    useAuthStore.setState({ isAuthenticated: true });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const { getByTestId, findByTestId } = renderWithProviders(<ServiceSelection />);
+    fireEvent.press(await findByTestId('service-s1', {}, { timeout: 15000 }));
+    expect(mockMedir).not.toHaveBeenCalled();
+    fireEvent.press(getByTestId('primary-queue'));
+    act(() => confirmarChegada(alerta));
+    fireEvent.press(getByTestId('primary-queue'));
+    act(() => confirmarChegada(alerta));
+    alerta.mockRestore();
+    expect(mockMedir.mock.calls).toEqual([['escolheu_servicos', { quantos: '1', preco: 'ate_30' }]]);
+  });
+
   it('LOGADO: "Entrar por troca" publica a oferta EARLIER com os serviços escolhidos', async () => {
     useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
     mockCreateOffer.mockResolvedValue({ data: { id: 'off-1' } });
@@ -373,6 +395,8 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
         'tok',
       ),
     );
+    await waitFor(() => expect(mockMedir).toHaveBeenCalledWith('solicitou', { tipo: 'atendimento' }));
+    expect(mockMedirRecusa).not.toHaveBeenCalled();
   });
 
   // cupom-ativado-nao-computado (André, 24/10): o pedido de corte leva o cupom do toggle.
@@ -411,6 +435,8 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     fireEvent.press(await findByTestId('corte-assim-que-abrir'));
     await waitFor(() => expect(alerta).toHaveBeenCalledWith('Cupom', expect.any(String)));
     expect(queryByTestId('valor-com-cupom')).toBeNull();
+    expect(mockMedirRecusa).toHaveBeenCalledWith({ response: { status: 422, data: { code: 'COUPON_NOT_ACTIVE' } } });
+    expect(mockMedir).not.toHaveBeenCalledWith('solicitou', expect.anything());
     alerta.mockRestore();
     mockCupons = [];
   });
