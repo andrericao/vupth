@@ -222,8 +222,10 @@ export async function medir<N extends NomeDoEvento>(
         event: nome,
         distinct_id: id,
         timestamp: quando,
+        // Cada evento diz de qual app veio (os projetos do PostHog sao separados por app, DEC-529). Fora do EVENTOS: vale
+        // para todos.
         // Sem perfil de pessoa e sem procurar a cidade pelo IP.
-        properties: { ...dados, $process_person_profile: false, $geoip_disable: true },
+        properties: { ...dados, app: "client", $process_person_profile: false, $geoip_disable: true },
       }),
     });
   } catch {
