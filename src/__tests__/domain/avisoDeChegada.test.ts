@@ -1,3 +1,8 @@
+/**
+ * A hora e a da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { avisoDeChegada } from '@domain/queue/avisoDeChegada';
 
 // aviso-de-chegada-na-entrada (André, 22/10): "Esteja na loja às [agora + espera − 5 min]".

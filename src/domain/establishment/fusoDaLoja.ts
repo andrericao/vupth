@@ -93,6 +93,19 @@ export function textoDaHora(ms: number, fuso: Fuso): string {
   return horaDiferente(ms, fuso) ? `${loja} (horário da loja) · ${horaNoCelular(ms, fuso)} no seu celular` : loja;
 }
 
+/** Onde as duas horas nao cabem em linha: "horário da loja · 09:00 no seu celular"; `null` quando a hora e a mesma. */
+export function complementoDaHora(ms: number, fuso: Fuso): string | null {
+  return horaDiferente(ms, fuso) ? `horário da loja · ${horaNoCelular(ms, fuso)} no seu celular` : null;
+}
+
+/**
+ * Alvo (ms) para HOJE às HH:MM da loja, a partir do instante `refMs`. O cliente digita o horário que deseja
+ * (Item 16 — formulário, sem sugestões), no relógio da loja (DEC-519).
+ */
+export function alvoNaLoja(refMs: number, hours: number, minutes: number, fuso: Fuso): number {
+  return instanteDaLoja(diaNaLoja(refMs, fuso), `${hours}:${minutes}`, fuso) ?? NaN;
+}
+
 // i-do-fuso (DEC-524): os nomes que nao saem certos do proprio nome do fuso (acento).
 const CIDADE_DO_FUSO: Record<string, string> = {
   'America/Noronha': 'Fernando de Noronha',

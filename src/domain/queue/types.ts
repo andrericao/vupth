@@ -193,16 +193,6 @@ export function incursLatePenalty(remainingMinutes: number): boolean {
 }
 
 /**
- * Alvo (ms) para HOJE às HH:MM no relógio local, a partir do dia de `dayRefMs`.
- * O cliente digita o horário que deseja (Item 16 — formulário, sem sugestões).
- */
-export function buildTargetFromTime(dayRefMs: number, hours: number, minutes: number): number {
-  const d = new Date(dayRefMs);
-  d.setHours(hours, minutes, 0, 0);
-  return d.getTime();
-}
-
-/**
  * Valida o horário digitado para reagendar. Retorna a mensagem de erro ou `null`
  * se ok. A validação de fechamento/refeição é AUTORITATIVA no backend; aqui só
  * cobrimos o básico (formato + não antes do fim da fila de hoje).
@@ -244,13 +234,9 @@ export function formatClockTime(date: Date): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/**
- * Horário previsto de início do atendimento = agora + tempo de espera restante.
- * Retorna "HH:MM". Minutos negativos são tratados como 0 (previsão = agora).
- */
-export function estimatedStartTime(nowMs: number, remainingMinutes: number): string {
-  const safeMinutes = Math.max(0, remainingMinutes);
-  return formatClockTime(new Date(nowMs + safeMinutes * 60000));
+/** Horário previsto (ms) = agora + tempo de espera restante. Minutos negativos são tratados como 0 (previsão = agora). */
+export function inicioEstimado(nowMs: number, remainingMinutes: number): number {
+  return nowMs + Math.max(0, remainingMinutes) * 60000;
 }
 
 /** Tempo decorrido em segundos → "m:ss" (ou "h:mm:ss" acima de 1h). */

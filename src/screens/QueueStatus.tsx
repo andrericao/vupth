@@ -26,6 +26,9 @@ import { FaixaDaTolerancia } from "@components/FaixaDaTolerancia";
 import { pedidoDaResposta, avisoDoPedidoEnviado } from "@domain/queue/pedidoDeCorte";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { recusaAoEntrar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
+import { complementoDaHora, horaNaLoja, textoDaHora } from "@domain/establishment/fusoDaLoja";
+import { InfoDoFuso } from "@components/InfoDoFuso";
+import { useFusoDaLoja } from "@hooks/useFusoDaLoja";
 import { filaDoAtendimento } from "@domain/queue/reconciliar";
 import { avisoDepoisDoIntervalo, avisoDoReagendamento } from "@domain/queue/horarioPedido";
 import { CodigoDeInicio } from "@components/CodigoDeInicio";
@@ -46,7 +49,7 @@ import {
   formatWaitTime,
   formatElapsed,
   shouldCreateAttendance,
-  estimatedStartTime,
+  inicioEstimado,
   canReshuffleQueue,
   incursLatePenalty,
   rescheduleErrorMessage,
@@ -145,6 +148,7 @@ export function QueueStatus() {
   const { remaining, semPrevisao, elapsedSeconds, color, isInQueue, isBeingAttended, isPaused, isFinished, activeQueue, refresh } = useQueueCountdown();
   // O cronômetro da tela Aguardando conta os segundos (DEC-149); `null` enquanto o servidor não deu a previsão.
   const segundosAteAVez = useCronometroDaVez(activeQueue, isInQueue);
+  const fuso = useFusoDaLoja(activeQueue?.establishmentId ?? establishmentId);
   const mostraPosicao = useMostraPosicao(activeQueue?.establishmentId, activeQueue?.professionalId);
 
   const [isCreating, setIsCreating] = useState(false);
@@ -302,7 +306,7 @@ export function QueueStatus() {
         // Criado: o id é guardado mesmo com a tela fechada. Sem ele, a fila não se atualizava e o "Sair" não chamava o servidor.
         if (aindaEEstaEntrada()) await updateQueue({ attendanceId: data.id });
         if (mountedRef.current) {
-          const aviso = avisoDepoisDoIntervalo(data);
+          const aviso = avisoDepoisDoIntervalo(data, fuso);
           if (aviso) alertaTipado(aviso.titulo, aviso.mensagem, undefined, { tipo: "informacao" });
         }
       } catch (error: any) {
@@ -398,7 +402,7 @@ export function QueueStatus() {
     }
 
     createAttendance();
-  }, [activeQueue?.attendanceId, activeQueue?.status, accessToken, professionalId, establishmentId, updateQueue, leaveQueue, navigation, paramProfName, paramEstName, serviceItemIds, estimatedWaitMinutes, targetTime, couponCampaignId]);
+  }, [activeQueue?.attendanceId, activeQueue?.status, accessToken, professionalId, establishmentId, updateQueue, leaveQueue, navigation, paramProfName, paramEstName, serviceItemIds, estimatedWaitMinutes, targetTime, couponCampaignId, fuso]);
 
   const attendanceId = activeQueue?.attendanceId ?? null;
   const status = activeQueue?.status ?? "SCHEDULED";
@@ -438,14 +442,15 @@ export function QueueStatus() {
             : formatWaitTime(remaining!).replace('~', '');
   // Previsão fixa = entrada na fila + estimativa (atualiza quando o poll re-sincroniza).
   // Evita Date.now() no render (react-hooks/purity).
-  const startTimeLabel =
+  const inicioMs =
     activeQueue && activeQueue.estimatedMinutes != null
-      ? estimatedStartTime(activeQueue.enteredAt, activeQueue.estimatedMinutes)
-      : "";
+      ? inicioEstimado(activeQueue.enteredAt, activeQueue.estimatedMinutes)
+      : null;
+  const outraHora = inicioMs != null && !semPrevisao ? complementoDaHora(inicioMs, fuso) : null;
   // Término estimado do atendimento em curso = início + duração estimada.
   const endTimeLabel =
     isBeingAttended && activeQueue?.startedAt && activeQueue?.serviceMinutes != null
-      ? estimatedStartTime(activeQueue.startedAt, activeQueue.serviceMinutes)
+      ? textoDaHora(inicioEstimado(activeQueue.startedAt, activeQueue.serviceMinutes), fuso)
       : null;
 
   // Multa é pelo TEMPO estimado (não pelo status): vagar um lugar com < 1h para
@@ -625,7 +630,7 @@ export function QueueStatus() {
         estimatedMinutes: Math.max(0, Math.round((targetMs - Date.now()) / 60000)),
       });
       setShowReschedule(false);
-      const aviso = avisoDoReagendamento(data);
+      const aviso = avisoDoReagendamento(data, fuso);
       Alert.alert(aviso.titulo, aviso.mensagem);
       refresh();
     } catch (error: any) {
@@ -1017,9 +1022,15 @@ export function QueueStatus() {
               <HStack justifyContent="space-between" alignItems="baseline" testID="inicio-estimado">
                 <Text fontFamily="$body" fontSize={fs(13)} color={cores.onGreen}>Início estimado</Text>
                 <Text fontFamily="$display" fontSize={fs(18)} color={cores.onGreen}>
-                  {semPrevisao ? "Calculando..." : startTimeLabel}
+                  {semPrevisao ? "Calculando..." : inicioMs != null ? horaNaLoja(inicioMs, fuso) : ""}
                 </Text>
               </HStack>
+              {outraHora && (
+                <HStack justifyContent="flex-end" alignItems="center" gap="$2" mt={-6} testID="inicio-no-celular">
+                  <Text fontFamily="$body" fontSize={fs(13)} color={cores.onGreen} flexShrink={1} textAlign="right">{outraHora}</Text>
+                  <InfoDoFuso ms={inicioMs!} fuso={fuso} cor={cores.onGreen} />
+                </HStack>
+              )}
               {activeQueue?.totalValue != null && (
                 <HStack justifyContent="space-between" alignItems="baseline" testID="valor-do-servico">
                   <Text fontFamily="$body" fontSize={fs(13)} color={cores.onGreen}>Valor do serviço</Text>
@@ -1043,7 +1054,7 @@ export function QueueStatus() {
             baixo dela. */}
         {/* D13/D15: a tolerancia, sem preco — so com o horario do servidor. A
             `key` recomeca a faixa quando o horario muda. */}
-        <FaixaDaTolerancia key={activeQueue?.toleranceUntil ?? 0} ate={activeQueue?.toleranceUntil} />
+        <FaixaDaTolerancia key={activeQueue?.toleranceUntil ?? 0} ate={activeQueue?.toleranceUntil} fuso={fuso} />
 
         {/* aviso-de-atraso-e-saida-da-fila (24/10): a contagem "n de 3"; no 3º o cliente já saiu da fila. */}
         {typeof activeQueue?.lateCount === "number" && activeQueue.lateCount > 0 && activeQueue.lateCount < 3 && (
@@ -1133,6 +1144,7 @@ export function QueueStatus() {
           visible={showReschedule}
           baseMs={rescheduleBaseMs}
           tailEtaMs={tailEtaMs}
+          fuso={fuso}
           penalty={penalty}
           loading={isRemanejando}
           onConfirm={submitReschedule}
@@ -1141,6 +1153,7 @@ export function QueueStatus() {
         <ChangeTurnModal
           visible={showChangeTurn}
           tailEtaMs={tailEtaMs}
+          fuso={fuso}
           isLast={isLastInQueue}
           swapBusy={isPublishingSwap}
           pedidoAberto={pedidoAberto}
@@ -1240,8 +1253,8 @@ export function QueueStatus() {
           {isInQueue && (
             <HStack w="$full" justifyContent="space-between" mb="$3">
               <Text size="sm" color="$brandTextSecondary">Previsão de início</Text>
-              <Text size="sm" fontFamily="$heading">
-                {semPrevisao ? "Calculando..." : remaining! <= 0 ? "A qualquer momento" : startTimeLabel}
+              <Text size="sm" fontFamily="$heading" flex={1} ml="$3" textAlign="right">
+                {semPrevisao ? "Calculando..." : remaining! <= 0 ? "A qualquer momento" : inicioMs != null ? textoDaHora(inicioMs, fuso) : ""}
               </Text>
             </HStack>
           )}
@@ -1272,7 +1285,7 @@ export function QueueStatus() {
           {endTimeLabel && (
             <HStack w="$full" justifyContent="space-between" mb="$3">
               <Text size="sm" color="$brandTextSecondary">Horário de término</Text>
-              <Text size="sm" fontFamily="$heading">{endTimeLabel}</Text>
+              <Text size="sm" fontFamily="$heading" flex={1} ml="$3" textAlign="right">{endTimeLabel}</Text>
             </HStack>
           )}
 
@@ -1346,6 +1359,7 @@ export function QueueStatus() {
         visible={showReschedule}
         baseMs={rescheduleBaseMs}
         tailEtaMs={tailEtaMs}
+        fuso={fuso}
         penalty={penalty}
         loading={isRemanejando}
         onConfirm={submitReschedule}
@@ -1354,6 +1368,7 @@ export function QueueStatus() {
       <ChangeTurnModal
         visible={showChangeTurn}
         tailEtaMs={tailEtaMs}
+        fuso={fuso}
         isLast={isLastInQueue}
         swapBusy={isPublishingSwap}
         onMoveToEnd={() => {

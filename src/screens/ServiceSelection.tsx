@@ -20,7 +20,9 @@ import { SkeletonList } from "@components/Skeleton";
 import { ScheduleModal } from "@components/ScheduleModal";
 import { SaibaMaisDoPreco } from "@components/SaibaMaisDoPreco";
 import { MoreOptionsModal, MoreOption } from "@components/MoreOptionsModal";
-import { formatWaitTime, estimatedStartTime } from "@domain/queue/types";
+import { textoDaHora } from "@domain/establishment/fusoDaLoja";
+import { useFusoDaLoja } from "@hooks/useFusoDaLoja";
+import { formatWaitTime, inicioEstimado } from "@domain/queue/types";
 import { ServiceItemResponse } from "@domain/professional/types";
 import { outOfQueueOfferErrorMessage } from "@domain/queue/swap";
 import { ESPERAS_DO_PEDIDO, EsperaDoPedido } from "@domain/queue/esperaDoPedido";
@@ -147,6 +149,7 @@ export function ServiceSelection() {
   // O profissional editou o tempo com a tela aberta: o snapshot da loja (WS)
   // traz o novo e ele vale por cima do que foi lido ao abrir.
   const snapshot = useSnapshotDaLoja(establishmentId);
+  const fuso = useFusoDaLoja(establishmentId);
   const doSnapshot = snapshot?.find((p) => p.id === professionalId)?.service_items;
   const services = comTempoAtual(servicosLidos, doSnapshot);
   // O preco mudou com a tela aberta: rele os servicos (preco, taxas e o que o profissional recebe vem juntos).
@@ -354,7 +357,7 @@ export function ServiceSelection() {
   function avisarChegadaEEntrar() {
     // aviso-de-chegada-na-entrada (André, 22/10): com menos de 1 h de espera, um
     // aviso diz até que horas estar na loja; Cancelar não entra na fila.
-    const aviso = avisoDeChegada(estimatedWaitMinutes, agora(), { filaLivre: estimatedWaitMinutes <= 0 });
+    const aviso = avisoDeChegada(estimatedWaitMinutes, agora(), { filaLivre: estimatedWaitMinutes <= 0, fuso });
     if (!aviso) {
       goToQueue();
       return;
@@ -737,8 +740,8 @@ export function ServiceSelection() {
                     <Text size="sm" color={BRANCO_SOBRE_O_RESUMO}>
                       Começa por volta de
                     </Text>
-                    <Text fontFamily="$heading" fontSize="$sm" color="$brandGreen">
-                      {estimatedStartTime(openedAt, estimatedWaitMinutes)}
+                    <Text fontFamily="$heading" fontSize="$sm" color="$brandGreen" flex={1} ml="$3" textAlign="right">
+                      {textoDaHora(inicioEstimado(openedAt, estimatedWaitMinutes), fuso)}
                     </Text>
                   </HStack>
                 )}

@@ -1,5 +1,5 @@
 import { horariosOcupadosDeHoje } from '@domain/encaixe/horarios';
-import { dataNaLoja, diaNaLoja, horaNaLoja, instanteDaLoja, textoDaHora } from '@domain/establishment/fusoDaLoja';
+import { alvoNaLoja, complementoDaHora, dataNaLoja, diaNaLoja, horaNaLoja, instanteDaLoja, textoDaHora } from '@domain/establishment/fusoDaLoja';
 import {
   dataISO,
   diaDaData,
@@ -12,7 +12,10 @@ import {
 } from '@domain/establishment/horarios';
 import { horariosDoDia } from '@domain/schedule/encaixe';
 import { quandoDoPedido } from '@domain/queue/horarioDoCorte';
-import { textoDoAguardando } from '@domain/queue/pedidoDeCorte';
+import { avisoDeChegada } from '@domain/queue/avisoDeChegada';
+import { avisoDoReagendamento } from '@domain/queue/horarioPedido';
+import { avisoDoPedidoEnviado, pedidoDaResposta, textoDoAguardando } from '@domain/queue/pedidoDeCorte';
+import { tituloDaQueda } from '@domain/queda/quedaBrusca';
 import { groupIntentionsByDay, textoDoAgendamento } from '@domain/schedule/agenda';
 import { faixaDaTolerancia, filtrarAgendamentos } from '@domain/schedule/meusAgendamentos';
 import type { IntentionResponse } from '@services/intentionsService';
@@ -120,6 +123,22 @@ export function casosDeFuso(celular: string) {
       expect(textoDoAguardando({ desired_time: iso, time_zone: fuso }, agora.getTime())).toBe(
         `Aguardando resposta · ${quando} às ${doisTextos(ms)}`,
       );
+    });
+
+    it.each(['00:10', '12:00', '23:50'])('fila, às %s da loja: os avisos e a hora digitada no reagendar', (hhmm) => {
+      const ms = instante(dia25, hhmm);
+      const iso = new Date(ms).toISOString();
+      const [h, m] = hhmm.split(':').map(Number);
+      expect(alvoNaLoja(instante(dia25, '00:00'), h, m, fuso)).toBe(ms);
+      expect(alvoNaLoja(instante(dia25, '23:59'), h, m, fuso)).toBe(ms);
+      expect(avisoDeChegada(25, ms - 20 * 60_000, { fuso })?.mensagem).toBe(`Esteja na loja às ${doisTextos(ms)}.`);
+      expect(avisoDoReagendamento({ placedAfterBreak: true, scheduledTime: iso }, fuso).mensagem).toContain(`por volta de ${doisTextos(ms)}. Pode`);
+      expect(tituloDaQueda(ms, fuso)).toBe(`Sua vez adiantou para ${doisTextos(ms)}!`);
+      const loja = { professionalId: 'p', professionalName: 'Ana', establishmentId: 'e', establishmentName: 'Loja' };
+      const pedido = pedidoDaResposta({ id: 'c', expires_at: iso, time_zone: fuso }, loja, ms);
+      expect(avisoDoPedidoEnviado(pedido).mensagem).toBe(`Ana responde até ${doisTextos(ms)}.`);
+      const mesma = doisTextos(ms) === hhmm;
+      expect(complementoDaHora(ms, fuso)).toBe(mesma ? null : doisTextos(ms).replace(`${hhmm} (horário da loja)`, 'horário da loja'));
     });
 
     it('os textos da loja: hoje, quando reabre e o card da lista, a um minuto da meia-noite e logo depois', () => {

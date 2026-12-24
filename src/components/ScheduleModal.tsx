@@ -152,7 +152,7 @@ export function ScheduleModal({
     }
     // aviso-de-chegada-na-entrada (André, 22/10): agendando para daqui a menos de
     // 1 hora, o mesmo aviso diz até que horas estar na loja; Cancelar não agenda.
-    const aviso = avisoDeChegada((horario.getTime() - relogio()) / 60000, relogio());
+    const aviso = avisoDeChegada((horario.getTime() - relogio()) / 60000, relogio(), { fuso });
     if (aviso) {
       alertaTipado(aviso.titulo, aviso.mensagem, [
         { text: aviso.cancelar, style: "cancel" },
