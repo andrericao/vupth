@@ -93,8 +93,17 @@ describe('o envio', () => {
       event: 'desistiu',
       distinct_id: expect.stringMatching(UUID),
       timestamp: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/),
-      properties: { de: 'fila', multa: 'nao', $process_person_profile: false, $geoip_disable: true },
+      properties: { de: 'fila', multa: 'nao', app: 'client', $process_person_profile: false, $geoip_disable: true },
     });
+  });
+
+  it('todo evento diz app "client", e a tela não escolhe', async () => {
+    const primeiras = (campos: Record<string, readonly string[]>) =>
+      Object.fromEntries(Object.entries(campos).map(([c, opcoes]) => [c, opcoes[0]]));
+    const nomes = Object.keys(m.EVENTOS) as (keyof typeof m.EVENTOS)[];
+    for (const nome of nomes) await m.medir(nome, primeiras(m.EVENTOS[nome]) as never, LIGADA);
+    expect(nomes.map((_n, i) => corpo(i).properties.app)).toEqual(nomes.map(() => 'client'));
+    expect(m.eventoPermitido('abriu_o_app', { app: 'partner' })).toBe(false);
   });
 
   it('o código do aparelho é o mesmo entre eventos e entre aberturas', async () => {
@@ -234,9 +243,50 @@ describe('as faixas', () => {
     expect([em(31, 23), em(32), em(33), em(38), em(39)]).toEqual(['hoje', 'amanha', '2_a_7', '2_a_7', 'mais_de_7']);
   });
 
+  it('a origem da loja: a da lista vale; link pelo código; texto de fora nunca passa', () => {
+    expect(
+      [
+        { origem: 'busca' }, { origem: 'recentes', ref: 'ABC' }, { ref: 'ABC' }, { profissional: 'p1' },
+        { origem: 'Maria da Silva' }, { origem: 'Maria da Silva', ref: 'ABC' }, {},
+      ].map(m.origemDaLoja),
+    ).toEqual(['busca', 'recentes', 'link', 'link', 'outra', 'link', 'outra']);
+  });
+
   it('o código da recusa vira opção fechada; o desconhecido é "outro"', () => {
     expect(['AGENDA_SLOT_TAKEN', 'PENALTY_LIMIT_REACHED', 'NOVO_CODIGO', 'toString', null, undefined].map(m.motivoDaRecusa)).toEqual([
       'horario_ocupado', 'multas', 'outro', 'outro', 'outro', 'outro',
     ]);
+  });
+});
+
+describe('medirRecusa', () => {
+  const antes = { ligada: process.env.EXPO_PUBLIC_MEDICAO, chave: process.env.EXPO_PUBLIC_POSTHOG_KEY };
+  const guardar = (nome: string, valor?: string) => {
+    if (valor === undefined) delete process.env[nome];
+    else process.env[nome] = valor;
+  };
+  beforeEach(() => {
+    guardar('EXPO_PUBLIC_MEDICAO', LIGADA.ligada);
+    guardar('EXPO_PUBLIC_POSTHOG_KEY', LIGADA.chave);
+  });
+  afterEach(() => {
+    guardar('EXPO_PUBLIC_MEDICAO', antes.ligada);
+    guardar('EXPO_PUBLIC_POSTHOG_KEY', antes.chave);
+  });
+  const esperar = () => new Promise((r) => setTimeout(r, 0));
+
+  it('a recusa do servidor (4xx) sai com o motivo, sem o código', async () => {
+    m.medirRecusa({ response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } });
+    await esperar();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(corpo().event).toBe('foi_recusado');
+    expect(corpo().properties.motivo).toBe('horario_ocupado');
+    expect(JSON.stringify(corpo())).not.toContain('AGENDA_SLOT_TAKEN');
+  });
+
+  it('sem rede, erro do servidor (5xx) ou erro nosso não contam como recusa', async () => {
+    for (const erro of [new Error('Network Error'), { response: { status: 503 } }, { response: {} }, null, undefined]) m.medirRecusa(erro);
+    await esperar();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });

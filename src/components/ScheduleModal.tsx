@@ -13,6 +13,7 @@ import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
 
 import { intentionsService } from "@services/intentionsService";
 import { establishmentService } from "@services/establishmentService";
+import { faixaDeAntecedencia, medir, medirRecusa, simNao } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
 import { pendenciasDoErro } from "@domain/pagamento/pendencia";
 import { usePendenciaStore } from "@stores/pendenciaStore";
@@ -174,6 +175,7 @@ export function ScheduleModal({
         },
         accessToken,
       );
+      void medir("agendou", { antecedencia: faixaDeAntecedencia(horario, new Date()), cupom: simNao(couponCampaignId) });
       const quando = `${String(horario.getDate()).padStart(2, "0")}/${String(horario.getMonth() + 1).padStart(2, "0")} às ${formatClockTime(horario)}`;
       close();
       onAgendado?.();
@@ -182,6 +184,7 @@ export function ScheduleModal({
       // Abre depois que as duas terminam.
       setTimeout(() => Alert.alert("Agendado", `Seu horário ficou para ${quando}. Ele aparece em Atendimentos.`), ESPERA_DO_AVISO_AGENDADO_MS);
     } catch (error: any) {
+      medirRecusa(error);
       // Pagamento pendente (CLI-30): fecha a agenda e mostra o aviso com o "Pagar".
       const pendencias = pendenciasDoErro(error);
       if (pendencias) {
