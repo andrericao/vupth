@@ -1,7 +1,7 @@
 # Perfil -> Dados cadastrais -> Senha e E-mail (maestro-maximo — telas de configuracao que so tinham o unitario, DEC-7).
 # Conta propria da etapa: trocar a senha e o e-mail nao afeta as outras. Veio da 16 (maestro-16-dividida, 15/11,
 # DEC-209): a 16 inteira durava 12 a 25 min e o emulador sobrecarregado derrubava o driver ou o adb no meio.
-# env: TAG, SENHA
+# env: TAG, SENHA, EMAIL_DE_OUTRA (a conta que ja usa o e-mail; Backend PR #219)
 appId: ${APP_ID}
 ---
 - tapOn:
@@ -58,17 +58,58 @@ appId: ${APP_ID}
 - tapOn:
     text: "E-mail"
     label: "16.10 · toca em E-mail"
+# No fim do campo: o eraseText apaga so a esquerda do cursor. Com o toque no meio sobrava um pedaco do e-mail atual, e o
+# app salvava outro endereco, livre ("E-mail atualizado!", bateria 2026-12-23_100945, 16.11f).
 - tapOn:
     text: "novo@email.com"
-    label: "16.11 · toca no novo e-mail"
+    point: "95%,50%"
+    label: "16.11 · toca no fim do novo e-mail"
 # O campo nasce com o e-mail atual (bateria 10/10 15:32, 16.15: o novo foi
 # digitado no fim dele e o backend devolveu "Field validation error").
 - eraseText:
     charactersToErase: 80
     label: "16.11b · apaga o e-mail atual do campo"
+# email-repetido (Backend PR #219): o e-mail de outra conta e recusado com a frase certa, e nada muda.
+- inputText:
+    text: ${EMAIL_DE_OUTRA}
+    label: "16.11c · digita o e-mail de outra conta"
+- assertVisible:
+    text: ${EMAIL_DE_OUTRA}
+    label: "16.11c2 · o campo tem só o e-mail de outra conta"
+- hideKeyboard:
+    label: "16.11d · fecha o teclado"
+- tapOn:
+    text: "Salvar"
+    label: "16.11e · toca em Salvar"
+- extendedWaitUntil:
+    visible: "Este e-mail já está em uso.*"
+    timeout: ${30000 * LENTO}
+    label: "16.11f · recusa: Este e-mail já está em uso"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "16b_email_repetido"
+      O_QUE: "Alterar e-mail com o e-mail de outra conta: aviso 'Este e-mail já está em uso.', e o e-mail atual continua o mesmo."
+    label: "16.11g · print da recusa"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "16.11h · fecha o aviso"
+- assertVisible:
+    text: "client_c${TAG}@teste.com"
+    label: "16.11i · o e-mail atual não mudou"
+- tapOn:
+    text: ${EMAIL_DE_OUTRA}
+    point: "95%,50%"
+    label: "16.11j · toca no campo do novo e-mail"
+- eraseText:
+    charactersToErase: 80
+    label: "16.11k · apaga o e-mail recusado"
 - inputText:
     text: "client_c${TAG}novo@teste.com"
     label: "16.12 · digita o novo e-mail"
+- assertVisible:
+    text: "client_c${TAG}novo@teste.com"
+    label: "16.12b · o campo tem só o novo e-mail"
 - hideKeyboard:
     label: "16.13 · fecha o teclado"
 - tapOn:
@@ -78,6 +119,10 @@ appId: ${APP_ID}
     visible: "E-mail atualizado!"
     timeout: ${30000 * LENTO}
     label: "16.15 · espera E-mail atualizado!"
+# A conta mudou de e-mail e de senha: sem isto a limpeza (DEC-469) nao a acha.
+- evalScript:
+    script: "${output.EMAIL_CONSULTA = 'client_c' + TAG + 'novo@teste.com'}"
+    label: "16.15b · o e-mail novo vai para a limpeza"
 - runFlow:
     file: ../apoio/fechar_aviso.yaml
     label: "16.16 · fecha o aviso"
