@@ -99,6 +99,16 @@ export function abrirLoja(establishmentId: string, profissionalId?: string): voi
   });
 }
 
+/**
+ * cpf-do-cliente: abre a tela do CPF por cima da pilha do Inicio (sem pop), para o "Salvar" e o voltar devolverem a
+ * pessoa a escolha de servicos, com o que ela marcou. Best-effort.
+ */
+export function abrirCpf(): void {
+  if (!navigationRef.isReady()) return;
+  const navigate = navigationRef.navigate as unknown as (name: string, params?: object) => void;
+  navigate("homeTab", { screen: "editCpf" });
+}
+
 // O estado da navegacao, guardado para a arvore remontar no mesmo lugar — ao
 // salvar o tamanho da fonte o app se redesenha e a pessoa continua na tela em
 // que estava (Andre, 26/09), em vez de voltar ao Inicio.

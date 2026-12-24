@@ -348,6 +348,21 @@ describe('QueueStatus — pagamento pendente (CLI-30)', () => {
   });
 });
 
+// cpf-do-cliente (DEC-522): o app ainda nao sabia que o CPF era exigido; quem decide e o servidor.
+describe('QueueStatus — falta o CPF', () => {
+  it('409 CPF_REQUIRED: limpa a fila, avisa, acende a bolinha e volta', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { useCpfStore } = require('@stores/cpfStore');
+    mockCreate.mockRejectedValue({ response: { status: 409, data: { code: 'CPF_REQUIRED' } } });
+    renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
+    expect(mockLeave).toHaveBeenCalled();
+    expect(alertSpy.mock.calls.map((c: unknown[]) => c[0])).toEqual(['Informe o seu CPF']);
+    expect(useCpfStore.getState().situacao).toEqual({ required: true, informed: false });
+    useCpfStore.getState().definir(null);
+  });
+});
+
 // testes-de-dinheiro (varredura de QA): este ramo nao era percorrido por teste nenhum.
 describe('QueueStatus — limite de multas (DEC-83)', () => {
   it('409 PENALTY_LIMIT_REACHED: limpa a fila, avisa o valor, volta, e o "Pagar multa" abre a multa', async () => {

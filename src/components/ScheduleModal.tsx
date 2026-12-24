@@ -1,3 +1,4 @@
+import { avisarCpfExigido } from "@utils/avisoDoCpf";
 import { avisarLimiteDeMultas } from "@utils/limiteDeMultas";
 import { useEffect, useState } from "react";
 import { Alert, Modal, ScrollView, TouchableOpacity } from "react-native";
@@ -190,7 +191,8 @@ export function ScheduleModal({
         return;
       }
       // multa-bloqueia-entrada (DEC-83): com duas multas pendentes, o aviso com o "Pagar multa".
-      if (avisarLimiteDeMultas(error)) {
+      // cpf-do-cliente (DEC-522): 409 CPF_REQUIRED, o aviso com o "Informar CPF".
+      if (avisarLimiteDeMultas(error) || avisarCpfExigido(error)) {
         close();
         return;
       }

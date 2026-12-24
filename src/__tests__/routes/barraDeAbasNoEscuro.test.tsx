@@ -7,9 +7,14 @@ import { TEMAS, estilo, fundoDe, icones, montar } from '../utils/lerTema';
 import { useTemaStore } from '@stores/temaStore';
 import { coresDoTema } from '@domain/tema';
 import { contraste } from '@domain/contrast';
+import { useAuthStore } from '@stores/authStore';
+import { useCpfStore } from '@stores/cpfStore';
+import { cpfService } from '@services/cpfService';
+import { navigationRef } from '../../routes/navigationRef';
 import { AuthRoutes } from '../../routes/auth.routes';
 
 jest.mock('expo-secure-store');
+jest.mock('@services/cpfService', () => ({ cpfService: { consultar: jest.fn() } }));
 // avisar-quando-abrir (CLI-26): o componente usa React Query e tem teste proprio (AvisarQuandoAbrir.test.tsx).
 jest.mock('@components/AvisarQuandoAbrir', () => ({ AvisarQuandoAbrir: () => null }));
 jest.mock('@components/AvisosDeHoje', () => ({ AvisosDeHoje: () => null }));
@@ -32,6 +37,7 @@ jest.mock('@screens/Attendances', () => ({ Attendances: () => null }));
 jest.mock('@screens/Settings', () => ({ Settings: () => null }));
 jest.mock('@screens/EditProfile', () => ({ EditProfile: () => null }));
 jest.mock('@screens/EditEmail', () => ({ EditEmail: () => null }));
+jest.mock('@screens/EditCpf', () => ({ EditCpf: () => null }));
 jest.mock('@screens/EditPassword', () => ({ EditPassword: () => null }));
 jest.mock('@screens/EditAddress', () => ({ EditAddress: () => null }));
 jest.mock('@screens/Terms', () => ({ Privacy: () => null, Terms: () => null }));
@@ -104,5 +110,54 @@ describe.each(TEMAS)('AuthRoutes no tema %s', (tema) => {
       expect(c.onGreenTint).toBe('#163300');
       expect(c.textSecondary).toBe('#454745');
     }
+  });
+});
+
+// cpf-do-cliente (DEC-522): a bolinha na aba Perfil e o "Informar CPF" do aviso.
+describe('AuthRoutes: a pendência do CPF', () => {
+  const consultar = cpfService.consultar as jest.Mock;
+  const abrir = () =>
+    montar(
+      'claro',
+      <NavigationContainer ref={navigationRef}>
+        <AuthRoutes />
+      </NavigationContainer>,
+    );
+  afterEach(() =>
+    act(() => {
+      useAuthStore.setState({ isAuthenticated: false, accessToken: null, user: null });
+      useCpfStore.getState().definir(null);
+    }),
+  );
+  const entrar = () =>
+    act(() => useAuthStore.setState({ isAuthenticated: true, accessToken: 'tk', user: { email: 'a@b.com' } as never }));
+
+  it('exigido e não informado: a aba ganha a bolinha; informado, ela some', async () => {
+    consultar.mockResolvedValue({ data: { required: true, informed: false } });
+    entrar();
+    const tela = abrir();
+    // O React Navigation desenha cada icone duas vezes (ativo e inativo).
+    expect((await tela.findAllByTestId('aba-aviso')).length).toBeGreaterThan(0);
+    expect(consultar).toHaveBeenCalledWith('tk');
+    act(() => useCpfStore.getState().definir({ required: true, informed: true }));
+    expect(tela.queryAllByTestId('aba-aviso')).toHaveLength(0);
+  });
+
+  it('Asaas desligado, ou visitante: sem bolinha; o visitante nem consulta', async () => {
+    consultar.mockClear();
+    const tela = abrir();
+    expect(consultar).not.toHaveBeenCalled();
+    consultar.mockResolvedValue({ data: { required: false, informed: false } });
+    entrar();
+    await act(async () => {});
+    expect(tela.queryAllByTestId('aba-aviso')).toHaveLength(0);
+  });
+
+  it('"Informar CPF" abre a tela por cima da pilha do Início', async () => {
+    abrir();
+    await act(async () => {});
+    act(() => useCpfStore.getState().abrir());
+    expect(navigationRef.getCurrentRoute()?.name).toBe('editCpf');
+    expect(useCpfStore.getState().abrindo).toBe(false);
   });
 });
