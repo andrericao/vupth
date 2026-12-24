@@ -1,0 +1,69 @@
+# horarios-a-partir-do-fim-do-anterior (DEC-475): amanhã tem marcados 00:00–00:50 e 02:30–03:20 (a loja de teste
+# abre 00:00–23:59) e o serviço é de 50 min. Depois de cada marcado, a contagem recomeça no fim dele.
+# Continua na escolha de serviços, com o serviço marcado. env: DIA_MARCADO
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "more-options"
+    label: "52.01 · toca em Mais opções"
+- tapOn:
+    id: "more-option-schedule"
+    label: "52.02 · toca em Agendar, no menu"
+- tapOn:
+    text: "Dia ${DIA_MARCADO}"
+    label: "52.03 · escolhe amanhã"
+- extendedWaitUntil:
+    visible:
+      id: "horario-00:50"
+    timeout: ${30000 * LENTO}
+    label: "52.04 · o primeiro é 00:50, o fim do primeiro marcado"
+- assertVisible:
+    id: "horario-01:20"
+    label: "52.05 · entre os dois marcados: 01:20"
+- assertNotVisible:
+    id: "horario-00:00"
+    label: "52.06 · 00:00 não aparece"
+- assertNotVisible:
+    id: "horario-01:00"
+    label: "52.07 · 01:00 não aparece"
+- assertNotVisible:
+    id: "horario-01:50"
+    label: "52.08 · 01:50 não aparece"
+- scrollUntilVisible:
+    element:
+      id: "horario-03:20"
+    direction: RIGHT
+    centerElement: false
+    optional: true
+    label: "52.09 · traz o 03:20, se não couber na tela"
+- assertVisible:
+    id: "horario-03:20"
+    label: "52.10 · depois do segundo marcado: 03:20"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "52_entre_dois_marcados"
+      O_QUE: "Amanhã, serviço de 50 min, marcados 00:00–00:50 e 02:30–03:20: a lista traz 00:50, 01:20 e, depois do segundo, 03:20 (DEC-475)."
+    label: "52.10p · print da lista entre dois marcados"
+- tapOn:
+    id: "horario-00:50"
+    label: "52.11 · escolhe 00:50"
+- tapOn:
+    id: "confirmar-agendamento"
+    label: "52.12 · toca em Agendar"
+- runFlow:
+    file: ../apoio/confirmar_chegada.yaml
+    label: "52.12b · confirma o aviso 'Esteja na loja', se vier"
+- extendedWaitUntil:
+    visible: "Agendado"
+    timeout: ${30000 * LENTO}
+    label: "52.13 · o servidor aceita 00:50, colado no fim do anterior"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "52_agendado_00_50"
+      O_QUE: "Agendado às 00:50, colado no fim do atendimento anterior (DEC-475)."
+    label: "52.13p · print do Agendado"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "52.14 · fecha o aviso"
