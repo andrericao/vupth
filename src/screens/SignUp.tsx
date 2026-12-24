@@ -12,6 +12,7 @@ import { PasswordRules } from "@components/PasswordRules";
 import { validateSignUp, getPasswordRules } from "@domain/auth/validateAuth";
 import { erroDeAcesso } from "@domain/auth/errosDeAcesso";
 import { useAuthStore } from "@stores/authStore";
+import { medir } from "@services/medicao";
 import { useTabBarInset } from "@hooks/useTabBarInset";
 import { useTema } from "@hooks/useTema";
 import { useLimparAoSair } from "@hooks/useLimparAoSair";
@@ -76,6 +77,7 @@ export function SignUp() {
     try {
       await register(email, password);
       await login(email, password);
+      void medir("concluiu_cadastro", {});
 
       // Antes de mandar pro destino, PEDE O NOME. O cadastro so coleta
       // e-mail e senha, e nenhuma tela depois pergunta — sem isso a pessoa

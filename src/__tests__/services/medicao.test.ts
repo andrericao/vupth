@@ -4,6 +4,8 @@ import { useModoSeguroStore } from '@stores/modoSeguroStore';
 
 // posthog-no-app (DEC-490, 493, 495 e 501): o que sai, o que nunca sai e quando nada sai.
 jest.mock('expo-secure-store');
+let mockComConta = true;
+jest.mock('@stores/authStore', () => ({ useAuthStore: { getState: () => ({ isAuthenticated: mockComConta }) } }));
 
 const ler = SecureStore.getItemAsync as jest.Mock;
 const gravar = SecureStore.setItemAsync as jest.Mock;
@@ -30,6 +32,7 @@ function abrirOApp() {
 const corpo = (i = 0) => JSON.parse(mockFetch.mock.calls[i][1].body);
 
 beforeEach(() => {
+  mockComConta = true;
   disco = {};
   ler.mockReset().mockImplementation(async (k: string) => disco[k] ?? null);
   gravar.mockReset().mockImplementation(async (k: string, v: string) => void (disco[k] = v));
@@ -116,6 +119,13 @@ describe('o envio', () => {
     expect(m.medicaoDisponivel()).toBe(false);
     await m.medir('abriu_o_app', {});
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('quem usa sem conta não é medido, e nada fica no aparelho (DEC-510)', async () => {
+    mockComConta = false;
+    await m.medir('abriu_o_app', {}, LIGADA);
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(gravar).not.toHaveBeenCalled();
   });
 
   it('sem rede, ou com o aparelho falhando: não lança', async () => {
@@ -224,9 +234,50 @@ describe('as faixas', () => {
     expect([em(31, 23), em(32), em(33), em(38), em(39)]).toEqual(['hoje', 'amanha', '2_a_7', '2_a_7', 'mais_de_7']);
   });
 
+  it('a origem da loja: a da lista vale; link pelo código; texto de fora nunca passa', () => {
+    expect(
+      [
+        { origem: 'busca' }, { origem: 'recentes', ref: 'ABC' }, { ref: 'ABC' }, { profissional: 'p1' },
+        { origem: 'Maria da Silva' }, { origem: 'Maria da Silva', ref: 'ABC' }, {},
+      ].map(m.origemDaLoja),
+    ).toEqual(['busca', 'recentes', 'link', 'link', 'outra', 'link', 'outra']);
+  });
+
   it('o código da recusa vira opção fechada; o desconhecido é "outro"', () => {
     expect(['AGENDA_SLOT_TAKEN', 'PENALTY_LIMIT_REACHED', 'NOVO_CODIGO', 'toString', null, undefined].map(m.motivoDaRecusa)).toEqual([
       'horario_ocupado', 'multas', 'outro', 'outro', 'outro', 'outro',
     ]);
+  });
+});
+
+describe('medirRecusa', () => {
+  const antes = { ligada: process.env.EXPO_PUBLIC_MEDICAO, chave: process.env.EXPO_PUBLIC_POSTHOG_KEY };
+  const guardar = (nome: string, valor?: string) => {
+    if (valor === undefined) delete process.env[nome];
+    else process.env[nome] = valor;
+  };
+  beforeEach(() => {
+    guardar('EXPO_PUBLIC_MEDICAO', LIGADA.ligada);
+    guardar('EXPO_PUBLIC_POSTHOG_KEY', LIGADA.chave);
+  });
+  afterEach(() => {
+    guardar('EXPO_PUBLIC_MEDICAO', antes.ligada);
+    guardar('EXPO_PUBLIC_POSTHOG_KEY', antes.chave);
+  });
+  const esperar = () => new Promise((r) => setTimeout(r, 0));
+
+  it('a recusa do servidor (4xx) sai com o motivo, sem o código', async () => {
+    m.medirRecusa({ response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } });
+    await esperar();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(corpo().event).toBe('foi_recusado');
+    expect(corpo().properties.motivo).toBe('horario_ocupado');
+    expect(JSON.stringify(corpo())).not.toContain('AGENDA_SLOT_TAKEN');
+  });
+
+  it('sem rede, erro do servidor (5xx) ou erro nosso não contam como recusa', async () => {
+    for (const erro of [new Error('Network Error'), { response: { status: 503 } }, { response: {} }, null, undefined]) m.medirRecusa(erro);
+    await esperar();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });

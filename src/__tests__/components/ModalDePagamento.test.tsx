@@ -14,6 +14,12 @@ import { usePendenciaStore } from '@stores/pendenciaStore';
 // pendencia-de-pagamento (CLI-30): o aviso do 409 com o "Pagar" e o Pix.
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
 jest.mock('react-native-qrcode-svg', () => () => null);
 const mockCopiar = jest.fn(async (_texto: string) => true);
 jest.mock('@utils/copiar', () => ({ copiarTexto: (texto: string) => mockCopiar(texto) }));
@@ -128,6 +134,7 @@ describe('ModalDePagamento', () => {
       fireEvent.press(tela.getByTestId('pix-ja-paguei'));
     });
     expect(claim).toHaveBeenCalledWith('a1', 'tk');
+    expect(mockMedir.mock.calls).toEqual([['informou_pagamento', {}]]);
     expect(invalidar).toHaveBeenCalledWith({ queryKey: ['pagamentos-pendentes'] });
     expect(tela.getByTestId('pix-status').props.children).toBe('Aguardando o profissional confirmar');
     expect(tela.queryByTestId('pix-ja-paguei')).toBeNull();
@@ -188,6 +195,7 @@ describe('ModalDePagamento', () => {
       fireEvent.press(tela.getByTestId('pix-ja-paguei'));
     });
     expect(tela.getByText('Não foi possível carregar o pagamento. Tente de novo.')).toBeTruthy();
+    expect(mockMedir).not.toHaveBeenCalled();
   });
 
   it('erro ao carregar; o X fecha', async () => {
@@ -246,6 +254,27 @@ describe('ModalDePagamento — pelo Asaas', () => {
     fireEvent.press(await tela.findByTestId('pix-copiar'));
     await waitFor(() => expect(tela.getByText('Copiado')).toBeTruthy());
     expect(mockCopiar).toHaveBeenCalledWith('000201asaas');
+  });
+
+  // varredura-de-qa (DEC-488): dizer "Copiado" sem ter copiado faria a pessoa colar outra coisa no banco.
+  it('Copiar Pix falhou: avisa e não diz Copiado; tocar de novo copia e o aviso sai (DEC-512)', async () => {
+    mockCopiar.mockClear();
+    mockCopiar.mockResolvedValueOnce(false);
+    get.mockResolvedValue({ data: ASAAS });
+    act(() => usePendenciaStore.getState().pagar('a1'));
+    const tela = montar();
+    const copiar = await tela.findByTestId('pix-copiar');
+    await act(async () => {
+      fireEvent.press(copiar);
+    });
+    expect(mockCopiar).toHaveBeenCalledTimes(1);
+    expect(tela.queryByText('Copiado')).toBeNull();
+    expect(tela.getByText('Copiar Pix')).toBeTruthy();
+    expect(tela.getByText('Não foi possível copiar. Tente de novo.')).toBeTruthy();
+    fireEvent.press(tela.getByTestId('pix-copiar'));
+    expect(await tela.findByText('Copiado')).toBeTruthy();
+    expect(tela.queryByTestId('pix-copiar-erro')).toBeNull();
+    expect(mockCopiar).toHaveBeenLastCalledWith('000201asaas');
   });
 
   it('com gateway sem código (ou já pago): sem QR', async () => {

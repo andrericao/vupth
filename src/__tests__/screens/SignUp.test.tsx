@@ -13,6 +13,12 @@ const mockLogin = jest.fn();
 let mockParams: Record<string, unknown> = {};
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -57,6 +63,7 @@ describe('SignUp — e-mail vindo do login/esqueci e erros de 03/10', () => {
 
     expect(getByPlaceholderText('E-mail').props.value).toBe('semconta@vupth.com');
     await waitFor(() => expect(mockRegister).toHaveBeenCalledWith('semconta@vupth.com', 'Senha@123'));
+    await waitFor(() => expect(mockMedir.mock.calls).toEqual([['concluiu_cadastro', {}]]));
   });
 
   it('sem e-mail nos params, o campo começa vazio', () => {
@@ -82,6 +89,7 @@ describe('SignUp — e-mail vindo do login/esqueci e erros de 03/10', () => {
     await cadastrar('novo@vupth.com');
 
     await waitFor(() => expect(alert).toHaveBeenCalledWith('Erro', 'E-mail já cadastrado'));
+    expect(mockMedir).not.toHaveBeenCalled();
   });
 
   it('EMAIL_NOT_FOUND no cadastro (não esperado): cai no texto padrão', async () => {

@@ -16,6 +16,14 @@ import { dataISO } from '@domain/establishment/horarios';
 // Barra de encaixe (Andre, 26/09): escolhe o dia, vê os horários livres, confirma.
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+const mockMedirRecusa = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+  medirRecusa: (...a: unknown[]) => mockMedirRecusa(...a),
+}));
 jest.mock('@services/intentionsService', () => ({
   intentionsService: { getPublicAgenda: jest.fn(), create: jest.fn() },
 }));
@@ -118,6 +126,7 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(dados.tolerance_minutes).toBe(30);
     // aviso-agendado: a tela sai primeiro; o "Agendado" vem depois que a janela fechou.
     expect(props.onAgendado).toHaveBeenCalled();
+    expect(mockMedir.mock.calls).toEqual([['agendou', { antecedencia: 'amanha', cupom: 'nao' }]]);
     await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/)));
     // A ordem, e nao o relogio: com o PC carregado o adiamento ja tinha passado antes da conferencia e o teste
     // falhava sem defeito (teste no PC de 22/12, 104 s nesta suite). A tela sai antes do "Agendado".
@@ -252,6 +261,8 @@ describe('ScheduleModal — barra de encaixe', () => {
       fireEvent.press(getByTestId('confirmar-agendamento'));
     });
     expect(alerta).toHaveBeenCalledWith('Não foi possível agendar', expect.stringMatching(/ocupado/));
+    expect(mockMedirRecusa).toHaveBeenCalledWith({ response: { status: 409, data: { code: 'PROFESSIONAL_AGENDA_FULL' } } });
+    expect(mockMedir).not.toHaveBeenCalled();
     alerta.mockRestore();
   });
 
