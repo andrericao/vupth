@@ -249,7 +249,7 @@ describe('ModalDePagamento — pelo Asaas', () => {
   });
 
   // varredura-de-qa (DEC-488): dizer "Copiado" sem ter copiado faria a pessoa colar outra coisa no banco.
-  it('Copiar Pix falhou: não diz Copiado, e tocar de novo copia', async () => {
+  it('Copiar Pix falhou: avisa e não diz Copiado; tocar de novo copia e o aviso sai (DEC-512)', async () => {
     mockCopiar.mockClear();
     mockCopiar.mockResolvedValueOnce(false);
     get.mockResolvedValue({ data: ASAAS });
@@ -262,8 +262,10 @@ describe('ModalDePagamento — pelo Asaas', () => {
     expect(mockCopiar).toHaveBeenCalledTimes(1);
     expect(tela.queryByText('Copiado')).toBeNull();
     expect(tela.getByText('Copiar Pix')).toBeTruthy();
+    expect(tela.getByText('Não foi possível copiar. Tente de novo.')).toBeTruthy();
     fireEvent.press(tela.getByTestId('pix-copiar'));
     expect(await tela.findByText('Copiado')).toBeTruthy();
+    expect(tela.queryByTestId('pix-copiar-erro')).toBeNull();
     expect(mockCopiar).toHaveBeenLastCalledWith('000201asaas');
   });
 

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
 import QRCode from "react-native-qrcode-svg";
 import { copiarTexto } from "@utils/copiar";
+import { COPIAR_PIX_FALHOU } from "@domain/erros/mensagemDoErro";
 
 import {
   Pagamento,
@@ -95,6 +96,7 @@ export function ModalDePagamento() {
   const [motivo, setMotivo] = useState("");
   const [erroRecebi, setErroRecebi] = useState(false);
   const [pixCopiado, setPixCopiado] = useState(false);
+  const [copiaFalhou, setCopiaFalhou] = useState(false);
   const recusado = recusadoPeloPush || recusadoAoVivo;
 
   useEffect(() => {
@@ -113,6 +115,7 @@ export function ModalDePagamento() {
       setMotivo("");
       setErroRecebi(false);
       setPixCopiado(false);
+      setCopiaFalhou(false);
       statusAnterior.current = null;
     };
   }, [pagando, accessToken]);
@@ -129,7 +132,10 @@ export function ModalDePagamento() {
     !!pix.codigo &&
     (pix.viaAsaas ? pagamento.status !== "PAID" : podeAvisarQuePagou(pagamento.status) && !pagamento.contested);
   async function copiarPix() {
-    if (pix.codigo && (await copiarTexto(pix.codigo))) setPixCopiado(true);
+    if (!pix.codigo) return;
+    const copiou = await copiarTexto(pix.codigo);
+    setPixCopiado(copiou);
+    setCopiaFalhou(!copiou); // DEC-512
   }
 
   // pagamento-ja-paguei: o Asaas (webhook) e o profissional ("recebi" ou recusa) mudam o status por
@@ -284,6 +290,11 @@ export function ModalDePagamento() {
                     </Text>
                   ) : null}
                   <Botao titulo={pixCopiado ? "Copiado" : "Copiar Pix"} testID="pix-copiar" onPress={copiarPix} />
+                  {copiaFalhou ? (
+                    <Text testID="pix-copiar-erro" accessibilityLiveRegion="polite" style={{ color: cores.danger, fontSize: fs(13), textAlign: "center" }}>
+                      {COPIAR_PIX_FALHOU}
+                    </Text>
+                  ) : null}
                 </View>
               ) : null}
               {pix.viaAsaas && pagamento.status !== "PAID" ? (
