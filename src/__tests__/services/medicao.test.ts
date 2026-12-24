@@ -234,6 +234,15 @@ describe('as faixas', () => {
     expect([em(31, 23), em(32), em(33), em(38), em(39)]).toEqual(['hoje', 'amanha', '2_a_7', '2_a_7', 'mais_de_7']);
   });
 
+  it('a origem da loja: a da lista vale; link pelo código; texto de fora nunca passa', () => {
+    expect(
+      [
+        { origem: 'busca' }, { origem: 'recentes', ref: 'ABC' }, { ref: 'ABC' }, { profissional: 'p1' },
+        { origem: 'Maria da Silva' }, { origem: 'Maria da Silva', ref: 'ABC' }, {},
+      ].map(m.origemDaLoja),
+    ).toEqual(['busca', 'recentes', 'link', 'link', 'outra', 'link', 'outra']);
+  });
+
   it('o código da recusa vira opção fechada; o desconhecido é "outro"', () => {
     expect(['AGENDA_SLOT_TAKEN', 'PENALTY_LIMIT_REACHED', 'NOVO_CODIGO', 'toString', null, undefined].map(m.motivoDaRecusa)).toEqual([
       'horario_ocupado', 'multas', 'outro', 'outro', 'outro', 'outro',

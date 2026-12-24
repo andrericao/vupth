@@ -34,6 +34,7 @@ import { alertaTipado } from "@utils/alertaTipado";
 import { AVISO_CONSIGO_MESMO, ehOProprioProfissional } from "@domain/professional/proprio";
 import { useSnapshotDaLoja } from "@hooks/useEstablishments";
 import { cutRequestService } from "@services/cutRequestService";
+import { faixaDePreco, faixaDeServicos, medir, medirRecusa } from "@services/medicao";
 import { swapOfferService } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
@@ -213,8 +214,17 @@ export function ServiceSelection() {
     usePendenciaStore.getState().avisar(pagamentosPendentes);
     return false;
   }
+  // posthog-no-app (DEC-501): a escolha vale quando a pessoa segue com ela (fila, agendar ou solicitar), uma vez por visita.
+  const [mediuEscolha, setMediuEscolha] = useState(false);
+  function medirEscolha() {
+    if (mediuEscolha || selectedServices.length === 0) return;
+    setMediuEscolha(true);
+    void medir("escolheu_servicos", { quantos: faixaDeServicos(selectedServices.length), preco: faixaDePreco(totalPrice) });
+  }
   function abrirAgendar() {
-    if (semPendencia()) setShowSchedule(true);
+    if (!semPendencia()) return;
+    medirEscolha();
+    setShowSchedule(true);
   }
 
   // pedir-encaixe (CLI-25, DEC-143/190): atras da chave 'encaixe'; so na fila viva de hoje (nao "so agenda").
@@ -332,6 +342,7 @@ export function ServiceSelection() {
       navigation.navigate("login", { redirectTo: "queueStatus", ...payload });
       return;
     }
+    medirEscolha();
     navigation.navigate("queueStatus", payload);
   }
 
@@ -445,6 +456,7 @@ export function ServiceSelection() {
       goToLoginAndComeBack();
       return;
     }
+    medirEscolha();
     setShowCorte(true);
   }
 
@@ -465,6 +477,7 @@ export function ServiceSelection() {
         },
         accessToken,
       );
+      void medir("solicitou", { tipo: horario ? "agendamento" : "atendimento" });
       // Guarda o pedido: e o que deixa o app avisar a RESPOSTA (usePedidoDeCorte).
       // Sem isto o cliente nunca sabia se foi aceito (teste de 25/09).
       const guardado = pedidoDaResposta(pedido, { professionalId, professionalName, establishmentId, establishmentName }, agora());
@@ -481,6 +494,7 @@ export function ServiceSelection() {
       Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
       navigation.navigate("home", undefined, { pop: true });
     } catch (error: any) {
+      medirRecusa(error);
       // Pagamento pendente (CLI-30): o aviso com o "Pagar", no lugar do erro.
       const pendencias = pendenciasDoErro(error);
       if (pendencias) {
