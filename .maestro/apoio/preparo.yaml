@@ -10,6 +10,7 @@
 #   CHAVE_PIX    (opcional) o telefone, ficticio, que vira a chave Pix do profissional (DEC-438)
 #   SEM_SEMANA   (opcional) "1" = o profissional nao monta a semana; so a loja abre (DEC-456, etapa 49)
 #   FOLGA        (opcional) "1" = depois de amanha e folga na semana do profissional (DEC-461, etapa 51)
+#   MINUTOS      (opcional) a duracao do servico; sem ele, 30 (DEC-475, etapa 52)
 #   FILA_FECHADA "1" = o profissional fecha a fila pela API (fechar_fila.js)
 #   PROF_FORA    "1" = o profissional fica em Fora pela API (profissional_fora.js)
 # Saidas (output): TAG, EMAIL_CLIENTE, NOME_CLIENTE e as da loja_aberta.js
@@ -37,6 +38,7 @@ appId: ${APP_ID}
             CHAVE_PIX: "${typeof CHAVE_PIX !== 'undefined' && CHAVE_PIX ? CHAVE_PIX : ''}"
             SEM_SEMANA: "${typeof SEM_SEMANA !== 'undefined' && SEM_SEMANA ? SEM_SEMANA : ''}"
             FOLGA: "${typeof FOLGA !== 'undefined' && FOLGA ? FOLGA : ''}"
+            MINUTOS: "${typeof MINUTOS !== 'undefined' && MINUTOS ? MINUTOS : ''}"
     label: "${ETAPA}.P3 · monta a loja pela API"
 - runFlow:
     when:

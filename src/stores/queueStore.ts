@@ -90,7 +90,14 @@ export const useQueueStore = create<QueueState>((set, get) => ({
     try {
       const json = await SecureStore.getItemAsync(QUEUE_KEY);
       if (json) {
-        set({ activeQueue: JSON.parse(json) });
+        const fila = JSON.parse(json) as ActiveQueue;
+        // fila-sem-atendimento: o app fechou no meio da entrada. Sem o id, esta fila não se atualiza nem deixa sair;
+        // se o atendimento foi criado, o useReconciliarFila o traz do servidor.
+        if (!fila?.attendanceId) {
+          await SecureStore.deleteItemAsync(QUEUE_KEY);
+          return;
+        }
+        set({ activeQueue: fila });
       }
     } catch {}
   },
