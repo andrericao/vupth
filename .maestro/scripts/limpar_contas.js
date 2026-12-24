@@ -20,10 +20,16 @@ function tentar(metodo, url, corpo, token) {
 }
 
 function apagar(email) {
-  var login = tentar("POST", "/auth/login", { email: email, password: SENHA });
+  // A 16b troca a senha para Teste@1234: a segunda tentativa e com ela.
+  var senha = SENHA;
+  var login = tentar("POST", "/auth/login", { email: email, password: senha });
+  if (login.status === 401) {
+    senha = "Teste@1234";
+    login = tentar("POST", "/auth/login", { email: email, password: senha });
+  }
   if (login.status !== 200) return "sem login (" + login.status + ")";
   var token = json(login.body).tokens.access_token;
-  var r = tentar("DELETE", "/profile/delete/me", { current_password: SENHA }, token);
+  var r = tentar("DELETE", "/profile/delete/me", { current_password: senha }, token);
   if (r.status === 204 || r.status === 200) return "apagada";
   return "ficou (" + r.status + " " + String(r.body || "").slice(0, 80) + ")";
 }
