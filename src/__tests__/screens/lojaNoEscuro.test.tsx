@@ -57,6 +57,7 @@ jest.mock('@hooks/useEstablishments', () => ({
 jest.mock('@hooks/useMeusCupons', () => ({ useMeusCupons: () => [] }));
 jest.mock('@hooks/usePagamentoAdiantado', () => ({ ...jest.requireActual('@hooks/usePagamentoAdiantado'), usePagamentoAdiantado: () => false }));
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('@hooks/useVagas', () => ({
   useMudarMonitoramentoDeVaga: () => ({ pedir: { mutateAsync: jest.fn() }, pedirGrupo: { mutateAsync: jest.fn() } }),
 }));
