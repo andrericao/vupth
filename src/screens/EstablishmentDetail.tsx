@@ -26,6 +26,7 @@ import { PlaceAvatar } from "@components/PlaceAvatar";
 import { LiveDot } from "@components/LiveDot";
 import { ProfessionalWithQueue } from "@domain/professional/types";
 import { semOProprio } from "@domain/professional/proprio";
+import { medir, origemDaLoja, simNao } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
 import { agruparPorExpediente, emIntervalo, estaNoExpediente, filaFechada } from "@domain/professional/expediente";
 import { resolveRating } from "@domain/establishment/rating";
@@ -51,6 +52,10 @@ type RouteParams = {
   establishmentId: string;
   /** Link compartilhado apontando um profissional (24/09). */
   profissional?: string;
+  /** Codigo de indicacao do link. */
+  ref?: string;
+  /** posthog-no-app (DEC-501): de onde a pessoa veio (origemDaLoja). */
+  origem?: string;
 };
 
 // Linha do profissional (Pencil CLIENT · 08 Estabelecimento).
@@ -248,6 +253,17 @@ export function EstablishmentDetail() {
   // o atalho "Entrar com menor espera" levava justamente a ele e a tela de
   // servicos virava a de quem esta Fora (fila-aberta-aparece-fechada, 18/10).
   const recebem = trabalhando.filter((p) => !filaFechada(p));
+
+  // posthog-no-app (DEC-501): uma vez por visita, quando a loja carrega.
+  const mediu = useRef(false);
+  useEffect(() => {
+    if (!establishment || mediu.current) return;
+    mediu.current = true;
+    void medir("viu_a_loja", {
+      origem: origemDaLoja(route.params as RouteParams),
+      aberta: simNao(isEffectivelyOpen(establishment)),
+    });
+  }, [establishment, route.params]);
 
   // Link compartilhado com `?profissional=` (24/09): assim que a loja e a
   // lista chegam, abre os servicos dele — uma vez so, para o voltar trazer a
