@@ -157,7 +157,7 @@ describe('AuthRoutes: a pendência do CPF', () => {
     abrir();
     await act(async () => {});
     act(() => useCpfStore.getState().abrir());
-    expect(navigationRef.getCurrentRoute()?.name).toBe('editCpf');
+    expect(navigationRef.getCurrentRoute()).toMatchObject({ name: 'editCpf' });
     expect(useCpfStore.getState().abrindo).toBe(false);
   });
 });
