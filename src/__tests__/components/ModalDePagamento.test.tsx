@@ -248,6 +248,25 @@ describe('ModalDePagamento — pelo Asaas', () => {
     expect(mockCopiar).toHaveBeenCalledWith('000201asaas');
   });
 
+  // varredura-de-qa (DEC-488): dizer "Copiado" sem ter copiado faria a pessoa colar outra coisa no banco.
+  it('Copiar Pix falhou: não diz Copiado, e tocar de novo copia', async () => {
+    mockCopiar.mockClear();
+    mockCopiar.mockResolvedValueOnce(false);
+    get.mockResolvedValue({ data: ASAAS });
+    act(() => usePendenciaStore.getState().pagar('a1'));
+    const tela = montar();
+    const copiar = await tela.findByTestId('pix-copiar');
+    await act(async () => {
+      fireEvent.press(copiar);
+    });
+    expect(mockCopiar).toHaveBeenCalledTimes(1);
+    expect(tela.queryByText('Copiado')).toBeNull();
+    expect(tela.getByText('Copiar Pix')).toBeTruthy();
+    fireEvent.press(tela.getByTestId('pix-copiar'));
+    expect(await tela.findByText('Copiado')).toBeTruthy();
+    expect(mockCopiar).toHaveBeenLastCalledWith('000201asaas');
+  });
+
   it('com gateway sem código (ou já pago): sem QR', async () => {
     get.mockResolvedValue({ data: { ...ASAAS, gateway: { ...ASAAS.gateway, pix_copy_paste: null } } });
     act(() => usePendenciaStore.getState().pagar('a1'));

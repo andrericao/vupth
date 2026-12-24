@@ -25,6 +25,7 @@ import { AvisosDeHoje } from "@components/AvisosDeHoje";
 import { AvisosDeVaga } from "@components/AvisosDeVaga";
 import { sentryLigado } from "@utils/sentry";
 import { LinksLegais } from "@components/LinksLegais";
+import { MedicaoDeUso } from "@components/MedicaoDeUso";
 import { useAuthStore } from "@stores/authStore";
 import { useFaltas } from "@hooks/useFaltas";
 import { useMultasPendentes } from "@hooks/useMultasPendentes";
@@ -256,6 +257,7 @@ export function Settings() {
                 testID="reportar-problema"
               />
             )}
+            <MedicaoDeUso />
             <MenuItem
               icon={<Smartphone size={20} color={cores.textPrimary} />}
               label="Versão do app"
