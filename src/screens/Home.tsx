@@ -248,7 +248,7 @@ export function Home() {
     (establishment: Establishment) => {
       // posicao-na-lista (DEC-176): a posicao da loja na lista vai na busca dela, so como metrica.
       marcarPosicaoNaLista(establishment.id, lojasRef.current.findIndex((e) => e.id === establishment.id));
-      navigation.navigate("establishmentDetail", { establishmentId: establishment.id });
+      navigation.navigate("establishmentDetail", { establishmentId: establishment.id, origem: "busca" });
     },
     [navigation],
   );
@@ -568,6 +568,7 @@ export function Home() {
             onPress={() =>
               navigation.navigate("establishmentDetail", {
                 establishmentId: lastVisit.establishmentId,
+                origem: "recentes",
               })
             }
           >
