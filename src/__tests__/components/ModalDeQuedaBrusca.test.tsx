@@ -16,6 +16,7 @@ import { abrirMudarMinhaVez, navigateFromNotification } from '@routes/navigation
 const mockAck = jest.fn();
 const mockNeed = jest.fn();
 const mockPass = jest.fn();
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('@services/suddenDropService', () => ({
   suddenDropService: {
     ack: (...a: unknown[]) => mockAck(...a),
