@@ -1,5 +1,5 @@
 /**
- * O horario da loja e o de Brasilia (DEC-518): estes casos sao com o celular la. O CI roda em UTC.
+ * O horario da loja, sem o fuso, e o de Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
  * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
  * @jest-environment-options {"tz": "America/Sao_Paulo"}
  */
@@ -82,6 +82,23 @@ describe('EstablishmentDetail — horário por dia (C22)', () => {
     fireEvent.press(getByTestId('horario-hoje'));
     expect(getByTestId('semana')).toBeTruthy();
     expect(getByText('Domingo')).toBeTruthy();
+  });
+
+  // fuso-da-loja (DEC-519): sem datas, para valer a qualquer hora do teste.
+  it('loja em outro fuso: hoje com as duas horas, e a semana no horário da loja', () => {
+    mockHours.mockReturnValue({ data: horarios({ time_zone: 'America/Manaus', upcoming: [] }) });
+    const { getByText, getByTestId } = renderWithProviders(<EstablishmentDetail />);
+    expect(getByText(/Hoje, 08:00 às 18:00 \(horário da loja\) · 09:00 às 19:00 no seu celular/)).toBeTruthy();
+    expect(getByTestId('info-do-fuso')).toBeTruthy();
+    fireEvent.press(getByTestId('horario-hoje'));
+    expect(getByTestId('semana-horario-da-loja')).toHaveTextContent('Horário da loja');
+  });
+
+  it('loja no mesmo fuso: a semana não ganha a linha', () => {
+    const { getByTestId, queryByTestId } = renderWithProviders(<EstablishmentDetail />);
+    fireEvent.press(getByTestId('horario-hoje'));
+    expect(queryByTestId('semana-horario-da-loja')).toBeNull();
+    expect(queryByTestId('info-do-fuso')).toBeNull();
   });
 
   it('fechada agora: diz QUANDO reabre — é o que a pessoa quer saber', () => {

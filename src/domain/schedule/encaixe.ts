@@ -1,6 +1,6 @@
 import { computeAvailableSlots, OccupiedBlock } from './slots';
 import { HorariosDaLoja, horarioDeHoje } from '@domain/establishment/horarios';
-import { instanteDaLoja } from '@domain/establishment/fusoDaLoja';
+import { diaNaLoja, Fuso, instanteDaLoja } from '@domain/establishment/fusoDaLoja';
 
 // Barra de encaixe (F5) — o agendamento de ponta a ponta (Andre, 26/09: "temos
 // que incluir essa funcionalidade"). O servidor manda a agenda PUBLICA do
@@ -10,7 +10,7 @@ import { instanteDaLoja } from '@domain/establishment/fusoDaLoja';
 // intencao — o que a barra mostra livre e o que ele aceita.
 
 export interface DiaDaAgenda {
-  /** YYYY-MM-DD (data local). */
+  /** YYYY-MM-DD (data da loja). */
   date: string;
   closed?: boolean;
   /** A loja abre neste dia (ou não configurou o horário). false = a loja nunca abre. */
@@ -25,7 +25,7 @@ export interface DiaDaAgenda {
 }
 
 export interface AgendaPublica {
-  frame: { projectedQueueEnd?: string | null } | null;
+  frame: { projectedQueueEnd?: string | null; time_zone?: string | null } | null;
   /** type: INTENTION (reservado) ou BREAK (refeição ou pausa do profissional); os dois saem da grade. */
   blocks: { start: string; durationMinutes: number; type?: string }[];
   /** agenda-publica-dias-liberados (Backend 481c56c): um item por dia, com os dois booleanos. */
@@ -51,6 +51,11 @@ export function situacaoDoDia(agenda: AgendaPublica | null | undefined, dia: Dat
   return 'livre';
 }
 
+/** fuso-da-loja (DEC-519): o fuso que vale no agendar, do horario da loja ou da agenda publica. */
+export function fusoDoAgendar(horarios: HorariosDaLoja | null | undefined, agenda: AgendaPublica | null | undefined): Fuso {
+  return horarios?.time_zone ?? agenda?.frame?.time_zone;
+}
+
 const mesmoDia = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
@@ -64,6 +69,7 @@ export type HorariosDoDia =
  * Os horarios de INICIO em que o servico cabe naquele dia: dentro do expediente,
  * depois de agora (e, hoje, depois do fim projetado da fila), sem cruzar um
  * horario ja reservado. De 30 em 30 min; depois de um reservado, a partir do fim dele (DEC-475).
+ * `dia` e o dia do calendario da loja (DEC-519).
  */
 export function horariosDoDia(p: {
   dia: Date;
@@ -78,20 +84,18 @@ export function horariosDoDia(p: {
   const faixa = doDia?.opens && doDia?.closes ? { closed: false, opens: doDia.opens, closes: doDia.closes } : horarioDeHoje(p.horarios, p.dia);
   if (!faixa) return { tipo: 'sem-horario' };
   if (faixa.closed) return { tipo: 'fechada' };
-  const abre = instanteDaLoja(p.dia, faixa.opens);
-  let fecha = instanteDaLoja(p.dia, faixa.closes);
+  const fuso = fusoDoAgendar(p.horarios, p.agenda);
+  const abre = instanteDaLoja(p.dia, faixa.opens, fuso);
+  let fecha = instanteDaLoja(p.dia, faixa.closes, fuso);
   if (abre == null || fecha == null) return { tipo: 'sem-horario' };
   // Fecha na mesma hora em que abre = 24 horas; fecha ANTES de abrir = a janela
   // vira o dia ("22:00 as 02:00"). A tela da loja ja le as duas assim
   // (`textoDaFaixa`); sem isto o fim caia antes do comeco e todo dia dava
   // "Nao ha horario livre" (agendar-amanha-com-fila-aberta, 18/10).
-  if (fecha <= abre) fecha = instanteDaLoja(p.dia, faixa.closes, 1) as number;
+  if (fecha <= abre) fecha = instanteDaLoja(p.dia, faixa.closes, fuso, 1) as number;
 
-  // DEC-518: com o aparelho a oeste de Brasilia, a loja que abre a meia-noite abre na vespera do cliente; o dia
-  // escolhido nao oferece horario do dia anterior.
-  const meiaNoite = new Date(p.dia.getFullYear(), p.dia.getMonth(), p.dia.getDate()).getTime();
-  let piso = Math.max(abre, p.agoraMs, meiaNoite);
-  if (mesmoDia(p.dia, new Date(p.agoraMs))) {
+  let piso = Math.max(abre, p.agoraMs);
+  if (mesmoDia(p.dia, diaNaLoja(p.agoraMs, fuso))) {
     const fimDaFila = p.agenda?.frame?.projectedQueueEnd ? Date.parse(p.agenda.frame.projectedQueueEnd) : NaN;
     if (!Number.isNaN(fimDaFila)) piso = Math.max(piso, fimDaFila);
   }

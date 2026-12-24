@@ -8,7 +8,7 @@
 
 import { formatClockTime } from "@domain/queue/types";
 
-import { horaDaLojaNoAparelho, instanteDaLoja } from "./fusoDaLoja";
+import { diaNaLoja, Fuso, horaDiferente, instanteDaLoja, textoDaHora } from "./fusoDaLoja";
 
 export type DiaDaSemana =
   | "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
@@ -16,7 +16,7 @@ export type DiaDaSemana =
 /** Uma faixa de atendimento. `closed` verdadeiro nunca leva horário. */
 export interface FaixaDeHorario {
   closed: boolean;
-  /** "HH:mm", no fuso da loja (Brasília, DEC-518). */
+  /** "HH:mm", no fuso da loja (`time_zone`, DEC-519). */
   opens?: string | null;
   closes?: string | null;
 }
@@ -40,6 +40,8 @@ export interface DiaResolvido extends FaixaDeHorario {
 export interface HorariosDaLoja {
   /** `false` = a loja ainda não definiu a semana. Não inventar horário. */
   configured: boolean;
+  /** fuso-da-loja (DEC-519): "America/Manaus". Ausente (Backend antigo) = America/Sao_Paulo. */
+  time_zone?: string | null;
   weekly: DiaDaSemanaHorario[];
   exceptions: ExcecaoDeData[];
   /** Os próximos dias já resolvidos (exceção > regra da semana). */
@@ -71,30 +73,30 @@ export function diaDaData(data: Date): DiaDaSemana {
  * a meia-noite — e aí a tela precisa dizer isso, senão "22:00 às 02:00" lê como
  * erro de digitação.
  *
- * DEC-518: o horário da loja é o de Brasília e aparece no fuso do aparelho.
+ * Sempre no horário da loja (DEC-519).
  */
-export function textoDaFaixa(faixa: FaixaDeHorario, dia: Date = new Date()): string {
+export function textoDaFaixa(faixa: FaixaDeHorario): string {
   if (faixa.closed) return "Fechado";
-  if (!faixa.opens || !faixa.closes) return "Fechado";
-  const abre = horaDaLojaNoAparelho(dia, faixa.opens);
-  const fecha = horaDaLojaNoAparelho(dia, faixa.closes);
+  const abre = faixa.opens ?? "";
+  const fecha = faixa.closes ?? "";
+  if (!abre || !fecha) return "Fechado";
   if (abre === fecha) return "24 horas";
   const viraODia = fecha < abre;
   return `${abre} às ${fecha}${viraODia ? " (vira o dia)" : ""}`;
 }
 
-/** As 7 linhas da semana, na ordem do contrato, marcando o dia de hoje. */
+/** As 7 linhas da semana, na ordem do contrato, no horário da loja, marcando o dia de hoje na loja. */
 export function semanaParaExibir(
   horarios: HorariosDaLoja | null | undefined,
-  hoje: Date,
+  agora: Date,
 ): { dia: DiaDaSemana; nome: string; texto: string; ehHoje: boolean }[] {
   if (!horarios?.configured) return [];
-  const hojeDia = diaDaData(hoje);
+  const hojeDia = diaDaData(diaNaLoja(agora.getTime(), horarios.time_zone));
   const porDia = new Map(horarios.weekly.map((d) => [d.day, d]));
   return ORDEM.filter((d) => porDia.has(d)).map((dia) => ({
     dia,
     nome: NOME_DO_DIA[dia],
-    texto: textoDaFaixa(porDia.get(dia)!, hoje),
+    texto: textoDaFaixa(porDia.get(dia)!),
     ehHoje: dia === hojeDia,
   }));
 }
@@ -106,7 +108,7 @@ export function dataISO(data: Date): string {
   return `${data.getFullYear()}-${mes}-${dia}`;
 }
 
-/** O dia de hoje já resolvido: a exceção da data ganha da regra da semana. */
+/** O dia (do calendário da loja) já resolvido: a exceção da data ganha da regra da semana. */
 export function horarioDeHoje(
   horarios: HorariosDaLoja | null | undefined,
   hoje: Date,
@@ -124,14 +126,25 @@ export function horarioDeHoje(
   return daSemana ? { ...daSemana, date: iso, exception: false } : null;
 }
 
-/** "Hoje, 08:00 às 18:00" · "Fechada hoje". Sem semana definida, nada. */
+/** A mesma faixa no relógio do celular: "08:00 às 17:00". `null` quando a hora é a mesma, ou é 24 horas. */
+function faixaNoCelular(faixa: FaixaDeHorario, dia: Date, fuso: Fuso): string | null {
+  const abre = instanteDaLoja(dia, faixa.opens, fuso);
+  const fecha = instanteDaLoja(dia, faixa.closes, fuso);
+  if (abre == null || fecha == null || abre === fecha || !horaDiferente(abre, fuso)) return null;
+  return `${formatClockTime(new Date(abre))} às ${formatClockTime(new Date(fecha))}`;
+}
+
+/** "Hoje, 08:00 às 18:00" · "Fechada hoje". Sem semana definida, nada. Fusos diferentes: as duas horas (DEC-519). */
 export function resumoDeHoje(
   horarios: HorariosDaLoja | null | undefined,
-  hoje: Date,
+  agora: Date,
 ): string | null {
+  const hoje = diaNaLoja(agora.getTime(), horarios?.time_zone);
   const dia = horarioDeHoje(horarios, hoje);
   if (!dia) return null;
-  return dia.closed ? "Fechada hoje" : `Hoje, ${textoDaFaixa(dia, hoje)}`;
+  if (dia.closed) return "Fechada hoje";
+  const celular = faixaNoCelular(dia, hoje, horarios?.time_zone);
+  return `Hoje, ${textoDaFaixa(dia)}${celular ? ` (horário da loja) · ${celular} no seu celular` : ""}`;
 }
 
 /**
@@ -142,19 +155,19 @@ export function resumoDeHoje(
  */
 export function proximaAbertura(
   horarios: HorariosDaLoja | null | undefined,
-  hoje: Date,
+  agora: Date,
 ): string | null {
   if (!horarios?.configured) return null;
+  const hoje = diaNaLoja(agora.getTime(), horarios.time_zone);
   const iso = dataISO(hoje);
   const proximo = horarios.upcoming.find((d) => d.date > iso && !d.closed && d.opens);
   if (!proximo) return null;
-  const amanha = dataISO(new Date(hoje.getTime() + 24 * 60 * 60 * 1000));
+  const amanha = dataISO(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1));
   const [ano, mes, dia] = proximo.date.split("-").map(Number);
-  const ms = instanteDaLoja(new Date(ano, mes - 1, dia), proximo.opens);
+  const ms = instanteDaLoja(new Date(ano, mes - 1, dia), proximo.opens, horarios.time_zone);
   if (ms == null) return null;
-  const abre = new Date(ms);
-  const quando = dataISO(abre) === amanha ? "amanhã" : NOME_DO_DIA[diaDaData(abre)].toLowerCase();
-  return `Reabre ${quando}, ${formatClockTime(abre)}`;
+  const quando = proximo.date === amanha ? "amanhã" : NOME_DO_DIA[proximo.day].toLowerCase();
+  return `Reabre ${quando}, ${textoDaHora(ms, horarios.time_zone)}`;
 }
 
 /**
@@ -164,18 +177,20 @@ export function proximaAbertura(
  */
 export function textoDaProximaAbertura(
   proxima: { date: string; opens: string } | null | undefined,
-  hoje: Date,
+  agora: Date,
+  fuso?: Fuso,
 ): string | null {
   if (!proxima || typeof proxima.date !== "string" || typeof proxima.opens !== "string") return null;
   const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(proxima.date);
   const hora = /^(\d{2}):(\d{2})/.exec(proxima.opens);
   if (!partes || !hora) return null;
-  const ms = instanteDaLoja(new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3])), `${hora[1]}:${hora[2]}`);
+  const dia = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]));
+  const ms = instanteDaLoja(dia, proxima.opens, fuso);
   if (ms == null) return null;
-  const abre = new Date(ms);
+  const hoje = diaNaLoja(agora.getTime(), fuso);
   const iso = dataISO(hoje);
   const amanha = dataISO(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1, 12));
   const quando =
-    dataISO(abre) === iso ? "hoje" : dataISO(abre) === amanha ? "amanhã" : NOME_DO_DIA[diaDaData(abre)].toLowerCase();
-  return `Abre ${quando}, ${formatClockTime(abre)}`;
+    proxima.date === iso ? "hoje" : proxima.date === amanha ? "amanhã" : NOME_DO_DIA[diaDaData(dia)].toLowerCase();
+  return `Abre ${quando}, ${textoDaHora(ms, fuso)}`;
 }

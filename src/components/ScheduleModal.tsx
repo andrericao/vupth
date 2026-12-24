@@ -4,11 +4,12 @@ import { Alert, Modal, ScrollView, TouchableOpacity } from "react-native";
 import { VStack, HStack, Box, Text, Heading, Spinner } from "@gluestack-ui/themed";
 
 import { Button } from "@components/Button";
+import { InfoDoFuso } from "@components/InfoDoFuso";
 import { DaySelector } from "@components/DaySelector";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
+import { horariosDoDia, mensagemDoAgendamento, fusoDoAgendar, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
 import { horariosOcupadosDeHoje } from "@domain/encaixe/horarios";
-import { formatClockTime } from "@domain/queue/types";
+import { dataNaLoja, diaNaLoja, horaDiferente, horaNaLoja, textoDaHora } from "@domain/establishment/fusoDaLoja";
 import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
 
 import { intentionsService } from "@services/intentionsService";
@@ -109,11 +110,13 @@ export function ScheduleModal({
     onClose();
   }
 
+  // fuso-da-loja (DEC-519): os dias e as horas do seletor sao os da loja.
+  const fuso = fusoDoAgendar(horariosDaLoja, agenda);
   const doDia = selectedDate && agora
     ? horariosDoDia({ dia: selectedDate, agoraMs: agora, horarios: horariosDaLoja, agenda, minutosDoServico })
     : null;
 
-  const ehHoje = selectedDate != null && agora > 0 && new Date(agora).toDateString() === selectedDate.toDateString();
+  const ehHoje = selectedDate != null && agora > 0 && diaNaLoja(agora, fuso).toDateString() === selectedDate.toDateString();
   const ocupadosDeHoje = encaixe && !corte && ehHoje
     ? horariosOcupadosDeHoje({ agoraMs: agora, horarios: horariosDaLoja, agenda, minutosDoServico })
     : [];
@@ -174,7 +177,7 @@ export function ScheduleModal({
         },
         accessToken,
       );
-      const quando = `${String(horario.getDate()).padStart(2, "0")}/${String(horario.getMonth() + 1).padStart(2, "0")} às ${formatClockTime(horario)}`;
+      const quando = `${dataNaLoja(horario.getTime(), fuso)} às ${textoDaHora(horario.getTime(), fuso)}`;
       close();
       onAgendado?.();
       // aviso-agendado (bateria 2026-12-22_022446, 07.05): o agendamento era criado e o "Agendado" nao aparecia no
@@ -257,6 +260,7 @@ export function ScheduleModal({
         <Box mt="$5">
           <DaySelector
             selectedDate={selectedDate}
+            from={agora ? diaNaLoja(agora, fuso) : undefined}
             esconder={(d) => {
               // Com o campo do Backend (481c56c): store_open=false esconde; sem ele, o horario da loja.
               const situacao = situacaoDoDia(agenda, d);
@@ -288,9 +292,9 @@ export function ScheduleModal({
                 {doDia.horarios.map((h) => {
                   const ativo = horario?.getTime() === h.getTime();
                   return (
-                    <TouchableOpacity key={h.getTime()} onPress={() => { setOcupado(null); setHorario(h); }} testID={`horario-${formatClockTime(h)}`}>
+                    <TouchableOpacity key={h.getTime()} onPress={() => { setOcupado(null); setHorario(h); }} testID={`horario-${horaNaLoja(h.getTime(), fuso)}`}>
                       <Box bg={ativo ? "$selecionado" : "$sobrePainel"} borderRadius="$full" px={14} py={8}>
-                        <Text fontWeight="$bold" color={ativo ? "$onSelecionado" : "$brandTextPrimary"}>{formatClockTime(h)}</Text>
+                        <Text fontWeight="$bold" color={ativo ? "$onSelecionado" : "$brandTextPrimary"}>{horaNaLoja(h.getTime(), fuso)}</Text>
                       </Box>
                     </TouchableOpacity>
                   );
@@ -306,6 +310,16 @@ export function ScheduleModal({
               </Text>
             )}
           </Box>
+        )}
+
+        {/* fuso-da-loja (DEC-519): os botoes mostram a hora da loja; escolhido um, as duas. */}
+        {selectedDate != null && agora > 0 && horaDiferente((horario ?? ocupado)?.getTime() ?? agora, fuso) && (
+          <HStack mt="$2" gap="$2" alignItems="center">
+            <Text size="sm" color="$brandTextSecondary" flexShrink={1} testID="horario-da-loja">
+              {horario || ocupado ? textoDaHora((horario ?? ocupado)!.getTime(), fuso) : "Horário da loja"}
+            </Text>
+            <InfoDoFuso ms={(horario ?? ocupado)?.getTime() ?? agora} fuso={fuso} />
+          </HStack>
         )}
 
         {/* tolerancia-do-agendamento (DEC-313): so no agendamento (o pedido de corte e o solicitar nao levam). */}
@@ -342,7 +356,7 @@ export function ScheduleModal({
                       setHorario(null);
                       setOcupado(h);
                     }}
-                    testID={`ocupado-${formatClockTime(h)}`}
+                    testID={`ocupado-${horaNaLoja(h.getTime(), fuso)}`}
                   >
                     <Box
                       borderRadius="$full"
@@ -353,7 +367,7 @@ export function ScheduleModal({
                       style={{ borderStyle: "dashed" }}
                     >
                       <Text color="$brandTextSecondary" style={{ textDecorationLine: ativo ? "none" : "line-through" }}>
-                        {formatClockTime(h)}
+                        {horaNaLoja(h.getTime(), fuso)}
                       </Text>
                     </Box>
                   </TouchableOpacity>

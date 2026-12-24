@@ -108,7 +108,7 @@ export const CardDaLoja = memo(function CardDaLoja({
   const meta: string[] = destaque && !volatilPendente ? [destaque] : [];
   if (establishment.serviceType) meta.push(serviceTypeLabel(establishment.serviceType));
   // horario-de-funcionamento-visivel (CLI-24, DEC-159): fechada, o card diz quando abre (next_open da listagem).
-  const abre = isEffectivelyOpen(establishment) ? null : textoDaProximaAbertura(establishment.next_open, new Date());
+  const abre = isEffectivelyOpen(establishment) ? null : textoDaProximaAbertura(establishment.next_open, new Date(), establishment.time_zone);
   if (abre) meta.push(abre);
   // A distancia sai da meta: tem icone proprio (distancia-no-card, Andre 09/10:
   // "quero o icone de distancia tambem").

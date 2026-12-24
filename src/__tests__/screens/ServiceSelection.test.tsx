@@ -1,5 +1,5 @@
 /**
- * O horario da loja e o de Brasilia (DEC-518): estes casos sao com o celular la. O CI roda em UTC.
+ * O horario da loja, sem o fuso, e o de Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
  * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
  * @jest-environment-options {"tz": "America/Sao_Paulo"}
  */
