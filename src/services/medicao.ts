@@ -216,8 +216,9 @@ export async function medir<N extends NomeDoEvento>(
         event: nome,
         distinct_id: id,
         timestamp: quando,
+        // Um projeto so para os dois apps (DEC-528): cada evento diz de qual veio. Fora do EVENTOS: vale para todos.
         // Sem perfil de pessoa e sem procurar a cidade pelo IP.
-        properties: { ...dados, $process_person_profile: false, $geoip_disable: true },
+        properties: { ...dados, app: "client", $process_person_profile: false, $geoip_disable: true },
       }),
     });
   } catch {

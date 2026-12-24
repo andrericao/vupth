@@ -93,8 +93,17 @@ describe('o envio', () => {
       event: 'desistiu',
       distinct_id: expect.stringMatching(UUID),
       timestamp: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/),
-      properties: { de: 'fila', multa: 'nao', $process_person_profile: false, $geoip_disable: true },
+      properties: { de: 'fila', multa: 'nao', app: 'client', $process_person_profile: false, $geoip_disable: true },
     });
+  });
+
+  it('um projeto só para os dois apps (DEC-528): todo evento diz app "client", e a tela não escolhe', async () => {
+    const primeiras = (campos: Record<string, readonly string[]>) =>
+      Object.fromEntries(Object.entries(campos).map(([c, opcoes]) => [c, opcoes[0]]));
+    const nomes = Object.keys(m.EVENTOS) as (keyof typeof m.EVENTOS)[];
+    for (const nome of nomes) await m.medir(nome, primeiras(m.EVENTOS[nome]) as never, LIGADA);
+    expect(nomes.map((_n, i) => corpo(i).properties.app)).toEqual(nomes.map(() => 'client'));
+    expect(m.eventoPermitido('abriu_o_app', { app: 'partner' })).toBe(false);
   });
 
   it('o código do aparelho é o mesmo entre eventos e entre aberturas', async () => {
