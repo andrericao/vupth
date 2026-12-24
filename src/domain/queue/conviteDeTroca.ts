@@ -1,5 +1,6 @@
 import { SwapOfferDirection } from '@services/swapOfferService';
 
+import { Fuso, horaDiferente, horaNaLoja } from '@domain/establishment/fusoDaLoja';
 import { formatClockTime } from './types';
 
 // A tela da troca (pedido-unico-de-troca, DEC-294, André 02/12; antes o popup de 5 s da D16).
@@ -35,15 +36,20 @@ export function textoDoConvite(direcao: SwapOfferDirection): { titulo: string; m
 
 /**
  * O desenho da troca (DEC-294, 5): o horario de hoje de quem recebe (a previsao da fila dele) e o horario com a
- * troca (`offeredTime`, do Backend). `null` no lado que nao se sabe; sem os dois, a tela fica so com o texto.
+ * troca (`offeredTime`, do Backend). `null` no lado que nao se sabe; sem os dois, a tela fica so com o texto. As
+ * horas sao as da loja (DEC-519); com o celular em outra hora, `noCelular` diz as dele.
  */
 export function desenhoDaTroca(
   minhaEsperaMin: number | null | undefined,
   offeredTime: string | null | undefined,
   agoraMs: number,
-): { hoje: string | null; comATroca: string | null } {
-  const hoje = typeof minhaEsperaMin === 'number' && minhaEsperaMin >= 0 ? formatClockTime(new Date(agoraMs + minhaEsperaMin * 60000)) : null;
-  const d = offeredTime ? new Date(offeredTime) : null;
-  const comATroca = d && !Number.isNaN(d.getTime()) ? formatClockTime(d) : null;
-  return { hoje, comATroca };
+  fuso?: Fuso,
+): { hoje: string | null; comATroca: string | null; noCelular: string | null } {
+  const hojeMs = typeof minhaEsperaMin === 'number' && minhaEsperaMin >= 0 ? agoraMs + minhaEsperaMin * 60000 : null;
+  const trocaMs = Date.parse(offeredTime ?? '');
+  const hoje = hojeMs != null ? horaNaLoja(hojeMs, fuso) : null;
+  if (Number.isNaN(trocaMs)) return { hoje, comATroca: null, noCelular: null };
+  const celular = [hojeMs, trocaMs].filter((ms) => ms != null).map((ms) => formatClockTime(new Date(ms!)));
+  const noCelular = horaDiferente(trocaMs, fuso) ? `Horário da loja. No seu celular: ${celular.join(' → ')}.` : null;
+  return { hoje, comATroca: horaNaLoja(trocaMs, fuso), noCelular };
 }

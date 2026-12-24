@@ -2,6 +2,7 @@ import { Alert } from "react-native";
 import { VStack, HStack, Text, Pressable, Box } from "@gluestack-ui/themed";
 
 import { Grupo } from "@components/MenuDoPerfil";
+import { Fuso, textoDaHora } from "@domain/establishment/fusoDaLoja";
 import { monitoramentosAtivos } from "@domain/vaga/vaga";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
 import { useMonitoramentosDeVaga, useMudarMonitoramentoDeVaga } from "@hooks/useVagas";
@@ -11,11 +12,10 @@ import type { MonitoramentoDeVaga } from "@services/vagaService";
 // vagas-e-monitoramento (CLI-1, DEC-191): no Perfil, os "Avisar se abrir vaga" que ainda valem, com o Cancelar de
 // cada um. Valem ate o fim do expediente; sem nenhum, o grupo nem aparece.
 
-function ate(iso: string | null): string {
-  if (!iso) return "só hoje";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "só hoje";
-  return `até ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+// A hora da loja (DEC-519).
+function ate(iso: string | null, fuso: Fuso): string {
+  const ms = Date.parse(iso ?? "");
+  return Number.isNaN(ms) ? "só hoje" : `até ${textoDaHora(ms, fuso)}`;
 }
 
 function Linha({ aviso, ultimo, onCancelar }: { aviso: MonitoramentoDeVaga; ultimo: boolean; onCancelar: (id: string) => void }) {
@@ -35,7 +35,7 @@ function Linha({ aviso, ultimo, onCancelar }: { aviso: MonitoramentoDeVaga; ulti
           {loja?.name ?? "Loja"}
         </Text>
         <Text size="xs" color="$brandTextSecondary">
-          {`Avisar se abrir vaga · ${ate(aviso.until)}`}
+          {`Avisar se abrir vaga · ${ate(aviso.until, loja?.time_zone)}`}
         </Text>
       </VStack>
       <Pressable onPress={() => onCancelar(aviso.id)} accessibilityRole="button" hitSlop={8} testID={`aviso-de-vaga-cancelar-${aviso.id}`}>

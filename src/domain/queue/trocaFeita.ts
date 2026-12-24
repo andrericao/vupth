@@ -1,4 +1,4 @@
-import { formatClockTime } from './types';
+import { textoDaHora } from '@domain/establishment/fusoDaLoja';
 
 // troca-um-modal-so (André, 08/11): ao aceitar a troca saiam dois avisos — o "Troca feita" do app e o do
 // Backend (WS SWAP_OFFER_ACCEPTED e o push com o app aberto, texto sem acento). Fica um so, com o texto do app.
@@ -12,7 +12,7 @@ let ultimaTroca: number | null = null;
 
 type Alerta = (titulo: string, mensagem?: string) => void;
 
-type DadosDaTroca = { offeredTime?: string | null; arrivalNoticeMinutes?: number | null } | null | undefined;
+type DadosDaTroca = { offeredTime?: string | null; arrivalNoticeMinutes?: number | null; time_zone?: string | null } | null | undefined;
 
 /**
  * pedido-unico-de-troca (DEC-294, 6 e 8): quem ganha o lugar mais cedo e esta a menos de 1 hora le
@@ -22,10 +22,10 @@ type DadosDaTroca = { offeredTime?: string | null; arrivalNoticeMinutes?: number
 export function avisoDeChegada(oferta: DadosDaTroca, resposta?: DadosDaTroca): string | null {
   const n = resposta?.arrivalNoticeMinutes ?? oferta?.arrivalNoticeMinutes;
   const iso = oferta?.offeredTime ?? resposta?.offeredTime;
-  const d = iso ? new Date(iso) : null;
-  if (typeof n !== 'number' || !d || Number.isNaN(d.getTime())) return null;
+  const ms = Date.parse(iso ?? '');
+  if (typeof n !== 'number' || Number.isNaN(ms)) return null;
   const quando = n <= 0 ? 'agora' : `em ${Math.round(n)} ${Math.round(n) === 1 ? 'minuto' : 'minutos'}`;
-  return `Seu atendimento iniciará às ${formatClockTime(d)}. Esteja na loja ${quando}.`;
+  return `Seu atendimento iniciará às ${textoDaHora(ms, oferta?.time_zone ?? resposta?.time_zone)}. Esteja na loja ${quando}.`;
 }
 
 /**

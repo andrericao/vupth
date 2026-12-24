@@ -1,3 +1,8 @@
+/**
+ * A hora e a da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { Alert } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
@@ -163,8 +168,15 @@ describe('o desenho da troca', () => {
     const d = desenhoDaTroca(30, '2026-11-08T14:30:00-03:00', agora);
     expect(d.hoje).toMatch(/^\d{2}:\d{2}$/);
     expect(d.comATroca).toMatch(/^\d{2}:\d{2}$/);
-    expect(desenhoDaTroca(null, 'lixo', agora)).toEqual({ hoje: null, comATroca: null });
-    expect(desenhoDaTroca(-1, null, agora)).toEqual({ hoje: null, comATroca: null });
+    expect(desenhoDaTroca(null, 'lixo', agora)).toEqual({ hoje: null, comATroca: null, noCelular: null });
+    expect(desenhoDaTroca(-1, null, agora)).toEqual({ hoje: null, comATroca: null, noCelular: null });
+    expect(d.noCelular).toBeNull();
+    // Loja em outro fuso (DEC-519).
+    expect(desenhoDaTroca(30, '2026-11-08T14:30:00-03:00', agora, 'America/Manaus')).toEqual({
+      hoje: '12:30',
+      comATroca: '13:30',
+      noCelular: 'Horário da loja. No seu celular: 13:30 → 14:30.',
+    });
   });
 });
 

@@ -9,6 +9,7 @@ import { avisarTrocaAceitaAqui } from "@domain/queue/trocaFeita";
 import { useAuthStore } from "@stores/authStore";
 import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { useQueueStore } from "@stores/queueStore";
+import { InfoDoFuso } from "@components/InfoDoFuso";
 import { useTema } from "@hooks/useTema";
 import { fs } from "@stores/fonteStore";
 
@@ -40,7 +41,7 @@ export function ConviteDeTroca() {
 
   if (!atual) return null;
   const texto = textoDoConvite(atual.direction);
-  const desenho = desenhoDaTroca(minhaEspera, atual.offeredTime, agora);
+  const desenho = desenhoDaTroca(minhaEspera, atual.offeredTime, agora, atual.time_zone);
 
   async function aceitar() {
     if (!accessToken || ocupadoRef.current || !atual) return;
@@ -151,6 +152,15 @@ export function ConviteDeTroca() {
                   {desenho.comATroca}
                 </Text>
               </View>
+            </View>
+          )}
+          {/* fuso-da-loja (DEC-519 e 524): só com o celular em outra hora. */}
+          {desenho.noCelular && atual.offeredTime && (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text testID="convite-no-celular" style={{ flexShrink: 1, fontFamily: "Inter_400Regular", fontSize: fs(12), color: cores.textSecondary }}>
+                {desenho.noCelular}
+              </Text>
+              <InfoDoFuso ms={Date.parse(atual.offeredTime)} fuso={atual.time_zone} />
             </View>
           )}
           <Pressable

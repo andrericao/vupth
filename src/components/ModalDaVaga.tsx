@@ -8,6 +8,7 @@ import { useAuthStore } from "@stores/authStore";
 import { useQueueStore } from "@stores/queueStore";
 import { useVagaStore } from "@stores/vagaStore";
 import { fs } from "@stores/fonteStore";
+import { useFusoDaLoja } from "@hooks/useFusoDaLoja";
 import { useTema } from "@hooks/useTema";
 import { navigateFromNotification } from "@routes/navigationRef";
 
@@ -26,6 +27,7 @@ export function ModalDaVaga() {
   const fechar = useVagaStore((s) => s.fechar);
   const accessToken = useAuthStore((s) => s.accessToken);
   const { cores, veu } = useTema();
+  const fuso = useFusoDaLoja(vaga?.establishmentId);
   const [ocupado, setOcupado] = useState(false);
 
   if (!vaga) return null;
@@ -93,7 +95,7 @@ export function ModalDaVaga() {
         ) : (
           <View accessibilityViewIsModal testID="vaga-popup" style={caixa}>
             <Text style={titulo} testID="vaga-titulo">
-              {tituloDaVaga(vaga)}
+              {tituloDaVaga(vaga, fuso)}
             </Text>
             <Text style={texto} testID="vaga-detalhe">
               {detalheDaVaga(vaga)}

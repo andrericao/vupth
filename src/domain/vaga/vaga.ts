@@ -1,17 +1,13 @@
 import type { MonitoramentoDeVaga, Vaga } from '@services/vagaService';
+import { Fuso, textoDaHora } from '@domain/establishment/fusoDaLoja';
 import type { ServiceItemResponse } from '@domain/professional/types';
 
 // vagas-e-monitoramento (CLI-1, DEC-191): as regras puras da vaga no app.
 
-function hhmm(iso: string): string | null {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
-
-export function tituloDaVaga(v: Pick<Vaga, 'startsAt'>): string {
-  const h = hhmm(v.startsAt);
-  return h ? `Abriu uma vaga às ${h}` : 'Abriu uma vaga';
+/** A hora da vaga e a da loja (DEC-519); com o celular em outra hora, as duas. */
+export function tituloDaVaga(v: Pick<Vaga, 'startsAt'>, fuso?: Fuso): string {
+  const ms = Date.parse(v.startsAt);
+  return Number.isNaN(ms) ? 'Abriu uma vaga' : `Abriu uma vaga às ${textoDaHora(ms, fuso)}`;
 }
 
 export function detalheDaVaga(v: Pick<Vaga, 'freeMinutes'>): string {
