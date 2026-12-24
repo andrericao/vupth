@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react-native';
+import { renderHook, waitFor } from '@testing-library/react-native';
 
 import { useQueueNotifications } from '@hooks/useQueueNotifications';
 import { useQueueStore } from '@stores/queueStore';
@@ -24,7 +24,6 @@ jest.mock('@domain/queue/notifications', () => ({
 }));
 
 const updateQueue = jest.fn();
-const reanchorQueue = jest.fn();
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -32,7 +31,6 @@ beforeEach(() => {
   useQueueStore.setState({
     activeQueue: { attendanceId: 'a1', establishmentId: 'e1', status: 'SCHEDULED' },
     updateQueue,
-    reanchorQueue,
   } as never);
 });
 
@@ -45,7 +43,7 @@ function broadcast(status: string) {
         {
           current_attendance: null,
           waiting_list: [
-            { id: 'x', status: 'SCHEDULED', estimated_duration_minutes: 20 },
+            { id: 'x', status: 'SCHEDULED', estimatedMinutes: 20 },
             { id: 'a1', status },
           ],
         },
@@ -74,18 +72,50 @@ describe('useQueueNotifications', () => {
     expect(() => mockAssinaturas['/user/queue/notifications']({ body: '{' })).not.toThrow();
   });
 
-  it('a fila da loja re-ancora a espera e troca o status quando mudou', () => {
+  it('a fila da loja traz o status, a posição e a espera, numa gravação só', () => {
     renderHook(() => useQueueNotifications(true));
     mockAssinaturas[FILA](broadcast('LATE'));
-    expect(updateQueue).toHaveBeenCalledWith({ status: 'LATE' });
-    expect(reanchorQueue).toHaveBeenCalled();
+    expect(updateQueue).toHaveBeenCalledTimes(1);
+    expect(updateQueue).toHaveBeenCalledWith({ status: 'LATE', position: 2, estimatedMinutes: 20, enteredAt: expect.any(Number) });
   });
 
-  it('mesmo status: só re-ancora', () => {
-    renderHook(() => useQueueNotifications(true));
-    mockAssinaturas[FILA](broadcast('SCHEDULED'));
-    expect(updateQueue).not.toHaveBeenCalled();
-    expect(reanchorQueue).toHaveBeenCalled();
+  // posicao-em-tempo-real (DEC-499): com a fila de verdade, e nao com a gravacao simulada.
+  describe('alguém à frente saiu da fila (3º "Não chegou")', () => {
+    const daFila = (ids: string[], emAtendimento = true) => ({
+      body: JSON.stringify({
+        professionals: [
+          {
+            current_attendance: emAtendimento ? { id: 'c', status: 'IN_PROGRESS', estimatedMinutes: 30 } : null,
+            waiting_list: ids.map((id) => ({ id, status: 'SCHEDULED', estimatedMinutes: 20 })),
+          },
+        ],
+      }),
+    });
+
+    beforeEach(() => {
+      useQueueStore.setState({
+        ...useQueueStore.getInitialState(),
+        activeQueue: { attendanceId: 'a1', establishmentId: 'e1', status: 'LATE', position: 3, estimatedMinutes: 70, enteredAt: 0, initialPosition: 5 },
+      } as never);
+    });
+
+    it('quem está depois sobe um lugar e a espera encolhe, sem esperar a consulta', async () => {
+      renderHook(() => useQueueNotifications(true));
+      mockAssinaturas[FILA](daFila(['x', 'a1']));
+      await waitFor(() => expect(useQueueStore.getState().activeQueue?.position).toBe(2));
+      const fila = useQueueStore.getState().activeQueue!;
+      expect(fila.estimatedMinutes).toBe(50);
+      expect(fila.status).toBe('SCHEDULED');
+      expect(fila.enteredAt).toBeGreaterThan(0);
+      expect(fila.initialPosition).toBe(5);
+    });
+
+    it('virou o próximo: posição 1, só com o resto de quem está em atendimento', async () => {
+      renderHook(() => useQueueNotifications(true));
+      mockAssinaturas[FILA](daFila(['a1', 'x']));
+      await waitFor(() => expect(useQueueStore.getState().activeQueue?.position).toBe(1));
+      expect(useQueueStore.getState().activeQueue?.estimatedMinutes).toBe(30);
+    });
   });
 
   it('a fila mudou: as listas de pedidos de troca buscam de novo (DEC-282), mesmo fora da lista', () => {
@@ -119,7 +149,7 @@ describe('useQueueNotifications', () => {
   it('fora da lista: nada', () => {
     renderHook(() => useQueueNotifications(true));
     mockAssinaturas[FILA]({ body: JSON.stringify({ professionals: [] }) });
-    expect(reanchorQueue).not.toHaveBeenCalled();
+    expect(updateQueue).not.toHaveBeenCalled();
   });
 
   it('fila quebrada não derruba', () => {

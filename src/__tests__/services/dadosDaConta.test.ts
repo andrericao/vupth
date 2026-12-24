@@ -60,6 +60,11 @@ it('a sessão que cai leva o cache da API, e os favoritos ficam', async () => {
   expect(useFavoritesStore.getState().ids).toEqual(['loja']);
 });
 
+it('a sessão acabou: o código da medição de uso sai do aparelho (DEC-493)', async () => {
+  await limparAoEncerrarSessao();
+  expect(apagar).toHaveBeenCalledWith('vupth_medicao_id');
+});
+
 it('sair apaga favoritos e o local da conta, e guarda a coordenada do aparelho', async () => {
   useLocationStore.setState({ location: { city: 'Ipatinga' } as never, resolved: true, coords: { latitude: 1, longitude: 2 }, gpsAsked: true });
   await limparPreferenciasDaConta();

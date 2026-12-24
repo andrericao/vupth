@@ -96,6 +96,18 @@ appId: ${APP_ID}
 - runFlow:
     file: ../apoio/fechar_avisos_ao_vivo.yaml
     label: "33.09c · fecha o 'É quase a sua vez!', se cobre a faixa"
+# Bateria 2026-12-24_033533 (33.10): o "Sua vez adiantou" estava por BAIXO do "É quase a sua vez!"; a 33.09b não o via, e
+# ele apareceu quando a 33.09c fechou o de cima.
+- runFlow:
+    when:
+      visible: "Sua vez adiantou.*"
+    commands:
+      - tapOn:
+          text: "Ok"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+    label: "33.09d · fecha o aviso da queda que estava por baixo"
 - assertVisible:
     id: "faixa-da-tolerancia"
     label: "33.10 · quem subiu vê a faixa sem custo"

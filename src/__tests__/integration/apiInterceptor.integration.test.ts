@@ -190,6 +190,47 @@ describe('api — interceptors', () => {
       );
     });
 
+    // sessao-cai-sem-rede (varredura 16): antes, qualquer falha da renovação deslogava.
+    describe('a renovação falhou sem o servidor recusar', () => {
+      const casos: [string, (m: ReturnType<typeof mock.onPost>) => void][] = [
+        ['sem rede', (m) => m.networkError()],
+        ['tempo esgotado', (m) => m.timeout()],
+        ['500', (m) => m.reply(500)],
+        ['503', (m) => m.reply(503)],
+        ['429', (m) => m.reply(429)],
+      ];
+
+      it.each(casos)('%s: o pedido falha e a sessão continua', async (_nome, falhar) => {
+        withTokens('old-tok', 'refresh-1');
+        mock.onGet(PROTECTED).reply(401);
+        falhar(mock.onPost('/auth/refresh'));
+
+        await expect(api.get(PROTECTED)).rejects.toBeDefined();
+
+        expect(ss.deleteItemAsync).not.toHaveBeenCalled();
+        expect(setAuthState).not.toHaveBeenCalled();
+      });
+
+      it('a rede voltou: o pedido seguinte renova e passa', async () => {
+        withTokens('old-tok', 'refresh-1');
+        mock.onGet(PROTECTED).replyOnce(401);
+        mock.onPost('/auth/refresh').networkErrorOnce();
+        await expect(api.get(PROTECTED)).rejects.toBeDefined();
+
+        mock.onGet(PROTECTED).replyOnce(401).onGet(PROTECTED).reply(200, { ok: true });
+        mock.onPost('/auth/refresh').reply(200, { access_token: 'new-tok', refresh_token: 'refresh-2', expires_in: 3600 });
+        await expect(api.get(PROTECTED)).resolves.toMatchObject({ status: 200 });
+      });
+
+      it.each([400, 403, 404])('o servidor recusou com %i: sai da conta', async (status) => {
+        withTokens('old-tok', 'refresh-1');
+        mock.onGet(PROTECTED).reply(401);
+        mock.onPost('/auth/refresh').reply(status);
+        await expect(api.get(PROTECTED)).rejects.toBeDefined();
+        expect(setAuthState).toHaveBeenCalledWith(expect.objectContaining({ isAuthenticated: false }));
+      });
+    });
+
     it('401 em rota pública NÃO dispara refresh', async () => {
       ss.getItemAsync.mockResolvedValue('tok');
       mock.onGet('/establishment').reply(401);

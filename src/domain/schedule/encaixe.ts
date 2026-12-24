@@ -70,7 +70,7 @@ export type HorariosDoDia =
 /**
  * Os horarios de INICIO em que o servico cabe naquele dia: dentro do expediente,
  * depois de agora (e, hoje, depois do fim projetado da fila), sem cruzar um
- * horario ja reservado. Grade de 30 min.
+ * horario ja reservado. De 30 em 30 min; depois de um reservado, a partir do fim dele (DEC-475).
  */
 export function horariosDoDia(p: {
   dia: Date;

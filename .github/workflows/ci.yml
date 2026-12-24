@@ -21,6 +21,10 @@ on:
 #
 # Pushes seguidos na mesma ref cancelam runs anteriores ainda em andamento
 # (so o ultimo commit e publicado no OTA).
+# alertas-do-codeql: o GITHUB_TOKEN so le o repositorio (checkout). O OTA e o Sentry usam os proprios segredos.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

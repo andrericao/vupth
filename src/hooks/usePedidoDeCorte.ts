@@ -6,6 +6,7 @@ import { attendanceService } from '@services/attendanceService';
 import { intentionsService } from '@services/intentionsService';
 import { desfechoDoPedido, avisoDoPedidoAgendado, avisoDoPedidoNaoAceito } from '@domain/queue/pedidoDeCorte';
 import { filaDoAtendimento } from '@domain/queue/reconciliar';
+import { filaEncerrada } from '@domain/queue/types';
 import { useAuthStore } from '@stores/authStore';
 import { useQueueStore } from '@stores/queueStore';
 import { usePedidoDeCorteStore } from '@stores/pedidoDeCorteStore';
@@ -58,8 +59,10 @@ export function usePedidoDeCorte() {
           const aviso = avisoDoPedidoAgendado(pedido, desfecho.quando, Date.now());
           Alert.alert(aviso.titulo, aviso.mensagem);
         } else if (desfecho.tipo === 'aceito') {
-          // Ja ha fila no aparelho (entrou por outro caminho): so avisa.
-          if (!useQueueStore.getState().activeQueue) {
+          // Ja ha fila VIVA no aparelho (entrou por outro caminho): so avisa. A encerrada nao conta
+          // (aceito-com-fila-encerrada, varredura 14): o aviso dizia "Você já está na fila" e o Inicio ficava sem ela.
+          const local = useQueueStore.getState().activeQueue;
+          if (!local || filaEncerrada(local.status)) {
             const fila = filaDoAtendimento(desfecho.atendimento, pedido.establishmentName);
             await useQueueStore.getState().joinQueue({
               ...fila,

@@ -89,11 +89,15 @@ export function useQueueCountdown() {
     const poll = async () => {
       const q = useQueueStore.getState().activeQueue;
       if (!q?.attendanceId || !user?.id) return;
+      // consulta-atrasada-na-fila-nova (varredura 15): a resposta pode chegar depois de a pessoa trocar de fila; a da
+      // antiga nao mexe na nova.
+      const aindaEAMesma = () => useQueueStore.getState().activeQueue?.attendanceId === q.attendanceId;
 
       // 1. Tempo de espera (pode falhar quando o atendimento sai da fila / vira
       //    IN_PROGRESS) — isolado para NÃO impedir a checagem de status abaixo.
       try {
         const { data } = await queueService.getWaitTime(q.attendanceId, user.id, accessToken);
+        if (!aindaEAMesma()) return;
         // Sem previsao ainda, a do servidor entra inteira — nao ha o que
         // reconciliar contra um numero que nunca existiu.
         const reconciled =
@@ -127,6 +131,7 @@ export function useQueueCountdown() {
       //    IN_PROGRESS/FINISHED na tela. Roda SEMPRE, mesmo se o wait-time falhar.
       try {
         const hist = await attendanceService.listClientHistory(accessToken);
+        if (!aindaEAMesma()) return;
         const mine = hist.data.find((a) => a.id === q.attendanceId);
         if (mine) {
           // O atendimento acabou sem acontecer — cancelado (CANCELLED) ou a loja

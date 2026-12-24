@@ -15,7 +15,7 @@ const realFetch = global.fetch;
 afterEach(() => { global.fetch = realFetch; jest.useRealTimers(); });
 
 function meta(html: string, nome: string): string | undefined {
-  const re = new RegExp(`<meta (?:property|name)="${nome.replace(/[:.]/g, '\\$&')}" content="([^"]*)">`);
+  const re = new RegExp(`<meta (?:property|name)="${nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" content="([^"]*)">`);
   return re.exec(html)?.[1];
 }
 

@@ -27,6 +27,38 @@ describe('paymentService', () => {
     expect(opcoes.headers).toEqual({ Authorization: 'Bearer tk', 'Content-Type': 'multipart/form-data' });
   });
 
+  // testes-de-dinheiro (varredura de QA): a rota e o corpo de cada resposta ao "Recebi", e o arquivo na web.
+  it('confirmar o "Recebi": a rota, sem corpo', async () => {
+    await paymentService.acknowledge('a1', 'tk');
+    expect(api.post).toHaveBeenLastCalledWith('/attendances/a1/payment/acknowledge', undefined, auth);
+  });
+
+  it('contestar o "Recebi": o motivo sem espaços e com até 300 letras; sem motivo, sem corpo', async () => {
+    await paymentService.contest('a1', 'tk', `  ${'x'.repeat(400)}  `);
+    expect(api.post).toHaveBeenLastCalledWith('/attendances/a1/payment/contest', { reason: 'x'.repeat(300) }, auth);
+    await paymentService.contest('a1', 'tk', '   ');
+    expect(api.post).toHaveBeenLastCalledWith('/attendances/a1/payment/contest', undefined, auth);
+    await paymentService.contest('a1', 'tk');
+    expect(api.post).toHaveBeenLastCalledWith('/attendances/a1/payment/contest', undefined, auth);
+  });
+
+  it('contestar o "não recebi" na web: lê o arquivo e o envia com o nome', async () => {
+    const original = global.fetch;
+    const arquivo = { tamanho: 3 };
+    global.fetch = jest.fn().mockResolvedValue({ blob: () => Promise.resolve(arquivo) }) as never;
+    const append = jest.spyOn(FormData.prototype, 'append').mockImplementation(() => {});
+    try {
+      const foto = { uri: 'blob:http://local/1', nome: 'comprovante.png', tipo: 'image/png' };
+      await paymentService.contestarNaoRecebi('a1', 'tk', { motivo: 'y'.repeat(1200), comprovante: foto }, 'web');
+      expect(global.fetch).toHaveBeenCalledWith('blob:http://local/1');
+      expect(append).toHaveBeenCalledWith('reason', 'y'.repeat(1000));
+      expect(append).toHaveBeenCalledWith('file', arquivo, 'comprovante.png');
+    } finally {
+      append.mockRestore();
+      global.fetch = original;
+    }
+  });
+
   it('contestar sem nada: o corpo vai vazio', async () => {
     await paymentService.contestarNaoRecebi('a1', 'tk', {}, 'android');
     expect((api.post as jest.Mock).mock.calls.at(-1)[0]).toBe('/attendances/a1/payment/not-received-contest');

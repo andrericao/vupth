@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import {
+  editarFoto,
   enviarFoto,
   escolherFoto,
   mensagemDoErroDaFoto,
@@ -10,9 +11,17 @@ import {
   trocarFotoDePerfil,
 } from '@services/fotoDePerfil';
 import { api } from '@services/api';
+import { carregarImageManipulator, carregarImagePicker, SEM_MODULO } from '@domain/foto/modulosNativos';
 
 // foto-de-perfil (CLI-2, André 15/11): a lógica da foto do cliente, igual à do Partner.
 jest.mock('@services/api', () => ({ api: { put: jest.fn(), delete: jest.fn() } }));
+jest.mock('@domain/foto/modulosNativos', () => ({
+  ...jest.requireActual('@domain/foto/modulosNativos'),
+  carregarImagePicker: jest.fn(),
+  carregarImageManipulator: jest.fn(),
+}));
+const moduloDeEscolha = carregarImagePicker as jest.Mock;
+const moduloDeReducao = carregarImageManipulator as jest.Mock;
 
 const picker = (extra: Record<string, unknown> = {}) =>
   ({
@@ -116,5 +125,112 @@ describe('fotoDePerfil — trocarFotoDePerfil', () => {
     const sem = deps({ escolher: jest.fn().mockRejectedValue({}) });
     await trocarFotoDePerfil(false, sem as never);
     expect(sem.avisar).toHaveBeenCalledWith(expect.stringMatching(/preparar a foto/));
+  });
+});
+
+// faltas-de-teste, lote 4 (DEC-488): o app sem o módulo nativo, a redução de verdade e o envio pela web.
+describe('fotoDePerfil — módulos nativos', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('app instalado sem o módulo da galeria: diz isso, em vez de quebrar', async () => {
+    moduloDeEscolha.mockReturnValue(null);
+    await expect(escolherFoto()).rejects.toThrow(SEM_MODULO);
+  });
+
+  it('reduz para 800 de largura em JPEG, com o recorte antes', async () => {
+    const manipulateAsync = jest.fn().mockResolvedValue({ uri: 'file://menor.jpg', width: 800 });
+    moduloDeReducao.mockReturnValue({ manipulateAsync, SaveFormat: { JPEG: 'jpeg' } });
+    expect(await escolherFoto({ picker: picker() })).toEqual({ uri: 'file://menor.jpg' });
+    expect(manipulateAsync).toHaveBeenCalledWith(
+      'file://a.jpg',
+      [{ crop: { originX: 100, originY: 0, width: 200, height: 200 } }, { resize: { width: 800 } }],
+      { compress: 0.8, format: 'jpeg' },
+    );
+  });
+
+  it('foto sem tamanho conhecido: só reduz, sem recortar', async () => {
+    const manipulateAsync = jest.fn().mockResolvedValue({ uri: 'file://menor.jpg' });
+    moduloDeReducao.mockReturnValue({ manipulateAsync, SaveFormat: { JPEG: 'jpeg' } });
+    await escolherFoto({ origem: 'camera', picker: picker() });
+    expect(manipulateAsync.mock.calls[0][1]).toEqual([{ resize: { width: 800 } }]);
+  });
+
+  it('sem o módulo de redução, ou se ela falha: segue com a foto original', async () => {
+    moduloDeReducao.mockReturnValue(null);
+    expect(await escolherFoto({ picker: picker() })).toEqual({ uri: 'file://a.jpg' });
+    moduloDeReducao.mockReturnValue({ manipulateAsync: jest.fn().mockRejectedValue(new Error('canvas')), SaveFormat: { JPEG: 'jpeg' } });
+    expect(await escolherFoto({ picker: picker() })).toEqual({ uri: 'file://a.jpg' });
+  });
+});
+
+describe('fotoDePerfil — o que vai no envio', () => {
+  let juntar: jest.SpyInstance;
+  const fetchDeAntes = global.fetch;
+  beforeEach(() => {
+    jest.clearAllMocks();
+    juntar = jest.spyOn(FormData.prototype, 'append').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    juntar.mockRestore();
+    global.fetch = fetchDeAntes;
+  });
+
+  it('na web lê o blob do navegador e manda o arquivo; aceita a URL no campo da loja e a rota pedida', async () => {
+    const blob = { size: 3 };
+    global.fetch = jest.fn().mockResolvedValue({ blob: async () => blob }) as never;
+    (api.put as jest.Mock).mockResolvedValue({ data: { url_image: 'https://r2/loja.jpg' } });
+    expect(await enviarFoto('blob:abc', { plataforma: 'web', rota: '/outra' })).toBe('https://r2/loja.jpg');
+    expect(global.fetch).toHaveBeenCalledWith('blob:abc');
+    expect(juntar).toHaveBeenCalledWith('file', blob, 'foto.jpg');
+    expect((api.put as jest.Mock).mock.calls[0][0]).toBe('/outra');
+  });
+
+  it('no celular manda o caminho do arquivo, com nome e tipo', async () => {
+    (api.put as jest.Mock).mockResolvedValue({ data: { profile_image_url: 'u' } });
+    await enviarFoto('file://r.jpg', { plataforma: 'android' });
+    expect(juntar).toHaveBeenCalledWith('file', { uri: 'file://r.jpg', name: 'foto.jpg', type: 'image/jpeg' });
+  });
+});
+
+describe('fotoDePerfil — editarFoto', () => {
+  const pedido = (extra: Record<string, unknown> = {}) => ({
+    temFoto: false,
+    rota: ROTA_DO_PERFIL,
+    aoMudar: jest.fn(),
+    perguntar: jest.fn().mockResolvedValue(null),
+    avisar: jest.fn().mockResolvedValue(undefined),
+    ...extra,
+  });
+  beforeEach(() => jest.clearAllMocks());
+
+  it('"Remover foto" só aparece para quem já tem foto', async () => {
+    const sem = pedido();
+    await editarFoto(sem as never);
+    expect(sem.perguntar.mock.calls[0][0].opcoes.map((o: { valor: string }) => o.valor)).toEqual(['galeria', 'camera']);
+    const com = pedido({ temFoto: true, perguntar: jest.fn().mockResolvedValue('remover') });
+    await editarFoto(com as never);
+    expect(com.perguntar.mock.calls[0][0].opcoes[0]).toEqual({ texto: 'Remover foto', valor: 'remover', destrutivo: true });
+    expect(api.delete).toHaveBeenCalledWith(ROTA_DO_PERFIL);
+    expect(com.aoMudar).toHaveBeenCalledWith(null);
+  });
+
+  it('da câmera até a tela: escolhe, reduz, envia e troca a foto', async () => {
+    moduloDeEscolha.mockReturnValue(picker());
+    moduloDeReducao.mockReturnValue(null);
+    (api.put as jest.Mock).mockResolvedValue({ data: { profile_image_url: 'https://r2/nova.jpg' } });
+    const p = pedido({ perguntar: jest.fn().mockResolvedValue('camera') });
+    await editarFoto(p as never);
+    expect(p.aoMudar).toHaveBeenCalledWith('https://r2/nova.jpg');
+    expect(p.avisar).not.toHaveBeenCalled();
+  });
+
+  it('servidor recusa: avisa com o título da caixa e a foto da tela não muda', async () => {
+    moduloDeEscolha.mockReturnValue(picker());
+    moduloDeReducao.mockReturnValue(null);
+    (api.put as jest.Mock).mockRejectedValue({ response: { status: 400, data: { code: 'INVALID_PROFILE_PHOTO' } } });
+    const p = pedido({ perguntar: jest.fn().mockResolvedValue('galeria') });
+    await editarFoto(p as never);
+    expect(p.avisar).toHaveBeenCalledWith({ titulo: 'Foto de perfil', mensagem: 'Use uma foto JPG, PNG ou WebP de até 2 MB.' });
+    expect(p.aoMudar).not.toHaveBeenCalled();
   });
 });

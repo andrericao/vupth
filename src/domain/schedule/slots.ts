@@ -8,6 +8,11 @@
 // terminar. O serviço tem de caber INTEIRO num vão livre, sem cruzar bloco nem
 // passar do fechamento.
 //
+// horarios-a-partir-do-fim-do-anterior (DEC-475, André 23/12): depois de cada
+// horário ocupado a contagem RECOMEÇA no fim dele, de 30 em 30 min. Primeiro do
+// dia das 9:00 às 9:50: os próximos são 9:50, 10:20, 10:50... O começo do dia (e o
+// piso de hoje: agora ou o fim da fila) segue na grade do relógio.
+//
 // Puro (opera em ms) — o caller resolve dia + HH:mm → ms (evita fuso aqui). Os
 // `blocks` (agendamentos de terceiros) vêm do backend B2; até lá a lista fica só
 // com o piso→fechamento (o backend ainda valida no create).
@@ -84,7 +89,8 @@ export function freeIntervals(
 
 /**
  * Horários de INÍCIO em que o serviço cabe inteiro (sem cruzar bloco nem passar
- * do fechamento), alinhados à grade de `stepMinutes` e >= piso. Ordenados.
+ * do fechamento), de `stepMinutes` em `stepMinutes` e >= piso. O vão que começa no
+ * piso conta pela grade do relógio; o que começa no fim de um bloco, desse fim (DEC-475).
  */
 export function computeAvailableSlots(p: AvailableSlotsParams): Date[] {
   const step = (p.stepMinutes ?? 30) * MIN;
@@ -93,8 +99,9 @@ export function computeAvailableSlots(p: AvailableSlotsParams): Date[] {
 
   const slots: Date[] = [];
   for (const [a, b] of freeIntervals(p.floorMs, p.closingMs, p.blocks)) {
-    // Primeiro início >= a alinhado à grade do relógio local (nunca antes do piso).
-    let start = alignUpToLocalStep(a, step);
+    // Depois de um bloco, o próprio fim dele, em minuto cheio (o app só mostra HH:mm; para
+    // cima, nunca invade o bloco). No piso, a próxima marca da grade do relógio local.
+    let start = a > p.floorMs ? Math.ceil(a / MIN) * MIN : alignUpToLocalStep(a, step);
     // O serviço tem de terminar até o fim do vão.
     for (; start + service <= b; start += step) {
       slots.push(new Date(start));
