@@ -21,7 +21,8 @@ describe("Maestro — a etapa apaga o que criou (DEC-469)", () => {
     const servico = ler("src/services/profileService.ts");
     expect(servico).toContain("api.delete('/profile/delete/me'");
     expect(servico).toContain("current_password: currentPassword");
-    expect(script).toContain('tentar("DELETE", "/profile/delete/me", { current_password: SENHA }');
+    expect(script).toContain('tentar("DELETE", "/profile/delete/me", { current_password: senha }');
+    expect(script).toContain("var senha = SENHA;");
   });
 
   it("só as contas da TAG da etapa: cada prefixo que os fluxos criam, e nenhuma conta fixa", () => {
@@ -51,6 +52,25 @@ describe("Maestro — a etapa apaga o que criou (DEC-469)", () => {
 
   it("o que a limpeza fez vai ao relatorio da rodada (sobra na rodada verde)", () => {
     expect(ler(".maestro/bateria.sh")).toMatch(/grep -h "JsConsole: limpeza" "\$pasta\/maestro\.log"[\s\S]*relatorio\.txt/);
+  });
+
+  it("a 16b troca a senha e o e-mail: a limpeza acha a conta com os novos", () => {
+    const etapa = ler(".maestro/etapas/16b_senha_e_email.yaml");
+    expect(etapa).toContain('text: "Teste@1234"');
+    expect(script).toContain('senha = "Teste@1234"');
+    expect(etapa).toContain("output.EMAIL_CONSULTA = 'client_c' + TAG + 'novo@teste.com'");
+  });
+
+  it("a 16b confere a recusa do e-mail de outra conta (Backend #219), com print", () => {
+    const etapa = ler(".maestro/etapas/16b_senha_e_email.yaml");
+    expect(etapa).toContain('visible: "Este e-mail já está em uso.*"');
+    expect(etapa).toContain('NOME: "16b_email_repetido"');
+    // O toque vai no fim do campo (o eraseText so apaga a esquerda do cursor), e o texto e conferido antes do Salvar.
+    expect(etapa.match(/point: "95%,50%"/g)).toHaveLength(2);
+    const conferido = etapa.indexOf("16.11c2");
+    expect(conferido).toBeGreaterThan(etapa.indexOf("16.11c ·"));
+    expect(etapa.indexOf("16.11e ·")).toBeGreaterThan(conferido);
+    expect(ler("src/domain/erros/mensagemDoErro.ts")).toContain("EMAIL_NOT_AVAILABLE: 'Este e-mail já está em uso.'");
   });
 
   it("a conta de consulta das campanhas (25, 26) entra como EXTRA", () => {
