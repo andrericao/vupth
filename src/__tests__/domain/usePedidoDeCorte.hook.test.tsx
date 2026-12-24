@@ -138,6 +138,20 @@ describe('usePedidoDeCorte', () => {
     expect(useQueueStore.getState().activeQueue).toBe(fila);
   });
 
+  // aceito-com-fila-encerrada (varredura 14)
+  it.each(['FINISHED', 'CANCELLED', 'REMOVED'])('aceito com a fila antiga %s no aparelho: a nova entra no lugar', async (status) => {
+    useQueueStore.setState({ activeQueue: { attendanceId: 'att-velho', professionalId: 'p0', status } as never });
+    usePedidoDeCorteStore.setState({ pedidos: [pedido()] });
+    mockHistory.mockResolvedValue({
+      data: [{ id: 'att-novo', professionalId: 'p1', establishmentId: 'e1', status: 'SCHEDULED', scheduledTime: new Date().toISOString(), services: [] }],
+    });
+
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+
+    await waitFor(() => expect(useQueueStore.getState().activeQueue?.attendanceId).toBe('att-novo'));
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Pedido aceito', expect.any(String)));
+  });
+
   it('um ainda no prazo e outro vencido sem nome: pula o primeiro e avisa o segundo', async () => {
     usePedidoDeCorteStore.setState({
       pedidos: [

@@ -7,6 +7,7 @@
 //   profissional recebe), para a tela sair com nomes apresentaveis; CHAVE_PIX (telefone). Sem eles, os nomes de teste de sempre.
 //   SEM_SEMANA "1" (abrir-loja-libera-o-dia, DEC-456): o profissional NAO monta a semana; so a loja abre.
 //   FOLGA "1" (folga-sem-solicitacao, DEC-461): a semana e montada com o dia de depois de amanha fechado.
+//   MINUTOS (horarios-a-partir-do-fim-do-anterior, DEC-475): a duracao do servico; sem ele, 30.
 // Saidas: output.DIA_ABERTO e output.DIA_FOLGA (com FOLGA), output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
 //         output.SERVICO_ID, output.EMAIL_PROF
 
@@ -63,7 +64,7 @@ var servico = pedir("POST", "/establishment/" + est.id + "/service-items", {
   price: preco,
   pro_receives: base,
   base_price: base,
-  estimatedMinutes: 30
+  estimatedMinutes: typeof MINUTOS !== "undefined" && MINUTOS ? Number(MINUTOS) : 30
 }, sessao.access_token);
 
 // abrir-dia-sem-semana (Backend dce1562): sem a semana montada, o cliente so solicita e nao agenda

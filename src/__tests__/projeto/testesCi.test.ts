@@ -45,7 +45,7 @@ describe("tools/testes-ci.sh: um script para o PC e o GitHub (DEC-286)", () => {
 
   it("o --afetado volta para o --tudo quando muda o que o grafo de imports não pega", () => {
     const linha = script.split("\n").find((l) => l.includes("grep -qE '^(package")) ?? "";
-    for (const arquivo of ["package(-lock)?", "babel\\.config", "tsconfig", "jest", "__mocks__", "tools/testes-ci"]) {
+    for (const arquivo of ["package(-lock)?", "babel\\.config", "tsconfig", "jest", "__mocks__", "testes-ci", "com-trava-do-pc"]) {
       expect(linha).toContain(arquivo);
     }
     expect(script).toMatch(/Sem a base \$BASE: roda tudo/);
