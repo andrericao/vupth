@@ -27,7 +27,7 @@ MUDOU=""
 if [ "$MODO" = afetado ]; then
   if PONTO=$(git merge-base HEAD "$BASE" 2>/dev/null); then
     MUDOU=$(git diff --name-only "$PONTO" HEAD)
-    if printf '%s\n' "$MUDOU" | grep -qE '^(package(-lock)?\.json|babel\.config\.js|tsconfig\.json|jest\.[^/]*|__mocks__/|tools/testes-ci\.sh)'; then
+    if printf '%s\n' "$MUDOU" | grep -qE '^(package(-lock)?\.json|babel\.config\.js|tsconfig\.json|jest\.[^/]*|__mocks__/|tools/(testes-ci|com-trava-do-pc)\.sh)'; then
       echo "ℹ️  Mudou dependência ou configuração de teste: roda tudo."
       MODO=tudo
     fi
@@ -57,10 +57,8 @@ LOGS=.logs-teste
 mkdir -p "$LOGS"
 SAIDA=$(mktemp)
 CODIGO=$(mktemp)
-# DEC-33: um pesado por vez no PC — o jest espera a trava das baterias. Dentro da bateria (VUPTH_TRAVA) e
-# no GitHub (CI) não há com quem dividir: roda direto.
-TRAVA=""
-[ -z "$VUPTH_TRAVA" ] && [ -z "$CI" ] && command -v flock >/dev/null && TRAVA="flock /tmp/vupth-maestro.lock"
+# DEC-480: um teste do PC por vez; o Maestro, no celular, tem a trava dele e anda junto.
+TRAVA="sh tools/com-trava-do-pc.sh"
 if [ "$MODO" = tudo ]; then
   { $TRAVA npx jest --ci --coverage "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
 else
