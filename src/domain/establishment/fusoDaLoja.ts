@@ -61,6 +61,7 @@ export function instanteDaLoja(dia: Date, hhmm: string | null | undefined, fuso:
 
 /** A loja e o celular marcam horas diferentes neste instante? Compara a hora, nao o nome (Manaus = Cuiaba). */
 export function horaDiferente(ms: number, fuso: Fuso): boolean {
+  if (Number.isNaN(ms)) return false;
   return -new Date(ms).getTimezoneOffset() !== minutosDoFuso(fuso);
 }
 
@@ -72,6 +73,11 @@ export function horaNaLoja(ms: number, fuso: Fuso): string {
 /** "24/12" no calendario da loja. */
 export function dataNaLoja(ms: number, fuso: Fuso): string {
   return dataCurta(paredeDaLoja(ms, fuso));
+}
+
+/** "24/12/2026" no calendario da loja. */
+export function dataComAnoNaLoja(ms: number, fuso: Fuso): string {
+  return `${dataNaLoja(ms, fuso)}/${paredeDaLoja(ms, fuso).getFullYear()}`;
 }
 
 /** "09:00", ou "23:30 de 24/12" quando no celular ainda (ou ja) e outro dia. */

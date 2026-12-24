@@ -34,6 +34,8 @@ export interface CutRequestResponse {
   desired_time?: string | null;
   /** O dia pedido nao estava liberado (DEC-302): o horario e estimado e pode variar ate 10 min. */
   agenda_requested?: boolean;
+  /** O fuso da loja (DEC-519). Ausente = Backend anterior: vale São Paulo. */
+  time_zone?: string | null;
 }
 
 export const cutRequestService = {

@@ -11,6 +11,11 @@ import {
   textoDaProximaAbertura,
 } from '@domain/establishment/horarios';
 import { horariosDoDia } from '@domain/schedule/encaixe';
+import { quandoDoPedido } from '@domain/queue/horarioDoCorte';
+import { textoDoAguardando } from '@domain/queue/pedidoDeCorte';
+import { groupIntentionsByDay, textoDoAgendamento } from '@domain/schedule/agenda';
+import { faixaDaTolerancia, filtrarAgendamentos } from '@domain/schedule/meusAgendamentos';
+import type { IntentionResponse } from '@services/intentionsService';
 
 // Bateria do fuso-da-loja (DEC-519): os mesmos casos com o celular em cada fuso (um arquivo por fuso, `fuso*.test.ts`)
 // e a loja em cada um dos quatro. O esperado vem do Intl, e nao da tabela do app.
@@ -96,6 +101,25 @@ export function casosDeFuso(celular: string) {
       const livres = horariosDoDia({ ...p, dia: diaNaLoja(agoraMs, fuso), agenda });
       expect(livres.tipo === 'livres' && livres.horarios.map((h) => partes(h.getTime(), fuso).hora)).toEqual(['23:30']);
       expect(horariosOcupadosDeHoje({ ...p, agenda }).map((h) => partes(h.getTime(), fuso).hora)).toEqual(['23:00']);
+    });
+
+    it.each([
+      ['23:59', 'Hoje', 'hoje'],
+      ['00:01', 'Amanhã', 'amanhã'],
+    ])('Atendimentos, à meia-noite da loja: marcação às %s é %s', (hhmm, rotulo, quando) => {
+      const agora = new Date(instante(new Date(2026, 11, 24), '23:50'));
+      const ms = instante(rotulo === 'Hoje' ? new Date(2026, 11, 24) : dia25, hhmm);
+      const iso = new Date(ms).toISOString();
+      const a = { id: 'a', desiredTime: iso, toleranceUntil: iso, time_zone: fuso } as IntentionResponse;
+      expect(groupIntentionsByDay([a], agora).map((g) => g.dayLabel)).toEqual([rotulo]);
+      expect(filtrarAgendamentos([a], 'HOJE', agora)).toHaveLength(rotulo === 'Hoje' ? 1 : 0);
+      expect(filtrarAgendamentos([a], 'SEMANA', agora)).toHaveLength(1);
+      expect(textoDoAgendamento(iso, fuso)).toBe(`Agendado para ${partes(ms, fuso).data} às ${doisTextos(ms)}`);
+      expect(faixaDaTolerancia(a, agora)).toBe(`Cancele grátis até ${doisTextos(ms)}`);
+      expect(quandoDoPedido(new Date(ms), agora.getTime(), fuso)).toBe(`${quando} às ${doisTextos(ms)}`);
+      expect(textoDoAguardando({ desired_time: iso, time_zone: fuso }, agora.getTime())).toBe(
+        `Aguardando resposta · ${quando} às ${doisTextos(ms)}`,
+      );
     });
 
     it('os textos da loja: hoje, quando reabre e o card da lista, a um minuto da meia-noite e logo depois', () => {

@@ -7,25 +7,22 @@ import { horaNaLoja, textoDaHora, textoDosFusos } from '@domain/establishment/fu
 import { dataISO } from '@domain/establishment/horarios';
 import { casosDeFuso } from '../utils/casosDeFuso';
 
-// Fuso do aparelho (faltas-de-teste, CLI-23): os mesmos casos de agenda e "hoje", com o celular em
-// America/Manaus. Fora daqui eles rodam so no fuso do PC.
-import './horarioDoCorte.test';
-import './agenda.test';
+// Fuso do aparelho (faltas-de-teste, CLI-23): os mesmos casos de dias e horarios, com o celular em America/Manaus.
+// A agenda e o "hoje" das marcacoes sao da loja, e nao do celular (DEC-519): estao em casosDeFuso.
 import './slots.test';
 import './days.test';
-import './meusAgendamentos.test';
 
 describe('celular em America/Manaus', () => {
   it('o fuso vale mesmo neste arquivo', () => {
     expect(new Date('2026-12-24T12:00:00Z').getTimezoneOffset()).toBe(240);
   });
 
-  it('perto da meia-noite, "hoje" e a data são os do celular, não os de UTC', () => {
+  it('perto da meia-noite, "hoje" e a data não são os de UTC', () => {
     // 24/12 às 23:30 no celular: em UTC já é dia 25.
     const agora = new Date(2026, 11, 24, 23, 30);
     expect(agora.getUTCDate()).toBe(25);
     expect(dataISO(agora)).toBe('2026-12-24');
-    expect(quandoDoPedido(new Date(2026, 11, 25, 0, 30), agora.getTime())).toBe('amanhã às 00:30');
+    expect(quandoDoPedido(new Date(2026, 11, 25, 0, 30), agora.getTime(), 'America/Manaus')).toBe('amanhã às 00:30');
   });
 
   it('o horário escolhido vai ao servidor com o fuso do celular', () => {

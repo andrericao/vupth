@@ -1,3 +1,8 @@
+/**
+ * O dia e a hora sao os da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { groupIntentionsByDay, textoDoAgendamento } from '../../domain/schedule/agenda';
 import { IntentionResponse } from '../../services/intentionsService';
 
@@ -52,6 +57,23 @@ describe('groupIntentionsByDay', () => {
 
     expect(groups).toHaveLength(1);
     expect(groups[0].items.map((i) => i.id)).toEqual(['ok']);
+  });
+
+  it('lojas em fusos diferentes: cada uma no seu dia, e os dias em ordem', () => {
+    // 23:30 de 15/07 em São Paulo; o mesmo instante é 00:30 de 16/07 em Noronha.
+    const as2330 = '2026-07-16T02:30:00Z';
+    const groups = groupIntentionsByDay(
+      [
+        { ...intention('noronha', as2330), time_zone: 'America/Noronha' },
+        { ...intention('sp', '2026-07-16T02:40:00Z'), time_zone: 'America/Sao_Paulo' },
+        intention('sem-campo', '2026-07-16T12:00:00Z'),
+      ],
+      now,
+    );
+    expect(groups.map((g) => [g.dayLabel, g.items.map((i) => i.id)])).toEqual([
+      ['Hoje', ['sp']],
+      ['Amanhã', ['noronha', 'sem-campo']],
+    ]);
   });
 
   it('lista vazia → sem grupos', () => {
