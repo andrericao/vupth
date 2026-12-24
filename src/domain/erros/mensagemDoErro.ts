@@ -135,3 +135,6 @@ export function mensagemDoErro(erro: unknown, padrao: string): string {
   // (sem rede, tempo esgotado, 5xx): o resto e texto tecnico, nunca vai a tela.
   return traduzirTexto(e.response?.data?.message) ?? traduzirConhecido((e.message ?? '').trim()) ?? padrao;
 }
+
+/** aviso-ao-falhar-copia-do-pix (DEC-512): no pagamento e na multa. */
+export const COPIAR_PIX_FALHOU = 'Não foi possível copiar. Tente de novo.';

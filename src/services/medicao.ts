@@ -85,6 +85,12 @@ export function motivoDaRecusa(codigo: string | null | undefined): DadosDoEvento
   return (codigo != null && Object.prototype.hasOwnProperty.call(MOTIVOS, codigo) && MOTIVOS[codigo]) || "outro";
 }
 
+/** De onde a pessoa chegou a loja. O parametro tambem pode vir de um link, com qualquer texto: fora da lista e "outra". */
+export function origemDaLoja(p: { origem?: string; ref?: string; profissional?: string }): DadosDoEvento<"viu_a_loja">["origem"] {
+  const daLista = EVENTOS.viu_a_loja.origem.find((o) => o === p.origem);
+  return daLista ?? (p.ref || p.profissional ? "link" : "outra");
+}
+
 type Config = { ligada?: string; chave?: string };
 const configDoBundle = (): Config => ({
   ligada: process.env.EXPO_PUBLIC_MEDICAO,
@@ -223,4 +229,11 @@ export async function medir<N extends NomeDoEvento>(
   } catch {
     // medir nunca atrapalha o uso
   }
+}
+
+/** Fila, agendamento ou solicitacao que o servidor recusou. Sem rede e erro do servidor (5xx) nao sao recusa. */
+export function medirRecusa(erro: unknown): void {
+  const r = (erro as { response?: { status?: number; data?: { code?: string } } } | null)?.response;
+  if (!r?.status || r.status < 400 || r.status >= 500) return;
+  void medir("foi_recusado", { motivo: motivoDaRecusa(r.data?.code) });
 }
