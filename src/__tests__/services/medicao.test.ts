@@ -97,7 +97,7 @@ describe('o envio', () => {
     });
   });
 
-  it('um projeto só para os dois apps (DEC-528): todo evento diz app "client", e a tela não escolhe', async () => {
+  it('todo evento diz app "client", e a tela não escolhe', async () => {
     const primeiras = (campos: Record<string, readonly string[]>) =>
       Object.fromEntries(Object.entries(campos).map(([c, opcoes]) => [c, opcoes[0]]));
     const nomes = Object.keys(m.EVENTOS) as (keyof typeof m.EVENTOS)[];
