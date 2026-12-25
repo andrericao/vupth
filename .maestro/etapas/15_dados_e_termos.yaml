@@ -115,6 +115,9 @@ appId: ${APP_ID}
     element:
       text: ".*30 dias.*"
     label: "15.0J · vê as cópias de segurança em até 30 dias"
+- assertVisible:
+    text: ".*texto aleatório, parecido com um código.*A foto é apagada.*"
+    label: "15.0J2 · na exclusão, os dados viram texto aleatório e a foto é apagada"
 # conferencia-por-print (CLI-11, lote 4).
 - runFlow:
     file: ../apoio/para_o_andre.yaml
@@ -122,6 +125,23 @@ appId: ${APP_ID}
       NOME: "15_privacidade_guarda"
       O_QUE: "Privacidade, item 4: na exclusão o nome vira texto aleatório, a foto é apagada e as cópias somem em até 30 dias (texto-novo-termos-e-privacidade)."
     label: "15.0Jp · print da Privacidade, guarda dos dados"
+# excluir-conta-codigo-aleatorio e texto-novo-termos-e-privacidade (DEC-533): o prazo de resposta e a foto.
+- scrollUntilVisible:
+    element:
+      text: ".*respondemos em até 15 dias.*"
+    timeout: ${20000 * LENTO}
+    label: "15.0J3 · Seus direitos: respondemos em até 15 dias"
+- scrollUntilVisible:
+    element:
+      text: ".*vê seu nome, a sua foto.*Ele não vê o seu e-mail, telefone, endereço.*"
+    timeout: ${20000 * LENTO}
+    label: "15.0J4 · o estabelecimento vê a foto, e não vê e-mail, telefone nem endereço"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "15_privacidade_o_que_a_loja_ve"
+      O_QUE: "Privacidade, item 7: a loja vê o nome, a foto e os serviços; não vê e-mail, telefone nem endereço (texto-novo-termos-e-privacidade)."
+    label: "15.0J4p · print do que o estabelecimento vê"
 # O voltar do Android fecha a tela (modal do rodape) e volta ao Perfil; o back-button
 # sai da tela depois de rolar (bateria 11/10 18:44, 15.0G).
 - back:
