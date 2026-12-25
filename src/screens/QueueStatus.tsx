@@ -24,6 +24,7 @@ import { useTema } from "@hooks/useTema";
 import { saidaDaFila, ehToqueDuplo, avisoDaMultaDoServidor, AVISO_DO_SEGUNDO_TOQUE } from "@domain/queue/saidaDaFila";
 import { FaixaDaTolerancia } from "@components/FaixaDaTolerancia";
 import { pedidoDaResposta, avisoDoPedidoEnviado } from "@domain/queue/pedidoDeCorte";
+import { faixaDeEspera, medir, medirRecusa, simNao } from "@services/medicao";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { recusaAoEntrar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
 import { filaDoAtendimento } from "@domain/queue/reconciliar";
@@ -262,6 +263,12 @@ export function QueueStatus() {
       status: "SCHEDULED",
     });
 
+    // A fila do aparelho ainda é a desta entrada? Com a tela fechada, a pessoa pode já estar em outra.
+    const aindaEEstaEntrada = () => {
+      const fila = useQueueStore.getState().activeQueue;
+      return !!fila && !fila.attendanceId && fila.professionalId === professionalId;
+    };
+
     async function createAttendance() {
       setIsCreating(true);
       try {
@@ -269,7 +276,12 @@ export function QueueStatus() {
         // "infinito" enquanto o backend (hibernado) demora ~50s a responder.
         setCreateMsg(targetTime ? "Agendando..." : "Entrando na fila...");
         const ready = await waitForBackend({ isCancelled: () => !mountedRef.current });
-        if (!mountedRef.current) return;
+        // fila-sem-atendimento (varredura 13): saiu da tela antes de o servidor responder. Nada foi criado, e a fila
+        // otimista sai do aparelho; antes ela ficava no Início sem existir no servidor.
+        if (!mountedRef.current) {
+          if (aindaEEstaEntrada()) await leaveQueue();
+          return;
+        }
         if (!ready) {
           await leaveQueue();
           if (mountedRef.current) {
@@ -288,14 +300,17 @@ export function QueueStatus() {
           },
           accessToken!,
         );
+        void medir("entrou_na_fila", { espera: faixaDeEspera(estimatedWaitMinutes), cupom: simNao(couponCampaignId) });
+        // Criado: o id é guardado mesmo com a tela fechada. Sem ele, a fila não se atualizava e o "Sair" não chamava o servidor.
+        if (aindaEEstaEntrada()) await updateQueue({ attendanceId: data.id });
         if (mountedRef.current) {
-          await updateQueue({ attendanceId: data.id });
           const aviso = avisoDepoisDoIntervalo(data);
           if (aviso) alertaTipado(aviso.titulo, aviso.mensagem, undefined, { tipo: "informacao" });
         }
       } catch (error: any) {
+        medirRecusa(error);
         // Limpa a fila otimista para não deixar tarja/banner residual sem atendimento real.
-        await leaveQueue();
+        if (aindaEEstaEntrada()) await leaveQueue();
         if (mountedRef.current) {
           const status = error.response?.status;
           const code = error.response?.data?.code;
@@ -478,6 +493,7 @@ export function QueueStatus() {
     try {
       if (attendanceId && accessToken) {
         await attendanceService.cancel(attendanceId, accessToken, valorConfirmado ?? undefined);
+        void medir("desistiu", { de: "fila", multa: simNao(valorConfirmado) });
       }
     } catch (error) {
       // Ciencia da multa: o servidor so tira da fila com o "Sim" ao valor que
@@ -727,7 +743,7 @@ export function QueueStatus() {
           </Text>
           {canRequestCut && (
             <Button
-              title="Pedir atendimento"
+              title="Solicitar atendimento"
               mt="$4"
               isLoading={isRequestingCut}
               onPress={async () => {
@@ -738,6 +754,7 @@ export function QueueStatus() {
                     { professionalId, establishmentId, serviceItemIds: serviceItemIds ?? [] },
                     accessToken,
                   );
+                  void medir("solicitou", { tipo: "atendimento" });
                   // Guarda o pedido para o app avisar a resposta (usePedidoDeCorte).
                   const guardado = pedidoDaResposta(
                     pedido,
@@ -754,6 +771,7 @@ export function QueueStatus() {
                   Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
                   navigation.goBack();
                 } catch (error: any) {
+                  medirRecusa(error);
                   const code = error.response?.data?.code;
                   const msg =
                     code === "CUT_REQUEST_NOT_ALLOWED"
@@ -980,6 +998,9 @@ export function QueueStatus() {
                 )}
               </VStack>
 
+              {/* codigo-em-caixinhas (DEC-398): o codigo de atendimento logo abaixo da frase, em tres caixinhas. */}
+              <CodigoDeInicio attendanceId={attendanceId} cor={cores.onGreen} />
+
               {passed > 0 && initial != null && (
                 <Text fontFamily="$body" fontSize={fs(13)} fontWeight="$semibold" color={`${cores.onGreen}CC`} textAlign="center">
                   Você já passou {passed} {passed === 1 ? "pessoa" : "pessoas"}
@@ -991,8 +1012,6 @@ export function QueueStatus() {
             {/* Informações embaixo, nesta ordem: pessoas à frente (some se o profissional ocultar), início estimado
                 (hora do cálculo, sem segundos) e valor do serviço. A ~44 px do botão Opções. */}
             <VStack gap="$2.5" style={{ marginBottom: 44 }} testID="faixa-das-informacoes">
-              {/* codigo-de-inicio (DEC-303): o cliente diz o codigo ao profissional para comecar. */}
-              <CodigoDeInicio attendanceId={attendanceId} cor={cores.onGreen} />
               {peopleAhead != null && (
                 <HStack justifyContent="space-between" alignItems="baseline">
                   <Text fontFamily="$body" fontSize={fs(13)} color={cores.onGreen}>Pessoas à frente</Text>
@@ -1214,6 +1233,8 @@ export function QueueStatus() {
           <Heading
             fontFamily="$heading"
             fontSize="$4xl"
+            // sem a altura propria, o Heading usa a do tamanho padrao e corta o "g" de "Agora"
+            lineHeight="$4xl"
             color={timeColor}
             testID="queue-time"
           >

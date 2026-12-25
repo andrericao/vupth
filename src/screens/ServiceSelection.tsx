@@ -34,6 +34,7 @@ import { alertaTipado } from "@utils/alertaTipado";
 import { AVISO_CONSIGO_MESMO, ehOProprioProfissional } from "@domain/professional/proprio";
 import { useSnapshotDaLoja } from "@hooks/useEstablishments";
 import { cutRequestService } from "@services/cutRequestService";
+import { faixaDePreco, faixaDeServicos, medir, medirRecusa } from "@services/medicao";
 import { swapOfferService } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
@@ -213,8 +214,17 @@ export function ServiceSelection() {
     usePendenciaStore.getState().avisar(pagamentosPendentes);
     return false;
   }
+  // posthog-no-app (DEC-501): a escolha vale quando a pessoa segue com ela (fila, agendar ou solicitar), uma vez por visita.
+  const [mediuEscolha, setMediuEscolha] = useState(false);
+  function medirEscolha() {
+    if (mediuEscolha || selectedServices.length === 0) return;
+    setMediuEscolha(true);
+    void medir("escolheu_servicos", { quantos: faixaDeServicos(selectedServices.length), preco: faixaDePreco(totalPrice) });
+  }
   function abrirAgendar() {
-    if (semPendencia()) setShowSchedule(true);
+    if (!semPendencia()) return;
+    medirEscolha();
+    setShowSchedule(true);
   }
 
   // pedir-encaixe (CLI-25, DEC-143/190): atras da chave 'encaixe'; so na fila viva de hoje (nao "so agenda").
@@ -270,10 +280,11 @@ export function ServiceSelection() {
     if (!horario || !accessToken || enviandoEncaixe) return;
     setEnviandoEncaixe(true);
     try {
+      // encaixe-sem-a-fila (varredura 12): sem saber quem está na frente, o pedido não sai. Antes, a falha da leitura
+      // virava "0 clientes antes" e o profissional via um pedido errado.
       const fila = await queueService
         .getQueue(professionalId, establishmentId, accessToken)
-        .then((r) => r.data?.attendancesInQueue ?? [])
-        .catch(() => []);
+        .then((r) => r.data?.attendancesInQueue ?? []);
       const { data } = await encaixeService.criar(
         {
           professional_id: professionalId,
@@ -332,6 +343,7 @@ export function ServiceSelection() {
       navigation.navigate("login", { redirectTo: "queueStatus", ...payload });
       return;
     }
+    medirEscolha();
     navigation.navigate("queueStatus", payload);
   }
 
@@ -445,6 +457,7 @@ export function ServiceSelection() {
       goToLoginAndComeBack();
       return;
     }
+    medirEscolha();
     setShowCorte(true);
   }
 
@@ -465,6 +478,7 @@ export function ServiceSelection() {
         },
         accessToken,
       );
+      void medir("solicitou", { tipo: horario ? "agendamento" : "atendimento" });
       // Guarda o pedido: e o que deixa o app avisar a RESPOSTA (usePedidoDeCorte).
       // Sem isto o cliente nunca sabia se foi aceito (teste de 25/09).
       const guardado = pedidoDaResposta(pedido, { professionalId, professionalName, establishmentId, establishmentName }, agora());
@@ -481,6 +495,7 @@ export function ServiceSelection() {
       Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
       navigation.navigate("home", undefined, { pop: true });
     } catch (error: any) {
+      medirRecusa(error);
       // Pagamento pendente (CLI-30): o aviso com o "Pagar", no lugar do erro.
       const pendencias = pendenciasDoErro(error);
       if (pendencias) {
@@ -537,11 +552,11 @@ export function ServiceSelection() {
     cut: {
       key: "cut",
       icon: Scissors,
-      title: "Pedir atendimento",
+      title: "Solicitar atendimento", // DEC-459: no lugar de "Solicitar corte" (serve so a corte)
       // DEC-27: o cliente sempre pode pedir; quem decide e o profissional.
       description: profissionalFora
-        ? "A fila está fechada — peça o atendimento e o profissional decide."
-        : "A loja está fechada — peça o atendimento e o profissional decide.",
+        ? "A fila está fechada — solicite o atendimento e o profissional decide."
+        : "A loja está fechada — solicite o atendimento e o profissional decide.",
       disabled: isRequestingCut,
       onPress: abrirPedidoDeCorte,
     },
@@ -611,7 +626,7 @@ export function ServiceSelection() {
   return (
     <VStack flex={1} pb={30} bg="$brandBackground">
       <Box px={16}>
-        <ScreenHeader title="O QUE VOCÊ QUER?" />
+        <ScreenHeader title="SELECIONAR SERVIÇOS" />
         {/* O nome leva a "Informacoes do profissional" (foto, servicos, o
             telefone so como texto). O contato saiu daqui (Andre, 05/10). O
             recuo de 52 alinha com o titulo, como o subtitulo do cabecalho. */}
@@ -922,6 +937,11 @@ export function ServiceSelection() {
         serviceItemIds={selectedIds}
         minutosDoServico={totalMinutes}
         corte={{ onEscolher: handleRequestCut }}
+        // DEC-460: no dia liberado esta janela tambem agenda direto.
+        couponCampaignId={cupomId}
+        onCupomInvalido={() => setCupomEscolhido(null)}
+        onPrecisaLogin={goToLoginAndComeBack}
+        onAgendado={() => navigation.navigate("home", undefined, { pop: true })}
       />
     </VStack>
   );

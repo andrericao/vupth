@@ -45,6 +45,34 @@ describe('useReconciliarFila', () => {
     expect(mockHistory).not.toHaveBeenCalled();
   });
 
+  // etapa 42 (20/12): a fila do atendimento anterior, guardada no aparelho, escondia a nova.
+  it('a fila guardada terminou: busca a nova', async () => {
+    useQueueStore.setState({ activeQueue: { attendanceId: 'x', status: 'IN_PROGRESS' } } as never);
+    renderHook(() => useReconciliarFila());
+    await act(async () => {});
+    expect(mockHistory).not.toHaveBeenCalled();
+    await act(async () => useQueueStore.setState({ activeQueue: { attendanceId: 'x', status: 'FINISHED' } } as never));
+    await waitFor(() => expect(mockJoin).toHaveBeenCalledWith(expect.objectContaining({ attendanceId: 'a1' })));
+  });
+
+  it('a fila guardada já estava encerrada ao abrir: busca a nova', async () => {
+    useQueueStore.setState({ activeQueue: { attendanceId: 'x', status: 'FINISHED' } } as never);
+    renderHook(() => useReconciliarFila());
+    await waitFor(() => expect(mockJoin).toHaveBeenCalled());
+  });
+
+  it('terminou e não há outra no servidor: a encerrada fica (a tela de avaliar a usa) e busca uma vez só', async () => {
+    mockHistory.mockResolvedValue({ data: [{ ...ativo, status: 'FINISHED' }] });
+    useQueueStore.setState({ activeQueue: { attendanceId: 'a1', status: 'FINISHED' } } as never);
+    const { rerender } = renderHook(() => useReconciliarFila());
+    await waitFor(() => expect(mockHistory).toHaveBeenCalledTimes(1));
+    rerender({});
+    await act(async () => {});
+    expect(mockHistory).toHaveBeenCalledTimes(1);
+    expect(mockJoin).not.toHaveBeenCalled();
+    expect(useQueueStore.getState().activeQueue).toMatchObject({ attendanceId: 'a1' });
+  });
+
   it('sem nada ativo no servidor, não cria', async () => {
     mockHistory.mockResolvedValue({ data: null });
     renderHook(() => useReconciliarFila());

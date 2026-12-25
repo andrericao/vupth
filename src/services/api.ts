@@ -1,4 +1,4 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import axios, { AxiosError, InternalAxiosRequestConfig, isAxiosError } from "axios";
 import * as SecureStore from "expo-secure-store";
 import * as Updates from "expo-updates";
 
@@ -131,6 +131,9 @@ async function trocarTokens(): Promise<string> {
 		refresh_token: refreshToken,
 	});
 
+	// limpar-dados-ao-sair: saiu da conta com a renovacao no ar — os tokens novos nao voltam ao aparelho.
+	if ((await SecureStore.getItemAsync(REFRESH_KEY)) !== refreshToken) throw new Error("Sessao encerrada durante a renovacao");
+
 	await SecureStore.setItemAsync(TOKEN_KEY, data.access_token);
 	await SecureStore.setItemAsync(REFRESH_KEY, data.refresh_token);
 
@@ -149,6 +152,17 @@ export function renovarSessao(): Promise<string> {
 		});
 	}
 	return refreshEmVoo;
+}
+
+/**
+ * sessao-cai-sem-rede (varredura 16): so a RECUSA do servidor encerra a sessao. Sem resposta (rede, tempo), 5xx, 408
+ * e 429 nao dizem nada sobre ela: os tokens ficam, e o proximo pedido tenta renovar de novo.
+ */
+function sessaoRecusada(erro: unknown): boolean {
+	// Erro que nao e do HTTP: sem refresh token guardado, ou a pessoa saiu durante a renovacao.
+	if (!isAxiosError(erro)) return true;
+	const status = erro.response?.status;
+	return status != null && status >= 400 && status < 500 && status !== 408 && status !== 429;
 }
 
 api.interceptors.response.use(
@@ -177,6 +191,8 @@ api.interceptors.response.use(
 			originalRequest.headers.Authorization = `Bearer ${token}`;
 			return api(originalRequest);
 		} catch (refreshError) {
+			if (!sessaoRecusada(refreshError)) return Promise.reject(refreshError);
+
 			await SecureStore.deleteItemAsync(TOKEN_KEY);
 			await SecureStore.deleteItemAsync(REFRESH_KEY);
 			await SecureStore.deleteItemAsync(USER_KEY);

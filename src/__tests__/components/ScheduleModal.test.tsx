@@ -1,5 +1,5 @@
 import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
-import { act, fireEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { ScheduleModal } from '@components/ScheduleModal';
@@ -11,6 +11,14 @@ import { dataISO } from '@domain/establishment/horarios';
 // Barra de encaixe (Andre, 26/09): escolhe o dia, vê os horários livres, confirma.
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+const mockMedirRecusa = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+  medirRecusa: (...a: unknown[]) => mockMedirRecusa(...a),
+}));
 jest.mock('@services/intentionsService', () => ({
   intentionsService: { getPublicAgenda: jest.fn(), create: jest.fn() },
 }));
@@ -60,7 +68,7 @@ describe('ScheduleModal — barra de encaixe', () => {
     await act(async () => {});
     expect(getAllByText('Agendar')).toHaveLength(2); // o título e o botão
     expect(queryByText('Confirmar')).toBeNull();
-    expect(queryByText('Pedir')).toBeNull();
+    expect(queryByText('Solicitar')).toBeNull();
   });
 
   // agendar-com-pagamento-adiantado (DEC-105/115): 3 faltas avisam em uma linha; agendar nao e barrado.
@@ -111,8 +119,14 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(new Date(dados.desiredTime).getHours()).toBe(9);
     // tolerancia-do-agendamento (DEC-313): sem escolher, vai a padrão (30).
     expect(dados.tolerance_minutes).toBe(30);
-    expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/));
+    // aviso-agendado: a tela sai primeiro; o "Agendado" vem depois que a janela fechou.
     expect(props.onAgendado).toHaveBeenCalled();
+    expect(mockMedir.mock.calls).toEqual([['agendou', { antecedencia: 'amanha', cupom: 'nao' }]]);
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/)));
+    // A ordem, e nao o relogio: com o PC carregado o adiamento ja tinha passado antes da conferencia e o teste
+    // falhava sem defeito (teste no PC de 22/12, 104 s nesta suite). A tela sai antes do "Agendado".
+    const aviso = alerta.mock.calls.findIndex(([titulo]) => titulo === 'Agendado');
+    expect(props.onAgendado.mock.invocationCallOrder[0]).toBeLessThan(alerta.mock.invocationCallOrder[aviso]);
     alerta.mockRestore();
   });
 
@@ -131,6 +145,8 @@ describe('ScheduleModal — barra de encaixe', () => {
       fireEvent.press(getByTestId('confirmar-agendamento'));
     });
     expect((intentionsService.create as jest.Mock).mock.calls[0][0]).toHaveProperty('tolerance_minutes', 60);
+    // aviso-agendado: o "Agendado" adiado sai aqui, e nao no teste seguinte (CI do #296, linha do PAYMENT_PENDING).
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Agendado', expect.any(String)));
     (Alert.alert as jest.Mock).mockRestore();
   });
 
@@ -180,6 +196,8 @@ describe('ScheduleModal — barra de encaixe', () => {
     });
     expect(intentionsService.create).toHaveBeenCalledTimes(1);
     agora.mockRestore();
+    // aviso-agendado: o "Agendado" adiado sai aqui, e nao no teste seguinte.
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.any(String)));
     alerta.mockRestore();
   });
 
@@ -194,6 +212,8 @@ describe('ScheduleModal — barra de encaixe', () => {
       fireEvent.press(getByTestId('confirmar-agendamento'));
     });
     expect(alerta).toHaveBeenCalledWith('Não foi possível agendar', expect.stringMatching(/ocupado/));
+    expect(mockMedirRecusa).toHaveBeenCalledWith({ response: { status: 409, data: { code: 'PROFESSIONAL_AGENDA_FULL' } } });
+    expect(mockMedir).not.toHaveBeenCalled();
     alerta.mockRestore();
   });
 
@@ -214,6 +234,26 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(props.onClose).toHaveBeenCalled();
     expect(alerta).not.toHaveBeenCalled();
     usePendenciaStore.getState().fechar();
+    alerta.mockRestore();
+  });
+
+  it('duas multas pendentes (409 PENALTY_LIMIT_REACHED, DEC-83): fecha e mostra o aviso com "Pagar multa"', async () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    (intentionsService.create as jest.Mock).mockRejectedValue({
+      response: { status: 409, data: { code: 'PENALTY_LIMIT_REACHED', limit: 2, total: 8 } },
+    });
+    const { getAllByRole, findByTestId, getByTestId, props } = abrir();
+    await act(async () => {});
+    fireEvent.press(getAllByRole('button')[1]);
+    fireEvent.press(await findByTestId('horario-09:00'));
+    await act(async () => {
+      fireEvent.press(getByTestId('confirmar-agendamento'));
+    });
+    expect(props.onClose).toHaveBeenCalled();
+    expect(props.onAgendado).not.toHaveBeenCalled();
+    expect(alerta).toHaveBeenCalledTimes(1);
+    expect(alerta.mock.calls[0][0]).toBe('Multas pendentes');
+    expect((alerta.mock.calls[0][2] as { text: string }[]).map((b) => b.text)).toEqual(['Agora não', 'Pagar multa']);
     alerta.mockRestore();
   });
 
@@ -262,7 +302,7 @@ describe('ScheduleModal — modo corte', () => {
     const onEscolher = jest.fn();
     const { getByTestId, getByText, props } = abrir({ corte: { onEscolher } });
     await act(async () => {});
-    expect(getByText('Pedir atendimento')).toBeTruthy();
+    expect(getByText('Solicitar atendimento')).toBeTruthy();
     expect(getByText('O profissional responde em 5 min.')).toBeTruthy();
     fireEvent.press(getByTestId('corte-assim-que-abrir'));
     expect(onEscolher).toHaveBeenCalledWith(null);
@@ -282,19 +322,19 @@ describe('ScheduleModal — modo corte', () => {
   // avisasse que dava para rolar. Os botões saem da rolagem e ficam no rodapé da
   // caixa: o que cresce com a fonte do aparelho é o miolo, que rola; os botões
   // aparecem sempre.
-  it('"Pedir" e "Cancelar" ficam no rodapé fixo, fora da rolagem', async () => {
+  it('"Solicitar" e "Cancelar" ficam no rodapé fixo, fora da rolagem', async () => {
     const { getByTestId } = abrir({ corte: { onEscolher: jest.fn() } });
     await act(async () => {});
     const rolagem = within(getByTestId('agenda-rolagem'));
     expect(rolagem.queryByText('Cancelar')).toBeNull();
-    expect(rolagem.queryByText('Pedir')).toBeNull();
+    expect(rolagem.queryByText('Solicitar')).toBeNull();
     expect(rolagem.queryByTestId('confirmar-agendamento')).toBeNull();
     const rodape = within(getByTestId('agenda-rodape'));
     expect(rodape.getByText('Cancelar')).toBeTruthy();
-    expect(rodape.getByText('Pedir')).toBeTruthy();
+    expect(rodape.getByText('Solicitar')).toBeTruthy();
     expect(rodape.getByTestId('confirmar-agendamento')).toBeTruthy();
     // O miolo (título, "Assim que abrir", dias) é o que rola.
-    expect(rolagem.getByText('Pedir atendimento')).toBeTruthy();
+    expect(rolagem.getByText('Solicitar atendimento')).toBeTruthy();
     expect(rolagem.getByTestId('corte-assim-que-abrir')).toBeTruthy();
   });
 
@@ -309,6 +349,57 @@ describe('ScheduleModal — modo corte', () => {
     expect(rolagem.flexShrink).toBe(1);
   });
 
+  // dia-liberado-agenda-direto (DEC-460): o servidor recusa o pedido com horário em dia liberado.
+  const agendaDeAmanha = (liberada: boolean) =>
+    (intentionsService.getPublicAgenda as jest.Mock).mockResolvedValue({
+      data: { frame: null, blocks: [], days: [{ date: dataISO(amanha()), closed: !liberada, store_open: true, agenda_released: liberada }] },
+    });
+
+  it('dia liberado: vira "Agendar", agenda direto e não manda o pedido; "Assim que abrir" continua', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    (intentionsService.create as jest.Mock).mockResolvedValue({ data: {} });
+    mockAdiantado.mockReturnValue(true);
+    agendaDeAmanha(true);
+    const onEscolher = jest.fn();
+    const onAgendado = jest.fn();
+    const t = abrir({ corte: { onEscolher }, onAgendado, couponCampaignId: 'camp-1' });
+    await act(async () => {});
+    expect(t.getByText('Solicitar atendimento')).toBeTruthy(); // sem dia escolhido, ainda é o pedido
+    expect(t.queryByTestId('pagamento-adiantado')).toBeNull();
+    fireEvent.press(t.getByLabelText(`Dia ${amanha().getDate()}`));
+    fireEvent.press(await t.findByTestId('horario-09:30'));
+    expect(t.getAllByText('Agendar')).toHaveLength(2); // o título e o botão
+    expect(t.queryByText('Solicitar atendimento')).toBeNull();
+    expect(t.getByTestId('corte-assim-que-abrir')).toBeTruthy();
+    expect(t.getByTestId('tolerancia')).toBeTruthy();
+    expect(t.getByTestId('pagamento-adiantado')).toBeTruthy();
+    mockAdiantado.mockReturnValue(false);
+    // Perto da meia-noite, o aviso de chegada (menos de 1 h) não entra: 09:30 de amanhã está sempre a mais de 9 h.
+    await act(async () => {
+      fireEvent.press(t.getByTestId('confirmar-agendamento'));
+    });
+    expect(intentionsService.create).toHaveBeenCalledWith(
+      expect.objectContaining({ coupon_campaign_id: 'camp-1' }), 'tk',
+    );
+    expect(onEscolher).not.toHaveBeenCalled();
+    expect(onAgendado).toHaveBeenCalled();
+  });
+
+  it('dia não liberado: segue como solicitação', async () => {
+    agendaDeAmanha(false);
+    const onEscolher = jest.fn();
+    const t = abrir({ corte: { onEscolher } });
+    await act(async () => {});
+    fireEvent.press(t.getByLabelText(`Dia ${amanha().getDate()}`));
+    fireEvent.press(await t.findByTestId('horario-09:30'));
+    expect(t.getByText('Solicitar atendimento')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(t.getByTestId('confirmar-agendamento'));
+    });
+    expect(onEscolher).toHaveBeenCalledWith(expect.any(Date));
+    expect(intentionsService.create).not.toHaveBeenCalled();
+  });
+
   it('com dia e horário escolhidos, devolve o horário — sem criar intenção', async () => {
     const onEscolher = jest.fn();
     const { getAllByRole, findByTestId, getByTestId, getByText, props } = abrir({ corte: { onEscolher } });
@@ -316,8 +407,8 @@ describe('ScheduleModal — modo corte', () => {
     // O 1º botão é o "Assim que abrir"; depois vêm hoje e amanhã.
     fireEvent.press(getAllByRole('button')[2]);
     fireEvent.press(await findByTestId('horario-09:30'));
-    // cancelar-fora-da-caixa (CLI-7): o botão diz só "Pedir" — o horário já está escolhido acima.
-    expect(getByText('Pedir')).toBeTruthy();
+    // cancelar-fora-da-caixa (CLI-7): o botão diz só "Solicitar" (DEC-459) — o horário já está escolhido acima.
+    expect(getByText('Solicitar')).toBeTruthy();
     await act(async () => {
       fireEvent.press(getByTestId('confirmar-agendamento'));
     });
@@ -362,6 +453,16 @@ describe('ScheduleModal — o que sobra (cobertura-98)', () => {
     const t = abrir();
     await act(async () => {});
     expect(t.queryByLabelText(`Dia ${amanha().getDate()}`)).toBeNull();
+  });
+
+  it('folga do profissional (DEC-461): a loja abre, mas o dia some e não há Solicitar', async () => {
+    horas({ closed: false, opens: '09:00', closes: '11:00' });
+    agendaComDia({ closed: true, store_open: true, agenda_released: false, day_off: true });
+    const t = abrir({ onSolicitar: jest.fn() });
+    await act(async () => {});
+    expect(t.queryByLabelText(`Dia ${amanha().getDate()}`)).toBeNull();
+    expect(t.getByLabelText('Hoje')).toBeTruthy();
+    expect(t.queryByText('Solicitar agendamento')).toBeNull();
   });
 
   it('a loja abre e o profissional não liberou: Solicitar, com o horário, e o pedido sai pelo dono da tela', async () => {

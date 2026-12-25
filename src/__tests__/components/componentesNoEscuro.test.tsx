@@ -157,8 +157,8 @@ describe.each(TEMAS)('faixas no tema %s', (tema) => {
 
   it('FaixaBaixarApp: forest com texto branco e botao green nos dois temas (tema-fixo)', () => {
     const c = coresDoTema(tema);
-    const tela = montar(tema, <FaixaBaixarApp apkNoAr />);
-    for (const texto of ['O VUPTH é melhor no app.', 'Continuar na web']) {
+    const tela = montar(tema, <FaixaBaixarApp appNoAr />);
+    for (const texto of ['O VUPTH é melhor no app.']) {
       const no = tela.getByText(texto);
       expect(estilo(no).color).toBe('#FFFFFF');
       expect(fundoDe(no)).toBe('#163300');
@@ -166,7 +166,7 @@ describe.each(TEMAS)('faixas no tema %s', (tema) => {
     }
     // o forest da faixa nao e a surface do escuro por acaso: vale o mesmo hex nos dois temas
     expect(c.forest).toBe('#163300');
-    conferir(tela, tema, [['Baixar o app', 'onGreen', 'green']]);
+    conferir(tela, tema, [['Baixar no Google Play', 'onGreen', 'green']]);
   });
 
   it('FaixaAvaliar: o par do greenTint em texto e icones', async () => {

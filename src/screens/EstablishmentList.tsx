@@ -127,7 +127,7 @@ export function EstablishmentList() {
   // posicao-na-lista (DEC-176): com o indice (veio da lista), a posicao vai na busca da loja; o atalho nao manda.
   function goToDetail(id: string, indice?: number) {
     if (indice !== undefined) marcarPosicaoNaLista(id, indice);
-    navigation.navigate("establishmentDetail", { establishmentId: id });
+    navigation.navigate("establishmentDetail", { establishmentId: id, origem: "busca" });
   }
 
   return (

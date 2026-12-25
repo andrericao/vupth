@@ -16,8 +16,12 @@
 //   pode-marcar-falta: EMAIL_PROF, ATENDIMENTO_ID — pergunta ao servidor se o "Não chegou" ja vale
 //     (GET /attendances/{id}/no-show-status). Saida: output.PODE_MARCAR ("sim"|"nao"). Nao entra com o
 //     cliente; o token do profissional fica em output.TOKEN_PROF (um login so, por causa do 429).
-//   iniciar-sem-codigo: EMAIL_PROF, ATENDIMENTO_ID — o profissional inicia com o motivo, sem o codigo (DEC-303):
-//     o cliente recebe o START_WITHOUT_CODE. Nao entra com o cliente
+//   iniciar, finalizar: EMAIL_PROF — o profissional inicia, ou finaliza sem marcar que recebeu, o atendimento em aberto
+//     do cliente (telas-do-passo-a-passo, DEC-380)
+//   iniciar-sem-codigo: EMAIL_PROF, ATENDIMENTO_ID — o profissional inicia sem o codigo (DEC-303/441): o cliente
+//     recebe o START_WITHOUT_CODE
+//   ler-codigo: ATENDIMENTO_ID — o codigo que o servidor deu ao cliente. Saidas: output.CODIGO,
+//     output.CODIGO_FALADO ("0 4 2", como o app o anuncia) e output.CODIGO_ERRADO
 
 // PATCH/PUT sem corpo: o http do Maestro (OkHttp) recusa ("method PATCH must
 // have a request body", bateria 09/10 20:30, 10.07) — vai um "{}".
@@ -38,7 +42,7 @@ function pedir(metodo, url, corpo, token) {
   return r.body ? json(r.body) : null;
 }
 
-var token = ACAO === "pode-marcar-falta" || ACAO === "iniciar-sem-codigo" ? null : pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
+var token = ACAO === "pode-marcar-falta" ? null : pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
 if (ACAO === "pode-marcar-falta") {
   // bateria 2026-11-13_090946 (PJ2.05): 11 min de relogio nao bastaram. A tolerancia conta do horario
   // COMUNICADO ao cliente (LateArrivalService.noShowAvailableAt), nao da entrada: quem sabe e o servidor.
@@ -48,7 +52,12 @@ if (ACAO === "pode-marcar-falta") {
   console.log("no-show-status: pode=" + output.PODE_MARCAR + " motivo=" + (falta && falta.reason) + " faltam=" + (falta && falta.seconds_left) + "s");
 } else if (ACAO === "iniciar-sem-codigo") {
   var tokenDoProf = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
-  pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/start", { without_code_reason: "teste automatico da bateria" }, tokenDoProf);
+  // O mesmo corpo do Partner (src/lib/codigoDeInicio.ts, SEM_CODIGO).
+  pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/start", { without_code: true, without_code_reason: "Sem código" }, tokenDoProf);
+} else if (ACAO === "ler-codigo") {
+  output.CODIGO = String(pedir("GET", "/attendances/" + ATENDIMENTO_ID + "/start-code", null, token).code);
+  output.CODIGO_FALADO = output.CODIGO.split("").join(" ");
+  output.CODIGO_ERRADO = output.CODIGO === "000" ? "111" : "000";
 } else if (ACAO === "entrar") {
   var at = pedir("POST", "/attendances", {
     professionalId: PROF_ID,
@@ -66,6 +75,19 @@ if (ACAO === "pode-marcar-falta") {
   for (var i = 0; i < meus.length; i++) {
     if (fim.indexOf(meus[i].status) < 0) pedir("PUT", "/attendances/" + meus[i].id + "/cancel", null, token);
   }
+} else if (ACAO === "iniciar" || ACAO === "finalizar") {
+  var doCliente = pedir("GET", "/attendances/client/me", null, token) || [];
+  var encerrados = ["FINISHED", "CANCELLED", "REMOVED", "NO_SHOW"];
+  var aberto = doCliente.filter(function (a) { return encerrados.indexOf(a.status) < 0; })[0];
+  if (!aberto) throw new Error("o cliente nao tem atendimento em aberto");
+  var tokenPro = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
+  if (ACAO === "iniciar") {
+    // codigo-de-inicio (DEC-303): com a chave ligada o inicio pede o codigo, que so o cliente le; desligada, vai sem ele.
+    var codigo = null;
+    try { codigo = pedir("GET", "/attendances/" + aberto.id + "/start-code", null, token).code; } catch (e) { console.log("sem codigo de inicio: " + e); }
+    pedir("PATCH", "/attendances/" + aberto.id + "/start", codigo ? { code: codigo } : null, tokenPro);
+  }
+  else pedir("PATCH", "/attendances/" + aberto.id + "/finish", { payment_received: false }, tokenPro);
 } else if (ACAO === "final") {
   // O da frente vai para o final: quem estava atras sobe (queda brusca, DEC-128; Backend 85730dc).
   pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/move-to-end", null, token);
@@ -94,5 +116,5 @@ if (ACAO === "pode-marcar-falta") {
 } else if (ACAO === "cancelar-oferta") {
   try { pedir("DELETE", "/swap-offers/" + OFERTA_ID, null, token); } catch (e) { console.log("oferta nao cancelada: " + e); }
 } else {
-  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, cancelar-oferta, pode-marcar-falta ou iniciar-sem-codigo, veio: " + ACAO);
+  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, iniciar, iniciar-sem-codigo, ler-codigo, finalizar, cancelar-oferta ou pode-marcar-falta, veio: " + ACAO);
 }

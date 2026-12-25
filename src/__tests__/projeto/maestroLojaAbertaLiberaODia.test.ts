@@ -1,0 +1,65 @@
+import fs from "fs";
+import path from "path";
+
+// abrir-loja-libera-o-dia (DEC-456, altera a DEC-302): a etapa 49 trava que, com a loja aberta no dia, o cliente
+// agenda direto, mesmo com o profissional sem a semana montada.
+const ROOT = path.resolve(__dirname, "../../..");
+const ler = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
+
+describe("Maestro 49 — loja aberta libera o dia", () => {
+  const etapa = ler(".maestro/etapas/49_loja_aberta_libera_o_dia.yaml");
+  const avulsa = ler(".maestro/avulsas/49_loja_aberta_libera_o_dia.yaml");
+
+  it("a avulsa monta a loja aberta sem a semana do profissional", () => {
+    expect(avulsa).toMatch(/ETAPA: "49"/);
+    expect(avulsa).toMatch(/LOJA: "1"/);
+    expect(avulsa).toMatch(/SEM_SEMANA: "1"/);
+    expect(avulsa).toMatch(/etapas\/49_loja_aberta_libera_o_dia\.yaml/);
+  });
+
+  it("o preparo passa o SEM_SEMANA à loja_aberta.js, que só então pula a semana", () => {
+    expect(ler(".maestro/apoio/preparo.yaml")).toMatch(/SEM_SEMANA: "\$\{typeof SEM_SEMANA/);
+    const script = ler(".maestro/scripts/loja_aberta.js");
+    const pulo = script.indexOf('SEM_SEMANA === "1"');
+    const semana = script.indexOf('"/professional/me/hours/weekly"');
+    expect(pulo).toBeGreaterThan(-1);
+    expect(semana).toBeGreaterThan(pulo);
+  });
+
+  it("os ids do fluxo existem no modal de agendar", () => {
+    const modal = ler("src/components/ScheduleModal.tsx");
+    for (const id of ["agenda-nao-liberada", "barra-de-encaixe", "confirmar-agendamento"]) {
+      expect(etapa).toContain(`id: "${id}"`);
+      expect(modal).toContain(`testID="${id}"`);
+    }
+    expect(modal).toContain('"Solicitar agendamento"');
+  });
+
+  it("sem o Solicitar, agenda direto e tira os dois prints, nesta ordem", () => {
+    const printDoModal = etapa.indexOf("NOME: \"49_hoje_com_a_loja_aberta\"");
+    const semSolicitar = etapa.indexOf('id: "agenda-nao-liberada"');
+    const agendou = etapa.indexOf('visible: "Agendado"');
+    const printDoAgendado = etapa.indexOf("NOME: \"49_agendado_direto\"");
+    expect(printDoModal).toBeGreaterThan(-1);
+    expect(semSolicitar).toBeGreaterThan(printDoModal);
+    expect(agendou).toBeGreaterThan(semSolicitar);
+    expect(printDoAgendado).toBeGreaterThan(agendou);
+    expect(etapa).toMatch(/assertNotVisible:\s*\n\s*id: "agenda-nao-liberada"/);
+  });
+
+  it("depois, o dia não liberado (amanhã) segue só com a solicitação (DEC-460)", () => {
+    const agendou = etapa.indexOf('visible: "Agendado"');
+    const amanha = etapa.indexOf('text: "Dia \\\\d+"');
+    const naoLiberado = etapa.indexOf('visible:\n      id: "agenda-nao-liberada"');
+    const enviado = etapa.indexOf('visible: "Pedido enviado.*"');
+    expect(amanha).toBeGreaterThan(agendou);
+    expect(naoLiberado).toBeGreaterThan(amanha);
+    expect(enviado).toBeGreaterThan(naoLiberado);
+    expect(etapa).toContain('NOME: "49_amanha_nao_liberado"');
+    expect(ler("src/components/DaySelector.tsx")).toContain("`Dia ${day.dayNumber}`");
+  });
+
+  it("fica fora da bateria padrão até o conserto do Backend chegar ao staging (BAK abrir-loja-libera-o-dia)", () => {
+    expect(ler(".maestro/bateria.sh")).not.toMatch(/ETAPAS_PADRAO="[^"]*\b49\b/);
+  });
+});

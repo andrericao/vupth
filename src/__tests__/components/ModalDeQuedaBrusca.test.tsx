@@ -5,6 +5,8 @@ import { renderWithProviders } from '../utils/renderWithProviders';
 import { ModalDeQuedaBrusca } from '@components/ModalDeQuedaBrusca';
 import { useAuthStore } from '@stores/authStore';
 import { useQuedaBruscaStore } from '@stores/quedaBruscaStore';
+import { useQueueStore } from '@stores/queueStore';
+import { abrirMudarMinhaVez, navigateFromNotification } from '@routes/navigationRef';
 
 const mockAck = jest.fn();
 const mockNeed = jest.fn();
@@ -102,5 +104,79 @@ describe('ModalDeQuedaBrusca (DEC-128)', () => {
     await waitFor(() => expect(alerta).toHaveBeenCalled());
     expect(useQuedaBruscaStore.getState().queda).not.toBeNull();
     alerta.mockRestore();
+  });
+
+  // varredura-de-qa (DEC-488): as opcoes que nao tinham caso.
+  describe('as 4 opções', () => {
+    const FILA = { attendanceId: 'a1', professionalId: 'p1', establishmentId: 'e1', professionalName: 'Carlos', establishmentName: 'Barbearia' };
+    let alerta: jest.SpyInstance;
+    beforeEach(() => {
+      alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      act(() => useQueueStore.setState({ activeQueue: FILA as never }));
+    });
+    afterEach(() => {
+      alerta.mockRestore();
+      act(() => useQueueStore.setState({ activeQueue: null }));
+    });
+
+    async function nasOpcoes(janela: string | null = null) {
+      mockNeed.mockResolvedValue({ data: { attendance_id: 'a1', window_until: janela, options: [] } });
+      const t = renderWithProviders(<ModalDeQuedaBrusca />);
+      abrir(null);
+      fireEvent.press(t.getByTestId('queda-brusca-mais-tempo'));
+      await t.findByTestId('more-option-trocar');
+      return t;
+    }
+
+    it.each(['trocar', 'final'])('"%s" fecha o popup e abre o Mudar minha vez do mesmo profissional', async (opcao) => {
+      const t = await nasOpcoes();
+      fireEvent.press(t.getByTestId(`more-option-${opcao}`));
+      expect(abrirMudarMinhaVez).toHaveBeenCalledWith({
+        professionalId: 'p1', establishmentId: 'e1', professionalName: 'Carlos', establishmentName: 'Barbearia',
+      });
+      expect(navigateFromNotification).not.toHaveBeenCalled();
+      expect(useQuedaBruscaStore.getState().queda).toBeNull();
+    });
+
+    it('trocar sem a fila no aparelho: leva à fila, sem abrir a troca com dados vazios', async () => {
+      act(() => useQueueStore.setState({ activeQueue: null }));
+      const t = await nasOpcoes();
+      fireEvent.press(t.getByTestId('more-option-trocar'));
+      expect(abrirMudarMinhaVez).not.toHaveBeenCalled();
+      expect(navigateFromNotification).toHaveBeenCalledWith('fila');
+    });
+
+    it('sair dentro da janela: diz que é sem multa e só leva à fila, onde a saída se confirma', async () => {
+      const t = await nasOpcoes(new Date(Date.now() + 10 * 60_000).toISOString());
+      expect(t.getByText('Sem multa dentro da janela')).toBeTruthy();
+      fireEvent.press(t.getByTestId('more-option-sair'));
+      expect(navigateFromNotification).toHaveBeenCalledWith('fila');
+      expect(abrirMudarMinhaVez).not.toHaveBeenCalled();
+      expect(mockPass).not.toHaveBeenCalled();
+      expect(mockAck).not.toHaveBeenCalled();
+      expect(useQuedaBruscaStore.getState().queda).toBeNull();
+    });
+
+    it('passar a vez com erro: avisa, não diz que enviou e deixa tentar de novo', async () => {
+      mockPass.mockRejectedValueOnce(new Error('rede')).mockResolvedValueOnce({ data: {} });
+      const t = await nasOpcoes();
+      fireEvent.press(t.getByTestId('more-option-passar'));
+      await waitFor(() => expect(alerta).toHaveBeenCalledWith('Passar a vez', expect.any(String)));
+      expect(alerta).not.toHaveBeenCalledWith('Pedido enviado', expect.anything());
+      expect(useQuedaBruscaStore.getState()).toMatchObject({ opcoes: true, queda: { attendanceId: 'a1' } });
+      fireEvent.press(t.getByTestId('more-option-passar'));
+      await waitFor(() => expect(alerta).toHaveBeenCalledWith('Pedido enviado', expect.any(String)));
+      expect(mockPass).toHaveBeenCalledTimes(2);
+    });
+
+    it('Preciso de mais tempo com erro: avisa e continua no popup, sem as opções', async () => {
+      mockNeed.mockRejectedValue(new Error('rede'));
+      const t = renderWithProviders(<ModalDeQuedaBrusca />);
+      abrir(null);
+      fireEvent.press(t.getByTestId('queda-brusca-mais-tempo'));
+      await waitFor(() => expect(alerta).toHaveBeenCalledWith('Sua vez adiantou', expect.any(String)));
+      expect(t.getByTestId('queda-brusca-popup')).toBeTruthy();
+      expect(t.queryByTestId('more-option-trocar')).toBeNull();
+    });
   });
 });

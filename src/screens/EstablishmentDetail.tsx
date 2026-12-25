@@ -10,7 +10,7 @@ import {
   HStack,
   Center,
 } from "@gluestack-ui/themed";
-import { Info, Heart, ChevronRight, Clock, ChevronDown, MapPin, Share2 } from "lucide-react-native";
+import { Info, Heart, ChevronRight, Clock, ChevronDown, MapPin, Share2, Phone, AtSign } from "lucide-react-native";
 import { copiarTexto } from "@utils/copiar";
 import { FotoAmpliada } from "@components/FotoAmpliada";
 import { linkParaCompartilhar, raizDoSite } from "@routes/linking";
@@ -26,6 +26,7 @@ import { PlaceAvatar } from "@components/PlaceAvatar";
 import { LiveDot } from "@components/LiveDot";
 import { ProfessionalWithQueue } from "@domain/professional/types";
 import { semOProprio } from "@domain/professional/proprio";
+import { medir, origemDaLoja, simNao } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
 import { agruparPorExpediente, emIntervalo, estaNoExpediente, filaFechada } from "@domain/professional/expediente";
 import { resolveRating } from "@domain/establishment/rating";
@@ -36,6 +37,7 @@ import { formatSpecialty } from "@domain/establishment/serviceType";
 import { ehSoAgenda, type Intencao } from "@domain/professional/modo";
 import { isEffectivelyOpen } from "@domain/establishment/types";
 import { enderecoEmUmaLinha, linkDoMapa } from "@domain/establishment/endereco";
+import { contatosDaLoja } from "@domain/establishment/contatos";
 import { formatWaitTime } from "@domain/queue/types";
 import { useEstablishment, useEstablishmentHours, useProfessionalsWithQueue } from "@hooks/useEstablishments";
 import { proximaAbertura, resumoDeHoje, semanaParaExibir } from "@domain/establishment/horarios";
@@ -48,6 +50,10 @@ type RouteParams = {
   establishmentId: string;
   /** Link compartilhado apontando um profissional (24/09). */
   profissional?: string;
+  /** Codigo de indicacao do link. */
+  ref?: string;
+  /** posthog-no-app (DEC-501): de onde a pessoa veio (origemDaLoja). */
+  origem?: string;
 };
 
 // Linha do profissional (Pencil CLIENT · 08 Estabelecimento).
@@ -246,6 +252,17 @@ export function EstablishmentDetail() {
   // servicos virava a de quem esta Fora (fila-aberta-aparece-fechada, 18/10).
   const recebem = trabalhando.filter((p) => !filaFechada(p));
 
+  // posthog-no-app (DEC-501): uma vez por visita, quando a loja carrega.
+  const mediu = useRef(false);
+  useEffect(() => {
+    if (!establishment || mediu.current) return;
+    mediu.current = true;
+    void medir("viu_a_loja", {
+      origem: origemDaLoja(route.params as RouteParams),
+      aberta: simNao(isEffectivelyOpen(establishment)),
+    });
+  }, [establishment, route.params]);
+
   // Link compartilhado com `?profissional=` (24/09): assim que a loja e a
   // lista chegam, abre os servicos dele — uma vez so, para o voltar trazer a
   // pessoa a loja, e nao reabrir o profissional.
@@ -319,6 +336,7 @@ export function EstablishmentDetail() {
   const semana = semanaParaExibir(horarios, agora);
   const endereco = enderecoEmUmaLinha(establishment.address);
   const mapa = linkDoMapa(establishment.address);
+  const contatos = contatosDaLoja(establishment);
   const showPhoto = !!establishment.urlImage && !heroFailed;
   const minWait =
     trabalhando.length > 0
@@ -516,6 +534,25 @@ export function EstablishmentDetail() {
               </Text>
             </HStack>
           </TouchableOpacity>
+        )}
+
+        {/* contatos-na-loja (DEC-405): so texto, como o telefone do profissional; some quando a loja nao preencheu. */}
+        {contatos.telefone && (
+          <HStack alignItems="center" gap="$2" mt="$2" testID="telefone-da-loja">
+            <Phone size={14} color={cores.textSecondary} />
+            <Text size="sm" color="$brandTextSecondary" selectable>
+              {contatos.telefone}
+            </Text>
+          </HStack>
+        )}
+        {contatos.instagram && (
+          <HStack alignItems="center" gap="$2" mt="$2" testID="instagram-da-loja">
+            <AtSign size={14} color={cores.textSecondary} />
+            <Text size="sm" color="$brandTextSecondary" selectable>
+              {contatos.instagram.slice(1)}
+              <Text size="sm" color="$brandTextSecondary"> · Instagram</Text>
+            </Text>
+          </HStack>
         )}
 
         {mostrarSemana && semana.length > 0 && (

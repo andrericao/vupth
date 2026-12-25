@@ -12,6 +12,10 @@ on:
     - cron: '0 6 * * *'
   workflow_dispatch:
 
+# alertas-do-codeql: o GITHUB_TOKEN so le o repositorio (checkout). O OTA e o Sentry usam os proprios segredos.
+permissions:
+  contents: read
+
 concurrency:
   group: noite
   cancel-in-progress: false

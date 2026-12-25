@@ -16,7 +16,9 @@ module.exports = defineConfig([
     // no app — fora do lint, como no Partner.
     ignores: ['coverage/', '.expo/', 'node_modules/', '.claude/', 'dist/', 'web-build/', '.maestro/',
       // landing-cliente-nova: a biblioteca de animação (Motion) vem pronta e minificada.
-      'site/public/clientes/assets/motion.js'],
+      'site/public/clientes/assets/motion.js',
+      // DEC-428: cópia da página do site (tools/copiar-apresentacao.js); o lint olha a original.
+      'public/apresentacao/*', '!public/apresentacao/sair-de-todos'],
   },
   {
     // tools/ roda no Node (ex.: a catraca da cobertura), fora do app.

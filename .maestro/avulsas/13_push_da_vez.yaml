@@ -13,6 +13,9 @@ env:
 onFlowComplete:
   - runFlow:
       file: ../apoio/fechar_cortina.yaml
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
 ---
 - runFlow:
     file: ../apoio/preparo.yaml

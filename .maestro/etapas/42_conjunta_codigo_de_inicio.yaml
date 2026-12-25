@@ -1,31 +1,34 @@
 # Código de início (DEC-303/368), o caminho principal: o cliente vê o código na fila; no Partner, o código errado
 # é recusado e o certo inicia o atendimento; de volta ao Client, não vem "Foi você?" (isso é só do início sem código).
-# Vale com a chave vupth.start-code.required ligada ou desligada: o servidor confere o código digitado nas duas.
+# Só com a chave do código ligada (DEC-375): desligada, o código não aparece, e quem confere isso é a 21a.
 # Começa logado, já na fila (entrou pela API). env: EMAIL_PROF, NOME_CLIENTE
 appId: ${APP_ID}
 ---
 - runFlow:
     file: 21a_fila_pelo_card.yaml
     label: "42.01 · abre a fila pelo card do Início"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "ler-codigo"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "42.02 · pergunta ao servidor o código deste atendimento"
+# codigo-em-caixinhas (DEC-398): as três caixas são um elemento só, anunciado "Código de atendimento 0 4 2".
 - scrollUntilVisible:
     element:
-      id: "codigo-de-inicio-valor"
+      text: "Código de atendimento ${output.CODIGO_FALADO}"
     direction: DOWN
     timeout: ${30000 * LENTO}
-    label: "42.02 · o cliente vê o Código de início"
-- copyTextFrom:
-    id: "codigo-de-inicio-valor"
-    label: "42.03 · lê o código"
-- evalScript: ${output.CODIGO = maestro.copiedText.trim()}
-- evalScript: "${output.CODIGO_ERRADO = output.CODIGO === '000' ? '111' : '000'}"
-- assertTrue:
-    condition: "${/^[0-9][0-9][0-9]$/.test(output.CODIGO)}"
-    label: "42.04 · o código tem 3 dígitos"
+    label: "42.03 · o cliente vê na fila o mesmo código, com os três dígitos"
+- assertVisible:
+    text: "Código de atendimento"
+    label: "42.04 · a legenda está embaixo das caixinhas"
 - runFlow:
     file: ../apoio/para_o_andre.yaml
     env:
       NOME: "42_codigo_na_fila"
-      O_QUE: "A fila do cliente com o Código de início (3 dígitos) e a frase que manda dizer ao profissional."
+      O_QUE: "A fila do cliente com o Código de atendimento em três caixinhas, abaixo da frase (codigo-em-caixinhas, DEC-398)."
     label: "42.05 · print do código na fila"
 - runFlow:
     file: ../apoio/abrir_partner.yaml

@@ -52,6 +52,8 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   ATTENDANCE_INVALID_STATUS: 'Isso não é possível no estado atual do atendimento.',
   CLIENT_ALREADY_IN_QUEUE: 'Você já está em uma fila.',
   CLIENT_NOT_IN_QUEUE: 'Você não está na fila.',
+  CUT_REQUEST_DAY_OFF: 'O profissional não atende neste dia. Escolha outro.',
+  CUT_REQUEST_DAY_RELEASED: 'Este dia já está liberado. Escolha um horário e agende direto.',
   CUT_REQUEST_EXPIRED: 'O pedido de atendimento expirou.',
   CUT_REQUEST_NOT_PENDING: 'Este pedido de atendimento já foi respondido.',
   PENALTY_NOT_FOUND: 'Não encontramos esta multa.',
@@ -133,3 +135,6 @@ export function mensagemDoErro(erro: unknown, padrao: string): string {
   // (sem rede, tempo esgotado, 5xx): o resto e texto tecnico, nunca vai a tela.
   return traduzirTexto(e.response?.data?.message) ?? traduzirConhecido((e.message ?? '').trim()) ?? padrao;
 }
+
+/** aviso-ao-falhar-copia-do-pix (DEC-512): no pagamento e na multa. */
+export const COPIAR_PIX_FALHOU = 'Não foi possível copiar. Tente de novo.';

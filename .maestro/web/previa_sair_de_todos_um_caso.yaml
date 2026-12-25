@@ -1,0 +1,53 @@
+# Um caso da prévia "Sair de todos os aparelhos?" (DEC-430). Entradas: URL, CAMPO (senha|email), TEMA (claro|escuro), FEITO.
+appId: com.android.chrome
+---
+- openLink:
+    link: ${URL}/apresentacao/sair-de-todos/?campo=${CAMPO}&tema=${TEMA}
+    browser: true
+    label: "W2.01 · abre a prévia no Chrome"
+- extendedWaitUntil:
+    visible: "Salvar|No thanks|Não, obrigado|Agora não"
+    timeout: 60000
+    label: "W2.02 · a página ou o aviso do Chrome"
+- tapOn:
+    text: "No thanks|Não, obrigado|Agora não"
+    optional: true
+    label: "W2.03 · recusa o aviso do Chrome, se aparecer"
+- extendedWaitUntil:
+    visible: "Tema: ${TEMA}"
+    timeout: 60000
+    label: "W2.04 · abriu no tema pedido"
+- takeScreenshot: para-o-andre_w2_${CAMPO}_${TEMA}_1_tela
+- tapOn:
+    text: "Salvar"
+    label: "W2.05 · toca em Salvar"
+- extendedWaitUntil:
+    visible: "Sair de todos os aparelhos\\?"
+    timeout: 10000
+    label: "W2.06 · abre o modal"
+- takeScreenshot: para-o-andre_w2_${CAMPO}_${TEMA}_2_modal
+- tapOn:
+    text: "Sair de todos"
+    label: "W2.07 · escolhe Sair de todos"
+- extendedWaitUntil:
+    visible: "Os outros aparelhos saíram da conta."
+    timeout: 10000
+    label: "W2.08 · avisa que os outros saíram"
+- assertVisible:
+    text: "${FEITO}"
+    label: "W2.09 · diz o que foi atualizado"
+- takeScreenshot: para-o-andre_w2_${CAMPO}_${TEMA}_3_saiu
+- tapOn:
+    text: "OK"
+    label: "W2.10 · fecha o aviso"
+- tapOn:
+    text: "Salvar"
+    label: "W2.11 · toca em Salvar de novo"
+- tapOn:
+    text: "Manter os outros"
+    label: "W2.12 · escolhe Manter os outros"
+- extendedWaitUntil:
+    visible: "Os outros aparelhos continuam conectados."
+    timeout: 10000
+    label: "W2.13 · avisa que os outros continuam"
+- takeScreenshot: para-o-andre_w2_${CAMPO}_${TEMA}_4_manteve

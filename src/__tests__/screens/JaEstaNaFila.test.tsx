@@ -13,6 +13,8 @@ import { attendanceService } from '@services/attendanceService';
 const mockGoBack = jest.fn();
 const mockJoin = jest.fn();
 
+// A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
+jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn().mockResolvedValue('1'), setItemAsync: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
@@ -117,9 +119,9 @@ describe('Entrar na fila — recusas do backend viram diálogo', () => {
     alerta.mockRestore();
   });
 
-  it('loja fechada continua em TELA — ali existe o "Pedir atendimento"', async () => {
+  it('loja fechada continua em TELA — ali existe o "Solicitar atendimento"', async () => {
     mockCreate.mockRejectedValue(conflito('ESTABLISHMENT_NOT_OPEN'));
     const { findByText } = renderWithProviders(<QueueStatus />);
-    expect(await findByText('Pedir atendimento')).toBeTruthy();
+    expect(await findByText('Solicitar atendimento')).toBeTruthy();
   });
 });

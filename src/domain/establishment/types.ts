@@ -60,6 +60,9 @@ export interface Establishment {
   urlImage: string | null;
   serviceType?: ServiceType;
   open_status: OpenStatus;
+  // contatos-na-loja (DEC-405): o que a loja preencheu no Partner; null ou vazio = nao mostrar.
+  phone?: string | null;
+  instagram?: string | null;
   // "Aberta AGORA" efetiva (backend BUG5 parte B): open_status == OPEN E o
   // horario atual dentro de [opening_time, closing_time). Uma loja OPEN fora
   // do horario vem is_open=false — exibir como FECHADA (feedback Andre

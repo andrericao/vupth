@@ -12,6 +12,12 @@ appId: ${APP_ID}
 - assertVisible:
     id: "compartilhar-loja"
     label: "03.02a · vê o botão de compartilhar a loja"
+- assertVisible:
+    id: "telefone-da-loja"
+    label: "03.02b · vê o telefone da loja (DEC-405)"
+- assertVisible:
+    text: "lojadeteste.*Instagram"
+    label: "03.02c · vê o Instagram da loja (DEC-405)"
 # conferencia-por-print (CLI-11, lote 2).
 - runFlow:
     file: ../apoio/para_o_andre.yaml
@@ -55,6 +61,32 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "pra-ontem-sair"
     label: "03.09 · não vê pra-ontem-sair"
+
+# limpar-a-busca (DEC-369): o X so aparece com texto, e limpa num toque, com o teclado aberto.
+- tapOn:
+    id: "busca-home"
+    label: "03.09a · toca na busca"
+- eraseText: 30
+- inputText: "C${TAG}"
+- assertVisible:
+    id: "limpar-busca"
+    label: "03.09b · com texto, o X aparece"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "03_busca_com_x"
+      O_QUE: "A busca do Início com texto: o X fica à direita, antes do filtro."
+    label: "03.09c · print da busca com o X"
+- tapOn:
+    id: "limpar-busca"
+    label: "03.09d · toca no X"
+- assertNotVisible:
+    id: "limpar-busca"
+    label: "03.09e · o X some, a busca ficou vazia"
+- assertVisible:
+    text: "Buscar serviço ou lugar"
+    label: "03.09f · a busca volta ao texto de exemplo"
+- hideKeyboard
 
 # O Pra ontem deixa o roteiro no Inicio; a 04 comeca tocando no profissional,
 # que esta na tela da loja (bateria-fim-de-fila, 03/10: o 04.01 nao achava

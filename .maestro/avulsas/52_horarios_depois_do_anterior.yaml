@@ -1,0 +1,63 @@
+# Etapa avulsa 52 (horarios-a-partir-do-fim-do-anterior, DEC-475): serviço de 50 min e dois marcados amanhã.
+# Começa na escolha do serviço, com o serviço marcado.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "52"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+      MINUTOS: "50"
+    label: "52.P0 · prepara a etapa (serviço de 50 min)"
+- runScript:
+    file: ../scripts/marcar_amanha.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      TAG: ${output.TAG}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      HORAS: "00:00,02:30"
+    label: "52.P1 · dois clientes marcam amanhã pela API (00:00–00:50 e 02:30–03:20)"
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "52.L1 · abre a loja de teste"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "52.L2 · escolhe o serviço"
+- runFlow:
+    file: ../etapas/52_horarios_depois_do_anterior.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      DIA_MARCADO: ${output.DIA_MARCADO}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "52.E1 · roda 52_horarios_depois_do_anterior"

@@ -52,10 +52,11 @@ export const authService = {
     return api.post<RefreshResponse>('/auth/refresh', { refresh_token: refreshToken });
   },
 
-  logout(accessToken: string) {
+  logout(accessToken: string, refreshToken: string | null) {
     // Modo cookie (DEC-179): o servidor apaga os cookies (204).
     if (modoCookieWeb()) return api.post('/auth/web/logout');
-    return api.post('/auth/logout', null, {
+    // O corpo e obrigatorio: sem ele o servidor recusa e a sessao segue viva por ate 7 dias (DEC-419).
+    return api.post('/auth/logout', { refresh_token: refreshToken }, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
   },

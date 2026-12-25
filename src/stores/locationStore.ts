@@ -36,6 +36,8 @@ interface LocationState extends Persisted {
   setCoords: (coords: Coords) => Promise<void>;
   markGpsAsked: () => Promise<void>;
   clearLocation: () => Promise<void>;
+  /** Saiu da conta: esquece o local (pode ser o endereco dela); a coordenada do aparelho fica. */
+  esquecerLocal: () => Promise<void>;
   restoreLocation: () => Promise<void>;
 }
 
@@ -79,6 +81,12 @@ export const useLocationStore = create<LocationState>((set, get) => ({
     set({ location: null, resolved: true });
     const { coords, gpsAsked } = get();
     await persist({ location: null, resolved: true, coords, gpsAsked });
+  },
+
+  esquecerLocal: async () => {
+    set({ location: null, resolved: false });
+    const { coords, gpsAsked } = get();
+    await persist({ location: null, resolved: false, coords, gpsAsked });
   },
 
   restoreLocation: async () => {

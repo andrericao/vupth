@@ -5,10 +5,12 @@ import { useQuery } from '@tanstack/react-query';
 import { attendanceService } from '@services/attendanceService';
 import { desfechoDoPedido, avisoDoPedidoNaoAceito } from '@domain/queue/pedidoDeCorte';
 import { filaDoAtendimento } from '@domain/queue/reconciliar';
+import { filaEncerrada } from '@domain/queue/types';
 import { useAuthStore } from '@stores/authStore';
 import { useQueueStore } from '@stores/queueStore';
 import { usePedidoDeCorteStore } from '@stores/pedidoDeCorteStore';
 import { abrirLoja } from '@routes/navigationRef';
+import { pedidoRespondido } from '@utils/pedidoRespondido';
 
 /**
  * Vigia os pedidos de corte que esperam resposta e AVISA o desfecho — aceito
@@ -21,7 +23,6 @@ import { abrirLoja } from '@routes/navigationRef';
 export function usePedidoDeCorte() {
   const accessToken = useAuthStore((s) => s.accessToken);
   const pedidos = usePedidoDeCorteStore((s) => s.pedidos);
-  const remover = usePedidoDeCorteStore((s) => s.remover);
   const resolvendo = useRef(false);
 
   const { data: historico } = useQuery({
@@ -41,11 +42,13 @@ export function usePedidoDeCorte() {
         const desfecho = desfechoDoPedido(pedido, historico, Date.now());
         if (desfecho.tipo === 'aguardando') continue;
 
-        await remover(pedido.id);
+        await pedidoRespondido(pedido.id, desfecho.tipo === 'aceito' ? 'aceita' : 'nao_aceita');
 
         if (desfecho.tipo === 'aceito') {
-          // Ja ha fila no aparelho (entrou por outro caminho): so avisa.
-          if (!useQueueStore.getState().activeQueue) {
+          // Ja ha fila VIVA no aparelho (entrou por outro caminho): so avisa. A encerrada nao conta
+          // (aceito-com-fila-encerrada, varredura 14): o aviso dizia "Você já está na fila" e o Inicio ficava sem ela.
+          const local = useQueueStore.getState().activeQueue;
+          if (!local || filaEncerrada(local.status)) {
             const fila = filaDoAtendimento(desfecho.atendimento, pedido.establishmentName);
             await useQueueStore.getState().joinQueue({
               ...fila,
@@ -77,7 +80,7 @@ export function usePedidoDeCorte() {
     } finally {
       resolvendo.current = false;
     }
-  }, [historico, pedidos, remover]);
+  }, [historico, pedidos]);
 
   useEffect(() => {
     resolver();

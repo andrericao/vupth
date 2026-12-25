@@ -7,6 +7,8 @@ import { useMostraPosicao } from '@hooks/useMostraPosicao';
 // Decisão de 05/09 (Backend 35d57c0): a posição é um interruptor do
 // profissional. Escondida, o número grande e as bolinhas somem; o tempo fica.
 
+// A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
+jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn().mockResolvedValue('1'), setItemAsync: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({

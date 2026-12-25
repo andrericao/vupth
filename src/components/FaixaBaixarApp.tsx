@@ -1,52 +1,29 @@
 import { useState } from "react";
-import { Linking, TouchableOpacity } from "react-native";
-import { HStack, Text } from "@gluestack-ui/themed";
+import { Image, Linking, TouchableOpacity } from "react-native";
+import { HStack, Icon, Text } from "@gluestack-ui/themed";
+import { X } from "lucide-react-native";
 
 import { ehNavegador } from "@utils/ehNavegador";
-import { APK_NO_AR, ehAndroid, ehIOS, linkDeAbrirNoApp, linkDeBaixar, lojaDoLink } from "@domain/divulgacao";
+import { APP_NO_AR, LINK_DA_PLAY, ehAndroid, ehIOS, linkDeAbrirNoApp, lojaDoLink } from "@domain/divulgacao";
 import { copiarTexto } from "@utils/copiar";
 import { raizDoSite } from "@routes/linking";
 import { API_ENV } from "@services/api";
 import { fs } from "@stores/fonteStore";
-
-const CHAVE = "vupth.faixaBaixarApp.fechada";
+import iconeDaPlay from "@assets/google-play-icone.png";
 
 /** Largura que a frase "O VUPTH é melhor no app." pede antes de os botões passarem para a linha de baixo. */
 export const LARGURA_MINIMA_DA_FRASE = 120;
 
-// O navegador pode negar o localStorage (aba anonima, dados bloqueados): ai a
-// faixa so volta na proxima visita, sem quebrar nada.
-function fechadaAntes(): boolean {
-  try {
-    return globalThis.localStorage?.getItem(CHAVE) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function lembrarFechada() {
-  try {
-    globalThis.localStorage?.setItem(CHAVE, "1");
-  } catch {
-    // sem armazenamento: so nesta visita
-  }
-}
-
 /**
- * Faixa do link-de-divulgacao (Andre, 05/10): em toda visita na web, "Baixar o
- * app" ou "Continuar na web", como no mercado. "Continuar" fecha e nao volta.
+ * Faixa do link-de-divulgacao (Andre, 05/10): em toda visita na web, oferece o app. faixa-baixar-app-play (André,
+ * 18/12): leva a Google Play e fecha no X, so ate o proximo carregamento da pagina (nada fica gravado).
  * No iPhone nao aparece (nao ha app para iOS); no app, nunca.
  */
-export function FaixaBaixarApp({ apkNoAr = APK_NO_AR }: { apkNoAr?: boolean }) {
-  const [fechada, setFechada] = useState(fechadaAntes);
+export function FaixaBaixarApp({ appNoAr = APP_NO_AR }: { appNoAr?: boolean }) {
+  const [fechada, setFechada] = useState(false);
 
-  if (!ehNavegador() || !apkNoAr || fechada) return null;
+  if (!ehNavegador() || !appNoAr || fechada) return null;
   if (ehIOS(globalThis.navigator?.userAgent)) return null;
-
-  function continuar() {
-    lembrarFechada();
-    setFechada(true);
-  }
 
   // Com o app instalado, abre nele; so o app de producao recebe estes links.
   const podeAbrir = API_ENV === "prod" && ehAndroid(globalThis.navigator?.userAgent);
@@ -83,12 +60,6 @@ export function FaixaBaixarApp({ apkNoAr = APK_NO_AR }: { apkNoAr?: boolean }) {
         marginLeft="auto"
         testID="faixa-baixar-app-botoes"
       >
-        <TouchableOpacity onPress={continuar} accessibilityRole="button" testID="continuar-na-web">
-          {/* tema-fixo: branco sobre a faixa forest, nos dois temas */}
-          <Text color="$white" fontSize={fs(13)}>
-            Continuar na web
-          </Text>
-        </TouchableOpacity>
         {podeAbrir && (
           <TouchableOpacity
             onPress={() => levarOLink(linkDeAbrirNoApp(globalThis.location?.href ?? "", raizDoSite(API_ENV)))}
@@ -102,15 +73,27 @@ export function FaixaBaixarApp({ apkNoAr = APK_NO_AR }: { apkNoAr?: boolean }) {
           </TouchableOpacity>
         )}
         <TouchableOpacity
-          onPress={() => levarOLink(linkDeBaixar(raizDoSite(API_ENV)))}
-          accessibilityRole="button"
+          onPress={() => levarOLink(LINK_DA_PLAY)}
+          accessibilityRole="link"
+          accessibilityLabel="Baixar o VUPTH no Google Play"
           testID="baixar-o-app"
         >
-          <HStack bg="$brandGreen" borderRadius="$full" px={14} py={6}>
+          <HStack bg="$brandGreen" borderRadius="$full" px={14} py={6} gap="$2" alignItems="center">
+            <Image source={iconeDaPlay} style={{ width: 18, height: 18 }} testID="icone-da-play" />
             <Text color="$onGreen" fontFamily="$heading" fontSize={fs(13)}>
-              Baixar o app
+              Baixar no Google Play
             </Text>
           </HStack>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setFechada(true)}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Fechar"
+          testID="fechar-faixa-baixar-app"
+        >
+          {/* tema-fixo: branco sobre a faixa forest, nos dois temas */}
+          <Icon as={X} size="sm" color="$white" />
         </TouchableOpacity>
       </HStack>
     </HStack>

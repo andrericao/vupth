@@ -1,0 +1,15 @@
+# teste-apaga-o-que-criou (DEC-469): roda no onFlowComplete de cada avulsa, passe ou falhe a etapa.
+# Apaga as contas da TAG da etapa pelo fluxo de exclusão do app (scripts/limpar_contas.js). Nunca falha.
+appId: ${APP_ID}
+env:
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+---
+- runScript:
+    file: ../scripts/limpar_contas.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      TAG: "${typeof output !== 'undefined' && output.TAG ? output.TAG : ''}"
+      EXTRA: "${typeof output !== 'undefined' && output.EMAIL_CONSULTA ? output.EMAIL_CONSULTA : ''}"
+    label: "limpeza · apaga as contas que a etapa criou (DEC-469)"

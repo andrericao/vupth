@@ -1,5 +1,33 @@
-import { instalarDialogoNativo, dialogoNativoInstalado } from "@utils/alertNativo";
+import { ESPERA_DO_HOST_MS, instalarDialogoNativo, dialogoNativoInstalado } from "@utils/alertNativo";
 import { useDialogoStore } from "@stores/dialogo.store";
+
+// O aviso pedido antes de a caixa do app existir espera por ela: o prazo corre no relogio falso.
+beforeEach(() => {
+  jest.useFakeTimers();
+  useDialogoStore.setState({ hostMontado: false } as never);
+});
+afterEach(() => jest.useRealTimers());
+
+describe("pergunta pedida na abertura (o toque no push com o app fechado)", () => {
+  beforeEach(() => useDialogoStore.setState({ atual: null, fila: [] } as never));
+
+  it("espera o host montar e sai na caixa do app, uma vez só", () => {
+    const alvo = { alert: jest.fn() };
+    const original = alvo.alert;
+    instalarDialogoNativo({ plataforma: "android", alvo: alvo as any });
+
+    alvo.alert("Foi você?", "msg", [{ text: "Não fui eu" }, { text: "Fui eu" }], { cancelable: false });
+    expect(original).not.toHaveBeenCalled();
+    expect(useDialogoStore.getState().atual).toBeNull();
+
+    useDialogoStore.getState().marcarHost(true);
+    jest.advanceTimersByTime(ESPERA_DO_HOST_MS);
+
+    expect(useDialogoStore.getState().atual).toMatchObject({ titulo: "Foi você?", cancelavel: false });
+    expect(useDialogoStore.getState().fila).toHaveLength(0);
+    expect(original).not.toHaveBeenCalled();
+  });
+});
 
 describe("instalarDialogoNativo", () => {
   beforeEach(() => useDialogoStore.getState().fechar());
@@ -41,6 +69,7 @@ describe("instalarDialogoNativo", () => {
     instalarDialogoNativo({ plataforma: "android", alvo: alvo as any, hostMontado: () => false });
 
     alvo.alert("Erro", "Sem host");
+    jest.advanceTimersByTime(ESPERA_DO_HOST_MS);
 
     // Repassa os argumentos INTACTOS: a rede nao pode "melhorar" o pedido, so
     // entregar. Normalizar aqui esconderia a diferenca entre o caminho normal e
@@ -80,6 +109,7 @@ describe("alertNativo — o que sobra dos caminhos", () => {
     instalarDialogoNativo({ plataforma: "android", alvo: alvo as any, hostMontado: () => false });
 
     alvo.alert("Aviso", "msg", [{ text: "OK" }], { cancelable: false });
+    jest.advanceTimersByTime(ESPERA_DO_HOST_MS);
 
     expect(original).toHaveBeenCalledWith("Aviso", "msg", [{ text: "OK" }], { cancelable: false });
   });
@@ -91,6 +121,7 @@ describe("alertNativo — o que sobra dos caminhos", () => {
     instalarDialogoNativo({ plataforma: "android", alvo: alvo as any });
 
     alvo.alert("Erro");
+    jest.advanceTimersByTime(ESPERA_DO_HOST_MS);
 
     expect(original).toHaveBeenCalledWith("Erro", undefined, undefined);
   });
@@ -153,6 +184,7 @@ describe("alertNativo — o tipo do aviso", () => {
     instalarDialogoNativo({ plataforma: "android", alvo: alvo as any, hostMontado: () => false });
 
     alvo.alert("Sair da fila", "x", undefined, { cancelable: false, tipo: "dinheiro", selo: "Multa" });
+    jest.advanceTimersByTime(ESPERA_DO_HOST_MS);
 
     expect(original).toHaveBeenCalledWith("Sair da fila", "x", undefined, { cancelable: false });
     expect(useDialogoStore.getState().atual).toBeNull();

@@ -80,6 +80,13 @@ export function pixDoPagamento(p: Pagamento | null | undefined): {
   };
 }
 
+/** A chave Pix como a pessoa a le: o telefone vem +55DDNNNNNNNNN do servidor e aparece (DD) NNNNN-NNNN; as outras, iguais. */
+export function chavePixLegivel(chave: string | null | undefined, tipo: string | null | undefined): string | null {
+  if (!chave) return null;
+  const tel = tipo === 'PHONE' ? /^\+55(\d{2})(\d{4,5})(\d{4})$/.exec(chave) : null;
+  return tel ? `(${tel[1]}) ${tel[2]}-${tel[3]}` : chave;
+}
+
 /** A linha do status, curta. */
 export function textoDoStatus(status: StatusDoPagamento | null | undefined): string {
   if (status === 'PAID') return 'Pago';

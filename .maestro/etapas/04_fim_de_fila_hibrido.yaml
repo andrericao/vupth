@@ -26,6 +26,12 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "more-options"
     label: "04.00f · não vê Mais opções"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "04_so_agendar"
+      O_QUE: "Quem tocou em Agendar um horário na loja: só o botão Agendar embaixo, sem Entrar na fila (fluxo-sem-tela-duplicada)."
+    label: "04.00fp · print de só Agendar"
 - back:
     label: "04.00g · volta para a loja"
 - tapOn:
@@ -46,11 +52,20 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "second-door-schedule"
     label: "04.00l · não vê a segunda porta"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "04_so_entrar_na_fila"
+      O_QUE: "Quem tocou em Entrar com menor espera: Entrar na fila e Mais opções embaixo, sem o botão Agendar (fluxo-sem-tela-duplicada)."
+    label: "04.00lp · print de Entrar na fila"
 - back:
     label: "04.00m · volta para a loja"
 - runFlow:
     file: ../apoio/escolher_servico.yaml
     label: "04.01 · roda escolher_servico"
+- assertVisible:
+    text: "SELECIONAR SERVIÇOS"
+    label: "04.01a · o título da tela (DEC-381)"
 - assertVisible:
     id: "primary-queue"
     label: "04.02 · vê primary-queue"

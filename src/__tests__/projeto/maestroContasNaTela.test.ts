@@ -22,7 +22,9 @@ describe("contas na tela (DEC-315)", () => {
 
   it("o valor da loja de teste é o que as asserções esperam", () => {
     const loja = fs.readFileSync(path.join(ROOT, ".maestro/scripts/loja_aberta.js"), "utf8");
-    expect(loja).toMatch(/price: 42\.9,/);
-    expect(loja).toMatch(/base_price: 40,/);
+    // sem PRECO e BASE (só a foto da apresentação os passa), valem os de sempre
+    expect(loja).toMatch(/var preco = [^;]*: 42\.9;/);
+    expect(loja).toMatch(/var base = [^;]*: 40;/);
+    expect(loja).toMatch(/price: preco,\s*pro_receives: base,\s*base_price: base,/);
   });
 });

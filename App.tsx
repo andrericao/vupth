@@ -25,7 +25,8 @@ import { instalarDialogoNativo } from "@utils/alertNativo";
 import { DialogoVupth } from "@components/DialogoVupth";
 import { ConviteDeTroca } from "@components/ConviteDeTroca";
 import { useConviteDeTroca } from "@hooks/useConviteDeTroca";
-import { QueryClient } from "@tanstack/react-query";
+import { queryClient } from "@services/queryClient";
+import { limparDadosDaConta } from "@services/dadosDaConta";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 
 import { configComFonte } from "./config/gluestack-ui.config";
@@ -71,7 +72,9 @@ import { aplicarOtaNaAbertura } from "@services/otaNaAbertura";
 
 import { useReconciliarFila } from "@hooks/useReconciliarFila";
 import { useAvisoDeAtraso } from "@hooks/useAvisoDeAtraso";
+import { useMedirAtendimento } from "@hooks/useMedirAtendimento";
 import { devePersistir, persisterDaAbertura, VALIDADE_MS } from "@services/queryPersist";
+import { medir } from "@services/medicao";
 import { confirmarAbertura, CONFIRMA_POR_TEMPO_MS, iniciarAbertura } from "./src/boot/aberturas";
 import { AvisoModoSeguro } from "@components/AvisoModoSeguro";
 import { capturarErro, registrarMotivo } from "@utils/sentry";
@@ -98,19 +101,9 @@ setupFocusManager();
 // boot, antes de qualquer interacao poder disparar um Alert.
 if (Platform.OS === "web") instalarAlertWeb(Alert);
 
-// O cache sobrevive entre aberturas: a ultima lista de lojas pinta na hora e
-// revalida atras, em vez de skeleton ate a API responder. Ver
-// `services/queryPersist.ts` — inclusive o que NAO e persistido e por que.
-//
-// `gcTime` precisa ser >= a validade do cache salvo. Com o default (5 min), a
-// query restaurada seria descartada da memoria antes de alguem usa-la, e a
-// persistencia nao serviria para nada. So controla quanto tempo um cache SEM
-// ninguem olhando fica guardado; nao muda quando os dados sao refeitos.
 // Exportado so para o smoke de boot limpar o cache no fim: cada query guarda um
 // timer de coleta de 24h, e sem o `clear()` o jest nao sai depois dos testes.
-export const queryClient = new QueryClient({
-  defaultOptions: { queries: { gcTime: VALIDADE_MS } },
-});
+export { queryClient };
 
 // Substitui o `Alert.alert` para as ~65 chamadas passarem a desenhar a caixa da
 // marca, sem tocar em nenhuma delas. A rede esta no proprio instalador: sem o
@@ -177,14 +170,20 @@ export default function App() {
   }, [pronto]);
 
   useEffect(() => {
-    restoreSession();
-    restoreQueue();
-    restoreRated();
-    restoreCiencia();
+    // Quem saiu numa versao antiga ainda tem a fila e os pedidos da conta no disco: sem sessao, apaga.
+    Promise.all([
+      restoreSession(),
+      restoreQueue(),
+      restoreRated(),
+      restoreCiencia(),
+      restorePendingSwap(),
+      restorePedidosDeCorte(),
+    ]).then(() => {
+      if (!useAuthStore.getState().isAuthenticated) void limparDadosDaConta();
+      void medir("abriu_o_app", {});
+    });
     restoreComingSoon();
     restoreLocation();
-    restorePendingSwap();
-    restorePedidosDeCorte();
     restoreFirstRun();
     restoreFeedback();
     restoreFavorites();
@@ -252,6 +251,7 @@ export default function App() {
   // surdina", Andre 18/09). Fica aqui, e nao na tela da fila, porque o atraso
   // acontece justamente quando a pessoa nao esta olhando o app.
   useAvisoDeAtraso();
+  useMedirAtendimento();
   useContextoDoSentry();
 
   // Push (background/fechado): registra o device (POST /devices) quando autentica

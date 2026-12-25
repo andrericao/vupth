@@ -70,9 +70,9 @@ export function filaDoAtendimento(
     professionalId: a.professionalId,
     professionalName: a.professionalName ?? '',
     establishmentId: a.establishmentId,
-    // O historico nao traz o nome da loja. Quem chama passa se souber; a tela
-    // ja sabe se virar sem ele.
-    establishmentName: nomeDoEstabelecimento ?? '',
+    // Quem chama passa o nome se souber; senao vale o do servidor (ClientAttendanceResponse.establishmentName).
+    // Ate 17/12 o do servidor era ignorado: ao reabrir o app, a fila mostrava a loja em branco (" · 30 min").
+    establishmentName: nomeDoEstabelecimento || a.establishmentName || '',
     enteredAt: Date.parse(a.scheduledTime) || Date.now(),
     estimatedMinutes: null,
     status: a.status as AttendanceStatus,

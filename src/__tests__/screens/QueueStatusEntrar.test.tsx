@@ -5,7 +5,7 @@ import { renderWithProviders } from '../utils/renderWithProviders';
 import { QueueStatus } from '@screens/QueueStatus';
 
 // cobertura-98 (08/10): entrar na fila — o servidor sem acordar, a loja fechada
-// com o "Pedir atendimento", a fila fechada do profissional e os outros erros.
+// com o "Solicitar atendimento", a fila fechada do profissional e os outros erros.
 
 const mockGoBack = jest.fn();
 const mockLeave = jest.fn();
@@ -16,8 +16,20 @@ const mockAdicionar = jest.fn();
 const mockWait = jest.fn();
 const mockJoin = jest.fn();
 const mockHistorico = jest.fn();
+// A fila do aparelho, como o store a guarda: a entrada a cria sem id.
+let mockFila: Record<string, unknown> | null = null;
 let mockParams: Record<string, unknown> = {};
 
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+const mockMedirRecusa = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+  medirRecusa: (...a: unknown[]) => mockMedirRecusa(...a),
+}));
+// A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
+jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn().mockResolvedValue('1'), setItemAsync: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
@@ -56,9 +68,12 @@ jest.mock('@stores/authStore', () => ({
 }));
 jest.mock('@stores/ratedStore', () => ({ useRatedStore: (sel: (s: unknown) => unknown) => sel({ ids: [] }) }));
 jest.mock('@stores/queueStore', () => {
-  const estado = { leaveQueue: () => mockLeave(), updateQueue: (...a: unknown[]) => mockUpdate(...a) };
+  const estado = {
+    leaveQueue: () => { mockFila = null; return mockLeave(); },
+    updateQueue: (...a: unknown[]) => { mockFila = { ...mockFila, ...(a[0] as object) }; return mockUpdate(...a); },
+  };
   const useQueueStore = (sel: (s: unknown) => unknown) => sel(estado);
-  useQueueStore.getState = () => ({ ...estado, joinQueue: (...a: unknown[]) => mockJoin(...a), activeQueue: null });
+  useQueueStore.getState = () => ({ ...estado, joinQueue: (...a: unknown[]) => { mockFila = a[0] as Record<string, unknown>; return mockJoin(...a); }, activeQueue: mockFila });
   return { useQueueStore };
 });
 jest.mock('@components/SwapOffersModal', () => ({ SwapOffersModal: () => null }));
@@ -73,6 +88,7 @@ let alertSpy: jest.SpyInstance;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFila = null;
   alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   mockParams = {
     professionalId: 'p1',
@@ -96,6 +112,20 @@ describe('QueueStatus — entrar na fila', () => {
     expect(mockCreate.mock.calls[0][0]).toHaveProperty('scheduledTime');
   });
 
+  it('mede a entrada só depois de o servidor criar: faixa de espera e cupom', async () => {
+    mockParams.estimatedWaitMinutes = 45;
+    mockParams.couponCampaignId = 'cp1';
+    const { unmount } = renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockMedir.mock.calls).toEqual([['entrou_na_fila', { espera: '30_a_60', cupom: 'sim' }]]));
+    unmount();
+    mockMedir.mockClear();
+    delete mockParams.estimatedWaitMinutes;
+    delete mockParams.couponCampaignId;
+    renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockMedir.mock.calls).toEqual([['entrou_na_fila', { espera: 'sem_previsao', cupom: 'nao' }]]));
+    expect(mockMedirRecusa).not.toHaveBeenCalled();
+  });
+
   // cupom-em-configuracoes: o cupom escolhido na selecao vai no corpo do atendimento.
   it('com cupom escolhido, manda o coupon_campaign_id; sem cupom, não manda', async () => {
     mockParams.couponCampaignId = 'cp1';
@@ -116,6 +146,8 @@ describe('QueueStatus — entrar na fila', () => {
     renderWithProviders(<QueueStatus />);
     await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Cupom', 'Este cupom não está valendo. Escolha outro ou siga sem cupom.'));
     expect(mockGoBack).toHaveBeenCalled();
+    expect(mockMedirRecusa).toHaveBeenCalledWith({ response: { status: 422, data: { code: 'COUPON_NOT_ACTIVE' } } });
+    expect(mockMedir).not.toHaveBeenCalled();
   });
 
   it('agendar manda o horário pedido', async () => {
@@ -123,6 +155,51 @@ describe('QueueStatus — entrar na fila', () => {
     renderWithProviders(<QueueStatus />);
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     expect(mockCreate.mock.calls[0][0]).toHaveProperty('targetTime', '2026-10-08T18:00:00.000Z');
+  });
+
+  // fila-sem-atendimento (varredura 13): voltar durante o "Entrando na fila...".
+  describe('saiu da tela no meio da entrada', () => {
+    const adiado = <T,>() => {
+      let resolver!: (v: T) => void;
+      const promessa = new Promise<T>((r) => { resolver = r; });
+      return { promessa, resolver };
+    };
+
+    it('antes de o servidor responder: não cria e a fila sai do aparelho', async () => {
+      const espera = adiado<boolean>();
+      mockWait.mockReturnValue(espera.promessa);
+      const { unmount } = renderWithProviders(<QueueStatus />);
+      await waitFor(() => expect(mockWait).toHaveBeenCalled());
+      unmount();
+      await act(async () => espera.resolver(false));
+      expect(mockCreate).not.toHaveBeenCalled();
+      expect(mockLeave).toHaveBeenCalledTimes(1);
+      expect(mockFila).toBeNull();
+    });
+
+    it('com o atendimento criado: guarda o id', async () => {
+      const criar = adiado<unknown>();
+      mockCreate.mockReturnValue(criar.promessa);
+      const { unmount } = renderWithProviders(<QueueStatus />);
+      await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+      unmount();
+      await act(async () => criar.resolver({ data: { id: 'a9' } }));
+      expect(mockUpdate).toHaveBeenCalledWith({ attendanceId: 'a9' });
+      expect(mockLeave).not.toHaveBeenCalled();
+    });
+
+    it('já em outra fila: a resposta atrasada não mexe nela', async () => {
+      const criar = adiado<unknown>();
+      mockCreate.mockReturnValue(criar.promessa);
+      const { unmount } = renderWithProviders(<QueueStatus />);
+      await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+      unmount();
+      const outra = { attendanceId: 'b1', professionalId: 'p2' };
+      mockFila = outra;
+      await act(async () => criar.resolver({ data: { id: 'a9' } }));
+      expect(mockUpdate).not.toHaveBeenCalled();
+      expect(mockFila).toBe(outra);
+    });
   });
 
   it('o servidor sem acordar: limpa a fila e diz para tentar de novo', async () => {
@@ -173,7 +250,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
   it('oferece o pedido de corte, envia, guarda e volta', async () => {
     mockCreate.mockRejectedValue(lojaFechada);
     const { findByText } = renderWithProviders(<QueueStatus />);
-    const botao = await findByText('Pedir atendimento');
+    const botao = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao);
     });
@@ -182,6 +259,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
       'tk',
     ));
     await waitFor(() => expect(mockAdicionar).toHaveBeenCalled());
+    expect(mockMedir.mock.calls).toEqual([['solicitou', { tipo: 'atendimento' }]]);
     // Guia de texto §4.6: título que diz o fato, quem responde e até quando, e "Ok".
     expect(alertSpy).toHaveBeenLastCalledWith(
       'Pedido enviado',
@@ -195,7 +273,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     mockParams = { professionalId: 'p1', establishmentId: 'e1', serviceItemIds: ['s1'] };
     mockCreate.mockRejectedValue(lojaFechada);
     const { findByText } = renderWithProviders(<QueueStatus />);
-    const botao = await findByText('Pedir atendimento');
+    const botao = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao);
     });
@@ -206,7 +284,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     mockCreate.mockRejectedValue(lojaFechada);
     mockCutCreate.mockRejectedValue({ response: { data: { code: 'CUT_REQUEST_NOT_ALLOWED' } } });
     const { findByText } = renderWithProviders(<QueueStatus />);
-    const botao = await findByText('Pedir atendimento');
+    const botao = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao);
     });
@@ -217,14 +295,14 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     mockCreate.mockRejectedValue(lojaFechada);
     mockCutCreate.mockRejectedValueOnce({ response: { data: { message: 'Limite' } } });
     const { findByText } = renderWithProviders(<QueueStatus />);
-    const botao = await findByText('Pedir atendimento');
+    const botao = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao);
     });
     await waitFor(() => expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'Limite'));
 
     mockCutCreate.mockRejectedValueOnce(new Error('x'));
-    const botao2 = await findByText('Pedir atendimento');
+    const botao2 = await findByText('Solicitar atendimento');
     await act(async () => {
       fireEvent.press(botao2);
     });
@@ -292,6 +370,27 @@ describe('QueueStatus — pagamento pendente (CLI-30)', () => {
     expect(mockLeave).toHaveBeenCalled();
     expect(mockGoBack).toHaveBeenCalled();
     usePendenciaStore.getState().fechar();
+  });
+});
+
+// testes-de-dinheiro (varredura de QA): este ramo nao era percorrido por teste nenhum.
+describe('QueueStatus — limite de multas (DEC-83)', () => {
+  it('409 PENALTY_LIMIT_REACHED: limpa a fila, avisa o valor, volta, e o "Pagar multa" abre a multa', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { useMultaStore } = require('@stores/multaStore');
+    useMultaStore.getState().fechar();
+    mockCreate.mockRejectedValue({ response: { status: 409, data: { code: 'PENALTY_LIMIT_REACHED', limit: 2, total: '8.00' } } });
+    renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
+    expect(mockLeave).toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+    const [titulo, mensagem, botoes] = alertSpy.mock.calls[0];
+    expect(titulo).toBe('Multas pendentes');
+    expect(mensagem).toBe('Você tem 2 multas pendentes (R$ 8,00). Pague para marcar um atendimento.');
+    expect(useMultaStore.getState().aberta).toBe(false);
+    act(() => (botoes as { text: string; onPress?: () => void }[]).find((b) => b.text === 'Pagar multa')!.onPress!());
+    expect(useMultaStore.getState().aberta).toBe(true);
+    useMultaStore.getState().fechar();
   });
 });
 

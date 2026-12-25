@@ -1,11 +1,15 @@
 # Etapa avulsa 43 (codigo-de-inicio, DEC-303/368): o profissional inicia sem o código e o cliente responde.
-# So o Client: o profissional age pela API. Fora da bateria padrao ate o #271 (ws-ainda-conectando) chegar ao
-# aparelho: com o app aberto, a pergunta vem pelo WebSocket.
+# So o Client: o profissional age pela API.
+# Com o app aberto, a pergunta vem pelo WebSocket.
 appId: ${APP_ID}
 env:
   APP_ID: ${APP_ID || 'com.vupth.client.preview'}
   API: https://vupth-backend-ia.onrender.com
   SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
 ---
 - runFlow:
     file: ../apoio/preparo.yaml
@@ -16,29 +20,53 @@ env:
       ABERTURA: "1"
       FILA_FECHADA: "0"
     label: "43.P0 · prepara a etapa"
+# A chave é do André (DEC-368): a etapa só lê. Desligada, não há código para provar: pula (PULADO-CODIGO).
 - runScript:
-    file: ../scripts/fila_pela_api.js
+    file: ../scripts/codigo_ligado.js
     env:
-      ACAO: "entrar"
       EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
-      PROF_ID: ${output.PROF_ID}
-      LOJA_ID: ${output.LOJA_ID}
-      SERVICO_ID: ${output.SERVICO_ID}
-    label: "43.PD · entra na fila pela API"
-# Reabrir o app traz a fila ativa do servidor (o mesmo da 21a).
-- stopApp:
-    label: "43.PE · fecha o app"
-- launchApp:
-    permissions:
-      location: deny
-      notifications: deny
-    label: "43.PF · abre o app de novo (traz a fila ativa)"
+    label: "43.PB · lê se a chave do código de início está ligada"
 - runFlow:
-    file: ../apoio/fechar_aviso.yaml
-    label: "43.PG · fecha as caixas"
+    when:
+      true: ${output.CODIGO_LIGADO !== 'sim'}
+    commands:
+      - evalScript: "${console.log('PULADO-CODIGO: a chave do código de início está desligada no staging')}"
+    label: "43.PC · chave desligada: pula"
 - runFlow:
-    file: ../etapas/43_inicio_sem_codigo.yaml
-    env:
-      EMAIL_PROF: ${output.EMAIL_PROF}
-      NOME_CLIENTE: ${output.NOME_CLIENTE}
-    label: "43.E1 · roda 43_inicio_sem_codigo"
+    when:
+      true: ${output.CODIGO_LIGADO === 'sim'}
+    commands:
+      - runScript:
+          file: ../scripts/fila_pela_api.js
+          env:
+            ACAO: "entrar"
+            EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+            PROF_ID: ${output.PROF_ID}
+            LOJA_ID: ${output.LOJA_ID}
+            SERVICO_ID: ${output.SERVICO_ID}
+          label: "43.PD · entra na fila pela API"
+      # Reabrir o app traz a fila ativa do servidor (o mesmo da 21a).
+      - stopApp:
+          label: "43.PE · fecha o app"
+      - launchApp:
+          permissions:
+            location: deny
+            notifications: deny
+          label: "43.PF · abre o app de novo (traz a fila ativa)"
+      - runFlow:
+          file: ../apoio/fechar_aviso.yaml
+          label: "43.PG · fecha as caixas"
+      - runFlow:
+          file: ../etapas/43_inicio_sem_codigo.yaml
+          env:
+            EMAIL_PROF: ${output.EMAIL_PROF}
+            NOME_CLIENTE: ${output.NOME_CLIENTE}
+          label: "43.E1 · roda 43_inicio_sem_codigo"
+      - runScript:
+          file: ../scripts/fila_pela_api.js
+          env:
+            ACAO: "finalizar"
+            EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+            EMAIL_PROF: ${output.EMAIL_PROF}
+          label: "43.PH · o profissional finaliza: nada fica em aberto"
+    label: "43.PD–E1 · com a chave ligada, a etapa inteira"

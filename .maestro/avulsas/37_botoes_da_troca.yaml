@@ -23,6 +23,9 @@ onFlowComplete:
       env:
         ACAO: "sair-da-ativa"
         EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
 ---
 - runFlow:
     file: ../apoio/preparo.yaml

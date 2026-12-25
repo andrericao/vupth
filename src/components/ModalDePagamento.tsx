@@ -4,10 +4,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
 import QRCode from "react-native-qrcode-svg";
 import { copiarTexto } from "@utils/copiar";
+import { COPIAR_PIX_FALHOU } from "@domain/erros/mensagemDoErro";
 
 import {
   Pagamento,
   avisoDaPendencia,
+  chavePixLegivel,
   pixDoPagamento,
   podeAvisarQuePagou,
   podeContestarNaoRecebi,
@@ -17,6 +19,7 @@ import {
 } from "@domain/pagamento/pendencia";
 import { CHAVE_PENDENTES } from "@hooks/usePagamentosPendentes";
 import { paymentService } from "@services/paymentService";
+import { medir } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { fs } from "@stores/fonteStore";
@@ -94,6 +97,7 @@ export function ModalDePagamento() {
   const [motivo, setMotivo] = useState("");
   const [erroRecebi, setErroRecebi] = useState(false);
   const [pixCopiado, setPixCopiado] = useState(false);
+  const [copiaFalhou, setCopiaFalhou] = useState(false);
   const recusado = recusadoPeloPush || recusadoAoVivo;
 
   useEffect(() => {
@@ -112,16 +116,27 @@ export function ModalDePagamento() {
       setMotivo("");
       setErroRecebi(false);
       setPixCopiado(false);
+      setCopiaFalhou(false);
       statusAnterior.current = null;
     };
   }, [pagando, accessToken]);
 
-  // pix-do-profissional-ao-concluir (André, 31/10, DEC-129): o modal existe, mas SEM informação de Pix (nem
-  // chave nem QR nem copia e cola): so a confirmacao "ja pagou ou nao". "Já paguei" e "Fechar" sempre a vista.
+  // modal-mostra-pix-do-profissional (DEC-438, sobre a DEC-78 e a DEC-129): com a chave cadastrada, o QR e o "Copiar Pix"
+  // do profissional. So sem chave nenhuma o modal fica na confirmacao "ja pagou ou nao". "Já paguei" e "Fechar" a vista.
   // pagamento-pelo-asaas (DEC-119): com `gateway`, a confirmacao e automatica (webhook).
   const pix = pixDoPagamento(pagamento);
+  const chave = pix.viaAsaas ? null : chavePixLegivel(pagamento?.pix_key, pagamento?.key_type);
+  // Do gateway, ate o webhook dizer PAID. Do profissional, so enquanto falta pagar: depois do "Já paguei" ou da
+  // contestacao, o QR na tela faria pagar duas vezes.
+  const mostraPix =
+    pagamento != null &&
+    !!pix.codigo &&
+    (pix.viaAsaas ? pagamento.status !== "PAID" : podeAvisarQuePagou(pagamento.status) && !pagamento.contested);
   async function copiarPix() {
-    if (pix.codigo && (await copiarTexto(pix.codigo))) setPixCopiado(true);
+    if (!pix.codigo) return;
+    const copiou = await copiarTexto(pix.codigo);
+    setPixCopiado(copiou);
+    setCopiaFalhou(!copiou); // DEC-512
   }
 
   // pagamento-ja-paguei: o Asaas (webhook) e o profissional ("recebi" ou recusa) mudam o status por
@@ -150,6 +165,7 @@ export function ModalDePagamento() {
     setEnviando(true);
     try {
       const { data } = await paymentService.claim(pagando, accessToken);
+      void medir("informou_pagamento", {});
       setRecusadoAoVivo(false);
       statusAnterior.current = data?.status ?? "AWAITING_CONFIRMATION";
       setPagamento((p) => ({ ...(p ?? data), ...data, status: data?.status ?? "AWAITING_CONFIRMATION" }));
@@ -263,14 +279,24 @@ export function ModalDePagamento() {
                 />
               ) : null}
               {/* modal-com-gateway (DEC-337): com o Asaas ligado, o QR e o "Copiar Pix" da cobranca do gateway; o Pix do
-                  profissional ou da loja nao aparece aqui. Sem gateway, vale a DEC-129 (so "ja pagou ou nao"). */}
-              {pix.viaAsaas && pix.codigo && pagamento.status !== "PAID" ? (
-                <View testID="pix-do-gateway" style={{ gap: 10 }}>
+                  profissional ou da loja nao aparece aqui. Sem gateway, o Pix do profissional, se houver chave (DEC-438). */}
+              {mostraPix && pix.codigo ? (
+                <View testID={pix.viaAsaas ? "pix-do-gateway" : "pix-do-profissional"} style={{ gap: 10 }}>
                   {/* tema-fixo: QR escuro sobre branco nos dois temas; o leitor do banco nao le o codigo invertido */}
                   <View style={{ alignSelf: "center", padding: 8, backgroundColor: FUNDO_DO_QR, borderRadius: 12 }}>
                     <QRCode value={pix.codigo} size={180} color={cores.forest} backgroundColor={FUNDO_DO_QR} />
                   </View>
+                  {chave ? (
+                    <Text selectable testID="pix-chave" style={{ color: cores.textPrimary, fontSize: fs(14), textAlign: "center" }}>
+                      Chave Pix: {chave}
+                    </Text>
+                  ) : null}
                   <Botao titulo={pixCopiado ? "Copiado" : "Copiar Pix"} testID="pix-copiar" onPress={copiarPix} />
+                  {copiaFalhou ? (
+                    <Text testID="pix-copiar-erro" accessibilityLiveRegion="polite" style={{ color: cores.danger, fontSize: fs(13), textAlign: "center" }}>
+                      {COPIAR_PIX_FALHOU}
+                    </Text>
+                  ) : null}
                 </View>
               ) : null}
               {pix.viaAsaas && pagamento.status !== "PAID" ? (

@@ -14,6 +14,12 @@ import { PedidoDeCorte } from '@domain/queue/pedidoDeCorte';
 // WebSocket (só com fila ativa) nem o push alcançavam quem só pediu corte.
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
 const mockAbrirLoja = jest.fn();
 jest.mock('@routes/navigationRef', () => ({ abrirLoja: (...a: unknown[]) => mockAbrirLoja(...a) }));
 jest.mock('@services/attendanceService', () => ({
@@ -68,6 +74,7 @@ describe('usePedidoDeCorte', () => {
     expect(fila.establishmentName).toBe('Barbearia');
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
     expect(Alert.alert).toHaveBeenCalledWith('Pedido aceito', expect.stringMatching(/Carlos aceitou/));
+    expect(mockMedir.mock.calls).toEqual([['recebeu_resposta', { resposta: 'aceita' }]]);
   });
 
   it('prazo vencido sem atendimento: avisa que não foi aceito e limpa', async () => {
@@ -89,6 +96,7 @@ describe('usePedidoDeCorte', () => {
     );
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
     expect(useQueueStore.getState().activeQueue).toBeNull();
+    expect(mockMedir.mock.calls).toEqual([['recebeu_resposta', { resposta: 'nao_aceita' }]]);
   });
 
   it('"Escolher outro" abre a loja; "Agendar" abre a loja já nos serviços do mesmo profissional', async () => {
@@ -136,6 +144,20 @@ describe('usePedidoDeCorte', () => {
 
     await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Pedido aceito', expect.stringMatching(/^O profissional aceitou/)));
     expect(useQueueStore.getState().activeQueue).toBe(fila);
+  });
+
+  // aceito-com-fila-encerrada (varredura 14)
+  it.each(['FINISHED', 'CANCELLED', 'REMOVED'])('aceito com a fila antiga %s no aparelho: a nova entra no lugar', async (status) => {
+    useQueueStore.setState({ activeQueue: { attendanceId: 'att-velho', professionalId: 'p0', status } as never });
+    usePedidoDeCorteStore.setState({ pedidos: [pedido()] });
+    mockHistory.mockResolvedValue({
+      data: [{ id: 'att-novo', professionalId: 'p1', establishmentId: 'e1', status: 'SCHEDULED', scheduledTime: new Date().toISOString(), services: [] }],
+    });
+
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+
+    await waitFor(() => expect(useQueueStore.getState().activeQueue?.attendanceId).toBe('att-novo'));
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Pedido aceito', expect.any(String)));
   });
 
   it('um ainda no prazo e outro vencido sem nome: pula o primeiro e avisa o segundo', async () => {

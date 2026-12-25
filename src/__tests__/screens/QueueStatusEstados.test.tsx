@@ -10,6 +10,8 @@ const mockNavigate = jest.fn();
 const mockLeave = jest.fn();
 let mockEstado: Record<string, unknown> = {};
 
+// A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
+jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn().mockResolvedValue('1'), setItemAsync: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
@@ -241,6 +243,33 @@ describe('QueueStatus — pagamento-no-concluido (CLI-34)', () => {
       });
       expect(usePendenciaStore.getState().pagando).toBe('a1');
       expect(mockPagamento).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  // testes-de-dinheiro (varredura de QA): o servidor responde, mas o pagamento ainda nao esta pendente.
+  it.each([
+    ['segue sem ficar pendente: tenta só duas vezes e não abre', 'AWAITING_CONFIRMATION', null],
+    ['fica pendente na segunda: abre', 'PENDING', 'a1'],
+  ])('a primeira resposta não é pendente e %s', async (_nome, segunda, aberto) => {
+    jest.useFakeTimers();
+    try {
+      mockPagamento
+        .mockResolvedValueOnce({ data: { status: 'AWAITING_CONFIRMATION', amount: 30 } })
+        .mockResolvedValue({ data: { status: segunda, amount: 30 } });
+      estado({ isFinished: true });
+      renderWithProviders(<QueueStatus />);
+      await act(async () => {});
+      expect(usePendenciaStore.getState().pagando).toBeNull();
+      await act(async () => {
+        jest.advanceTimersByTime(4000);
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(20000);
+      });
+      expect(mockPagamento).toHaveBeenCalledTimes(2);
+      expect(usePendenciaStore.getState().pagando).toBe(aberto);
     } finally {
       jest.useRealTimers();
     }

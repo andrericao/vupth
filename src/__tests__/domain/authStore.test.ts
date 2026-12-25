@@ -1,4 +1,4 @@
-import { useAuthStore } from '@stores/authStore';
+import { PRAZO_DO_SAIR_MS, useAuthStore } from '@stores/authStore';
 import { authService } from '@services/authService';
 import { api } from '@services/api';
 import * as SecureStore from 'expo-secure-store';
@@ -68,7 +68,7 @@ describe('authStore', () => {
 
     await useAuthStore.getState().logout();
 
-    expect(mockLogout).toHaveBeenCalledWith('a');
+    expect(mockLogout).toHaveBeenCalledWith('a', null);
     expect(ss.deleteItemAsync).toHaveBeenCalledWith(TOKEN_KEY);
     expect(ss.deleteItemAsync).toHaveBeenCalledWith(REFRESH_KEY);
     expect(ss.deleteItemAsync).toHaveBeenCalledWith(USER_KEY);
@@ -91,6 +91,54 @@ describe('authStore', () => {
     await useAuthStore.getState().logout();
     expect(ss.deleteItemAsync).toHaveBeenCalledWith(TOKEN_KEY);
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  // limpar-dados-ao-sair (DEC-419)
+  it('logout envia o refresh_token lido antes de apagar o aparelho', async () => {
+    useAuthStore.setState({ accessToken: 'a', isAuthenticated: true });
+    ss.getItemAsync.mockImplementation(async (k) => (k === REFRESH_KEY ? 'r0' : null));
+    mockLogout.mockImplementationOnce(async () => {
+      expect(ss.deleteItemAsync).not.toHaveBeenCalledWith(REFRESH_KEY);
+    });
+    await useAuthStore.getState().logout();
+    expect(mockLogout).toHaveBeenCalledWith('a', 'r0');
+  });
+
+  it('logout com o token de acesso vencido (401) renova e encerra a sessão com os tokens novos', async () => {
+    const disco: Record<string, string> = { [REFRESH_KEY]: 'r0' };
+    ss.getItemAsync.mockImplementation(async (k) => disco[k] ?? null);
+    ss.setItemAsync.mockImplementation(async (k, v) => void (disco[k] = v));
+    ss.deleteItemAsync.mockImplementation(async (k) => void delete disco[k]);
+    useAuthStore.setState({ accessToken: 'velho', refreshToken: 'r0', isAuthenticated: true });
+    const post = jest.spyOn(api, 'post').mockResolvedValueOnce({ data: { access_token: 'a1', refresh_token: 'r1' } });
+    mockLogout.mockRejectedValueOnce({ response: { status: 401 } }).mockResolvedValueOnce({});
+
+    await useAuthStore.getState().logout();
+
+    expect(mockLogout.mock.calls).toEqual([['velho', 'r0'], ['a1', 'r1']]);
+    [TOKEN_KEY, REFRESH_KEY, USER_KEY].forEach((k) => expect(disco[k]).toBeUndefined());
+    expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: false, accessToken: null });
+    post.mockRestore();
+  });
+
+  it('logout com o servidor sem responder limpa o aparelho no prazo', async () => {
+    jest.useFakeTimers();
+    useAuthStore.setState({ accessToken: 'a', isAuthenticated: true });
+    mockLogout.mockReturnValueOnce(new Promise(() => {}));
+    const saiu = useAuthStore.getState().logout();
+    await jest.advanceTimersByTimeAsync(PRAZO_DO_SAIR_MS);
+    await saiu;
+    jest.useRealTimers();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('renovação que termina depois do sair não devolve os tokens ao aparelho', async () => {
+    useAuthStore.setState({ refreshToken: 'r0' });
+    ss.getItemAsync.mockResolvedValueOnce('r0').mockResolvedValue(null);
+    const post = jest.spyOn(api, 'post').mockResolvedValueOnce({ data: { access_token: 'a1', refresh_token: 'r1' } });
+    await expect(useAuthStore.getState().refreshTokens()).rejects.toThrow('Sessao encerrada');
+    expect(ss.setItemAsync).not.toHaveBeenCalled();
+    post.mockRestore();
   });
 
   it('refreshTokens sem refresh token é no-op', async () => {

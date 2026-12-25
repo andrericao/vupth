@@ -1,4 +1,4 @@
-import { textoDeDivulgacao, ehIOS, linkDeBaixar } from '@domain/divulgacao';
+import { textoDeDivulgacao, ehIOS, linkDeAbrirNoApp, LINK_DA_PLAY } from '@domain/divulgacao';
 import { linkParaCompartilhar } from '../../routes/linking';
 
 describe('link-de-divulgacao', () => {
@@ -29,7 +29,10 @@ describe('link-de-divulgacao', () => {
     expect(ehIOS(undefined)).toBe(false);
   });
 
-  it('o /baixar fica na raiz do site', () => {
-    expect(linkDeBaixar('https://vupth.pages.dev/')).toBe('https://vupth.pages.dev/baixar');
+  it('sem o app instalado, o Abrir no app cai na Google Play', () => {
+    expect(LINK_DA_PLAY).toBe('https://play.google.com/store/apps/details?id=com.vupth.client');
+    expect(linkDeAbrirNoApp('https://app.vupth.com/loja/abc', 'https://app.vupth.com')).toContain(
+      `S.browser_fallback_url=${encodeURIComponent(LINK_DA_PLAY)};end`,
+    );
   });
 });

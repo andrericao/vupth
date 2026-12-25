@@ -65,6 +65,13 @@ appId: ${APP_ID}
     label: "02.12 · digita ${NOME_CLIENTE}"
 - hideKeyboard:
     label: "02.13 · fecha o teclado"
+# entrada-no-escuro (#279, DEC-433): a etapa roda com o aparelho no escuro e no claro.
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "02_completar_perfil"
+      O_QUE: "A tela Completar perfil segue o tema do aparelho: fundo, campo e textos legíveis, no claro e no escuro (entrada-no-escuro)."
+    label: "02.13p · print da tela Completar perfil"
 - tapOn:
     id: "complete-profile-save"
     label: "02.14 · toca em complete-profile-save"

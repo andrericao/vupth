@@ -10,8 +10,10 @@ import { horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } fr
 import { horariosOcupadosDeHoje } from "@domain/encaixe/horarios";
 import { formatClockTime } from "@domain/queue/types";
 import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
+
 import { intentionsService } from "@services/intentionsService";
 import { establishmentService } from "@services/establishmentService";
+import { faixaDeAntecedencia, medir, medirRecusa, simNao } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
 import { pendenciasDoErro } from "@domain/pagamento/pendencia";
 import { usePendenciaStore } from "@stores/pendenciaStore";
@@ -21,6 +23,9 @@ import { OPCOES_DE_TOLERANCIA_MIN, TOLERANCIA_PADRAO_MIN, rotuloDaTolerancia } f
 import { alertaTipado } from "@utils/alertaTipado";
 import { mensagemDoCupom } from "@domain/campanhas";
 import { usePagamentoAdiantado, AVISO_DE_PAGAMENTO_ADIANTADO } from "@hooks/usePagamentoAdiantado";
+
+/** Espera entre fechar a janela de agendar e abrir o "Agendado": a janela e a tela saem antes (aviso-agendado). */
+export const ESPERA_DO_AVISO_AGENDADO_MS = 400;
 
 type Props = {
   visible: boolean;
@@ -40,6 +45,7 @@ type Props = {
    * Pedido de corte com dia e horario (S26, Backend 36c4359): a mesma barra de
    * encaixe, mas quem confirma e o dono da tela — o modal so devolve o horario.
    * Com ele, o modal tambem oferece "Assim que abrir" (sem horario).
+   * No dia liberado nao ha pedido com horario (DEC-460): o proprio modal agenda direto.
    */
   corte?: { onEscolher: (horario: Date | null) => void };
   /**
@@ -65,7 +71,7 @@ export function ScheduleModal({
   visible, onClose, professionalId, establishmentId, serviceItemIds = [], minutosDoServico = 30, onPrecisaLogin, onAgendado, corte, couponCampaignId, onCupomInvalido, onSolicitar, encaixe,
 }: Props) {
   const accessToken = useAuthStore((s) => s.accessToken);
-  const adiantado = usePagamentoAdiantado(visible && !corte);
+  const adiantado = usePagamentoAdiantado(visible);
   const { cores } = useTema();
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [horario, setHorario] = useState<Date | null>(null);
@@ -116,6 +122,10 @@ export function ScheduleModal({
   // agenda-da-semana-nao-liberada: a loja abre e o profissional nao liberou o dia = Solicitar.
   const solicitar = !corte && !!onSolicitar && selectedDate != null && situacaoDoDia(agenda, selectedDate) === "solicitar";
 
+  // dia-liberado-agenda-direto (DEC-460): no dia liberado o servidor recusa o pedido com horario
+  // (422 CUT_REQUEST_DAY_RELEASED); a janela do pedido passa a agendar. "Assim que abrir" segue como pedido.
+  const pedindo = !!corte && !(selectedDate != null && situacaoDoDia(agenda, selectedDate) === "livre");
+
   async function confirmar() {
     if (!horario || !professionalId) return;
     if (solicitar) {
@@ -128,9 +138,9 @@ export function ScheduleModal({
       onSolicitar?.(horario);
       return;
     }
-    if (corte) {
+    if (pedindo) {
       close();
-      corte.onEscolher(horario);
+      corte?.onEscolher(horario);
       return;
     }
     if (!accessToken) {
@@ -165,11 +175,16 @@ export function ScheduleModal({
         },
         accessToken,
       );
+      void medir("agendou", { antecedencia: faixaDeAntecedencia(horario, new Date()), cupom: simNao(couponCampaignId) });
       const quando = `${String(horario.getDate()).padStart(2, "0")}/${String(horario.getMonth() + 1).padStart(2, "0")} às ${formatClockTime(horario)}`;
       close();
-      Alert.alert("Agendado", `Seu horário ficou para ${quando}. Ele aparece em Atendimentos.`);
       onAgendado?.();
+      // aviso-agendado (bateria 2026-12-22_022446, 07.05): o agendamento era criado e o "Agendado" nao aparecia no
+      // Android. Ele abria no mesmo instante em que esta janela fechava e a tela saia (onAgendado volta ao Inicio).
+      // Abre depois que as duas terminam.
+      setTimeout(() => Alert.alert("Agendado", `Seu horário ficou para ${quando}. Ele aparece em Atendimentos.`), ESPERA_DO_AVISO_AGENDADO_MS);
     } catch (error: any) {
+      medirRecusa(error);
       // Pagamento pendente (CLI-30): fecha a agenda e mostra o aviso com o "Pagar".
       const pendencias = pendenciasDoErro(error);
       if (pendencias) {
@@ -199,7 +214,7 @@ export function ScheduleModal({
       {/* O rotulo nao vira "Agendando..." (guia de texto, regra 6): o botao
           desabilitado com o spinner ja diz que esta enviando. */}
       <Button
-        title={corte ? "Pedir" : solicitar ? "Solicitar agendamento" : "Agendar"}
+        title={pedindo ? "Solicitar" : solicitar ? "Solicitar agendamento" : "Agendar"}
         isLoading={enviando}
         isDisabled={horario == null || enviando}
         opacity={horario == null ? 0.5 : 1}
@@ -214,15 +229,16 @@ export function ScheduleModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <CaixaDeModal testID="agenda-caixa" rolagemTestID="agenda-rolagem" rodapeTestID="agenda-rodape-caixa" rodape={rodape}>
         <Heading fontFamily="$heading" fontSize="$lg">
-          {corte ? "Pedir atendimento" : solicitar ? "Solicitar agendamento" : "Agendar"}
+          {/* DEC-459: loja fechada = "Solicitar atendimento"; dia nao liberado = "Solicitar agendamento". */}
+          {pedindo ? "Solicitar atendimento" : solicitar ? "Solicitar agendamento" : "Agendar"}
         </Heading>
         <Text size="sm" color="$brandTextSecondary" mt="$1">
-          {corte
+          {pedindo
             ? "O profissional responde em 5 min."
             : "Escolha o dia e o horário."}
         </Text>
         {/* agendar-com-pagamento-adiantado (DEC-105/115): 3 faltas — o motivo em uma linha; agendar segue livre. */}
-        {!corte && adiantado && (
+        {!pedindo && adiantado && (
           <Text size="sm" color="$brandDanger" mt="$2" testID="pagamento-adiantado">
             {AVISO_DE_PAGAMENTO_ADIANTADO}
           </Text>
@@ -296,7 +312,7 @@ export function ScheduleModal({
         )}
 
         {/* tolerancia-do-agendamento (DEC-313): so no agendamento (o pedido de corte e o solicitar nao levam). */}
-        {horario != null && !corte && !solicitar && (
+        {horario != null && !pedindo && !solicitar && (
           <VStack mt="$4" gap="$2" testID="tolerancia">
             <Text size="sm" color="$brandTextSecondary">Se a loja atrasar, você aceita começar até:</Text>
             <HStack gap="$2" flexWrap="wrap">

@@ -23,4 +23,8 @@ describe('o cronômetro da tela da fila', () => {
   it('guarda os tamanhos de antes: 30 px em "Calculando..." e 84 px com o cronômetro, com a mesma entrelinha', () => {
     expect(FILA).toMatch(/<TextoQueCabe[^>]*fontSize=\{fs\(segundosAteAVez == null \? 30 : 84\)\}[^>]*lineHeight=\{fs\(segundosAteAVez == null \? 34 : 88\)\}/s);
   });
+
+  it('o "Agora" do card não perde a perna do g: a entrelinha acompanha o tamanho da letra', () => {
+    expect(FILA).toMatch(/<Heading[^>]*fontSize="\$4xl"[^>]*lineHeight="\$4xl"[^>]*testID="queue-time"/s);
+  });
 });
