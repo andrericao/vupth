@@ -26,7 +26,7 @@ import { FaixaDaTolerancia } from "@components/FaixaDaTolerancia";
 import { pedidoDaResposta, avisoDoPedidoEnviado } from "@domain/queue/pedidoDeCorte";
 import { faixaDeEspera, medir, medirRecusa, simNao } from "@services/medicao";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
-import { recusaAoEntrar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
+import { recusaAoEntrar, mensagemAoAgendar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
 import { filaDoAtendimento } from "@domain/queue/reconciliar";
 import { avisoDepoisDoIntervalo, avisoDoReagendamento } from "@domain/queue/horarioPedido";
 import { CodigoDeInicio } from "@components/CodigoDeInicio";
@@ -312,7 +312,6 @@ export function QueueStatus() {
         // Limpa a fila otimista para não deixar tarja/banner residual sem atendimento real.
         if (aindaEEstaEntrada()) await leaveQueue();
         if (mountedRef.current) {
-          const status = error.response?.status;
           const code = error.response?.data?.code;
           const recusa = recusaAoEntrar(error);
 
@@ -391,7 +390,7 @@ export function QueueStatus() {
           // Agendamento (#40): 422 alvo inviável / 400 passado -> mensagem amigável
           // sugerindo outro horário; senão, mensagem genérica de entrada na fila.
           const msg = targetTime
-            ? rescheduleErrorMessage(status, code)
+            ? mensagemAoAgendar(error)
             : mensagemDoErro(error, "Erro ao entrar na fila");
           setCreateError(msg);
         }

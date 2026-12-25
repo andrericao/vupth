@@ -3,6 +3,8 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { QueueStatus } from '@screens/QueueStatus';
+import { recusaAoEntrar } from '@domain/queue/entrarNaFila';
+import { rescheduleErrorMessage } from '@domain/queue/types';
 
 // cobertura-98 (08/10): entrar na fila — o servidor sem acordar, a loja fechada
 // com o "Solicitar atendimento", a fila fechada do profissional e os outros erros.
@@ -109,7 +111,15 @@ describe('QueueStatus — entrar na fila', () => {
   it('entra: cria o atendimento e guarda o id', async () => {
     renderWithProviders(<QueueStatus />);
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith({ attendanceId: 'a9' }));
-    expect(mockCreate.mock.calls[0][0]).toHaveProperty('scheduledTime');
+    // testes-entrar-na-fila: o corpo inteiro, e a fila otimista que a tela mostra enquanto o servidor responde.
+    expect(mockCreate.mock.calls).toEqual([[
+      { professionalId: 'p1', establishmentId: 'e1', serviceItemIds: ['s1'], scheduledTime: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/) },
+      'tk',
+    ]]);
+    expect(mockJoin.mock.calls).toEqual([[expect.objectContaining({ professionalId: 'p1', establishmentName: 'Barbearia', status: 'SCHEDULED' })]]);
+    expect(mockFila).toMatchObject({ attendanceId: 'a9' });
+    expect(mockLeave).not.toHaveBeenCalled();
+    expect(alertSpy).not.toHaveBeenCalled();
   });
 
   it('mede a entrada só depois de o servidor criar: faixa de espera e cupom', async () => {
@@ -155,6 +165,8 @@ describe('QueueStatus — entrar na fila', () => {
     renderWithProviders(<QueueStatus />);
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     expect(mockCreate.mock.calls[0][0]).toHaveProperty('targetTime', '2026-10-08T18:00:00.000Z');
+    // Com horário pedido, o "agora" não vai junto: o servidor escolheria um dos dois.
+    expect(mockCreate.mock.calls[0][0]).not.toHaveProperty('scheduledTime');
   });
 
   // fila-sem-atendimento (varredura 13): voltar durante o "Entrando na fila...".
@@ -213,7 +225,9 @@ describe('QueueStatus — entrar na fila', () => {
   it('a fila fechada do profissional avisa e volta no "Entendi"', async () => {
     mockCreate.mockRejectedValue({ response: { status: 409, data: { code: 'PROFESSIONAL_NOT_ACCEPTING_NEW' } } });
     renderWithProviders(<QueueStatus />);
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Fila fechada', expect.any(String), expect.any(Array)));
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Fila fechada', recusaAoEntrar({ response: { data: { code: 'PROFESSIONAL_NOT_ACCEPTING_NEW' } } }).mensagem, [expect.objectContaining({ text: 'Entendi' })]));
+    expect(mockFila).toBeNull();
+    expect(mockGoBack).not.toHaveBeenCalled();
     const botoes = alertSpy.mock.calls[0][2] as { onPress: () => void }[];
     botoes[0].onPress();
     expect(mockGoBack).toHaveBeenCalled();
@@ -221,28 +235,59 @@ describe('QueueStatus — entrar na fila', () => {
 
   it('outro erro mostra a mensagem do servidor', async () => {
     mockCreate.mockRejectedValue({ response: { status: 500, data: { message: 'Falhou' } } });
-    const { findByText } = renderWithProviders(<QueueStatus />);
+    const { findByText, queryByText } = renderWithProviders(<QueueStatus />);
     expect(await findByText('Falhou')).toBeTruthy();
+    // Nada foi criado: a fila sai do aparelho, a pessoa fica na tela, e não se oferece o pedido da loja fechada.
+    expect(mockFila).toBeNull();
+    expect(mockGoBack).not.toHaveBeenCalled();
+    expect(queryByText('Solicitar atendimento')).toBeNull();
   });
 
   it('erro sem mensagem usa a do erro, ou a padrão', async () => {
     mockCreate.mockRejectedValue({});
-    const { findByText } = renderWithProviders(<QueueStatus />);
-    expect(await findByText('Erro ao entrar na fila')).toBeTruthy();
+    const semNada = renderWithProviders(<QueueStatus />);
+    expect(await semNada.findByText('Erro ao entrar na fila')).toBeTruthy();
+    semNada.unmount();
+    // Texto técnico não vai à tela.
+    mockCreate.mockRejectedValue(new TypeError("Cannot read property 'id' of undefined"));
+    const tecnico = renderWithProviders(<QueueStatus />);
+    expect(await tecnico.findByText('Erro ao entrar na fila')).toBeTruthy();
+    expect(tecnico.queryByText(/Cannot read/)).toBeNull();
   });
 
   it('agendamento recusado explica pelo código', async () => {
     mockParams.targetTime = '2026-10-08T18:00:00.000Z';
     mockCreate.mockRejectedValue({ response: { status: 422, data: { code: 'X' } } });
-    const { findByText } = renderWithProviders(<QueueStatus />);
-    expect(await findByText('Voltar')).toBeTruthy();
+    const { findByText, queryByText } = renderWithProviders(<QueueStatus />);
+    expect(await findByText(rescheduleErrorMessage(422, 'X'))).toBeTruthy();
+    expect(queryByText('Erro ao entrar na fila')).toBeNull();
+    expect(mockFila).toBeNull();
+  });
+
+  // erro-ao-agendar-diz-reagendar: quem agenda pela primeira vez não pode ler "reagendar".
+  it.each([
+    ['sem rede', new Error('Network Error'), 'Sem conexão com o servidor. Confira a sua internet.'],
+    ['com ele mesmo (422)', { response: { status: 422, data: { code: 'SELF_BOOKING_NOT_ALLOWED' } } }, 'Você não pode marcar um horário com você mesmo. Escolha outro profissional.'],
+    ['sem explicação', { response: { status: 409, data: {} } }, 'Não foi possível agendar. Tente novamente.'],
+    ['horário ocupado', { response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } }, 'Este horário já está ocupado. Escolha outro.'],
+    ['a fila já prevê', { response: { status: 422, data: { code: 'QUEUE_TARGET_NOT_FEASIBLE' } } }, 'A fila já prevê te atender nesse horário ou depois. Escolha um horário mais adiante.'],
+    ['horário passado', { response: { status: 400, data: { code: 'INVALID_ARGUMENT' } } }, 'Horário inválido. Escolha um horário no futuro.'],
+  ])('agendamento recusado, %s: diz o que aconteceu', async (_caso, erro, texto) => {
+    mockParams.targetTime = '2026-10-08T18:00:00.000Z';
+    mockCreate.mockRejectedValue(erro);
+    const { findByText, queryByText } = renderWithProviders(<QueueStatus />);
+    expect(await findByText(texto)).toBeTruthy();
+    expect(queryByText(/reagendar/)).toBeNull();
   });
 
   it('"Voltar" na tela de erro limpa a fila e volta', async () => {
     mockCreate.mockRejectedValue({ response: { status: 500, data: { message: 'Falhou' } } });
     const { findByText } = renderWithProviders(<QueueStatus />);
-    fireEvent.press(await findByText('Voltar'));
-    expect(mockGoBack).toHaveBeenCalled();
+    const voltar = await findByText('Voltar');
+    mockLeave.mockClear();
+    fireEvent.press(voltar);
+    expect(mockLeave).toHaveBeenCalledTimes(1);
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -258,7 +303,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
       { professionalId: 'p1', establishmentId: 'e1', serviceItemIds: ['s1'] },
       'tk',
     ));
-    await waitFor(() => expect(mockAdicionar).toHaveBeenCalled());
+    await waitFor(() => expect(mockAdicionar.mock.calls).toEqual([[expect.objectContaining({ id: 'c1', professionalName: 'Carlos', establishmentName: 'Barbearia' })]]));
     expect(mockMedir.mock.calls).toEqual([['solicitou', { tipo: 'atendimento' }]]);
     // Guia de texto §4.6: título que diz o fato, quem responde e até quando, e "Ok".
     expect(alertSpy).toHaveBeenLastCalledWith(
@@ -277,7 +322,9 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     await act(async () => {
       fireEvent.press(botao);
     });
-    await waitFor(() => expect(mockAdicionar).toHaveBeenCalled());
+    await waitFor(() => expect(mockAdicionar.mock.calls).toEqual([[expect.objectContaining({ professionalName: '', establishmentName: '' })]]));
+    // O aviso não pode sair com "undefined" no lugar do nome.
+    expect(JSON.stringify(alertSpy.mock.calls)).not.toContain('undefined');
   });
 
   it('o 409 antigo diz que a loja está aberta', async () => {
@@ -288,7 +335,10 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     await act(async () => {
       fireEvent.press(botao);
     });
-    await waitFor(() => expect(alertSpy).toHaveBeenLastCalledWith('Erro', expect.stringContaining('aberta')));
+    await waitFor(() => expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'A loja está aberta agora — tente entrar na fila normalmente.'));
+    // O pedido não existe: nada é guardado, e a pessoa fica na tela.
+    expect(mockAdicionar).not.toHaveBeenCalled();
+    expect(mockGoBack).not.toHaveBeenCalled();
   });
 
   it('outro erro mostra a mensagem do servidor, ou a padrão', async () => {
