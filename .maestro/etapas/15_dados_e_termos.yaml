@@ -23,6 +23,42 @@ appId: ${APP_ID}
 - tapOn:
     text: "Dados cadastrais"
     label: "15.01a · toca em Dados cadastrais (o submenu do Perfil)"
+# cpf-do-cliente (DEC-520/522): o CPF inválido é recusado na tela; o válido vira "Informado" (o número não volta).
+- tapOn:
+    id: "dados-cpf"
+    label: "15.01c1 · toca em CPF"
+- tapOn:
+    id: "campo-cpf"
+    label: "15.01c2 · toca no campo"
+- inputText:
+    text: "11111111111"
+    label: "15.01c3 · digita um CPF inválido"
+- hideKeyboard:
+    label: "15.01c4 · fecha o teclado"
+- tapOn:
+    id: "salvar-cpf"
+    label: "15.01c5 · toca em Salvar"
+- assertVisible:
+    id: "erro-cpf"
+    label: "15.01c6 · CPF inválido"
+- tapOn:
+    id: "campo-cpf"
+    label: "15.01c7 · volta ao campo"
+- eraseText:
+    charactersToErase: 14
+    label: "15.01c8 · apaga"
+- inputText:
+    text: "52998224725"
+    label: "15.01c9 · digita um CPF de teste válido"
+- hideKeyboard:
+    label: "15.01c10 · fecha o teclado"
+- tapOn:
+    id: "salvar-cpf"
+    label: "15.01c11 · toca em Salvar"
+- extendedWaitUntil:
+    visible: "Informado"
+    timeout: ${30000 * LENTO}
+    label: "15.01c12 · a linha diz Informado"
 - tapOn:
     text: "Dados pessoais"
     label: "15.02 · toca em Dados pessoais"
