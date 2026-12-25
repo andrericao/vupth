@@ -1,14 +1,16 @@
 import { IntentionResponse } from '@services/intentionsService';
+import { dataNaLoja, diaNaLoja, textoDaHora, Fuso } from '@domain/establishment/fusoDaLoja';
 import { isSameDay } from './days';
 
 export interface IntentionDayGroup {
   // Rótulo do dia: "Hoje", "Amanhã" ou dd/mm.
   dayLabel: string;
-  // Meia-noite local do dia (chave estável para keys/ordenação).
+  // O dia no calendário da loja, como meia-noite local (chave estável para keys/ordenação).
   day: Date;
   items: IntentionResponse[];
 }
 
+// `date` e `now` são dias do calendário da loja (DEC-519).
 function dayLabelFor(date: Date, now: Date): string {
   if (isSameDay(date, now)) return 'Hoje';
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -19,7 +21,7 @@ function dayLabelFor(date: Date, now: Date): string {
 }
 
 /**
- * Agrupa as intenções por DIA do `desiredTime` (local), preservando a ordenação
+ * Agrupa as intenções por DIA do `desiredTime` no calendário da loja (DEC-519), preservando a ordenação
  * por horário dentro do dia e ordenando os grupos cronologicamente.
  * Intenções com `desiredTime` inválido são ignoradas (defensivo).
  */
@@ -36,25 +38,19 @@ export function groupIntentionsByDay(
   for (const intention of sorted) {
     const ms = Date.parse(intention.desiredTime);
     if (Number.isNaN(ms)) continue;
-    const date = new Date(ms);
-    const last = groups[groups.length - 1];
-    if (last && isSameDay(last.day, date)) {
-      last.items.push(intention);
-    } else {
-      groups.push({
-        day: new Date(date.getFullYear(), date.getMonth(), date.getDate()),
-        dayLabel: dayLabelFor(date, now),
-        items: [intention],
-      });
-    }
+    const day = diaNaLoja(ms, intention.time_zone);
+    const dayLabel = dayLabelFor(day, diaNaLoja(now.getTime(), intention.time_zone));
+    // Procura em todos, e não só no último: com lojas em fusos diferentes a ordem dos instantes não é a dos dias.
+    const grupo = groups.find((g) => isSameDay(g.day, day) && g.dayLabel === dayLabel);
+    if (grupo) grupo.items.push(intention);
+    else groups.push({ day, dayLabel, items: [intention] });
   }
 
-  return groups;
+  return groups.sort((a, b) => a.day.getTime() - b.day.getTime());
 }
 
 /** "Agendado para dd/MM às HH:mm": o agendamento, marcado direto ou nascido de um pedido aceito. */
-export function textoDoAgendamento(desiredTime: string): string {
-  const date = new Date(desiredTime);
-  const dois = (n: number) => String(n).padStart(2, '0');
-  return `Agendado para ${dois(date.getDate())}/${dois(date.getMonth() + 1)} às ${dois(date.getHours())}:${dois(date.getMinutes())}`;
+export function textoDoAgendamento(desiredTime: string, fuso?: Fuso): string {
+  const ms = Date.parse(desiredTime);
+  return `Agendado para ${dataNaLoja(ms, fuso)} às ${textoDaHora(ms, fuso)}`;
 }

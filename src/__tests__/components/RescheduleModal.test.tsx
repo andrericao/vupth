@@ -1,3 +1,8 @@
+/**
+ * A hora e a da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { fireEvent } from '@testing-library/react-native';
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { RescheduleModal } from '@components/RescheduleModal';
@@ -64,5 +69,33 @@ describe('RescheduleModal (seletor HH:MM)', () => {
     const { getByText } = renderModal();
     fireEvent.press(getByText('Cancelar'));
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+// fuso-da-loja (DEC-519): celular em São Paulo, loja em Manaus.
+describe('RescheduleModal com a loja em outro fuso', () => {
+  const abrir = (fuso?: string) => {
+    const onConfirm = jest.fn();
+    const base = Date.parse('2026-01-01T13:00:00Z'); // 10:00 no celular, 09:00 na loja
+    const tela = renderWithProviders(
+      <RescheduleModal visible baseMs={base} tailEtaMs={base} fuso={fuso} penalty={false} loading={false} onConfirm={onConfirm} onClose={jest.fn()} />,
+    );
+    return { ...tela, onConfirm };
+  };
+
+  it('a hora digitada é a da loja, e a tela diz isso', () => {
+    const { getByText, getByPlaceholderText, getByTestId, onConfirm } = abrir('America/Manaus');
+    expect(getByText(/deve ir até 09:00 \(horário da loja\) · 10:00 no seu celular/)).toBeTruthy();
+    expect(getByTestId('reagendar-horario-da-loja')).toBeTruthy();
+    fireEvent.changeText(getByPlaceholderText('HH'), '09');
+    fireEvent.changeText(getByPlaceholderText('MM'), '30');
+    fireEvent.press(getByText('Agendar'));
+    expect(onConfirm).toHaveBeenCalledWith('2026-01-01T13:30:00.000Z');
+  });
+
+  it('na mesma hora: sem o rótulo', () => {
+    const { queryByTestId, getByText } = abrir('America/Recife');
+    expect(queryByTestId('reagendar-horario-da-loja')).toBeNull();
+    expect(getByText(/deve ir até 10:00$/)).toBeTruthy();
   });
 });

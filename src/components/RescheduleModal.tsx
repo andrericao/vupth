@@ -6,11 +6,11 @@ import { Clock, TriangleAlert } from "lucide-react-native";
 import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
 import {
-  buildTargetFromTime,
   validateRescheduleTime,
-  formatClockTime,
   CANCELLATION_PENALTY_VALUE,
 } from "@domain/queue/types";
+import { InfoDoFuso } from "@components/InfoDoFuso";
+import { alvoNaLoja, Fuso, horaDiferente, textoDaHora } from "@domain/establishment/fusoDaLoja";
 import { useTema } from "@hooks/useTema";
 import { fs } from "@stores/fonteStore";
 
@@ -20,6 +20,8 @@ type Props = {
   baseMs: number;
   // ETA (ms) do último da fila hoje, quando conhecido, só para exibir a dica.
   tailEtaMs: number | null;
+  /** O fuso da loja (DEC-519): a hora digitada é a dela. */
+  fuso?: Fuso;
   // Se o cliente vaga o lugar com < 1h, avisa a multa antes de confirmar.
   penalty: boolean;
   loading: boolean;
@@ -72,7 +74,7 @@ function CampoHora({
 // Item 16 — "Agendar": o cliente DIGITA o horário desejado (sem sugestões). A
 // validação de fechamento/refeição é autoritativa no backend; aqui cobrimos o
 // básico (formato + após o fim da fila). Seletor em JS puro (OTA-safe).
-export function RescheduleModal({ visible, baseMs, tailEtaMs, penalty, loading, onConfirm, onClose }: Props) {
+export function RescheduleModal({ visible, baseMs, tailEtaMs, fuso, penalty, loading, onConfirm, onClose }: Props) {
   const [hour, setHour] = useState("");
   const [minute, setMinute] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +92,7 @@ export function RescheduleModal({ visible, baseMs, tailEtaMs, penalty, loading, 
   function handleConfirm() {
     const h = parseInt(hour, 10);
     const m = parseInt(minute, 10);
-    const target = buildTargetFromTime(baseMs, h, m);
+    const target = alvoNaLoja(baseMs, h, m, fuso);
     const err = validateRescheduleTime(h, m, target, baseMs);
     if (err) {
       setError(err);
@@ -130,8 +132,8 @@ export function RescheduleModal({ visible, baseMs, tailEtaMs, penalty, loading, 
           {tailEtaMs != null && (
             <HStack alignItems="center" gap="$1.5">
               <Clock size={15} color={cores.textSecondary} />
-              <Text size="sm" color="$brandTextSecondary">
-                A fila hoje deve ir até {formatClockTime(new Date(tailEtaMs))}
+              <Text size="sm" color="$brandTextSecondary" flexShrink={1}>
+                A fila hoje deve ir até {textoDaHora(tailEtaMs, fuso)}
               </Text>
             </HStack>
           )}
@@ -169,6 +171,13 @@ export function RescheduleModal({ visible, baseMs, tailEtaMs, penalty, loading, 
           </Text>
           <CampoHora placeholder="MM" value={minute} onChangeText={(t) => setMinute(onlyDigits(t))} />
         </HStack>
+
+        {horaDiferente(baseMs, fuso) && (
+          <HStack alignItems="center" justifyContent="center" gap="$2" testID="reagendar-horario-da-loja">
+            <Text size="sm" color="$brandTextSecondary">Horário da loja</Text>
+            <InfoDoFuso ms={baseMs} fuso={fuso} />
+          </HStack>
+        )}
 
         {error && (
           <Text size="xs" color="$brandDanger" textAlign="center" mt={-8}>

@@ -1,21 +1,26 @@
+/**
+ * A hora e a da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import {
   canCancelAttendance,
   isActiveAttendance,
   formatWaitTime,
   shouldCreateAttendance,
-  estimatedStartTime,
+  inicioEstimado,
   formatClockTime,
   formatElapsed,
   reconcileQueueEstimate,
   canReshuffleQueue,
   incursLatePenalty,
-  buildTargetFromTime,
   validateRescheduleTime,
   rescheduleErrorMessage,
   moveToEndErrorMessage,
   LATE_PENALTY_THRESHOLD_MINUTES,
   AttendanceStatus,
 } from '@domain/queue/types';
+import { alvoNaLoja } from '@domain/establishment/fusoDaLoja';
 import { MOCK_QUEUE_POSITION } from '@domain/queue/mockData';
 
 describe('Queue Domain', () => {
@@ -86,17 +91,17 @@ describe('Queue Domain', () => {
     });
   });
 
-  describe('estimatedStartTime / formatClockTime', () => {
+  describe('inicioEstimado / formatClockTime', () => {
     it('soma os minutos restantes a agora e formata HH:MM', () => {
       const base = new Date(2026, 5, 27, 14, 0, 0).getTime(); // 14:00 local
-      expect(estimatedStartTime(base, 45)).toBe('14:45');
-      expect(estimatedStartTime(base, 90)).toBe('15:30');
+      expect(formatClockTime(new Date(inicioEstimado(base, 45)))).toBe('14:45');
+      expect(formatClockTime(new Date(inicioEstimado(base, 90)))).toBe('15:30');
     });
 
     it('trata minutos <= 0 como previsão = agora', () => {
       const base = new Date(2026, 5, 27, 9, 5, 0).getTime();
-      expect(estimatedStartTime(base, 0)).toBe('09:05');
-      expect(estimatedStartTime(base, -10)).toBe('09:05');
+      expect(formatClockTime(new Date(inicioEstimado(base, 0)))).toBe('09:05');
+      expect(formatClockTime(new Date(inicioEstimado(base, -10)))).toBe('09:05');
     });
 
     it('formatClockTime preenche zero à esquerda', () => {
@@ -178,10 +183,10 @@ describe('Queue Domain', () => {
     });
   });
 
-  describe('buildTargetFromTime (Item 16 — formulário de horário)', () => {
+  describe('alvoNaLoja (Item 16 — formulário de horário)', () => {
     it('constrói o horário local de HOJE (hora/minuto), zerando seg/ms', () => {
       const dayRef = new Date(2026, 6, 3, 9, 5, 30).getTime(); // 03/07 09:05:30 local
-      const d = new Date(buildTargetFromTime(dayRef, 16, 30));
+      const d = new Date(alvoNaLoja(dayRef, 16, 30, null));
       expect(d.getHours()).toBe(16);
       expect(d.getMinutes()).toBe(30);
       expect(d.getSeconds()).toBe(0);
@@ -192,7 +197,7 @@ describe('Queue Domain', () => {
   describe('validateRescheduleTime (Item 16 — validação básica)', () => {
     const floor = new Date(2026, 6, 3, 13, 0, 0).getTime(); // fim da fila 13:00
     it('aceita horário válido após o piso', () => {
-      const target = buildTargetFromTime(floor, 16, 0);
+      const target = alvoNaLoja(floor, 16, 0, null);
       expect(validateRescheduleTime(16, 0, target, floor)).toBeNull();
     });
     it('rejeita hora/minuto fora de faixa', () => {
@@ -200,7 +205,7 @@ describe('Queue Domain', () => {
       expect(validateRescheduleTime(10, 60, floor, floor)).toMatch(/minuto inválido/i);
     });
     it('rejeita horário antes do fim da fila de hoje', () => {
-      const target = buildTargetFromTime(floor, 11, 0); // 11:00 < 13:00
+      const target = alvoNaLoja(floor, 11, 0, null); // 11:00 < 13:00
       expect(validateRescheduleTime(11, 0, target, floor)).toMatch(/após o fim da fila/i);
     });
   });

@@ -1,4 +1,4 @@
-import { formatClockTime } from './types';
+import { Fuso, textoDaHora } from '@domain/establishment/fusoDaLoja';
 
 // aviso-de-chegada-na-entrada (André, 22/10): ao tocar em "Entrar na fila" (ou ao
 // agendar para daqui a menos de 1 hora), um aviso só diz até que horas estar na
@@ -19,7 +19,7 @@ export type AvisoDeChegada = { titulo: string; mensagem: string; confirmar: stri
 export function avisoDeChegada(
   minutos: number | null | undefined,
   agoraMs: number,
-  opcoes: { filaLivre?: boolean } = {},
+  opcoes: { filaLivre?: boolean; fuso?: Fuso } = {},
 ): AvisoDeChegada | null {
   if (minutos == null || !Number.isFinite(minutos) || minutos >= LIMITE_DO_AVISO_MINUTOS) return null;
   // modal-sem-fila-5-minutos (André, 24/10): fila livre, só "em 5 minutos" (simbólico, urgência
@@ -33,10 +33,10 @@ export function avisoDeChegada(
     };
   }
   const falta = Math.max(0, minutos);
-  const ate = new Date(agoraMs + Math.max(0, falta - FOLGA_DA_CHEGADA_MINUTOS) * 60000);
+  const ate = agoraMs + Math.max(0, falta - FOLGA_DA_CHEGADA_MINUTOS) * 60000;
   return {
     titulo: 'Esteja na loja',
-    mensagem: `Esteja na loja às ${formatClockTime(ate)}.`,
+    mensagem: `Esteja na loja às ${textoDaHora(ate, opcoes.fuso)}.`,
     confirmar: 'Confirmar',
     cancelar: 'Cancelar',
   };

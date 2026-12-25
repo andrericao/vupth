@@ -1,3 +1,8 @@
+/**
+ * O horario da loja, sem o fuso, e o de Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { StyleSheet } from 'react-native';
 import { fireEvent, waitFor } from '@testing-library/react-native';
 
@@ -44,6 +49,12 @@ describe('a linha da loja fechada na lista da categoria', () => {
     expect(getByText('AGENDAR')).toBeTruthy();
     fireEvent.press(getByTestId('establishment-e2'));
     expect(onPress).toHaveBeenCalled();
+  });
+
+  it('loja em outro fuso: diz quando abre com as duas horas (DEC-519)', () => {
+    const loja = { ...fechada, time_zone: 'America/Manaus', next_open: { date: '2030-01-03', opens: '09:00' } } as Establishment;
+    const { getByTestId } = renderWithProviders(<LinhaDaLojaFechada establishment={loja} onPress={jest.fn()} />);
+    expect(getByTestId('abre-e2')).toHaveTextContent('Abre quinta, 09:00 (horário da loja) · 10:00 no seu celular');
   });
 
   it('a linha não é apagada: sem opacity em bloco nenhum e nome em forest', async () => {

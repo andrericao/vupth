@@ -1,3 +1,8 @@
+/**
+ * A hora e a da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { quedaBruscaDoPush, tituloDaQueda, cronometroDaJanela, msDoTexto, fimDaJanelaSemMulta } from '@domain/queda/quedaBrusca';
 
 describe('queda brusca (DEC-128)', () => {
@@ -10,7 +15,7 @@ describe('queda brusca (DEC-128)', () => {
       windowUntil: '2026-10-29T15:00:00-03:00',
     });
     expect(q?.attendanceId).toBe('a1');
-    expect(q?.horario).toMatch(/^\d{2}:\d{2}$/);
+    expect(q?.horario).toBe(Date.parse('2026-10-29T14:40:00-03:00'));
     expect(q?.janelaAte).toBe(Date.parse('2026-10-29T15:00:00-03:00'));
   });
 
@@ -30,7 +35,7 @@ describe('queda brusca (DEC-128)', () => {
     expect(msDoTexto(undefined)).toBeNull();
     expect(quedaBruscaDoPush({ type: 'SUDDEN_DROP', attendanceId: 'a1', newTime: 'null' })?.horario).toBeNull();
     expect(tituloDaQueda(null)).toBe('Sua vez adiantou!');
-    expect(tituloDaQueda('14:40')).toBe('Sua vez adiantou para 14:40!');
+    expect(tituloDaQueda(new Date(2026, 9, 29, 14, 40).getTime())).toBe('Sua vez adiantou para 14:40!');
   });
 
   it('o cronômetro mostra mm:ss e para em 00:00', () => {

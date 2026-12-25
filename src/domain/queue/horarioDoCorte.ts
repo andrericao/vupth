@@ -1,4 +1,4 @@
-import { formatClockTime } from './types';
+import { dataNaLoja, diaNaLoja, Fuso, textoDaHora } from '@domain/establishment/fusoDaLoja';
 
 // Pedido de corte com dia e horario (S26, Backend 36c4359): o desiredTime vai
 // em ISO-8601 COM o fuso do aparelho ("2026-10-05T14:30:00-03:00"), e nao em
@@ -20,20 +20,19 @@ export function comFuso(d: Date): string {
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
-function inicioDoDia(ms: number): number {
-  const d = new Date(ms);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-}
-
-/** "hoje às 14:30", "amanhã às 09:05" ou "qua, 07/10 às 18:00" — o mesmo texto do card do Partner. */
-export function quandoDoPedido(horario: Date, agoraMs: number): string {
-  const dias = Math.round((inicioDoDia(horario.getTime()) - inicioDoDia(agoraMs)) / 86_400_000);
+/**
+ * "hoje às 14:30", "amanhã às 09:05" ou "qua, 07/10 às 18:00" — o mesmo texto do card do Partner. O dia e a hora sao
+ * os da loja (DEC-519); com o celular em outra hora, as duas.
+ */
+export function quandoDoPedido(horario: Date, agoraMs: number, fuso?: Fuso): string {
+  const ms = horario.getTime();
+  const diaDaLoja = diaNaLoja(ms, fuso);
+  const dias = Math.round((diaDaLoja.getTime() - diaNaLoja(agoraMs, fuso).getTime()) / 86_400_000);
   const dia =
     dias === 0
       ? 'hoje'
       : dias === 1
         ? 'amanhã'
-        : `${DIAS[horario.getDay()]}, ${dois(horario.getDate())}/${dois(horario.getMonth() + 1)}`;
-  return `${dia} às ${formatClockTime(horario)}`;
+        : `${DIAS[diaDaLoja.getDay()]}, ${dataNaLoja(ms, fuso)}`;
+  return `${dia} às ${textoDaHora(ms, fuso)}`;
 }

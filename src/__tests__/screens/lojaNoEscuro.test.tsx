@@ -1,3 +1,8 @@
+/**
+ * O horario da loja, sem o fuso, e o de Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { fireEvent, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -52,6 +57,7 @@ jest.mock('@hooks/useEstablishments', () => ({
 jest.mock('@hooks/useMeusCupons', () => ({ useMeusCupons: () => [] }));
 jest.mock('@hooks/usePagamentoAdiantado', () => ({ ...jest.requireActual('@hooks/usePagamentoAdiantado'), usePagamentoAdiantado: () => false }));
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('@hooks/useVagas', () => ({
   useMudarMonitoramentoDeVaga: () => ({ pedir: { mutateAsync: jest.fn() }, pedirGrupo: { mutateAsync: jest.fn() } }),
 }));

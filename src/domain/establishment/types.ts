@@ -75,6 +75,8 @@ export interface Establishment {
   // opens: "HH:mm[:ss]"}), ate 14 dias; null sem horario. So informacao: quem diz se esta aberta e is_open.
   // O horario de hoje vem em opening_time/closing_time (null se hoje fecha).
   next_open?: { date: string; opens: string } | null;
+  // fuso-da-loja (DEC-519, BAK-29): "America/Manaus". Ausente (Backend antigo) = America/Sao_Paulo.
+  time_zone?: string | null;
   status: EstablishmentStatus;
   services: string[];
   address?: Address;

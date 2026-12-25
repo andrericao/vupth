@@ -4,7 +4,7 @@ import { VStack, HStack, Box, Text, Center } from "@gluestack-ui/themed";
 
 import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { formatClockTime } from "@domain/queue/types";
+import { Fuso, textoDaHora } from "@domain/establishment/fusoDaLoja";
 import { SwapOfferDirection } from "@services/swapOfferService";
 import { fs } from "@stores/fonteStore";
 
@@ -12,6 +12,8 @@ type Props = {
   visible: boolean;
   // ETA (ms) do fim da fila hoje (o último cliente), quando conhecido.
   tailEtaMs: number | null;
+  /** O fuso da loja (DEC-519). */
+  fuso?: Fuso;
   // Cliente já é o último da fila? (não faz sentido "ir para o fim").
   isLast: boolean;
   swapBusy?: boolean; // publicando a oferta de troca
@@ -103,7 +105,7 @@ function Radio({ selected, disabled }: { selected: boolean; disabled?: boolean }
 
 // "Mudar minha vez" (consolida remanejar + troca). O cliente MARCA uma opção e
 // confirma. Troca = /swap-offers (backend fatia 1), nunca gera multa.
-export function ChangeTurnModal({ visible, tailEtaMs, isLast, swapBusy, pedidoAberto = false, onMoveToEnd, onReschedule, onCreateSwapOffer, onClose }: Props) {
+export function ChangeTurnModal({ visible, tailEtaMs, fuso, isLast, swapBusy, pedidoAberto = false, onMoveToEnd, onReschedule, onCreateSwapOffer, onClose }: Props) {
   const [selected, setSelected] = useState<TurnOption | null>(null);
 
   function close() {
@@ -184,7 +186,7 @@ export function ChangeTurnModal({ visible, tailEtaMs, isLast, swapBusy, pedidoAb
                 se refere. */}
             {grupo.id === "tarde" && tailEtaMs != null && (
               <Text size="xs" color="$brandTextSecondary" mt={-4}>
-                A fila de hoje termina às {formatClockTime(new Date(tailEtaMs))}.
+                A fila de hoje termina às {textoDaHora(tailEtaMs, fuso)}.
               </Text>
             )}
 

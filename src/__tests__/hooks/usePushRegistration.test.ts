@@ -365,8 +365,10 @@ describe('usePushRegistration — com o app aberto', () => {
     recebido?.({
       request: { content: { title: 'Sua vez adiantou', body: 'x', data: { type: 'SUDDEN_DROP', attendanceId: 'a7', newTime: '2026-12-23T15:20:00Z', windowUntil: ate } } },
     });
-    expect(useQuedaBruscaStore.getState()).toMatchObject({ queda: { attendanceId: 'a7', janelaAte: Date.parse(ate) }, opcoes: false });
-    expect(useQuedaBruscaStore.getState().queda?.horario).toMatch(/^\d{2}:20$/);
+    // O instante, e nao o texto: a hora sai no fuso da loja, na tela (DEC-519).
+    expect(useQuedaBruscaStore.getState()).toMatchObject({
+      queda: { attendanceId: 'a7', horario: Date.parse('2026-12-23T15:20:00Z'), janelaAte: Date.parse(ate) }, opcoes: false,
+    });
     expect(alerta).not.toHaveBeenCalled();
     useQuedaBruscaStore.getState().fechar();
   });
