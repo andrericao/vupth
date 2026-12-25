@@ -489,7 +489,7 @@ export function ServiceSelection() {
       const valendo = horarioDoPedido(pedido, horario);
       const enviado = avisoDoPedidoEnviado(
         guardado,
-        valendo ? quandoDoPedido(valendo, agora()) : undefined,
+        valendo ? quandoDoPedido(valendo, agora(), pedido.time_zone) : undefined,
         !!pedido.agenda_requested,
       );
       Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
