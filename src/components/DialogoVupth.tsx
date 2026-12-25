@@ -140,6 +140,8 @@ export function DialogoVupth() {
         />
         <Animated.View
           testID="dialogo-cartao"
+          // No cartão inteiro, não só na caixa: o X é irmão dela, e o leitor de tela do iPhone pularia o X.
+          accessibilityViewIsModal
           pointerEvents={interativo ? "auto" : "none"}
           style={[{ width: "100%", maxWidth: 420 }, estiloDoCartao]}
         >
@@ -179,7 +181,6 @@ function CartaoSemTipo({ atual, responder }: Cartao) {
   const { cores } = useTema();
   return (
     <View
-      accessibilityViewIsModal
       accessibilityLabel={atual.titulo}
       style={{
         backgroundColor: cores.painel,
@@ -278,7 +279,6 @@ function CartaoComTipo({
 
   return (
     <View
-      accessibilityViewIsModal
       accessibilityLabel={atual.titulo}
       // Sem borda e sem sombra no nativo: o véu já separa o cartão, e a borda da
       // mesma cor do fundo é o erro que a faixa veio substituir.

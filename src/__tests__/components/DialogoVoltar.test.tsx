@@ -170,6 +170,7 @@ describe('o cancelar no X', () => {
     expect(tela.queryByText('Fechar')).toBeNull();
     expect(tela.queryByTestId('dialogo-botao-0')).toBeNull();
     expect(tela.getByTestId('dialogo-botao-1')).toBeTruthy();
+    // Sem includeHiddenElements: fora da caixa modal, o leitor de tela não acharia o X.
     expect(tela.getByTestId('dialogo-fechar-x').props.accessibilityLabel).toBe('Fechar');
     await act(async () => {
       fireEvent.press(tela.getByTestId('dialogo-fechar-x'));
