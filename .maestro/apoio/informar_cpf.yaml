@@ -1,0 +1,30 @@
+# cpf-do-cliente (DEC-522): conta criada pela TELA (as criadas pela API ja informam em scripts/cliente.js). Com o Asaas
+# ligado e sem CPF, a aba Perfil ganha a bolinha e a fila recusa a entrada. Sem a bolinha, nada acontece.
+# Entrada: Perfil logado, no topo. Termina no Perfil.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible:
+        id: "aba-aviso"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "perfil-dados-cadastrais"
+          timeout: ${20000 * LENTO}
+      - tapOn:
+          id: "perfil-dados-cadastrais"
+      - tapOn:
+          id: "dados-cpf"
+      - tapOn:
+          id: "campo-cpf"
+      - inputText: "52998224725"
+      - hideKeyboard
+      - tapOn:
+          id: "salvar-cpf"
+      - extendedWaitUntil:
+          visible: "Informado"
+          timeout: ${30000 * LENTO}
+      - assertNotVisible:
+          id: "aba-aviso"
+      - back
