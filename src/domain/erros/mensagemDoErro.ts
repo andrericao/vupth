@@ -65,6 +65,8 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   INTENTION_HORIZON_EXCEEDED: 'Este horário está longe demais. Escolha uma data mais próxima.',
   INTENTION_OUTSIDE_BUSINESS_HOURS: 'Este horário está fora do funcionamento da loja.',
   INTENTION_OUTSIDE_PROFESSIONAL_HOURS: 'Este horário está fora do expediente do profissional.',
+  CPF_REQUIRED: 'Informe o seu CPF para entrar na fila ou agendar.',
+  CPF_INVALID: 'CPF inválido. Confira os números.',
   PAYMENT_PENDING: 'Você tem um pagamento pendente.',
   PAYMENT_NOT_AVAILABLE: 'O pagamento ainda não está disponível.',
   PAYMENT_INVALID_STATUS: 'Isso não é possível no estado atual do pagamento.',

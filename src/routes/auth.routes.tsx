@@ -17,6 +17,7 @@ import { QueueStatus } from "@screens/QueueStatus";
 import { Attendances } from "@screens/Attendances";
 import { Settings } from "@screens/Settings";
 import { EditProfile } from "@screens/EditProfile";
+import { EditCpf } from "@screens/EditCpf";
 import { EditEmail } from "@screens/EditEmail";
 import { EditPassword } from "@screens/EditPassword";
 import { EditAddress } from "@screens/EditAddress";
@@ -31,7 +32,9 @@ import { ServiceSelection } from "@screens/ServiceSelection";
 import { ProfessionalInfo } from "@screens/ProfessionalInfo";
 import { TabPill, TabLabel, coresDaBarraDeAbas, divisorDaBarraDeAbas, tabBarShadow } from "@components/TabPill";
 import { ServiceType } from "@domain/establishment/types";
+import { useSituacaoDoCpf } from "@hooks/useSituacaoDoCpf";
 import { useTema } from "@hooks/useTema";
+import { faltaCpf, useCpfStore } from "@stores/cpfStore";
 
 export type AppRoutes = {
   home: { filter?: ServiceType | "ALL" } | undefined;
@@ -125,6 +128,7 @@ export type AppRoutes = {
   settings: undefined;
   dadosCadastrais: undefined;
   editProfile: undefined;
+  editCpf: undefined;
   editEmail: undefined;
   editPassword: undefined;
   editAddress: undefined;
@@ -149,6 +153,7 @@ function HomeStack() {
       <HomeStackNav.Screen name="serviceSelection" component={ServiceSelection} />
       <HomeStackNav.Screen name="professionalInfo" component={ProfessionalInfo} />
       <HomeStackNav.Screen name="queueStatus" component={QueueStatus} />
+      <HomeStackNav.Screen name="editCpf" component={EditCpf} />
       <HomeStackNav.Screen name="login" component={Login} />
       <HomeStackNav.Screen name="signUp" component={SignUp} />
       <HomeStackNav.Screen name="completeProfile" component={CompleteProfile} />
@@ -174,6 +179,7 @@ function SettingsStack() {
       <SettingsStackNav.Screen name="settings" component={Settings} />
       <SettingsStackNav.Screen name="dadosCadastrais" component={DadosCadastrais} />
       <SettingsStackNav.Screen name="editProfile" component={EditProfile} />
+      <SettingsStackNav.Screen name="editCpf" component={EditCpf} />
       <SettingsStackNav.Screen name="editEmail" component={EditEmail} />
       <SettingsStackNav.Screen name="editPassword" component={EditPassword} />
       <SettingsStackNav.Screen name="editAddress" component={EditAddress} />
@@ -200,6 +206,9 @@ export function AuthRoutes() {
   const insets = useSafeAreaInsets();
   const { cores, escuro } = useTema();
   const barra = coresDaBarraDeAbas(cores);
+  // cpf-do-cliente (DEC-522): a bolinha na aba Perfil leva ate a pendencia.
+  useSituacaoDoCpf();
+  const pendenciaNoPerfil = useCpfStore(faltaCpf);
 
   return (
     <Tab.Navigator
@@ -261,7 +270,7 @@ export function AuthRoutes() {
           // engrenagem (a tela de destino, Settings.tsx, e a Perfil do .pen).
           tabBarLabel: ({ focused }) => <TabLabel focused={focused}>Perfil</TabLabel>,
           tabBarIcon: ({ focused, color }) => (
-            <TabPill focused={focused}>
+            <TabPill focused={focused} aviso={pendenciaNoPerfil}>
               <User size={24} color={color} />
             </TabPill>
           ),
