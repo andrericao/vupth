@@ -11,7 +11,7 @@ import { cpfService } from "@services/cpfService";
 import { useLimparAoSair } from "@hooks/useLimparAoSair";
 import { cpfValido, digitosDoCpf, formatarCpf } from "@domain/perfil/cpf";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
-import { TEXTO_DO_CPF } from "@utils/avisoDoCpf";
+import { TEXTO_DA_TELA_DO_CPF } from "@utils/avisoDoCpf";
 
 const INVALIDO = "CPF inválido. Confira os números.";
 
@@ -53,7 +53,7 @@ export function EditCpf() {
         <ScreenHeader title={exigido ? "CPF" : "CPF (opcional)"} />
         <Text size="sm" color="$brandTextSecondary" mt="$4">
           {exigido
-            ? TEXTO_DO_CPF
+            ? TEXTO_DA_TELA_DO_CPF
             : "Vai ser usado para gerar a cobrança por Pix quando o pagamento pelo app estiver ligado."}
         </Text>
         <VStack gap="$1" mt="$5">

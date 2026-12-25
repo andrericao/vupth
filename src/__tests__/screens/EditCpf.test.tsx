@@ -63,6 +63,13 @@ describe('EditCpf', () => {
     expect(useCpfStore.getState().situacao?.informed).toBe(false);
   });
 
+  it('exigido, a tela explica para que serve o CPF; a frase da caixa não vem para cá (DEC-536)', () => {
+    useCpfStore.getState().definir({ required: true, informed: false });
+    const { getByText, queryByText } = renderWithProviders(<EditCpf />);
+    expect(getByText(/usado para gerar a cobrança por Pix do pagamento pelo app/)).toBeTruthy();
+    expect(queryByText(/Termine o cadastro/)).toBeNull();
+  });
+
   it('com o Asaas desligado, a tela diz que é opcional', () => {
     useCpfStore.getState().definir({ required: false, informed: false });
     const { getByText } = renderWithProviders(<EditCpf />);

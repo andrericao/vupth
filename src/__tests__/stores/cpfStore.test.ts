@@ -43,7 +43,9 @@ describe('cpfStore e o aviso', () => {
     expect(alerta).not.toHaveBeenCalled();
     useCpfStore.getState().definir({ required: true, informed: false });
     expect(avisarSeFaltaCpf()).toBe(true);
-    const [titulo, , botoes] = alerta.mock.calls[0];
+    const [titulo, texto, botoes] = alerta.mock.calls[0];
+    // cpf-termine-o-cadastro (DEC-536)
+    expect(texto).toBe('Termine o cadastro para que possa realizar um atendimento.');
     expect(titulo).toBe('Informe o seu CPF');
     expect(botoes.map((b: { text: string }) => b.text)).toEqual(['Agora não', 'Informar CPF']);
     botoes[1].onPress();
