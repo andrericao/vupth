@@ -278,6 +278,14 @@ limpar_marcador() {
   sed -E "s|' \+ NOME_CAMPANHA|${nome//&/\\&}|; s/'?\)\}\.\.\.( [A-Z]+)?\$//; s/\.\.\.( [A-Z]+)?\$//" \
     | grep -vF -e "' +" -e '${' | awk 'NF && !visto[$0]++'
 }
+# O motivo de uma etapa que passou sem testar, ou nada. Toda etapa que pula escreve PULADO-<ALGO> no console
+# (CAMPANHA, MULTA, TERMOS). So a CAMPANHA era lida, e a 41 pulada saiu verde em 25/12.
+motivo_do_pulo() { # $1 = console.txt  $2 = nome da campanha
+  local linhas motivo
+  linhas=$(grep -oP 'PULADO-[A-Z]+: \K.*' "$1" 2>/dev/null) || return 0
+  motivo=$(printf '%s\n' "$linhas" | limpar_marcador "$2" | head -1)
+  echo "${motivo:-pulou o teste; o motivo está no yaml da etapa}"
+}
 # Mesmo conserto do Partner (3884b47, DEC-68): o console do Maestro traz o evalScript sem avaliar, entao o
 # O_QUE de cada print vem do proprio yaml: a linha O_QUE logo abaixo do NOME do print.
 o_que_do_print() { # $1 = NOME do print
@@ -508,10 +516,11 @@ else
     fi
     juntar_para_o_andre "$RODADA/$arquivo"
     DURA=$(( $(date +%s) - INICIO )); DURA="$((DURA / 60))min$(printf '%02d' $((DURA % 60)))s"
-    if [ "$VOLTA" -eq 0 ] && grep -q 'PULADO-CAMPANHA:' "$RODADA/$arquivo/console.txt" 2>/dev/null; then
-      # maestro-campanha-cupom-e-link: sem a campanha no ar a etapa pula (nao e falha nem aprovacao).
-      CAMPANHA=$(grep -oP 'NOME_CAMPANHA: "\K[^"]+' "$DIR/avulsas/$arquivo.yaml" 2>/dev/null | head -1)
-      echo "⏭  $arquivo ($(grep -oP 'PULADO-CAMPANHA: \K.*' "$RODADA/$arquivo/console.txt" | limpar_marcador "$CAMPANHA" | head -1))" >> "$RODADA/relatorio.txt"
+    # maestro-campanha-cupom-e-link: sem a campanha no ar a etapa pula (nao e falha nem aprovacao).
+    CAMPANHA=$(grep -oP 'NOME_CAMPANHA: "\K[^"]+' "$DIR/avulsas/$arquivo.yaml" 2>/dev/null | head -1)
+    PULO=$(motivo_do_pulo "$RODADA/$arquivo/console.txt" "$CAMPANHA")
+    if [ "$VOLTA" -eq 0 ] && [ -n "$PULO" ]; then
+      echo "⏭  $arquivo ($PULO)" >> "$RODADA/relatorio.txt"
       rm -rf "${RODADA:?}/$arquivo"
     elif [ "$VOLTA" -eq 0 ]; then
       echo "✅ $arquivo ($DURA)" >> "$RODADA/relatorio.txt"
