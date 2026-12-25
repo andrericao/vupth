@@ -4,6 +4,15 @@
 # env: API, SENHA, EMAIL_CLIENTE, EMAIL_PROF, ATENDIMENTO_ID
 appId: ${APP_ID}
 ---
+# O lembrete "Pagamento pendente" abre sozinho uma vez a cada abertura do app e cobre as abas.
+- extendedWaitUntil:
+    visible:
+      id: "aviso-de-pendencia"
+    timeout: ${30000 * LENTO}
+    label: "55.00a · o lembrete do pagamento pendente aparece"
+- tapOn:
+    id: "pendencia-agora-nao"
+    label: "55.00b · Agora não fecha o lembrete"
 - tapOn:
     text: "Atendimentos"
     retryTapIfNoChange: true
@@ -99,3 +108,46 @@ appId: ${APP_ID}
 - assertNotVisible:
     id: "contestacao-enviada"
     label: "55.22 · nada foi enviado"
+# contestar-some-ao-fechar (DEC-304): a recusa vem gravada do servidor (refused_at). Antes, fechar o app apagava o caminho.
+- stopApp:
+    label: "55.23 · fecha o app"
+- launchApp:
+    permissions:
+      location: allow
+      notifications: deny
+    label: "55.24 · abre o app de novo, sem limpar"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "55.25 · fecha as caixas"
+# O lembrete "Pagamento pendente" abre sozinho uma vez a cada abertura do app e cobre as abas.
+- extendedWaitUntil:
+    visible:
+      id: "aviso-de-pendencia"
+    timeout: ${30000 * LENTO}
+    label: "55.25a · o lembrete do pagamento pendente aparece"
+- tapOn:
+    id: "pendencia-agora-nao"
+    label: "55.25b · Agora não fecha o lembrete"
+- tapOn:
+    text: "Atendimentos"
+    retryTapIfNoChange: true
+    label: "55.26 · volta a Atendimentos"
+- extendedWaitUntil:
+    visible:
+      id: "pagar-${ATENDIMENTO_ID}"
+    timeout: ${30000 * LENTO}
+    label: "55.27 · o pagamento segue pendente"
+- tapOn:
+    id: "pagar-${ATENDIMENTO_ID}"
+    label: "55.28 · abre o pagamento de novo"
+- extendedWaitUntil:
+    visible:
+      id: "contestar-nao-recebi"
+    timeout: ${30000 * LENTO}
+    label: "55.29 · ainda vê Eu paguei: contestar"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "55_contestar_depois_de_reabrir"
+      O_QUE: "Depois de fechar e abrir o app, o pagamento recusado ainda oferece Eu paguei: contestar (contestar-some-ao-fechar)."
+    label: "55.29p · print depois de reabrir"

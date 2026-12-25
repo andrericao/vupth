@@ -29,6 +29,14 @@ describe("Maestro 55 — contestar o não recebi", () => {
     expect(etapa.indexOf('ACAO: "recusar"')).toBeGreaterThan(etapa.indexOf('id: "pix-ja-paguei"\n    label: "55.06'));
   });
 
+  it("depois da recusa, fecha e abre o app e o contestar continua lá (contestar-some-ao-fechar)", () => {
+    const reabriu = etapa.indexOf("- stopApp", etapa.indexOf('ACAO: "recusar"'));
+    expect(reabriu).toBeGreaterThan(-1);
+    expect(etapa.indexOf("- launchApp", reabriu)).toBeGreaterThan(reabriu);
+    expect(etapa.slice(reabriu)).not.toContain("clearState: true");
+    expect(etapa.slice(reabriu)).toMatch(/visible:\n\s*id: "contestar-nao-recebi"\n/);
+  });
+
   it("a avulsa limpa o que criou", () => {
     expect(ler(".maestro/avulsas/55_contestar_nao_recebi.yaml")).toMatch(/onFlowComplete:[\s\S]*limpar\.yaml[\s\S]*---/);
   });
