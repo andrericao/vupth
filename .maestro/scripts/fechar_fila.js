@@ -25,10 +25,17 @@ function pedir(metodo, url, corpo, token) {
   return r.body ? json(r.body) : null;
 }
 
+// cpf-do-cliente (DEC-522): com o Asaas ligado, fila e agenda pedem o CPF. O numero e de teste e serve a todas as
+// contas. Backend anterior (404): segue sem ele.
+function informarCpf(token) {
+  try { pedir("PUT", "/clients/me/cpf", { cpf: "52998224725" }, token); } catch (e) { console.log("CPF nao informado: " + e); }
+}
+
 var emailFila = "fila_c" + TAG + "@teste.com";
 pedir("POST", "/auth/register", { email: emailFila, password: SENHA });
 var tokenFila = pedir("POST", "/auth/login", { email: emailFila, password: SENHA }).tokens.access_token;
 pedir("PATCH", "/profile/general-infos", { first_name: "Na fila" }, tokenFila);
+informarCpf(tokenFila);
 pedir("POST", "/attendances", { professionalId: PROF_ID, establishmentId: LOJA_ID, serviceItemIds: [SERVICO_ID] }, tokenFila);
 
 var token = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
