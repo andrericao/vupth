@@ -25,6 +25,7 @@ import { useClientAttendances } from "@hooks/useAttendances";
 import { useClientIntentions } from "@hooks/useIntentions";
 import { usePedidosAguardando } from "@hooks/usePedidosAguardando";
 import { cutRequestService } from "@services/cutRequestService";
+import { medir, simNao } from "@services/medicao";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import {
   textoDoAguardando,
@@ -229,6 +230,7 @@ export function Attendances() {
             setCancellingId(id);
             try {
               await intentionsService.cancel(id, accessToken, multa > 0 ? multa : undefined);
+              void medir("desistiu", { de: "agendamento", multa: simNao(multa > 0) });
               await refetchIntentions();
             } catch (error: any) {
               const doServidor = multaSemCiencia(error);

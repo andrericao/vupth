@@ -24,6 +24,7 @@ import { useTema } from "@hooks/useTema";
 import { saidaDaFila, ehToqueDuplo, avisoDaMultaDoServidor, AVISO_DO_SEGUNDO_TOQUE } from "@domain/queue/saidaDaFila";
 import { FaixaDaTolerancia } from "@components/FaixaDaTolerancia";
 import { pedidoDaResposta, avisoDoPedidoEnviado } from "@domain/queue/pedidoDeCorte";
+import { faixaDeEspera, medir, medirRecusa, simNao } from "@services/medicao";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { recusaAoEntrar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
 import { filaDoAtendimento } from "@domain/queue/reconciliar";
@@ -299,6 +300,7 @@ export function QueueStatus() {
           },
           accessToken!,
         );
+        void medir("entrou_na_fila", { espera: faixaDeEspera(estimatedWaitMinutes), cupom: simNao(couponCampaignId) });
         // Criado: o id é guardado mesmo com a tela fechada. Sem ele, a fila não se atualizava e o "Sair" não chamava o servidor.
         if (aindaEEstaEntrada()) await updateQueue({ attendanceId: data.id });
         if (mountedRef.current) {
@@ -306,6 +308,7 @@ export function QueueStatus() {
           if (aviso) alertaTipado(aviso.titulo, aviso.mensagem, undefined, { tipo: "informacao" });
         }
       } catch (error: any) {
+        medirRecusa(error);
         // Limpa a fila otimista para não deixar tarja/banner residual sem atendimento real.
         if (aindaEEstaEntrada()) await leaveQueue();
         if (mountedRef.current) {
@@ -490,6 +493,7 @@ export function QueueStatus() {
     try {
       if (attendanceId && accessToken) {
         await attendanceService.cancel(attendanceId, accessToken, valorConfirmado ?? undefined);
+        void medir("desistiu", { de: "fila", multa: simNao(valorConfirmado) });
       }
     } catch (error) {
       // Ciencia da multa: o servidor so tira da fila com o "Sim" ao valor que
@@ -750,6 +754,7 @@ export function QueueStatus() {
                     { professionalId, establishmentId, serviceItemIds: serviceItemIds ?? [] },
                     accessToken,
                   );
+                  void medir("solicitou", { tipo: "atendimento" });
                   // Guarda o pedido para o app avisar a resposta (usePedidoDeCorte).
                   const guardado = pedidoDaResposta(
                     pedido,
@@ -766,6 +771,7 @@ export function QueueStatus() {
                   Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
                   navigation.goBack();
                 } catch (error: any) {
+                  medirRecusa(error);
                   const code = error.response?.data?.code;
                   const msg =
                     code === "CUT_REQUEST_NOT_ALLOWED"

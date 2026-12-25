@@ -14,6 +14,12 @@ import { PedidoDeCorte } from '@domain/queue/pedidoDeCorte';
 // WebSocket (só com fila ativa) nem o push alcançavam quem só pediu corte.
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
 const mockAbrirLoja = jest.fn();
 jest.mock('@routes/navigationRef', () => ({ abrirLoja: (...a: unknown[]) => mockAbrirLoja(...a) }));
 jest.mock('@services/attendanceService', () => ({
@@ -68,6 +74,7 @@ describe('usePedidoDeCorte', () => {
     expect(fila.establishmentName).toBe('Barbearia');
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
     expect(Alert.alert).toHaveBeenCalledWith('Pedido aceito', expect.stringMatching(/Carlos aceitou/));
+    expect(mockMedir.mock.calls).toEqual([['recebeu_resposta', { resposta: 'aceita' }]]);
   });
 
   it('prazo vencido sem atendimento: avisa que não foi aceito e limpa', async () => {
@@ -89,6 +96,7 @@ describe('usePedidoDeCorte', () => {
     );
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
     expect(useQueueStore.getState().activeQueue).toBeNull();
+    expect(mockMedir.mock.calls).toEqual([['recebeu_resposta', { resposta: 'nao_aceita' }]]);
   });
 
   it('"Escolher outro" abre a loja; "Agendar" abre a loja já nos serviços do mesmo profissional', async () => {
