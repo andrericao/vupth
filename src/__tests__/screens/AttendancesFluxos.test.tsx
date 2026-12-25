@@ -252,42 +252,61 @@ describe('Atendimentos — multas pendentes', () => {
 });
 
 describe('Atendimentos — a fila viva', () => {
-  it('ao focar, atualiza o histórico e os agendamentos', () => {
+  it('ao focar, atualiza o histórico, os agendamentos, os pagamentos, as multas e os pedidos', () => {
     renderWithProviders(<Attendances />);
-    expect(mockRefetch).toHaveBeenCalled();
-    expect(mockRefetchIntentions).toHaveBeenCalled();
+    for (const buscar of [mockRefetch, mockRefetchIntentions, mockRefetchPendentes, mockRefetchMultas, mockRefetchAguardando]) {
+      expect(buscar).toHaveBeenCalled();
+    }
   });
 
   it('mostra a espera e o toque abre a fila', () => {
     const { getByText } = renderWithProviders(<Attendances />);
+    expect(getByText('15 min')).toBeTruthy();
     fireEvent.press(getByText('Barbearia'));
-    expect(mockParentNavigate).toHaveBeenCalledWith('homeTab', expect.objectContaining({ screen: 'queueStatus', pop: true }));
+    expect(mockParentNavigate).toHaveBeenCalledTimes(1);
+    expect(mockParentNavigate).toHaveBeenCalledWith('homeTab', {
+      screen: 'queueStatus',
+      pop: true,
+      params: {
+        professionalId: 'p1',
+        establishmentId: 'e1',
+        professionalName: 'Carlos',
+        establishmentName: 'Barbearia',
+        estimatedWaitMinutes: 15,
+      },
+    });
   });
 
-  it('em atendimento', () => {
-    contagem({ isBeingAttended: true, isInQueue: false });
-    expect(renderWithProviders(<Attendances />).getByText('Em atendimento')).toBeTruthy();
+  // Cada estado mostra só o seu texto, no card que abre a fila.
+  const TEXTOS = ['Em atendimento', 'Pausado', 'Você foi chamado', 'Calculando...', '15 min', 'Nenhum atendimento em andamento'];
+  it.each([
+    ['em atendimento', { isBeingAttended: true, isInQueue: false }, 'Em atendimento'],
+    ['pausado, fora da espera', { isPaused: true, isInQueue: false }, 'Pausado'],
+    ['atrasado', { isLate: true, isInQueue: false }, 'Você foi chamado'],
+    ['sem previsão', { remaining: null }, 'Calculando...'],
+  ])('%s: mostra só o texto do estado, e o toque abre a fila', (_nome, estado, texto) => {
+    contagem(estado);
+    const { queryByText, getByText } = renderWithProviders(<Attendances />);
+    expect(TEXTOS.filter((t) => queryByText(t))).toEqual([texto]);
+    fireEvent.press(getByText('Barbearia'));
+    expect(mockParentNavigate).toHaveBeenCalledWith('homeTab', expect.objectContaining({ screen: 'queueStatus' }));
   });
 
-  it('pausado', () => {
-    contagem({ isPaused: true });
-    expect(renderWithProviders(<Attendances />).getByText('Pausado')).toBeTruthy();
-  });
-
-  it('atrasado: "Você foi chamado"', () => {
-    contagem({ isLate: true, isInQueue: false });
-    expect(renderWithProviders(<Attendances />).getByText('Você foi chamado')).toBeTruthy();
-  });
-
-  it('sem previsão: "Calculando..."', () => {
-    contagem({ remaining: null });
-    expect(renderWithProviders(<Attendances />).getByText('Calculando...')).toBeTruthy();
-  });
-
-  it('carregando o histórico mostra o esqueleto', () => {
-    historico([], true);
+  it('fila que já acabou no aparelho: nenhum atendimento em andamento', () => {
+    contagem({ activeQueue: { ...FILA, status: 'FINISHED' }, isInQueue: false });
     const { queryByText } = renderWithProviders(<Attendances />);
-    expect(queryByText('Carlos')).toBeTruthy();
+    expect(TEXTOS.filter((t) => queryByText(t))).toEqual(['Nenhum atendimento em andamento']);
+    expect(queryByText('Barbearia')).toBeNull();
+  });
+
+  it('carregando o histórico não diz que está vazio; carregado sem nada, diz', () => {
+    historico([], true);
+    const carregando = renderWithProviders(<Attendances />);
+    expect(carregando.getByText('REALIZADOS')).toBeTruthy();
+    expect(carregando.queryByText('Nenhum atendimento realizado ainda')).toBeNull();
+    carregando.unmount();
+    historico([]);
+    expect(renderWithProviders(<Attendances />).getByText('Nenhum atendimento realizado ainda')).toBeTruthy();
   });
 
   it('a pílula volta ao topo', () => {
@@ -311,20 +330,34 @@ describe('Atendimentos — pedido de troca de fora da fila', () => {
     expect(mockRefetchOffers).toHaveBeenCalled();
   });
 
-  it('já fechado (422/404) some da lista do mesmo jeito', async () => {
-    mockCancelSwap.mockRejectedValue({ response: { status: 422 } });
+  // 409 SWAP_UNAVAILABLE (DEC-282): o pedido já encerrou no servidor.
+  it.each([422, 404, 409])('já fechado (%i) some da lista do mesmo jeito, sem erro', async (status) => {
+    mockCancelSwap.mockRejectedValue({ response: { status } });
     const { getByText } = renderWithProviders(<Attendances />);
     fireEvent.press(getByText('Cancelar'));
     await tocarNoAlerta('Cancelar pedido');
     expect(mockRemovePending).toHaveBeenCalledWith('o1');
+    expect(mockRefetchOffers).toHaveBeenCalled();
+    // Só a pergunta: nenhum aviso de erro depois dela.
+    expect(alertSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('outro erro avisa', async () => {
+  it('outro erro avisa e o pedido continua na lista', async () => {
     mockCancelSwap.mockRejectedValue({ response: { status: 500 } });
     const { getByText } = renderWithProviders(<Attendances />);
     fireEvent.press(getByText('Cancelar'));
     await tocarNoAlerta('Cancelar pedido');
     expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'Não foi possível cancelar o pedido. Tente de novo.');
+    expect(mockRemovePending).not.toHaveBeenCalled();
+    expect(getByText('Aguardando alguém da fila ceder o lugar')).toBeTruthy();
+  });
+
+  it('“Voltar” na pergunta não cancela nada', async () => {
+    const { getByText } = renderWithProviders(<Attendances />);
+    fireEvent.press(getByText('Cancelar'));
+    await tocarNoAlerta('Voltar');
+    expect(mockCancelSwap).not.toHaveBeenCalled();
+    expect(mockRemovePending).not.toHaveBeenCalled();
   });
 });
 
@@ -564,14 +597,29 @@ describe('Atendimentos — o que sobra (cobertura-98)', () => {
     contagem({ activeQueue: null, isInQueue: false });
     mockHistory.mockReturnValue({ data: undefined, isLoading: false, refetch: mockRefetch, isRefetching: false });
     mockIntentions = undefined;
-    expect(() => renderWithProviders(<Attendances />)).not.toThrow();
+    const { getByText, queryByTestId } = renderWithProviders(<Attendances />);
+    expect(getByText('Nenhum atendimento em andamento')).toBeTruthy();
+    expect(getByText('Nenhum atendimento realizado ainda')).toBeTruthy();
+    expect(queryByTestId('meus-agendamentos')).toBeNull();
+    expect(mockJoin).not.toHaveBeenCalled();
   });
 
-  it('atendimento ativo no histórico sem fila no aparelho: a fila volta', () => {
+  it('atendimento ativo no histórico sem fila no aparelho: a fila volta com a loja e o profissional', () => {
     contagem({ activeQueue: null, isInQueue: false });
     historico([{ ...REALIZADO, id: 'v1', status: 'SCHEDULED', scheduledTime: new Date().toISOString() }]);
     renderWithProviders(<Attendances />);
-    expect(mockJoin).toHaveBeenCalledWith(expect.objectContaining({ attendanceId: 'v1' }));
+    expect(mockJoin).toHaveBeenCalledWith(expect.objectContaining({
+      attendanceId: 'v1', professionalId: 'p1', professionalName: 'Carlos', establishmentId: 'e1', establishmentName: 'Barbearia', status: 'SCHEDULED',
+    }));
+  });
+
+  it('com fila viva no aparelho, ou só atendimento encerrado no histórico, a fila não é refeita', () => {
+    historico([{ ...REALIZADO, id: 'v1', status: 'SCHEDULED', scheduledTime: new Date().toISOString() }]);
+    renderWithProviders(<Attendances />).unmount();
+    contagem({ activeQueue: null, isInQueue: false });
+    historico([REALIZADO]);
+    renderWithProviders(<Attendances />);
+    expect(mockJoin).not.toHaveBeenCalled();
   });
 
   it('atendimento ativo no histórico e, no aparelho, só a fila antiga encerrada: a fila nova entra', () => {
@@ -663,8 +711,9 @@ describe('Atendimentos — notificacao-avaliar (CLI-33)', () => {
   it('pelo push, com o histórico ainda vazio: espera', () => {
     historico([]);
     mockRouteParams = { avaliar: 'r1' };
-    renderWithProviders(<Attendances />);
+    const { queryByText } = renderWithProviders(<Attendances />);
     expect(mockSetParams).not.toHaveBeenCalled();
+    expect(queryByText('avaliar-Carlos')).toBeNull();
   });
 });
 
