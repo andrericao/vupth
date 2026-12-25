@@ -98,7 +98,8 @@ export function ModalDePagamento() {
   const [erroRecebi, setErroRecebi] = useState(false);
   const [pixCopiado, setPixCopiado] = useState(false);
   const [copiaFalhou, setCopiaFalhou] = useState(false);
-  const recusado = recusadoPeloPush || recusadoAoVivo;
+  // contestar-some-ao-fechar (DEC-304): quem fechou o modal e voltou depois da recusa so a conhece pelo refused_at.
+  const recusado = recusadoPeloPush || recusadoAoVivo || !!pagamento?.refused_at;
 
   useEffect(() => {
     if (!pagando || !accessToken) return;

@@ -467,6 +467,23 @@ describe('ModalDePagamento — pelo Asaas', () => {
       expect(tela.queryByTestId('contestar-nao-recebi-form')).toBeNull();
     });
 
+    // contestar-some-ao-fechar: o refused_at do servidor vale mesmo sem o push e sem ter visto a recusa ao vivo.
+    it('recusado com o app fechado: ao voltar por Atendimentos, vê o aviso e ainda pode contestar', async () => {
+      get.mockResolvedValue({ data: { ...PIX, status: 'PENDING', claimed_at: null, refused_at: '2026-12-25T10:00:00Z', contested: false } });
+      act(() => usePendenciaStore.getState().pagar('a1'));
+      const tela = montar();
+      expect(await tela.findByTestId('contestar-nao-recebi')).toBeTruthy();
+      expect(tela.getByTestId('pix-recusado')).toBeTruthy();
+    });
+
+    it('já contestado: o refused_at continua vindo, mas o botão não volta', async () => {
+      get.mockResolvedValue({ data: { ...PIX, status: 'PENDING', refused_at: '2026-12-25T10:00:00Z', contested: true } });
+      act(() => usePendenciaStore.getState().pagar('a1'));
+      const tela = montar();
+      expect(await tela.findByTestId('contestacao-enviada')).toBeTruthy();
+      expect(tela.queryByTestId('contestar-nao-recebi')).toBeNull();
+    });
+
     it('sem a recusa e sem "Já paguei" antes, não há o que contestar', async () => {
       act(() => usePendenciaStore.getState().pagar('a1'));
       const tela = montar();

@@ -47,6 +47,8 @@ export type Pagamento = {
   /** Presente quando o pagamento sai pelo Asaas (o webhook confirma sozinho). */
   gateway?: GatewayDoPagamento | null;
   claimed_at?: string | null;
+  /** contestar-some-ao-fechar: quando o profissional disse "Não recebi"; volta a null num novo "Já paguei". Ausente no servidor antigo. */
+  refused_at?: string | null;
   /** F4: o profissional marcou "Recebi" e o cliente ainda nao confirmou. */
   declared?: boolean;
   /** F4: o cliente contestou o "Recebi". */
