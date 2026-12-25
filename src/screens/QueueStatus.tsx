@@ -16,6 +16,7 @@ import {
 import { RatingModal } from "@components/RatingModal";
 import { RescheduleModal } from "@components/RescheduleModal";
 import { MoreOptionsModal } from "@components/MoreOptionsModal";
+import { avisarCpfExigido } from "@utils/avisoDoCpf";
 import { avisarLimiteDeMultas } from "@utils/limiteDeMultas";
 import { SuaVezChegou } from "@components/SuaVezChegou";
 import { CarrosselDeCampanhas } from "@components/CarrosselDeCampanhas";
@@ -325,7 +326,8 @@ export function QueueStatus() {
             return;
           }
           // multa-bloqueia-entrada (DEC-83): com duas multas pendentes, o aviso com o "Pagar multa".
-          if (avisarLimiteDeMultas(error)) {
+          // cpf-do-cliente (DEC-522): 409 CPF_REQUIRED, o aviso com o "Informar CPF".
+          if (avisarLimiteDeMultas(error) || avisarCpfExigido(error)) {
             navigation.goBack();
             return;
           }

@@ -2,6 +2,7 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { DadosCadastrais } from '@screens/DadosCadastrais';
+import { useCpfStore } from '@stores/cpfStore';
 
 // dados-cadastrais-no-submenu (17/10): a tela que a linha "Dados cadastrais" do
 // Perfil abre, com as quatro linhas que antes ficavam expandidas.
@@ -66,6 +67,28 @@ beforeEach(() => {
 });
 
 describe('DadosCadastrais', () => {
+  // cpf-do-cliente (DEC-522).
+  it.each([
+    [{ required: true, informed: false }, 'Não informado', true],
+    [{ required: true, informed: true }, 'Informado', false],
+    [{ required: false, informed: false }, 'Opcional', false],
+  ])('CPF %j: a linha diz "%s" e abre a tela', async (situacao, texto, bolinha) => {
+    useCpfStore.getState().definir(situacao);
+    const { getByTestId, getByText, queryByTestId } = renderWithProviders(<DadosCadastrais />);
+    await act(async () => {});
+    expect(getByText(texto)).toBeTruthy();
+    expect(!!queryByTestId('dados-cpf-aviso')).toBe(bolinha);
+    fireEvent.press(getByTestId('dados-cpf'));
+    expect(mockNavigate).toHaveBeenCalledWith('editCpf');
+    act(() => useCpfStore.getState().definir(null));
+  });
+
+  it('sem saber a situação do CPF (Backend sem a rota), a linha não aparece', async () => {
+    const { queryByTestId } = renderWithProviders(<DadosCadastrais />);
+    await act(async () => {});
+    expect(queryByTestId('dados-cpf')).toBeNull();
+  });
+
   it('mostra nome, e-mail, senha oculta e o endereço principal', async () => {
     const { findByText, getByText } = renderWithProviders(<DadosCadastrais />);
     expect(await findByText('Rua A, 10 — Centro')).toBeTruthy();
