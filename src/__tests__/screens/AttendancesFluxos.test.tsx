@@ -546,7 +546,7 @@ describe('Atendimentos — realizados', () => {
     fireEvent.press(getByText('detalhe-avaliar'));
     expect(getByText('avaliar-Carlos')).toBeTruthy();
     fireEvent.press(getByText('avaliar-Carlos'));
-    await waitFor(() => expect(queryByText('avaliar-Carlos')).toBeNull());
+    await waitFor(() => expect(queryByText('avaliar-Carlos') === null).toBe(true));
   });
 
   it('o convite "Avaliar agora" abre a avaliação direto', () => {

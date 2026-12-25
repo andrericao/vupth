@@ -85,7 +85,7 @@ describe('PortaoDosTermos', () => {
     const { findByTestId, queryByTestId } = montar();
     fireEvent.press(await findByTestId('portao-dos-termos-li'));
     await waitFor(() => expect(registrar).toHaveBeenCalledWith(VERSAO_DOS_TERMOS));
-    await waitFor(() => expect(queryByTestId('portao-dos-termos')).toBeNull());
+    await waitFor(() => expect(queryByTestId('portao-dos-termos') === null).toBe(true));
   });
 
   it('o 409 de versão velha pede para fechar e abrir o app; a tela fica', async () => {

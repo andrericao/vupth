@@ -453,7 +453,7 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     fireEvent.press(getByTestId('more-option-cut'));
     fireEvent.press(await findByTestId('corte-assim-que-abrir'));
     await waitFor(() => expect(mockAvisoFim).toHaveBeenCalledWith('ENCERRADA'));
-    await waitFor(() => expect(queryByTestId('valor-com-cupom')).toBeNull());
+    await waitFor(() => expect(queryByTestId('valor-com-cupom') === null).toBe(true));
     mockCupons = [];
   });
 

@@ -379,7 +379,7 @@ describe('ModalDePagamento — pelo Asaas', () => {
       expect(tela.queryByTestId('pix-ja-paguei')).toBeNull();
       fireEvent.press(tela.getByTestId('pix-confirmar-recebi'));
       await waitFor(() => expect(acknowledge).toHaveBeenCalledWith('a1', 'tk'));
-      await waitFor(() => expect(tela.queryByTestId('pix-recebi')).toBeNull());
+      await waitFor(() => expect(tela.queryByTestId('pix-recebi') === null).toBe(true));
     });
 
     it('"Contestar" abre o motivo opcional e manda o contest; depois mostra que foi contestado', async () => {
