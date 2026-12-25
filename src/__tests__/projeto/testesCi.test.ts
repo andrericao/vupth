@@ -43,6 +43,12 @@ describe("tools/testes-ci.sh: um script para o PC e o GitHub (DEC-286)", () => {
     expect(afetado).not.toMatch(/--coverage/);
   });
 
+  // projeto-sempre-no-afetado (DEC-532, André 25/12): estes testes leem arquivos e o --changedSince nao os chama.
+  it("o --afetado roda sempre também src/__tests__/projeto, e a falha de qualquer um dos dois reprova", () => {
+    const afetado = script.slice(script.indexOf("--changedSince=\"$BASE\""));
+    expect(afetado).toMatch(/2>&1 &&\n\s*\$TRAVA npx jest --ci src\/__tests__\/projeto "\$@" 2>&1; echo \$\? > "\$CODIGO"/);
+  });
+
   it("o --afetado volta para o --tudo quando muda o que o grafo de imports não pega", () => {
     const linha = script.split("\n").find((l) => l.includes("grep -qE '^(package")) ?? "";
     for (const arquivo of ["package(-lock)?", "babel\\.config", "tsconfig", "jest", "__mocks__", "testes-ci", "com-trava-do-pc"]) {

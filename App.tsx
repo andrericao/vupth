@@ -72,6 +72,7 @@ import { aplicarOtaNaAbertura } from "@services/otaNaAbertura";
 
 import { useReconciliarFila } from "@hooks/useReconciliarFila";
 import { useAvisoDeAtraso } from "@hooks/useAvisoDeAtraso";
+import { useMedirAtendimento } from "@hooks/useMedirAtendimento";
 import { devePersistir, persisterDaAbertura, VALIDADE_MS } from "@services/queryPersist";
 import { medir } from "@services/medicao";
 import { confirmarAbertura, CONFIRMA_POR_TEMPO_MS, iniciarAbertura } from "./src/boot/aberturas";
@@ -250,6 +251,7 @@ export default function App() {
   // surdina", Andre 18/09). Fica aqui, e nao na tela da fila, porque o atraso
   // acontece justamente quando a pessoa nao esta olhando o app.
   useAvisoDeAtraso();
+  useMedirAtendimento();
   useContextoDoSentry();
 
   // Push (background/fechado): registra o device (POST /devices) quando autentica
