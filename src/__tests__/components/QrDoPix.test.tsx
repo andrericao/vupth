@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
 
 import { QrDoPix } from '@components/QrDoPix';
 import { lerQr, type Matriz } from '../utils/lerQr';
@@ -23,7 +23,8 @@ function desenho(codigo: string) {
   const d: string = t.UNSAFE_getAllByType(Path)[0].props.d;
   for (const [, j, i, q] of d.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g))
     for (let k = 0; k < Number(q); k += 1) m[Number(i)][Number(j) + k] = true;
-  return { m, lado, celula: qr.width / lado, contorno, letra, v };
+  const espelho = t.UNSAFE_queryAllByType(G).map((g) => g.props.transform).find(Boolean);
+  return { espelho, m, lado, celula: qr.width / lado, contorno, letra, v };
 }
 
 /** Os modulos sob a caixa inteira do V (letra e contorno): mais do que ele cobre de verdade. */
@@ -74,9 +75,11 @@ describe('QrDoPix', () => {
   });
 
   it('o V é o da marca, sem placa: só a letra e o contorno branco dela', () => {
-    const { contorno, letra } = desenho(ESTATICO);
+    const { contorno, letra, espelho } = desenho(ESTATICO);
     const marca = fs.readFileSync(path.resolve(__dirname, '../../../assets/marca/v.svg'), 'utf8');
     expect(letra.d).toBe(/ d="([^"]+)"/.exec(marca)?.[1]);
+    // DEC-546: riscos a esquerda, o mesmo espelho do arquivo.
+    expect(marca).toContain(`<g transform="${espelho}">`);
     expect(contorno).toMatchObject({ d: letra.d, fill: '#FFFFFF', stroke: '#FFFFFF', strokeWidth: CONTORNO });
   });
 
