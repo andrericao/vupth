@@ -8,7 +8,12 @@ import type { Cores } from "@domain/tema";
 // focado. Era um forest translucido (rgba) — o Pencil (Tab Bar Client v3)
 // especifica o token solido $green-tint, mesmo par usado nas pilulas de
 // selecao em outras telas (ex.: chip "Hoje" do relatorio no partner).
-export function TabPill({ focused, children }: { focused: boolean; children: ReactNode }) {
+export function TabPill({ focused, children, aviso }: {
+  focused: boolean;
+  children: ReactNode;
+  /** A bolinha de pendencia no canto do icone. */
+  aviso?: boolean;
+}) {
   const { cores } = useTema();
   return (
     <View
@@ -20,6 +25,13 @@ export function TabPill({ focused, children }: { focused: boolean; children: Rea
       }}
     >
       {children}
+      {aviso && (
+        <View
+          testID="aba-aviso"
+          accessibilityLabel="Há uma pendência"
+          style={{ position: "absolute", top: 3, right: 12, width: 8, height: 8, borderRadius: 4, backgroundColor: cores.danger }}
+        />
+      )}
     </View>
   );
 }

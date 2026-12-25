@@ -38,7 +38,14 @@ function pedir(metodo, url, corpo, token) {
   return r.body ? json(r.body) : null;
 }
 
+// cpf-do-cliente (DEC-522): com o Asaas ligado, fila e agenda pedem o CPF. O numero e de teste e serve a todas as
+// contas. Backend anterior (404): segue sem ele.
+function informarCpf(token) {
+  try { pedir("PUT", "/clients/me/cpf", { cpf: "52998224725" }, token); } catch (e) { console.log("CPF nao informado: " + e); }
+}
+
 var token = ACAO === "pode-marcar-falta" ? null : pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
+if (ACAO === "entrar" || ACAO === "concluir" || ACAO === "oferta-de-fora") informarCpf(token);
 if (ACAO === "pode-marcar-falta") {
   // bateria 2026-11-13_090946 (PJ2.05): 11 min de relogio nao bastaram. A tolerancia conta do horario
   // COMUNICADO ao cliente (LateArrivalService.noShowAvailableAt), nao da entrada: quem sabe e o servidor.
