@@ -13,3 +13,5 @@ else
 fi
 adb shell settings put secure spell_checker_enabled 1
 echo "Corretor religado."
+# A fonte ampliada (DEC-568), se a rodada a mudou.
+bash "$(dirname "$0")/fonte.sh" devolver

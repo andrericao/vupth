@@ -7,6 +7,7 @@
 #   bash .maestro/bateria.sh --regressao  # a regressao completa; recusa se a fumaca nao passou neste commit
 #   VUPTH_APP=teste bash .maestro/bateria.sh   # no app "VUPTH teste": o commit esperado e o da branch do item
 #   bash .maestro/bateria.sh --completa   # roda todas, sem perguntar
+#   VUPTH_FONTE=1.3 bash .maestro/bateria.sh ...  # com a fonte do celular ampliada; volta no fim (DEC-568)
 #   bash .maestro/bateria.sh --falhas     # so as que nao passaram, sem perguntar
 #   bash .maestro/bateria.sh --completa --publicar-ota  # publica o OTA da dev antes (publicar-ota.sh)
 #   bash .maestro/bateria.sh --falhas --device emulator-5554  # num aparelho
@@ -122,6 +123,9 @@ trap 'desligar_emulador' EXIT
 
 BATERIA=1 bash "$DIR/setup.sh" $PUBLICAR_OTA || exit 1
 trap 'bash "$DIR/restaurar.sh"; desligar_emulador' EXIT
+# testar-com-fonte-ampliada (DEC-568): depois do trap, para a fonte voltar tambem quando a etapa falhar. Sem
+# VUPTH_FONTE, devolve a de uma rodada que morreu no meio.
+if [ -n "$VUPTH_FONTE" ]; then bash "$DIR/fonte.sh" aplicar "$VUPTH_FONTE" || exit 1; else bash "$DIR/fonte.sh" devolver; fi
 
 # A branch da pasta: a dev no vupth, a feat/nativewind na worktree dela.
 BRANCH=$(git -C "$REPO" branch --show-current)
@@ -265,7 +269,8 @@ if [ "$FASE" = "regressao" ] && ! fumaca_neste_commit; then
   echo "⛔ A regressao so roda depois da fumaca verde neste commit ($COMMIT). Rode: bash .maestro/bateria.sh --fumaca"
   exit 3
 fi
-aprovar() { grep -vE "^$1 " "$APROVADOS" > "$APROVADOS.tmp"; echo "$1 $COMMIT" >> "$APROVADOS.tmp"; mv "$APROVADOS.tmp" "$APROVADOS"; }
+# Com a fonte ampliada o verde nao vale pela rodada normal (nem o contrario): nao entra em aprovados.txt.
+aprovar() { [ -z "$VUPTH_FONTE" ] || return 0; grep -vE "^$1 " "$APROVADOS" > "$APROVADOS.tmp"; echo "$1 $COMMIT" >> "$APROVADOS.tmp"; mv "$APROVADOS.tmp" "$APROVADOS"; }
 
 # Os prints "para o Andre" (apoio/para_o_andre.yaml) e a linha do que olhar.
 PARA_O_ANDRE="$RODADA/para-o-andre"
@@ -436,6 +441,7 @@ fi
 
 STATUS=0
 : > "$RODADA/relatorio.txt"
+[ -n "$VUPTH_FONTE" ] && echo "🔎 Fonte do celular ampliada: $VUPTH_FONTE" >> "$RODADA/relatorio.txt"
 [ -n "$AVISO_OTA" ] && echo "$AVISO_OTA" >> "$RODADA/relatorio.txt"
 VOLTA_00=0
 [ "$VERSAO_OK" = 0 ] && { rodar 00_atualizacao; VOLTA_00=$?; }
