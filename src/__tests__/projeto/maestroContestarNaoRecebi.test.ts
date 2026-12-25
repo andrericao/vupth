@@ -14,7 +14,7 @@ describe("Maestro 55 — contestar o não recebi", () => {
   it("cada id do pagamento que a etapa usa existe na tela", () => {
     const ids = [...etapa.matchAll(/id: "([a-z-]+)"/g)].map((m) => m[1]);
     expect(ids.length).toBeGreaterThan(5);
-    for (const id of new Set(ids)) expect(telas).toContain(`testID="${id}"`);
+    for (const id of new Set(ids)) expect(telas).toMatch(new RegExp(`testID=(\\{[^}\\n]*)?"${id}"`));
     expect(ler("src/screens/Attendances.tsx")).toContain("testID={`pagar-${p.attendance_id}`}");
     expect(ler("src/domain/pagamento/pendencia.ts")).toContain("Aguardando o profissional confirmar");
   });
