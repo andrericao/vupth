@@ -78,7 +78,7 @@ describe('SwapOffersModal — o lugar e o horário da troca', () => {
       <SwapOffersModal visible professionalId="p1" establishmentId="e1" onClose={jest.fn()} onChanged={jest.fn()} />,
     );
     expect(await findByText(/Aceitar troca/, {}, { timeout: 15000 })).toBeTruthy();
-    await waitFor(() => expect(queryByTestId('vaga-of1')).toBeNull());
+    await waitFor(() => expect(queryByTestId('vaga-of1') === null).toBe(true));
   });
 });
 

@@ -158,7 +158,7 @@ describe('SwapOffersModal — recusar', () => {
       fireEvent.press(botao);
     });
     expect(svc.refuse).toHaveBeenCalledWith('of1', 'tk');
-    await waitFor(() => expect(queryByText('Aceitar troca')).toBeNull());
+    await waitFor(() => expect(queryByText('Aceitar troca') === null).toBe(true));
     expect(useConviteDeTrocaStore.getState().encerrados).toContain('of1');
     expect(alertSpy).not.toHaveBeenCalled();
   });
@@ -171,7 +171,7 @@ describe('SwapOffersModal — recusar', () => {
       fireEvent.press(botao);
     });
     expect(alertSpy).toHaveBeenCalledWith('Pedido de troca', 'Este pedido não está mais disponível.');
-    await waitFor(() => expect(queryByText('Aceitar troca')).toBeNull());
+    await waitFor(() => expect(queryByText('Aceitar troca') === null).toBe(true));
   });
 
   it('outra falha: sai da lista sem aviso', async () => {
@@ -182,6 +182,6 @@ describe('SwapOffersModal — recusar', () => {
       fireEvent.press(botao);
     });
     expect(alertSpy).not.toHaveBeenCalled();
-    await waitFor(() => expect(queryByText('Aceitar troca')).toBeNull());
+    await waitFor(() => expect(queryByText('Aceitar troca') === null).toBe(true));
   });
 });

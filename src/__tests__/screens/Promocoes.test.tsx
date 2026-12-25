@@ -221,7 +221,7 @@ describe('Promoções', () => {
     });
     expect(mockJoin).toHaveBeenCalledWith('l', 'tk');
     // Participar leva à aba Ativas.
-    await waitFor(() => expect(queryByTestId('promocoes-disponiveis')).toBeNull());
+    await waitFor(() => expect(queryByTestId('promocoes-disponiveis') === null).toBe(true));
     expect(getByTestId('aba-promocoes-ativas').props.accessibilityState).toEqual({ selected: true });
   });
 
