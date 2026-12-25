@@ -5,10 +5,18 @@
 # O valor de antes fica num arquivo so por aparelho, no HOME: se a bateria morrer (cabo, falta de luz), a seguinte
 # devolve primeiro, e nunca guarda a fonte ampliada como se fosse a do dono do celular.
 export PATH="$PATH:$HOME/Android/Sdk/platform-tools"
-ARQ="${VUPTH_FONTE_ARQ:-$HOME/.cache/vupth-fonte-antes-${ANDROID_SERIAL:-unico}}"
+# O mesmo arquivo do Partner: sem --device, o serial vem do adb.
+PASTA="${VUPTH_FONTE_PASTA:-$HOME/.cache}"
+SERIAL="${ANDROID_SERIAL:-$(adb get-serialno </dev/null 2>/dev/null | tr -d "\r\n")}"
+[ "$SERIAL" = unknown ] && SERIAL=""
+ARQ="$PASTA/vupth-fonte-antes-$SERIAL"
 ler() { adb shell settings get system font_scale </dev/null | tr -d '\r\n'; }
 
 devolver() {
+  if [ -z "$SERIAL" ]; then
+    ls "$PASTA"/vupth-fonte-antes-* >/dev/null 2>&1 || return 0
+    echo "ERRO: sem celular no adb e ha uma fonte por devolver. Ligue o cabo e rode: bash .maestro/fonte.sh devolver"; return 1
+  fi
   [ -f "$ARQ" ] || return 0
   local antes; antes=$(cat "$ARQ")
   # "null": o celular nunca teve a fonte mexida; volta a ficar sem valor.
@@ -20,6 +28,7 @@ devolver() {
 
 aplicar() {
   [[ "$1" =~ ^[12](\.[0-9]+)?$ ]] || { echo "ERRO: VUPTH_FONTE aceita de 1 a 2.99 (veio '$1')"; return 2; }
+  [ -n "$SERIAL" ] || { echo "ERRO: sem celular no adb; nada mudou."; return 1; }
   devolver || return 1
   local antes; antes=$(ler)
   [[ "$antes" =~ ^([0-9.]+|null)$ ]] || { echo "ERRO: nao li a fonte do celular; nada mudou."; return 1; }

@@ -8,10 +8,10 @@ const MAESTRO = join(__dirname, "../../../.maestro");
 const ler = (f: string) => readFileSync(join(MAESTRO, f), "utf8");
 
 /** Um celular de mentira: o adb guarda a fonte num arquivo; "solto" e o cabo fora. */
-function celular(fonte: string) {
+function celular(fonte: string, serial = "") {
   const pasta = mkdtempSync(join(tmpdir(), "fonte-"));
   const valor = join(pasta, "valor");
-  const guardado = join(pasta, "antes");
+  const guardado = join(pasta, "vupth-fonte-antes-SERIAL1");
   const solto = join(pasta, "solto");
   mkdirSync(join(pasta, "bin"));
   writeFileSync(valor, fonte);
@@ -20,6 +20,7 @@ function celular(fonte: string) {
     adb,
     `#!/bin/bash
 [ -e "${solto}" ] && exit 1
+[ "$1" = get-serialno ] && echo SERIAL1 && exit
 case "$3" in
   get) cat "${valor}" ;;
   put) printf %s "$6" > "${valor}" ;;
@@ -35,7 +36,7 @@ esac
     rodar: (...args: string[]) =>
       spawnSync("bash", [join(MAESTRO, "fonte.sh"), ...args], {
         encoding: "utf8",
-        env: { ...process.env, PATH: `${join(pasta, "bin")}:${process.env.PATH}`, VUPTH_FONTE_ARQ: guardado },
+        env: { ...process.env, PATH: `${join(pasta, "bin")}:${process.env.PATH}`, VUPTH_FONTE_PASTA: pasta, ANDROID_SERIAL: serial },
       }).status,
   };
 }
@@ -54,6 +55,14 @@ describe("bateria Maestro com a fonte ampliada", () => {
     c.rodar("aplicar", "1.3");
     expect(c.rodar("aplicar", "1.5")).toBe(0);
     expect([c.valor(), c.guardado()]).toEqual(["1.5", "0.85"]);
+  });
+
+  it("com ou sem --device, o arquivo e o mesmo: o do serial (o Partner usa esse nome)", () => {
+    for (const serial of ["", "SERIAL1"]) {
+      const c = celular("0.85", serial);
+      c.rodar("aplicar", "1.3");
+      expect(c.guardado()).toBe("0.85");
+    }
   });
 
   it("celular sem valor volta a ficar sem valor", () => {
