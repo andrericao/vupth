@@ -54,6 +54,12 @@ describe('o desfecho do pedido de corte', () => {
   it('o aceite ganha do prazo: chegou tarde, ainda é aceito', () => {
     expect(desfechoDoPedido(pedido, [att({})], pedido.expiraEm! + 10 * 60_000).tipo).toBe('aceito');
   });
+
+  it('pedido de outro dia: estar hoje na fila do mesmo profissional não é o aceite', () => {
+    const deOutroDia = { ...pedido, expiraEm: null };
+    for (const status of ['SCHEDULED', 'LATE', 'IN_PROGRESS', 'PAUSED'] as const)
+      expect(desfechoDoPedido(deOutroDia, [att({ status })], CRIADO + 60_000).tipo).toBe('aguardando');
+  });
 });
 
 describe('o pedido a partir da resposta do servidor', () => {

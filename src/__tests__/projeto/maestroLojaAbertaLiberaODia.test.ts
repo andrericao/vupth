@@ -59,6 +59,15 @@ describe("Maestro 49 — loja aberta libera o dia", () => {
     expect(ler("src/components/DaySelector.tsx")).toContain("`Dia ${day.dayNumber}`");
   });
 
+  it("a solicitação de amanhã só vira aceite quando o profissional aceita, e aí é agendamento, não fila", () => {
+    const passos = ["49.22", "49.25", "49.27", "49.28", "49.29 ", "49.31", "49.32 "].map((p) => etapa.indexOf(`"${p}`));
+    expect(passos.every((p) => p > -1)).toBe(true);
+    expect([...passos].sort((a, b) => a - b)).toEqual(passos);
+    expect(etapa).toMatch(/assertNotVisible:\s*\n\s*text: "Pedido aceito"/);
+    expect(ler("src/screens/Attendances.tsx")).toContain("testID={`cancelar-pedido-${p.id}`}");
+    expect(ler("src/domain/queue/pedidoDeCorte.ts")).toContain("`Aguardando resposta · ${quando}");
+  });
+
   it("fica fora da bateria padrão até o conserto do Backend chegar ao staging (BAK abrir-loja-libera-o-dia)", () => {
     expect(ler(".maestro/bateria.sh")).not.toMatch(/ETAPAS_PADRAO="[^"]*\b49\b/);
   });

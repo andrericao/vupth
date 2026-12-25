@@ -36,6 +36,9 @@ export interface PedidoDeCorte {
 /** O timer do servidor nega no prazo; a folga cobre relogio e poll atrasados. */
 export const FOLGA_DO_PRAZO_MS = 60_000;
 
+/** So o pedido com prazo (o de hoje) vira atendimento na fila quando e aceito. */
+export const respostaVemPelaFila = (pedido: PedidoDeCorte): boolean => pedido.expiraEm != null;
+
 export type DesfechoDoPedido =
   | { tipo: 'aceito'; atendimento: ClientAttendance }
   | { tipo: 'sem_resposta' }
@@ -51,6 +54,8 @@ export function desfechoDoPedido(
   historico: ClientAttendance[],
   agora: number,
 ): DesfechoDoPedido {
+  // O de outro dia, aceito, vira agendamento: nao entra na fila, e quem avisa a resposta e o servidor (CUT_*).
+  if (!respostaVemPelaFila(pedido)) return { tipo: 'aguardando' };
   const atendimento = historico.find(
     (a) => a.professionalId === pedido.professionalId && estaAtivo(a.status),
   );

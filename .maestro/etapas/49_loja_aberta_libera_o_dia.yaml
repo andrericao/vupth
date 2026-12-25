@@ -112,3 +112,72 @@ appId: ${APP_ID}
 - runFlow:
     file: ../apoio/fechar_aviso.yaml
     label: "49.20 · fecha o aviso"
+# pedido-de-outro-dia-aceito-sem-resposta (25/12): o app tomava o atendimento de hoje pelo aceite do pedido de amanha e
+# dizia "Pedido aceito" sem o profissional responder. O vigia consulta a cada 15 s: espera uma volta inteira.
+- extendedWaitUntil:
+    visible: "Pedido aceito"
+    timeout: ${20000 * LENTO}
+    optional: true
+    label: "49.21 · dá tempo de um aviso errado aparecer"
+- assertNotVisible:
+    text: "Pedido aceito"
+    label: "49.22 · ninguém respondeu: o app não diz Pedido aceito"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "49.23 · fecha os avisos ao vivo"
+# agenda-liberada-e-solicitacao (DEC-302): o cliente ve "aguardando" e pode cancelar.
+- tapOn:
+    text: "Atendimentos"
+    label: "49.24 · toca em Atendimentos"
+- scrollUntilVisible:
+    element: "Aguardando resposta · amanhã às [0-9]{2}:[0-9]{2}.*"
+    timeout: ${40000 * LENTO}
+    label: "49.25 · o pedido de amanhã aparece como Aguardando resposta"
+- assertVisible:
+    id: "cancelar-pedido-.*"
+    label: "49.26 · com o Cancelar"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "49_pedido_aguardando"
+      O_QUE: "Atendimentos: o pedido de amanhã em AGUARDANDO, com o horário estimado e o Cancelar (DEC-302)."
+    label: "49.26p · print do pedido aguardando"
+# aceite-agendado (CLI-10): aceito, o pedido de outro dia vira agendamento naquele dia.
+- runScript:
+    file: ../scripts/responder_pedido.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${EMAIL_PROF}
+      ACAO: accept
+    label: "49.27 · o profissional aceita (API)"
+- extendedWaitUntil:
+    visible: "(Pedido aceito|Pedido de atendimento aceito)"
+    timeout: ${60000 * LENTO}
+    label: "49.28 · agora sim, o aviso do aceite"
+- assertNotVisible:
+    text: ".*já está na fila.*"
+    label: "49.29 · o aviso não diz que a pessoa está na fila"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "49_pedido_de_amanha_aceito"
+      O_QUE: "O aviso do aceite do pedido de amanhã, com o dia do agendamento e sem dizer que a pessoa já está na fila."
+    label: "49.29p · print do aviso do aceite"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "49.30 · fecha o aviso"
+- evalScript: "${const d = new Date(); d.setDate(d.getDate() + 1); output.AMANHA = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')}"
+- scrollUntilVisible:
+    element: "Agendado para ${output.AMANHA} às [0-9]{2}:[0-9]{2}.*"
+    timeout: ${60000 * LENTO}
+    label: "49.31 · o card diz Agendado para amanhã, com a hora"
+- assertNotVisible:
+    text: "Aguardando resposta · amanhã.*"
+    label: "49.32 · e o pedido saiu do Aguardando"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "49_agendado_para_amanha"
+      O_QUE: "Atendimentos: o pedido aceito virou agendamento, com Agendado para dd/MM às HH:mm de amanhã (aceite-agendado)."
+    label: "49.32p · print do agendamento de amanhã"

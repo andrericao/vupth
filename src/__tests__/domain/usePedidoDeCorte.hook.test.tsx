@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Alert } from 'react-native';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { usePedidoDeCorte } from '@hooks/usePedidoDeCorte';
@@ -113,6 +113,27 @@ describe('usePedidoDeCorte', () => {
     expect(mockAbrirLoja).toHaveBeenLastCalledWith('e1');
     botoes.find((b) => b.text === 'Agendar')!.onPress();
     expect(mockAbrirLoja).toHaveBeenLastCalledWith('e1', 'p1');
+  });
+
+  it('pedido de outro dia, com a pessoa hoje na fila do mesmo profissional: não diz que foi aceito', async () => {
+    const hoje = { id: 'att-hoje', professionalId: 'p1', establishmentId: 'e1', status: 'SCHEDULED', scheduledTime: new Date().toISOString(), services: [] };
+    mockHistory.mockResolvedValue({ data: [hoje] });
+    // Um pedido de hoje, de outro profissional, mantem a consulta ligada: o de outro dia passa pelo vigia.
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: null }), pedido({ id: 'cr2', professionalId: 'p2' })] });
+
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+
+    await waitFor(() => expect(mockHistory).toHaveBeenCalled());
+    await act(async () => {});
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(useQueueStore.getState().activeQueue).toBeNull();
+    expect(usePedidoDeCorteStore.getState().pedidos.map((p) => p.id)).toEqual(['cr1', 'cr2']);
+  });
+
+  it('só com pedido de outro dia, nenhum request: quem avisa a resposta é o servidor', () => {
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: null })] });
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+    expect(mockHistory).not.toHaveBeenCalled();
   });
 
   it('dentro do prazo e sem atendimento: não diz nada e mantém o pedido', async () => {
