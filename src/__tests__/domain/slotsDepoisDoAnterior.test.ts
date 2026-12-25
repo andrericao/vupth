@@ -1,3 +1,7 @@
+/**
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { computeAvailableSlots } from '@domain/schedule/slots';
 import { horariosDoDia } from '@domain/schedule/encaixe';
 import { formatClockTime } from '@domain/queue/types';

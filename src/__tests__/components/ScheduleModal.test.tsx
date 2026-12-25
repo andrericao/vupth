@@ -1,3 +1,8 @@
+/**
+ * O horario da loja, sem o fuso, e o de Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
 import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 
@@ -128,6 +133,50 @@ describe('ScheduleModal — barra de encaixe', () => {
     const aviso = alerta.mock.calls.findIndex(([titulo]) => titulo === 'Agendado');
     expect(props.onAgendado.mock.invocationCallOrder[0]).toBeLessThan(alerta.mock.invocationCallOrder[aviso]);
     alerta.mockRestore();
+  });
+
+  // fuso-da-loja (DEC-519): loja em Manaus, celular em São Paulo. A semana sem datas vale a qualquer hora do teste.
+  it('loja em outro fuso: os botões são da loja, o escolhido mostra as duas horas e o servidor recebe o instante certo', async () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    (intentionsService.create as jest.Mock).mockResolvedValue({ data: {} });
+    const semana = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+    (establishmentService.getHours as jest.Mock).mockResolvedValue({
+      data: {
+        configured: true, time_zone: 'America/Manaus', exceptions: [], upcoming: [],
+        weekly: semana.map((day) => ({ day, closed: false, opens: '09:00', closes: '11:00' })),
+      },
+    });
+    const { getAllByRole, findByTestId, getByTestId, queryByTestId } = abrir();
+    await act(async () => {});
+    fireEvent.press(getAllByRole('button')[1]);
+    expect(await findByTestId('horario-09:00')).toBeTruthy();
+    expect(queryByTestId('horario-10:30')).toBeNull();
+    expect(getByTestId('horario-da-loja')).toHaveTextContent('Horário da loja');
+    // i-do-fuso (DEC-524).
+    fireEvent.press(getByTestId('info-do-fuso'));
+    expect(alerta.mock.calls[0].slice(0, 2)).toEqual([
+      'Fuso horário',
+      'Fuso da loja: Manaus (UTC−4).\nFuso do seu celular: São Paulo (UTC−3).',
+    ]);
+    fireEvent.press(getByTestId('horario-09:30'));
+    expect(getByTestId('horario-da-loja')).toHaveTextContent('09:30 (horário da loja) · 10:30 no seu celular');
+    await act(async () => {
+      fireEvent.press(getByTestId('confirmar-agendamento'));
+    });
+    expect((intentionsService.create as jest.Mock).mock.calls[0][0].desiredTime).toMatch(/T13:30:00/); // 09:30 em Manaus
+    await waitFor(() =>
+      expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringContaining('às 09:30 (horário da loja) · 10:30 no seu celular')),
+    );
+    alerta.mockRestore();
+  });
+
+  it('loja no mesmo fuso: uma hora só, sem a linha', async () => {
+    const { getAllByRole, findByTestId, queryByTestId } = abrir();
+    await act(async () => {});
+    fireEvent.press(getAllByRole('button')[1]);
+    fireEvent.press(await findByTestId('horario-09:30'));
+    expect(queryByTestId('horario-da-loja')).toBeNull();
+    expect(queryByTestId('info-do-fuso')).toBeNull();
   });
 
   it('tolerância: aparece com o horário escolhido e vai a escolhida (DEC-313)', async () => {

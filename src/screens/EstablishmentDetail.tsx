@@ -40,6 +40,8 @@ import { enderecoEmUmaLinha, linkDoMapa } from "@domain/establishment/endereco";
 import { contatosDaLoja } from "@domain/establishment/contatos";
 import { formatWaitTime } from "@domain/queue/types";
 import { useEstablishment, useEstablishmentHours, useProfessionalsWithQueue } from "@hooks/useEstablishments";
+import { InfoDoFuso } from "@components/InfoDoFuso";
+import { horaDiferente } from "@domain/establishment/fusoDaLoja";
 import { proximaAbertura, resumoDeHoje, semanaParaExibir } from "@domain/establishment/horarios";
 import { useQueueSocket } from "@hooks/useQueueSocket";
 import { useFavoritesStore } from "@stores/favoritesStore";
@@ -334,6 +336,8 @@ export function EstablishmentDetail() {
   const hojeTexto = resumoDeHoje(horarios, agora);
   const reabre = !isOpen ? proximaAbertura(horarios, agora) : null;
   const semana = semanaParaExibir(horarios, agora);
+  // fuso-da-loja (DEC-519): a semana fica no horário da loja; com o celular em outra hora, uma linha avisa.
+  const semanaEmOutroFuso = horaDiferente(agora.getTime(), horarios?.time_zone);
   const endereco = enderecoEmUmaLinha(establishment.address);
   const mapa = linkDoMapa(establishment.address);
   const contatos = contatosDaLoja(establishment);
@@ -497,10 +501,11 @@ export function EstablishmentDetail() {
           >
             <HStack alignItems="center" gap="$2" mt="$2">
               <Clock size={14} color={cores.textSecondary} />
-              <Text size="sm" color="$brandTextSecondary">
+              <Text size="sm" color="$brandTextSecondary" flexShrink={1}>
                 {hojeTexto}
                 {reabre ? ` · ${reabre}` : ""}
               </Text>
+              <InfoDoFuso ms={agora.getTime()} fuso={horarios?.time_zone} />
               {semana.length > 0 && (
                 <ChevronDown
                   size={14}
@@ -557,6 +562,11 @@ export function EstablishmentDetail() {
 
         {mostrarSemana && semana.length > 0 && (
           <VStack mt="$2" gap="$1" testID="semana">
+            {semanaEmOutroFuso && (
+              <Text size="xs" color="$brandTextSecondary" testID="semana-horario-da-loja">
+                Horário da loja
+              </Text>
+            )}
             {semana.map((linha) => (
               <HStack key={linha.dia} justifyContent="space-between">
                 <Text
