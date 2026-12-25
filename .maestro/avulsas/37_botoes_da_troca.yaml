@@ -38,6 +38,95 @@ onFlowComplete:
       NOTIFICACOES: "allow"
     label: "37.P0 · prepara a etapa"
 
+# Bateria 2026-12-25_004723 (37.T3, Xiaomi, duas vezes): o app so pede a permissao e o token depois de entrar na fila
+# pela TELA; sem isso o diagnostico diz "permissão NEGADA no aparelho". O mesmo caminho da 13 e da 40: entra pela tela,
+# permite a caixa do sistema, se vier, e sai pela API.
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "37.A1 · abre a loja de teste"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "37.A2 · escolhe o serviço"
+- tapOn:
+    id: "primary-queue"
+    label: "37.A3 · toca em primary-queue"
+- runFlow:
+    file: ../apoio/confirmar_chegada.yaml
+    label: "37.A3b · confirma o aviso 'Esteja na loja', se vier"
+# Bateria 09/11 21:18 (40.A4): a caixa do sistema veio ANTES do Entendi.
+# Notificacoes PERMITIDAS nesta etapa: permite e segue.
+- extendedWaitUntil:
+    visible: "(Entendi|Allow|ALLOW|Permitir|PERMITIR)"
+    timeout: ${60000 * LENTO}
+    label: "37.A4 · espera Entendi ou a caixa do sistema"
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_allow_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
+    label: "37.A4b · permite a caixa do sistema, se veio antes do Entendi"
+- extendedWaitUntil:
+    visible: "Entendi"
+    timeout: ${15000 * LENTO}
+    optional: true
+    label: "37.A4c · espera o Entendi"
+- runFlow:
+    when:
+      visible: "Entendi"
+    commands:
+      - tapOn:
+          text: "Entendi"
+    label: "37.A5 · toca em Entendi"
+- repeat:
+    times: 3
+    while:
+      visible: "É quase a sua vez!"
+    commands:
+      # bateria 10/11 09:27 (40.A6): a caixa "É quase a sua vez!" fechou sozinha entre a checagem e o toque
+      # (a vez chegou: a tela ja era "Sua vez chegou!") e o toque reprovava. O toque e opcional.
+      - tapOn:
+          id: "dialogo-botao-0"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+    label: "37.A6 · fecha o push da vez, se cobre a tela 10"
+# A tela 10 (push-accept) esta oculta (DEC-149): a caixa do sistema vem direto. Se ja foi permitida no 37.A4b, segue.
+- extendedWaitUntil:
+    visible:
+      id: "com.android.permissioncontroller:id/permission_allow_button"
+    timeout: ${15000 * LENTO}
+    optional: true
+    label: "37.A9 · a caixa do sistema aparece (se ainda nao veio no 40.A4)"
+- runFlow:
+    when:
+      visible:
+        id: "com.android.permissioncontroller:id/permission_allow_button"
+    commands:
+      - tapOn:
+          id: "com.android.permissioncontroller:id/permission_allow_button"
+    label: "37.AA · permite"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "sair-da-ativa"
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+    label: "37.AB · sai da fila pela API"
 # O backend precisa do token de push antes de o app ir para o segundo plano (a mesma espera da 13.T1 a 13.T3).
 - tapOn:
     text: "Perfil"
