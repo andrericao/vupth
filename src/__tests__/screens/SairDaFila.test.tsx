@@ -16,6 +16,12 @@ let mockRemaining = 20;
 let mockValor: number | null = null;
 let mockIsento = false;
 
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
 // A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({
@@ -176,6 +182,24 @@ describe('QueueStatus — sair da fila (D15)', () => {
     expect(attendanceService.cancel).toHaveBeenCalledWith('a1', 'tk', 3);
     expect(mockNavigate).toHaveBeenCalledWith('home', undefined, { pop: true });
     expect(mockLeave).toHaveBeenCalled();
+    expect(mockMedir.mock.calls).toEqual([['desistiu', { de: 'fila', multa: 'sim' }]]);
+    alerta.mockRestore();
+  });
+
+  it('o servidor recusou a saída, ou já não estava na fila: não conta como desistência', async () => {
+    mockRemaining = 90;
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    for (const status of [500, 404]) {
+      (attendanceService.cancel as jest.Mock).mockRejectedValueOnce({ response: { status } });
+      const { getByTestId, unmount } = renderWithProviders(<QueueStatus />);
+      tocar(getByTestId);
+      await act(async () => {
+        tocar(getByTestId);
+      });
+      unmount();
+    }
+    expect(attendanceService.cancel).toHaveBeenCalledTimes(2);
+    expect(mockMedir).not.toHaveBeenCalled();
     alerta.mockRestore();
   });
 
@@ -190,6 +214,7 @@ describe('QueueStatus — sair da fila (D15)', () => {
     expect(alerta).not.toHaveBeenCalled();
     // Sem multa, não há o que confirmar: nenhum valor vai junto.
     expect(attendanceService.cancel).toHaveBeenCalledWith('a1', 'tk', undefined);
+    expect(mockMedir.mock.calls).toEqual([['desistiu', { de: 'fila', multa: 'nao' }]]);
     alerta.mockRestore();
   });
 
