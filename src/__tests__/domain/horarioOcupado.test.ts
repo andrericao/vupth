@@ -11,7 +11,9 @@ import { abrirDoHorarioOcupado, avisarHorarioOcupado, esquecerHorariosOcupados }
 // aviso-de-horario-ocupado (DEC-515, BAK-30)
 
 const mockAbrirLoja = jest.fn();
+const mockMedir = jest.fn();
 jest.mock('expo-secure-store');
+jest.mock('@services/medicao', () => ({ medir: (...a: unknown[]) => mockMedir(...a) }));
 jest.mock('@routes/navigationRef', () => ({ abrirLoja: (...a: unknown[]) => mockAbrirLoja(...a) }));
 
 const guardado = {
@@ -80,6 +82,14 @@ describe('com o app aberto', () => {
     expect(alerta).toHaveBeenCalledTimes(1);
     mostrarAvisoComAppAberto({ body: TEXTO, data: { ...DO_PUSH, cutRequestId: 'c2' } });
     expect(alerta).toHaveBeenCalledTimes(2);
+  });
+
+  // medicao-na-fila (DEC-490): o horário ocupado também é uma resposta à solicitação.
+  it('conta a resposta uma vez, mesmo pelo WebSocket e pelo push', async () => {
+    avisarHorarioOcupado({ cutRequestId: 'c1', establishmentId: 'e1', professionalId: null }, TEXTO);
+    mostrarAvisoComAppAberto({ body: TEXTO, data: DO_PUSH });
+    await assentar();
+    expect(mockMedir.mock.calls).toEqual([['recebeu_resposta', { resposta: 'nao_aceita' }]]);
   });
 
   it('sem o profissional na mensagem, usa o do pedido guardado', async () => {

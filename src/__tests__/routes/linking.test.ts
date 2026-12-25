@@ -72,6 +72,8 @@ describe('o link para compartilhar (24/09)', () => {
   it('as páginas legais têm URL pública (paginas-legais: a Play Store pede)', () => {
     expect(JSON.stringify(telaDoCaminho('/privacidade', opcoes))).toContain('privacy');
     expect(JSON.stringify(telaDoCaminho('/excluir-conta', opcoes))).toContain('excluirConta');
+    // excluir-pela-web: o link do e-mail leva o token ate a tela.
+    expect(JSON.stringify(telaDoCaminho('/excluir-conta?token=tk1', opcoes))).toContain('"token":"tk1"');
     expect(JSON.stringify(telaDoCaminho('/termos', opcoes))).toContain('terms');
   });
 });

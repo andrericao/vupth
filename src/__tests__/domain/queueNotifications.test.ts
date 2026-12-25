@@ -125,7 +125,7 @@ describe('handleQueueNotification', () => {
     for (const type of ['CUT_ACCEPTED', 'CUT_REFUSED', 'CUT_EXPIRED'] as const) {
       const f = { ...fx(), pedidoDeCorteRespondido: jest.fn() };
       handleQueueNotification({ ...notif(type), cutRequestId: 'c1' }, f);
-      expect(f.pedidoDeCorteRespondido).toHaveBeenCalledWith('c1');
+      expect(f.pedidoDeCorteRespondido).toHaveBeenCalledWith('c1', type === 'CUT_ACCEPTED' ? 'aceita' : 'nao_aceita');
       expect(f.alert).toHaveBeenCalledTimes(1);
       const g = { ...fx(), pedidoDeCorteRespondido: jest.fn() };
       handleQueueNotification(notif(type), g);

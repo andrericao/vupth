@@ -48,7 +48,7 @@ describe("tools/com-trava-do-pc.sh", () => {
   it("o jest usa só a trava do PC, nunca a do celular", () => {
     const script = fs.readFileSync(path.join(ROOT, "tools/testes-ci.sh"), "utf8");
     expect(script).toMatch(/^TRAVA="sh tools\/com-trava-do-pc\.sh"$/m);
-    expect(script.match(/\$TRAVA npx jest/g)).toHaveLength(2);
+    expect(script.match(/\$TRAVA npx jest/g)).toHaveLength(3);
     expect(script).not.toMatch(/vupth-maestro\.lock/);
   });
 });

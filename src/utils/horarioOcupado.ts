@@ -10,6 +10,7 @@ import {
 import { abrirLoja } from "@routes/navigationRef";
 import { queryClient } from "@services/queryClient";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
+import { pedidoRespondido } from "@utils/pedidoRespondido";
 
 const avisados = new Set<string>();
 
@@ -18,7 +19,7 @@ async function encerrarPedido(id: string): Promise<void> {
   const store = usePedidoDeCorteStore.getState();
   // O toque pode abrir o app fechado, antes de os pedidos guardados serem lidos: sem ler, nao haveria o que tirar.
   if (store.pedidos.length === 0) await store.restaurar();
-  await store.remover(id);
+  await pedidoRespondido(id, "nao_aceita");
   await queryClient.invalidateQueries({ queryKey: ["cut-requests-mine"] });
 }
 

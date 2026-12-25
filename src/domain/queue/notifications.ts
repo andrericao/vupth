@@ -24,7 +24,7 @@ export interface QueueNotificationEffects {
   // START_WITHOUT_CODE (DEC-303): pergunta "Foi você?" (confirma ou contesta o inicio sem codigo).
   inicioSemCodigo?: (attendanceId: string) => void;
   // CUT_* (aceite-agendado): o pedido teve resposta; sai do aparelho (o de outro dia ficava guardado para sempre).
-  pedidoDeCorteRespondido?: (cutRequestId: string) => void;
+  pedidoDeCorteRespondido?: (cutRequestId: string, resposta: 'aceita' | 'nao_aceita') => void;
   // CUT_EXPIRED com SLOT_TAKEN (DEC-515): outra pessoa ficou com o horario; avisa e leva a escolher outro.
   horarioDoPedidoOcupado?: (ocupado: HorarioOcupado, mensagem: string) => void;
 }
@@ -67,11 +67,11 @@ export function handleQueueNotification(
     // aceite-agendado: o de outro dia vira agendamento, e a mensagem do servidor ja diz
     // "voce esta agendado para <dia>".
     case 'CUT_ACCEPTED':
-      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId, 'aceita');
       fx.alert('Pedido aceito', notif.message);
       break;
     case 'CUT_REFUSED':
-      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId, 'nao_aceita');
       fx.alert('Pedido recusado', notif.message);
       break;
     case 'CUT_EXPIRED': {
@@ -80,7 +80,7 @@ export function handleQueueNotification(
         fx.horarioDoPedidoOcupado(ocupado, notif.message);
         break;
       }
-      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId, 'nao_aceita');
       fx.alert('Pedido expirou', notif.message);
       break;
     }
