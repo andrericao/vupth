@@ -8,7 +8,9 @@ import {
   AVISO_DO_LINK_ENVIADO,
   CONTA_EXCLUIDA,
   LINK_INVALIDO,
+  LINK_NAO_CONFERIDO,
   emailValido,
+  linkNaoValeMais,
   mensagemDaExclusaoPorLink,
 } from "@domain/conta/exclusaoPorLink";
 import { fs } from "@stores/fonteStore";
@@ -23,6 +25,8 @@ export function ExcluirPorLink({ token }: { token?: string }) {
   const [enviado, setEnviado] = useState(false);
   const [conta, setConta] = useState<string | null>(null);
   const [linkRuim, setLinkRuim] = useState(false);
+  const [naoConferiu, setNaoConferiu] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
   const [senha, setSenha] = useState("");
   const [excluida, setExcluida] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -34,11 +38,16 @@ export function ExcluirPorLink({ token }: { token?: string }) {
     authService
       .conferirLinkDeExclusao(token)
       .then(({ data }) => vivo && setConta(data.email))
-      .catch(() => vivo && setLinkRuim(true));
+      .catch((e) => {
+        if (!vivo) return;
+        // Sem rede o link pode estar bom: oferece conferir de novo, em vez de mandar pedir outro.
+        if (linkNaoValeMais(e)) setLinkRuim(true);
+        else setNaoConferiu(true);
+      });
     return () => {
       vivo = false;
     };
-  }, [token]);
+  }, [token, tentativa]);
 
   async function pedirLink() {
     if (!emailValido(email)) {
@@ -65,9 +74,8 @@ export function ExcluirPorLink({ token }: { token?: string }) {
       await authService.confirmarExclusao(token, senha);
       setExcluida(true);
     } catch (e) {
-      const msg = mensagemDaExclusaoPorLink(e);
-      if (msg === LINK_INVALIDO) setLinkRuim(true);
-      setErro(msg);
+      if (linkNaoValeMais(e)) setLinkRuim(true);
+      else setErro(mensagemDaExclusaoPorLink(e));
     } finally {
       setOcupado(false);
     }
@@ -84,6 +92,24 @@ export function ExcluirPorLink({ token }: { token?: string }) {
       <VStack gap="$2" testID="exclusao-concluida">
         {titulo("Conta excluída")}
         <Text size="sm" color="$brandTextSecondary">{CONTA_EXCLUIDA}</Text>
+      </VStack>
+    );
+  }
+
+  if (token && naoConferiu) {
+    return (
+      <VStack gap="$3" testID="exclusao-nao-conferiu">
+        {titulo("Excluir a conta pelo link")}
+        <Text size="sm" color="$brandDanger">{LINK_NAO_CONFERIDO}</Text>
+        <Button
+          title="Tentar de novo"
+          variant="outline"
+          onPress={() => {
+            setNaoConferiu(false);
+            setTentativa((n) => n + 1);
+          }}
+          testID="exclusao-conferir-de-novo"
+        />
       </VStack>
     );
   }
