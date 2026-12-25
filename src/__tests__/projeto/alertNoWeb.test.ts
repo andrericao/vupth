@@ -80,6 +80,24 @@ describe('o Alert do web mostra o que o app tem a dizer', () => {
     expect(document.querySelector('.vupth-alert-backdrop')).not.toBeNull();
   });
 
+  it('cancelarNoX: o cancelar vira o X do canto, e nao um botao da pilha (DEC-535)', () => {
+    const fechar = jest.fn();
+    const outro = jest.fn();
+    const botoes = [{ text: 'Fechar', style: 'cancel', onPress: fechar }, { text: 'Escolher outro', onPress: outro }];
+    alertWeb('Horario ocupado', 'Msg', botoes, { cancelarNoX: true });
+    expect([...document.querySelectorAll('.vupth-alert-btn')].map((b) => b.textContent)).toEqual(['Escolher outro']);
+    const x = document.querySelector<HTMLElement>('.vupth-alert-x')!;
+    expect(x.getAttribute('aria-label')).toBe('Fechar');
+    x.click();
+    expect(fechar).toHaveBeenCalledTimes(1);
+    expect(outro).not.toHaveBeenCalled();
+    expect(document.querySelector('.vupth-alert-backdrop')).toBeNull();
+
+    alertWeb('Horario ocupado', 'Msg', botoes);
+    expect(document.querySelector('.vupth-alert-x')).toBeNull();
+    expect(document.querySelectorAll('.vupth-alert-btn')).toHaveLength(2);
+  });
+
   it('e um dialogo de verdade para leitor de tela', () => {
     alertWeb('Erro', 'Senha incorreta');
     const dlg = document.querySelector('.vupth-alert-backdrop')!;

@@ -61,6 +61,21 @@ describe("instalarDialogoNativo", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it("cancelarNoX chega à caixa do app e não vai para o Alert do sistema (DEC-535)", () => {
+    const botoes = [{ text: "Fechar", style: "cancel" }, { text: "Escolher outro" }];
+    const comCaixa = alvoFalso();
+    instalarDialogoNativo({ plataforma: "android", alvo: comCaixa as any, hostMontado: () => true });
+    comCaixa.alert("Horário ocupado", "msg", botoes, { cancelarNoX: true });
+    expect(useDialogoStore.getState().atual?.cancelarNoX).toBe(true);
+
+    const semCaixa = alvoFalso();
+    const original = semCaixa.alert;
+    instalarDialogoNativo({ plataforma: "android", alvo: semCaixa as any, hostMontado: () => false });
+    semCaixa.alert("Horário ocupado", "msg", botoes, { cancelarNoX: true });
+    jest.advanceTimersByTime(ESPERA_DO_HOST_MS);
+    expect(original).toHaveBeenCalledWith("Horário ocupado", "msg", botoes, {});
+  });
+
   it("🔴 SEM host montado, cai no Alert ORIGINAL — nunca ficar mudo", () => {
     // Trocar o diálogo por um modal que ninguém desenha reproduz exatamente o
     // defeito que estávamos consertando na web: o app deixa de falar.

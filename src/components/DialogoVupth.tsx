@@ -1,5 +1,5 @@
 import { Animated, Modal, View, Text, Pressable, ScrollView, BackHandler, StyleSheet } from "react-native";
-import { CircleDollarSign, CircleX, Info, TriangleAlert, type LucideIcon } from "lucide-react-native";
+import { CircleDollarSign, CircleX, Info, TriangleAlert, X, type LucideIcon } from "lucide-react-native";
 import { useEffect } from "react";
 
 import { useDialogoStore, type DialogoNaTela } from "@stores/dialogo.store";
@@ -148,9 +148,30 @@ export function DialogoVupth() {
           ) : (
             <CartaoSemTipo atual={mostrado} responder={responder} />
           )}
+          <FecharNoX atual={mostrado} responder={responder} />
         </Animated.View>
       </View>
     </Modal>
+  );
+}
+
+// O "cancel" que virou X (`cancelarNoX`, DEC-535) sai da pilha de botoes. O indice dos outros nao muda.
+const ficaNaPilha = (atual: DialogoNaTela, i: number) => !(atual.cancelarNoX && atual.botoes[i].estilo === "cancel");
+
+function FecharNoX({ atual, responder }: Cartao) {
+  const { cores } = useTema();
+  const i = atual.botoes.findIndex((b) => b.estilo === "cancel");
+  if (!atual.cancelarNoX || i < 0) return null;
+  return (
+    <Pressable
+      testID="dialogo-fechar-x"
+      accessibilityRole="button"
+      accessibilityLabel={atual.botoes[i].texto}
+      onPress={() => responder(i)}
+      style={{ position: "absolute", top: 6, right: 6, width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+    >
+      <X size={20} color={cores.textPrimary} />
+    </Pressable>
   );
 }
 
@@ -175,6 +196,7 @@ function CartaoSemTipo({ atual, responder }: Cartao) {
           fontSize: fs(18),
           letterSpacing: -0.4,
           color: cores.textPrimary,
+          paddingRight: atual.cancelarNoX ? 32 : 0,
         }}
       >
         {atual.titulo}
@@ -199,6 +221,7 @@ function CartaoSemTipo({ atual, responder }: Cartao) {
 
       <View style={{ gap: 12 }}>
         {atual.botoes.map((botao, i) => {
+          if (!ficaNaPilha(atual, i)) return null;
           const peso = pesoDoBotao(atual.botoes, i);
           const vazado = peso !== "solido";
           const perigo = peso === "vazado-perigo";
@@ -323,7 +346,7 @@ function CartaoComTipo({
           original, e o id da bateria também: o destrutivo tem id fixo, os outros
           vêm da posição na lista, não da posição na tela. */}
       <View style={{ gap: 8, marginTop: 14 }}>
-        {ordemDosBotoes(atual.botoes).map((i) => {
+        {ordemDosBotoes(atual.botoes).filter((i) => ficaNaPilha(atual, i)).map((i) => {
           const botao = atual.botoes[i];
           const cor = aparenciaDoBotao(papelDoBotao(atual.botoes, i), tema);
           return (

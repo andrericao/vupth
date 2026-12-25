@@ -49,6 +49,8 @@ export function avisarHorarioOcupado(ocupado: HorarioOcupado, mensagem?: string 
           { text: OCUPADO_BOTAO, onPress: () => abrirLoja(para.loja, para.profissional) },
         ]
       : [{ text: "OK" }],
+    // horario-ocupado-com-x (DEC-535): o fechar e o X da caixa. O tipo do Alert so conhece o que e do sistema.
+    para ? ({ cancelarNoX: true } as never) : undefined,
   );
 }
 

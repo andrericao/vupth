@@ -5,7 +5,7 @@
 export const OCUPADO_TITULO = 'Horário ocupado';
 export const OCUPADO_MENSAGEM = 'O horário que você pediu acabou de ser ocupado. Escolha outro.';
 export const OCUPADO_BOTAO = 'Escolher outro';
-export const OCUPADO_FECHAR = 'Agora não';
+export const OCUPADO_FECHAR = 'Fechar';
 
 export interface HorarioOcupado {
   cutRequestId: string;

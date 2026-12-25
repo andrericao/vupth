@@ -139,3 +139,59 @@ describe('o que sobra do diálogo (cobertura-98)', () => {
     expect(respondido).toBe(0);
   });
 });
+
+// horario-ocupado-com-x (DEC-535): o cancelar vira um X no canto; o voltar do Android faz o mesmo que ele.
+describe('o cancelar no X', () => {
+  beforeEach(() => {
+    handler = null;
+    useDialogoStore.setState({ atual: null, fila: [] });
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_e, h) => {
+      handler = h as () => boolean;
+      return { remove: jest.fn() } as never;
+    });
+  });
+
+  const abrir = (tipo?: 'atencao') => {
+    const resposta: { i: number | null } = { i: null };
+    act(() => {
+      abrirDialogo({
+        titulo: 'Horário ocupado',
+        botoes: [{ texto: 'Fechar', estilo: 'cancel' }, { texto: 'Escolher outro' }],
+        cancelarNoX: true,
+        tipo,
+      }).then((i) => (resposta.i = i));
+    });
+    return resposta;
+  };
+
+  it.each([undefined, 'atencao' as const])('tipo %s: um X e um botão só; o X responde o cancelar', async (tipo) => {
+    const tela = render(<DialogoVupth />);
+    const resposta = abrir(tipo);
+    expect(tela.queryByText('Fechar')).toBeNull();
+    expect(tela.queryByTestId('dialogo-botao-0')).toBeNull();
+    expect(tela.getByTestId('dialogo-botao-1')).toBeTruthy();
+    expect(tela.getByTestId('dialogo-fechar-x').props.accessibilityLabel).toBe('Fechar');
+    await act(async () => {
+      fireEvent.press(tela.getByTestId('dialogo-fechar-x'));
+    });
+    expect(resposta.i).toBe(0);
+  });
+
+  it('o voltar do Android fecha, não escolhe outro', async () => {
+    render(<DialogoVupth />);
+    const resposta = abrir();
+    await act(async () => {
+      handler!();
+    });
+    expect(resposta.i).toBe(0);
+  });
+
+  it('sem pedir, o cancelar continua botão e não há X', () => {
+    const tela = render(<DialogoVupth />);
+    act(() => {
+      abrirDialogo({ titulo: 'Sair?', botoes: [{ texto: 'Não', estilo: 'cancel' }, { texto: 'Sim' }] });
+    });
+    expect(tela.getByTestId('dialogo-botao-0')).toBeTruthy();
+    expect(tela.queryByTestId('dialogo-fechar-x')).toBeNull();
+  });
+});

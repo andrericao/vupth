@@ -61,15 +61,17 @@ describe('horarioOcupado', () => {
 describe('com o app aberto', () => {
   it('avisa com o texto do servidor, tira o pedido do aparelho e recarrega a lista', async () => {
     mostrarAvisoComAppAberto({ title: 'x', body: TEXTO, data: DO_PUSH });
-    expect(alerta).toHaveBeenCalledWith('Horário ocupado', TEXTO, expect.anything());
+    expect(alerta.mock.calls[0].slice(0, 2)).toEqual(['Horário ocupado', TEXTO]);
     await assentar();
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
     expect(recarregar).toHaveBeenCalledWith({ queryKey: ['cut-requests-mine'] });
   });
 
-  it('“Escolher outro” leva ao profissional; “Agora não” só fecha', () => {
+  // horario-ocupado-com-x (DEC-535): sem "Agora não"; o fechar é o X da caixa.
+  it('“Escolher outro” leva ao profissional; o X só fecha', () => {
     mostrarAvisoComAppAberto({ body: TEXTO, data: DO_PUSH });
-    expect(botoes().map((b) => b.text)).toEqual(['Agora não', 'Escolher outro']);
+    expect(botoes().map((b) => b.text)).toEqual(['Fechar', 'Escolher outro']);
+    expect(alerta.mock.calls[0][3]).toEqual({ cancelarNoX: true });
     expect(botoes()[0].onPress).toBeUndefined();
     expect(mockAbrirLoja).not.toHaveBeenCalled();
     botoes()[1].onPress?.();
@@ -103,6 +105,7 @@ describe('com o app aberto', () => {
   it('sem saber a loja, só informa', () => {
     avisarHorarioOcupado({ cutRequestId: 'c9', establishmentId: null, professionalId: null }, TEXTO);
     expect(botoes()).toEqual([{ text: 'OK' }]);
+    expect(alerta.mock.calls[0][3]).toBeUndefined();
   });
 });
 
