@@ -180,7 +180,7 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
                 {(() => {
                   const vaga = fila ? vagaNaFila(fila, o.requesterAttendanceId, lidoEm) : null;
                   // pedido-de-troca-mostra-horario: o horario do Backend (offeredTime) vale primeiro.
-                  const horario = textoDoHorarioDaTroca(o.offeredTime, vaga);
+                  const horario = textoDoHorarioDaTroca(o.offeredTime, vaga, o.time_zone);
                   return horario ? (
                     <Text size="sm" fontFamily="$heading" color="$brandTextPrimary" mt="$1" testID={`vaga-${o.id}`}>
                       {horario}
@@ -214,9 +214,9 @@ export function SwapOffersModal({ visible, professionalId, establishmentId, onCl
               <HStack key={o.id} alignItems="center" justifyContent="space-between">
                 <VStack flex={1}>
                   <Text size="sm" color="$brandTextPrimary">{myOfferText(o.direction)}</Text>
-                  {textoDoHorarioDoMeuPedido(o.offeredTime) && (
+                  {textoDoHorarioDoMeuPedido(o.offeredTime, o.time_zone) && (
                     <Text size="xs" color="$brandTextSecondary" testID={`meu-horario-${o.id}`}>
-                      {textoDoHorarioDoMeuPedido(o.offeredTime)}
+                      {textoDoHorarioDoMeuPedido(o.offeredTime, o.time_zone)}
                     </Text>
                   )}
                 </VStack>

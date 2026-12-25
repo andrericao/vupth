@@ -1,3 +1,8 @@
+/**
+ * O horario da loja, sem o fuso, e o de Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { Alert } from 'react-native';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
@@ -29,6 +34,7 @@ jest.mock('@services/medicao', () => ({
   medirRecusa: (...a: unknown[]) => mockMedirRecusa(...a),
 }));
 // A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn().mockResolvedValue('1'), setItemAsync: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));

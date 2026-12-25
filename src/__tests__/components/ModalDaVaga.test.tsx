@@ -1,3 +1,8 @@
+/**
+ * A hora e a da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { Alert } from 'react-native';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
@@ -12,6 +17,7 @@ import { navigateFromNotification } from '@routes/navigationRef';
 const mockAceitar = jest.fn();
 const mockMonitoramentos = jest.fn();
 const mockServicos = jest.fn();
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('@services/vagaService', () => ({
   vagaService: {
     aceitar: (...a: unknown[]) => mockAceitar(...a),

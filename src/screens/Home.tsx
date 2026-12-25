@@ -38,7 +38,8 @@ import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
 import { TextoQueCabe } from "@components/TextoQueCabe";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
-import { formatWaitTime, formatClockTime } from "@domain/queue/types";
+import { textoDaHora } from "@domain/establishment/fusoDaLoja";
+import { formatWaitTime } from "@domain/queue/types";
 import { fs } from "@stores/fonteStore";
 import { marcarPosicaoNaLista } from "@domain/establishment/posicaoNaLista";
 
@@ -546,7 +547,7 @@ export function Home() {
             <Text fontFamily="$body" fontSize={fs(14)} color="$brandTextSecondary">
               {p.establishmentName ? `${p.establishmentName} · ` : ""}
               {/* Pedido para outro dia (DEC-27): sem prazo — ele decide quando abrir a agenda. */}
-              {p.expiraEm != null ? `resposta até ${formatClockTime(new Date(p.expiraEm))}` : "o profissional responde quando abrir a agenda"}
+              {p.expiraEm != null ? `resposta até ${textoDaHora(p.expiraEm, p.time_zone)}` : "o profissional responde quando abrir a agenda"}
             </Text>
           </VStack>
         </Box>

@@ -8,6 +8,7 @@ import { useMostraPosicao } from '@hooks/useMostraPosicao';
 // profissional. Escondida, o número grande e as bolinhas somem; o tempo fica.
 
 // A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn().mockResolvedValue('1'), setItemAsync: jest.fn() }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));

@@ -13,6 +13,7 @@ let mockAtual: Record<string, unknown> | null = null;
 const mockParams = { professionalId: 'p1', establishmentId: 'e1', serviceItemIds: ['s1'] as string[] | undefined };
 
 // A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store');
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));

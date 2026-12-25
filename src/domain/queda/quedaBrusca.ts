@@ -1,4 +1,4 @@
-import { formatClockTime } from '@domain/queue/types';
+import { Fuso, textoDaHora } from '@domain/establishment/fusoDaLoja';
 
 // Queda brusca da estimativa (DEC-128, André, 29/10; contrato do Backend 028748a e 59ee957).
 // O push SUDDEN_DROP traz `newTime`, `previousTime` e `windowUntil` (texto; "null" quando não há). Sem janela (espera
@@ -6,8 +6,8 @@ import { formatClockTime } from '@domain/queue/types';
 
 export type QuedaBrusca = {
   attendanceId: string;
-  /** O horário novo, "HH:mm"; null quando o push não trouxe um válido. */
-  horario: string | null;
+  /** O horário novo (ms); null quando o push não trouxe um válido. */
+  horario: number | null;
   /** Até quando vale a janela sem multa (ms); null = sem janela. */
   janelaAte: number | null;
 };
@@ -23,17 +23,16 @@ export function msDoTexto(valor: unknown): number | null {
 export function quedaBruscaDoPush(data: unknown): QuedaBrusca | null {
   const d = (data ?? {}) as { type?: unknown; attendanceId?: unknown; newTime?: unknown; windowUntil?: unknown };
   if (d.type !== 'SUDDEN_DROP' || typeof d.attendanceId !== 'string' || !d.attendanceId) return null;
-  const novo = msDoTexto(d.newTime);
   return {
     attendanceId: d.attendanceId,
-    horario: novo == null ? null : formatClockTime(new Date(novo)),
+    horario: msDoTexto(d.newTime),
     janelaAte: msDoTexto(d.windowUntil),
   };
 }
 
-/** O título do popup: "Sua vez adiantou para 14:40!" (ou sem o horário, se não veio). */
-export function tituloDaQueda(horario: string | null): string {
-  return horario ? `Sua vez adiantou para ${horario}!` : 'Sua vez adiantou!';
+/** O título do popup: "Sua vez adiantou para 14:40!", na hora da loja (ou sem o horário, se não veio). */
+export function tituloDaQueda(horario: number | null, fuso?: Fuso): string {
+  return horario != null ? `Sua vez adiantou para ${textoDaHora(horario, fuso)}!` : 'Sua vez adiantou!';
 }
 
 /** O cronômetro "mm:ss" do que falta da janela; 00:00 depois que acabou. */

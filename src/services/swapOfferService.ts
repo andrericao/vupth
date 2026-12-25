@@ -60,6 +60,8 @@ export interface SwapOfferResponse {
   arrivalNoticeMinutes?: number | null;
   /** pedido-de-fora-da-fila (DEC-289, Backend 64bad8e7): o fim da espera; nulo dentro da fila. */
   expiresAt?: string | null;
+  /** O fuso da loja (DEC-519). Ausente = Backend anterior: vale São Paulo. */
+  time_zone?: string | null;
 }
 
 export const swapOfferService = {

@@ -1,5 +1,5 @@
 import { SwapOfferDirection } from '@services/swapOfferService';
-import { formatClockTime } from './types';
+import { Fuso, textoDaHora } from '@domain/establishment/fusoDaLoja';
 
 // Textos da troca (C13) do ponto de vista certo. Sem nome do solicitante (o
 // backend não expõe) — a DIREÇÃO diz o que acontece se eu aceitar.
@@ -164,19 +164,19 @@ export function vagaNaFila(
 export function textoDoHorarioDaTroca(
   offeredTime: string | null | undefined,
   vaga: { posicao: number; horarioMs: number } | null,
+  fuso?: Fuso,
 ): string | null {
-  const doServidor = offeredTime ? new Date(offeredTime) : null;
-  const horario = doServidor && !Number.isNaN(doServidor.getTime()) ? doServidor : vaga ? new Date(vaga.horarioMs) : null;
-  if (!horario) return null;
-  const hora = formatClockTime(horario);
+  const doServidor = Date.parse(offeredTime ?? '');
+  const ms = Number.isNaN(doServidor) ? vaga?.horarioMs : doServidor;
+  if (ms == null) return null;
+  const hora = textoDaHora(ms, fuso);
   return vaga ? `Você vai para o ${vaga.posicao}º lugar, por volta de ${hora}` : `Você passa a ser atendido por volta de ${hora}`;
 }
 
 /** O proprio pedido (MEUS PEDIDOS): o horario que quem aceitar fica. */
-export function textoDoHorarioDoMeuPedido(offeredTime: string | null | undefined): string | null {
-  const d = offeredTime ? new Date(offeredTime) : null;
-  if (!d || Number.isNaN(d.getTime())) return null;
-  return `Quem aceitar fica com o horário de ${formatClockTime(d)}`;
+export function textoDoHorarioDoMeuPedido(offeredTime: string | null | undefined, fuso?: Fuso): string | null {
+  const ms = Date.parse(offeredTime ?? '');
+  return Number.isNaN(ms) ? null : `Quem aceitar fica com o horário de ${textoDaHora(ms, fuso)}`;
 }
 
 /** nao-reenviar-pedido-de-troca: algum pedido meu ainda aberto (o `/swap-offers/me` so lista OPEN). */

@@ -1,3 +1,8 @@
+/**
+ * A hora e a da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { Alert } from 'react-native';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
@@ -11,6 +16,7 @@ import { abrirMudarMinhaVez, navigateFromNotification } from '@routes/navigation
 const mockAck = jest.fn();
 const mockNeed = jest.fn();
 const mockPass = jest.fn();
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('@services/suddenDropService', () => ({
   suddenDropService: {
     ack: (...a: unknown[]) => mockAck(...a),
@@ -25,7 +31,7 @@ jest.mock('@routes/navigationRef', () => ({
 
 const abrir = (janelaAte: number | null) =>
   act(() => {
-    useQuedaBruscaStore.getState().abrir({ attendanceId: 'a1', horario: '14:40', janelaAte });
+    useQuedaBruscaStore.getState().abrir({ attendanceId: 'a1', horario: new Date(2026, 9, 29, 14, 40).getTime(), janelaAte });
   });
 
 describe('ModalDeQuedaBrusca (DEC-128)', () => {

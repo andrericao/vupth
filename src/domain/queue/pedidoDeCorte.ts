@@ -2,7 +2,7 @@ import { ClientAttendance } from '@services/attendanceService';
 
 import { quandoDoPedido } from './horarioDoCorte';
 import { estaAtivo } from './reconciliar';
-import { formatClockTime } from './types';
+import { textoDaHora } from '@domain/establishment/fusoDaLoja';
 
 // O pedido de corte (loja fechada para novos) e a RESPOSTA que o cliente nunca
 // via (teste do Andre de 25/09: "nao sabe se foi aceita ou nao, nem por
@@ -31,6 +31,8 @@ export interface PedidoDeCorte {
    * para outro dia (DEC-27, Backend d8039b5): vale ate o profissional decidir.
    */
   expiraEm: number | null;
+  /** O fuso da loja (DEC-519). Ausente (Backend anterior ou pedido guardado antes): vale São Paulo. */
+  time_zone?: string | null;
 }
 
 /** O timer do servidor nega no prazo; a folga cobre relogio e poll atrasados. */
@@ -61,16 +63,17 @@ export function desfechoDoPedido(
 
 /** Monta o pedido a partir da resposta do `POST /attendances/cut-requests`. */
 export function pedidoDaResposta(
-  resposta: { id: string; created_at?: string | null; expires_at?: string | null },
+  resposta: { id: string; created_at?: string | null; expires_at?: string | null; time_zone?: string | null },
   contexto: Pick<PedidoDeCorte, 'professionalId' | 'professionalName' | 'establishmentId' | 'establishmentName'>,
   agora: number,
 ): PedidoDeCorte {
   const criadoEm = Date.parse(resposta.created_at ?? '') || agora;
+  const base = { id: resposta.id, ...contexto, criadoEm, ...(resposta.time_zone ? { time_zone: resposta.time_zone } : {}) };
   // `expires_at: null` = pedido para outro dia, sem prazo (DEC-27). Sem o campo
   // (backend anterior) ou ilegivel, vale o contrato antigo: 5 minutos.
-  if (resposta.expires_at === null) return { id: resposta.id, ...contexto, criadoEm, expiraEm: null };
+  if (resposta.expires_at === null) return { ...base, expiraEm: null };
   const expiraEm = Date.parse(resposta.expires_at ?? '') || criadoEm + 5 * 60_000;
-  return { id: resposta.id, ...contexto, criadoEm, expiraEm };
+  return { ...base, expiraEm };
 }
 
 /**
@@ -83,7 +86,7 @@ export function pedidoDaResposta(
  * quando a pessoa escolheu o horário: é o único lugar que repete o que ela pediu.
  */
 export function avisoDoPedidoEnviado(
-  pedido: Pick<PedidoDeCorte, 'professionalName' | 'expiraEm'>,
+  pedido: Pick<PedidoDeCorte, 'professionalName' | 'expiraEm' | 'time_zone'>,
   quando?: string,
   estimado = false,
 ): { titulo: string; mensagem: string } {
@@ -91,7 +94,7 @@ export function avisoDoPedidoEnviado(
   const prefixo = quando ? `Você pediu para ${quando}. ` : '';
   const resposta =
     pedido.expiraEm != null
-      ? `${nome} responde até ${formatClockTime(new Date(pedido.expiraEm))}.`
+      ? `${nome} responde até ${textoDaHora(pedido.expiraEm, pedido.time_zone)}.`
       : `${nome} responde quando abrir a agenda desse dia.`;
   // DEC-302: em dia sem agenda o horario e estimado (outro pedido pode ajusta-lo ate 10 min).
   const aviso = estimado && quando ? ` ${HORARIO_ESTIMADO}` : '';
@@ -116,12 +119,12 @@ export function horarioDoPedido(resposta: { desired_time?: string | null }, esco
 
 /** A linha do card “aguardando” em Atendimentos. */
 export function textoDoAguardando(
-  pedido: { desired_time?: string | null; agenda_requested?: boolean },
+  pedido: { desired_time?: string | null; agenda_requested?: boolean; time_zone?: string | null },
   agoraMs: number,
 ): string {
   const ms = Date.parse(pedido.desired_time ?? '');
   if (Number.isNaN(ms)) return 'Aguardando resposta · assim que abrir';
-  const quando = quandoDoPedido(new Date(ms), agoraMs);
+  const quando = quandoDoPedido(new Date(ms), agoraMs, pedido.time_zone);
   return `Aguardando resposta · ${quando}${pedido.agenda_requested ? ' (estimado)' : ''}`;
 }
 

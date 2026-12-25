@@ -1,3 +1,8 @@
+/**
+ * O horario da loja, sem o fuso, e o de Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { horariosDoDia, mensagemDoAgendamento, situacaoDoDia } from '@domain/schedule/encaixe';
 import { formatClockTime } from '@domain/queue/types';
 import { HorariosDaLoja } from '@domain/establishment/horarios';

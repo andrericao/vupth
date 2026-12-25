@@ -10,6 +10,7 @@ import { useAuthStore } from "@stores/authStore";
 import { useQueueStore } from "@stores/queueStore";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { fs } from "@stores/fonteStore";
+import { useFusoDaLoja } from "@hooks/useFusoDaLoja";
 import { useTema } from "@hooks/useTema";
 import { abrirMudarMinhaVez, navigateFromNotification } from "@routes/navigationRef";
 
@@ -26,6 +27,7 @@ export function ModalDeQuedaBrusca() {
   const fechar = useQuedaBruscaStore((s) => s.fechar);
   const accessToken = useAuthStore((s) => s.accessToken);
   const { cores, veu } = useTema();
+  const fuso = useFusoDaLoja(useQueueStore((s) => (queda ? s.activeQueue?.establishmentId : null)));
   const [ocupado, setOcupado] = useState(false);
   const [agora, setAgora] = useState(() => Date.now());
 
@@ -122,7 +124,7 @@ export function ModalDeQuedaBrusca() {
           style={{ backgroundColor: cores.painel, borderRadius: 20, padding: 22, gap: 14, width: "100%", maxWidth: 420, alignSelf: "center" }}
         >
           <Text style={{ fontFamily: "Archivo_800ExtraBold", fontSize: fs(20), color: cores.textPrimary }} testID="queda-brusca-titulo">
-            {tituloDaQueda(queda.horario)}
+            {tituloDaQueda(queda.horario, fuso)}
           </Text>
           <Pressable
             onPress={ok}

@@ -16,6 +16,7 @@ const as = (h: number, m = 0) => new Date(new Date(mockHorario).setHours(h, m)).
 const mockGetQueue = jest.fn();
 const mockCriar = jest.fn();
 
+jest.mock('@hooks/useFusoDaLoja', () => ({ useFusoDaLoja: () => undefined }));
 jest.mock('expo-secure-store');
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@hooks/useMeusCupons', () => ({ useMeusCupons: () => [] }));

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Box, HStack, Text } from "@gluestack-ui/themed";
 import { Info } from "lucide-react-native";
 
-import { formatClockTime } from "@domain/queue/types";
+import { Fuso, textoDaHora } from "@domain/establishment/fusoDaLoja";
 import { useTema } from "@hooks/useTema";
 
 /**
@@ -13,7 +13,7 @@ import { useTema } from "@hooks/useTema";
  * So aparece com o horario vindo do SERVIDOR (`toleranceUntil`): e ele que
  * cobra, e uma janela calculada aqui poderia prometer o que ele nao honra.
  */
-export function FaixaDaTolerancia({ ate }: { ate: number | null | undefined }) {
+export function FaixaDaTolerancia({ ate, fuso }: { ate: number | null | undefined; fuso?: Fuso }) {
   const [dentro, setDentro] = useState(() => !!ate && ate > Date.now());
   const { cores } = useTema();
 
@@ -35,7 +35,7 @@ export function FaixaDaTolerancia({ ate }: { ate: number | null | undefined }) {
       <HStack alignItems="center" gap="$2">
         <Info size={16} color={cores.textPrimary} />
         <Text size="xs" color="$brandTextPrimary" flex={1}>
-          Você pode sair da fila sem custo até {formatClockTime(new Date(ate))}.
+          Você pode sair da fila sem custo até {textoDaHora(ate, fuso)}.
         </Text>
       </HStack>
     </Box>
