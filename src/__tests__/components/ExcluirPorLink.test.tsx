@@ -3,7 +3,7 @@ import { fireEvent, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { ExcluirPorLink } from '@components/ExcluirPorLink';
 import { authService } from '@services/authService';
-import { AVISO_DO_LINK_ENVIADO, LINK_INVALIDO, emailValido, mensagemDaExclusaoPorLink } from '@domain/conta/exclusaoPorLink';
+import { AVISO_DO_LINK_ENVIADO, LINK_INVALIDO, LINK_NAO_CONFERIDO, emailValido, mensagemDaExclusaoPorLink } from '@domain/conta/exclusaoPorLink';
 
 // excluir-pela-web (CLI-16): e-mail → link → senha, sem o app.
 
@@ -59,12 +59,37 @@ describe('ExcluirPorLink', () => {
     fireEvent.press(tela.getByTestId('exclusao-confirmar'));
     await waitFor(() => expect(tela.getByTestId('exclusao-link-ruim')).toBeTruthy());
     expect(tela.getByTestId('exclusao-enviar-link')).toBeTruthy();
+    expect(tela.getAllByText(LINK_INVALIDO)).toHaveLength(1);
   });
 
   it('link que não vale mais já na abertura: pede outro', async () => {
     conferir.mockRejectedValue({ response: { status: 410 } });
     const tela = renderWithProviders(<ExcluirPorLink token="velho" />);
     expect(await tela.findByText(LINK_INVALIDO)).toBeTruthy();
+    expect(tela.queryByTestId('exclusao-conferir-de-novo')).toBeNull();
+  });
+
+  it.each([
+    ['sem rede', new Error('Network Error')],
+    ['servidor fora', { response: { status: 503 } }],
+  ])('%s ao conferir: não diz que o link venceu, e Tentar de novo confere outra vez', async (_nome, falha) => {
+    conferir.mockRejectedValueOnce(falha).mockResolvedValueOnce({ data: { email: 'an***@x.com', expiresAt: '' } });
+    const tela = renderWithProviders(<ExcluirPorLink token="tk" />);
+    expect(await tela.findByText(LINK_NAO_CONFERIDO)).toBeTruthy();
+    expect(tela.queryByText(LINK_INVALIDO)).toBeNull();
+    expect(tela.queryByTestId('exclusao-senha')).toBeNull();
+    fireEvent.press(tela.getByTestId('exclusao-conferir-de-novo'));
+    expect(await tela.findByText(/Conta: an/)).toBeTruthy();
+    expect(conferir).toHaveBeenCalledTimes(2);
+  });
+
+  it('não exclui antes de conferir de qual conta é o link', () => {
+    conferir.mockReturnValue(new Promise(() => {}));
+    const tela = renderWithProviders(<ExcluirPorLink token="tk" />);
+    fireEvent.changeText(tela.getByTestId('exclusao-senha'), 'Senha@1');
+    fireEvent.press(tela.getByTestId('exclusao-confirmar'));
+    expect(tela.getByText('Conferindo o link...')).toBeTruthy();
+    expect(confirmar).not.toHaveBeenCalled();
   });
 });
 
