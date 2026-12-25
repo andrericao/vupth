@@ -28,6 +28,7 @@ import { faixaDeEspera, medir, medirRecusa, simNao } from "@services/medicao";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { recusaAoEntrar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
 import { filaDoAtendimento } from "@domain/queue/reconciliar";
+import { quantoFaltaAgir } from "@domain/queue/agindo";
 import { avisoDepoisDoIntervalo, avisoDoReagendamento } from "@domain/queue/horarioPedido";
 import { CodigoDeInicio } from "@components/CodigoDeInicio";
 import { AtualizarNoNavegador } from "@components/AtualizarNoNavegador";
@@ -450,6 +451,10 @@ export function QueueStatus() {
     isBeingAttended && activeQueue?.startedAt && activeQueue?.serviceMinutes != null
       ? estimatedStartTime(activeQueue.startedAt, activeQueue.serviceMinutes)
       : null;
+
+  // deixar-agindo (DEC-559): só em atendimento. O "agora" é o do cronômetro, que anda de segundo em segundo.
+  const agindoAte = isBeingAttended ? (activeQueue?.processingEndsAt ?? null) : null;
+  const faltaAgir = agindoAte != null && activeQueue?.startedAt ? quantoFaltaAgir(agindoAte, activeQueue.startedAt + elapsedSeconds * 1000) : null;
 
   // Multa é pelo TEMPO estimado (não pelo status): vagar um lugar com < 1h para
   // ser atendido prejudica quem se segue. Vale para sair, reagendar e ir pro fim.
@@ -1240,6 +1245,13 @@ export function QueueStatus() {
           >
             {timeLabel}
           </Heading>
+
+          {agindoAte != null && (
+            <Box testID="em-atendimento-agindo" w="$full" mt="$3" p="$3" borderRadius={14} bg={cores.accentBlue}>
+              <Text fontFamily="Inter_700Bold" fontSize={fs(14)} color={cores.onAccentBlue}>O produto está agindo.</Text>
+              {faltaAgir && <Text fontSize={fs(14)} color={cores.onAccentBlue}>{faltaAgir}</Text>}
+            </Box>
+          )}
 
           <Box w="$full" h="$px" bg="$brandBorder" my="$4" />
 

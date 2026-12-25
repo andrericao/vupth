@@ -91,6 +91,9 @@ describe('o estado montado a partir do servidor', () => {
 
   it('leva o valor do serviço (valor-no-em-atendimento)', () => {
     expect(filaDoAtendimento({ ...att(), totalValue: 45 }).totalValue).toBe(45);
+    // deixar-agindo: quem reabre o app no meio da química vê a frase já na primeira tela.
+    expect(filaDoAtendimento({ ...att(), processingEndsAt: '2026-12-25T18:00:00Z' }).processingEndsAt).toBe(Date.parse('2026-12-25T18:00:00Z'));
+    expect(filaDoAtendimento(att())).not.toHaveProperty('processingEndsAt');
   });
 
   it('NÃO inventa estimativa nem posição — o poll busca as reais', () => {

@@ -145,6 +145,28 @@ describe('QueueStatus — puxar para atualizar e a faixa da saída (cobertura-98
     expect(espera.queryByTestId('em-atendimento-valor')).toBeNull();
   });
 
+  // deixar-agindo (DEC-559): o mockup aprovado, opção B.
+  it('em atendimento, com a química agindo: a frase e quanto falta; o status segue "Em atendimento"', () => {
+    const inicio = Date.now() - 15 * 60000;
+    const agindo = { ...FILA, status: 'IN_PROGRESS', startedAt: inicio, processingEndsAt: inicio + 60 * 60000 };
+    const em = { isInQueue: false, isBeingAttended: true, elapsedSeconds: 15 * 60 };
+    estado({ ...em, activeQueue: agindo });
+    const tela = renderWithProviders(<QueueStatus />);
+    expect(tela.getByText('O produto está agindo.')).toBeTruthy();
+    expect(tela.getByText('Faltam cerca de 45 min.')).toBeTruthy();
+    expect(tela.getByText('Em atendimento')).toBeTruthy();
+    tela.unmount();
+    // O tempo acabou e o profissional ainda não voltou: a frase fica, sem minutos.
+    estado({ ...em, elapsedSeconds: 61 * 60, activeQueue: agindo });
+    const vencida = renderWithProviders(<QueueStatus />);
+    expect(vencida.getByText('O produto está agindo.')).toBeTruthy();
+    expect(vencida.queryByText(/cerca de/)).toBeNull();
+    vencida.unmount();
+    // Em revisão ou sem tempo agindo: como hoje.
+    estado({ ...em, activeQueue: { ...agindo, processingEndsAt: null } });
+    expect(renderWithProviders(<QueueStatus />).queryByTestId('em-atendimento-agindo')).toBeNull();
+  });
+
   it('na fila com a previsão vencida: 0:00 e "Sua vez chegou!" (DEC-149)', () => {
     estado({ remaining: 0, activeQueue: { ...FILA, enteredAt: Date.now() - 3600_000, estimatedMinutes: 1, status: 'SCHEDULED' } });
     const tela = renderWithProviders(<QueueStatus />);

@@ -1,3 +1,4 @@
+import { fimDoAgindo } from './agindo';
 import { ClientAttendance } from '@services/attendanceService';
 import { ActiveQueue } from '@stores/queueStore';
 
@@ -77,6 +78,7 @@ export function filaDoAtendimento(
     estimatedMinutes: null,
     status: a.status as AttendanceStatus,
     ...(emAtendimento && a.startTime ? { startedAt: Date.parse(a.startTime) } : {}),
+    ...(fimDoAgindo(a.processingEndsAt) != null ? { processingEndsAt: fimDoAgindo(a.processingEndsAt) } : {}),
     ...(typeof a.totalValue === 'number' ? { totalValue: a.totalValue } : {}),
     ...(a.services?.length
       ? { serviceMinutes: a.services.reduce((s, x) => s + (x.estimatedMinutes ?? 0), 0) }

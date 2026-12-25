@@ -3,6 +3,7 @@ import { useQueueStore, ActiveQueue } from '@stores/queueStore';
 import { useAuthStore } from '@stores/authStore';
 import { queueService } from '@services/queueService';
 import { attendanceService } from '@services/attendanceService';
+import { fimDoAgindo } from '@domain/queue/agindo';
 import { fimDaJanelaSemMulta } from '@domain/queda/quedaBrusca';
 import { reconcileQueueEstimate, AttendanceStatus, saiuSemAtendimento } from '@domain/queue/types';
 
@@ -150,6 +151,8 @@ export function useQueueCountdown() {
             patch.startedAt = Date.parse(mine.startTime);
             patch.serviceMinutes = mine.services.reduce((s, x) => s + (x.estimatedMinutes ?? 0), 0);
           }
+          const agindoAte = fimDoAgindo(mine.processingEndsAt);
+          if (agindoAte !== (q.processingEndsAt ?? null)) patch.processingEndsAt = agindoAte;
           if (typeof mine.totalValue === 'number' && mine.totalValue !== q.totalValue) patch.totalValue = mine.totalValue;
           if (Object.keys(patch).length > 0) updateQueue(patch);
         }

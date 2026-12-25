@@ -34,6 +34,8 @@ export interface ActiveQueue {
   serviceMinutes?: number;
   /** Valor do serviço (R$), do histórico: o "Em atendimento" mostra (valor-no-em-atendimento). */
   totalValue?: number | null;
+  /** ms — ate quando a quimica age (CLI-26). `null` = nao esta agindo. */
+  processingEndsAt?: number | null;
   // Posição na fila (1 = próximo). Vem do mesmo GET que já traz o tempo de
   // espera; a Home mostra "Faltam N" a partir dela.
   position?: number;

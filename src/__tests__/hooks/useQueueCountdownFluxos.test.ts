@@ -147,6 +147,19 @@ describe('useQueueCountdown — o que o servidor manda', () => {
     expect(update).toHaveBeenCalledWith({ status: 'IN_PROGRESS', startedAt: AGORA, serviceMinutes: 20 });
   });
 
+  it('deixar-agindo: guarda até quando a química age e limpa quando o servidor deixa de mandar', async () => {
+    const at = { id: 'a1', status: 'IN_PROGRESS', services: [] };
+    mockHist.mockResolvedValue({ data: [{ ...at, processingEndsAt: new Date(AGORA + 60000).toISOString() }] });
+    const { unmount } = montar(fila({ status: 'IN_PROGRESS' }));
+    await avancar(1);
+    expect(update).toHaveBeenCalledWith({ processingEndsAt: AGORA + 60000 });
+    unmount();
+    mockHist.mockResolvedValue({ data: [at] });
+    montar(fila({ status: 'IN_PROGRESS', processingEndsAt: AGORA + 60000 }));
+    await avancar(1);
+    expect(update).toHaveBeenLastCalledWith({ processingEndsAt: null });
+  });
+
   it('saiu sem atendimento (removido): sai da fila no aparelho', async () => {
     mockHist.mockResolvedValue({ data: [{ id: 'a1', status: 'REMOVED', services: [] }] });
     montar(fila());
