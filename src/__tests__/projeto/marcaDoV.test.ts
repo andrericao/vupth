@@ -21,4 +21,18 @@ describe('o V estilizado nas notificações e no favicon', () => {
       expect(existsSync(join(raiz, 'public', f))).toBe(true);
     }
   });
+
+  // v-com-riscos-a-esquerda (DEC-546): todo SVG do V na web usa o espelho da marca. Icone, splash e notificacao (nativos)
+  // e a abertura, que continua o splash, mudam juntos no proximo build.
+  it('todo SVG do V tem os riscos à esquerda, e os três favicons são o mesmo arquivo', () => {
+    const ler = (f: string) => readFileSync(join(raiz, f), 'utf-8');
+    const favicons = ['assets/marca/favicon.svg', 'public/favicon.svg', 'site/public/favicon.svg'];
+    const daLanding = ['assets/marca/v.svg', 'public/apresentacao/assets/marca/v.svg', 'public/apresentacao/assets/marca/favicon.svg'];
+    for (const f of [...favicons, ...daLanding]) expect(ler(f)).toContain('matrix(-1 0 -0.176327 1 350.687413 0)');
+    expect(new Set(favicons.map(ler)).size).toBe(1);
+    for (const f of ['favicon-16.png', 'favicon-32.png', 'apple-touch-icon-180.png']) {
+      const daMarca = readFileSync(join(raiz, 'assets/marca', f));
+      for (const pasta of ['public', 'site/public']) expect(readFileSync(join(raiz, pasta, f)).equals(daMarca)).toBe(true);
+    }
+  });
 });
