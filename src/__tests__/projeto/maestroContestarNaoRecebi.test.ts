@@ -1,0 +1,35 @@
+import fs from "fs";
+import path from "path";
+
+// contestar-nao-recebi (DEC-304, CLI-21): a etapa 55 vai do pagamento pendente ate o formulario, sem enviar (o envio
+// manda e-mail de verdade a equipe do VUPTH).
+const ROOT = path.resolve(__dirname, "../../..");
+const ler = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
+
+describe("Maestro 55 — contestar o não recebi", () => {
+  const etapa = ler(".maestro/etapas/55_contestar_nao_recebi.yaml");
+  const script = ler(".maestro/scripts/pagamento_pendente.js");
+  const telas = ["src/components/ModalDePagamento.tsx", "src/components/ContestarNaoRecebi.tsx"].map(ler).join("\n");
+
+  it("cada id do pagamento que a etapa usa existe na tela", () => {
+    const ids = [...etapa.matchAll(/id: "([a-z-]+)"/g)].map((m) => m[1]);
+    expect(ids.length).toBeGreaterThan(5);
+    for (const id of new Set(ids)) expect(telas).toContain(`testID="${id}"`);
+    expect(ler("src/screens/Attendances.tsx")).toContain("testID={`pagar-${p.attendance_id}`}");
+    expect(ler("src/domain/pagamento/pendencia.ts")).toContain("Aguardando o profissional confirmar");
+  });
+
+  it("nunca toca em Enviar contestação", () => {
+    expect(etapa).not.toMatch(/tapOn:\n\s*(id: "contestar-nao-recebi-enviar"|text: "Enviar contestação")/);
+  });
+
+  it("o atendimento termina sem receber, e a recusa vem depois do Já paguei", () => {
+    expect(script).toContain('"/finish", { payment_received: false }');
+    expect(script).toContain('"/payment/refuse"');
+    expect(etapa.indexOf('ACAO: "recusar"')).toBeGreaterThan(etapa.indexOf('id: "pix-ja-paguei"\n    label: "55.06'));
+  });
+
+  it("a avulsa limpa o que criou", () => {
+    expect(ler(".maestro/avulsas/55_contestar_nao_recebi.yaml")).toMatch(/onFlowComplete:[\s\S]*limpar\.yaml[\s\S]*---/);
+  });
+});

@@ -1,0 +1,52 @@
+# Etapa avulsa 55 (contestar-nao-recebi, DEC-304): roda num maestro test proprio. Um atendimento ja finalizado e sem
+# pagamento; o cliente avisa que pagou, o profissional diz que nao recebeu (pela API) e o cliente contesta.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "55"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "55.P0 · prepara a etapa"
+- runScript:
+    file: ../scripts/pagamento_pendente.js
+    env:
+      ACAO: "criar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "55.PD · um atendimento finalizado, sem pagamento"
+- stopApp:
+    label: "55.PE · fecha o app"
+- launchApp:
+    permissions:
+      location: allow
+      notifications: deny
+    label: "55.PF · abre o app de novo (traz a pendência)"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "55.PG · fecha as caixas"
+- runFlow:
+    file: ../etapas/55_contestar_nao_recebi.yaml
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "55.E1 · roda 55_contestar_nao_recebi"
