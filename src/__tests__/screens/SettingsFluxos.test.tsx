@@ -3,6 +3,7 @@ import { act, fireEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { Settings } from '@screens/Settings';
+import { useCpfStore } from '@stores/cpfStore';
 
 // cobertura-98 (08/10): Perfil — o endereço principal, as linhas da conta, sair,
 // deletar a conta (com os erros) e o convite do visitante.
@@ -59,6 +60,21 @@ beforeEach(() => {
   mockToken = 'tk';
   mockGetMain.mockResolvedValue({ data: { street: 'Rua A', number: '10', neighborhood: 'Centro' } });
   mockLogout.mockResolvedValue(undefined);
+});
+
+// cpf-do-cliente (DEC-522): o ponto mostra o caminho da pendência (aba Perfil → Dados cadastrais → CPF).
+describe('Perfil — o ponto do CPF em Dados cadastrais', () => {
+  it.each([
+    [{ required: true, informed: false }, true],
+    [{ required: true, informed: true }, false],
+    [{ required: false, informed: false }, false],
+  ])('%j: ponto %s', async (situacao, ponto) => {
+    useCpfStore.getState().definir(situacao);
+    const { queryByTestId } = renderWithProviders(<Settings />);
+    await act(async () => {});
+    expect(!!queryByTestId('perfil-dados-cadastrais-aviso')).toBe(ponto);
+    act(() => useCpfStore.getState().definir(null));
+  });
 });
 
 describe('Perfil — a conta', () => {

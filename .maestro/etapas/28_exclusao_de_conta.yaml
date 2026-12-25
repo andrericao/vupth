@@ -23,12 +23,15 @@ appId: ${APP_ID}
 - assertVisible:
     text: ".*apagados em até 30 dias, salvo exigência legal.*"
     label: "28.05b · o aviso diz que os dados pessoais são apagados em até 30 dias, salvo exigência legal"
+- assertVisible:
+    id: "excluir-conta-saiba-mais"
+    label: "28.05c · o Saiba mais explica o que é apagado"
 # conferencia-por-print (CLI-11, lote 2).
 - runFlow:
     file: ../apoio/para_o_andre.yaml
     env:
       NOME: "28_modal_excluir_conta"
-      O_QUE: "O modal Excluir conta: o texto aleatório no lugar dos dados e o prazo, a senha e os botões inteiros (excluir-conta-codigo-aleatorio)."
+      O_QUE: "O modal Excluir conta: o prazo de até 30 dias, o Saiba mais, a senha e os botões inteiros (excluir-conta-codigo-aleatorio)."
     label: "28.05p · print do modal Excluir conta"
 - tapOn:
     id: "delete-account-password"

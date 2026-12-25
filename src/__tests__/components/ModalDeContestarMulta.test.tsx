@@ -31,6 +31,13 @@ describe('ModalDeContestarMulta (contestar-multa)', () => {
     expect(mockContest).not.toHaveBeenCalled();
   });
 
+  it('o motivo para em 300 letras', () => {
+    const { MOTIVO_MAX } = jest.requireActual('@services/penaltyService');
+    expect(MOTIVO_MAX).toBe(300);
+    const { t } = montar();
+    expect(t.getByTestId('contestar-multa-motivo').props.maxLength).toBe(MOTIVO_MAX);
+  });
+
   it('envia o motivo, confirma e avisa o pai', async () => {
     mockContest.mockResolvedValue({ data: { penalty_id: 'm1', contested_at: 'x', reason: 'cheguei' } });
     const { t, onContestada, onFechar } = montar();

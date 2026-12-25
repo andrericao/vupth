@@ -93,3 +93,7 @@ appId: ${APP_ID}
 - assertNotVisible:
     text: "Criar conta grátis"
     label: "02.19 · não vê Criar conta grátis"
+# cpf-do-cliente (DEC-522): so com o Asaas ligado no servidor; as etapas seguintes entram na fila com esta conta.
+- runFlow:
+    file: ../apoio/informar_cpf.yaml
+    label: "02.20 · informa o CPF, se a bolinha pedir"
