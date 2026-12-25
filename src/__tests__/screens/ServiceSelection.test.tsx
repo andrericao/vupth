@@ -7,6 +7,7 @@ import { establishmentService } from '@services/establishmentService';
 import { swapOfferService } from '@services/swapOfferService';
 import { cutRequestService } from '@services/cutRequestService';
 import { useAuthStore } from '@stores/authStore';
+import { useCpfStore } from '@stores/cpfStore';
 import { usePendingSwapStore } from '@stores/pendingSwapStore';
 import { useQueueStore } from '@stores/queueStore';
 import { dataISO } from '@domain/establishment/horarios';
@@ -248,6 +249,32 @@ describe('ServiceSelection — portão de auth (modo visitante)', () => {
       expect.objectContaining({ professionalId: 'p1', serviceItemIds: ['s1'] }),
     );
     expect(mockNavigate).not.toHaveBeenCalledWith('login', expect.anything());
+  });
+
+  // cpf-do-cliente (DEC-522): com o Asaas ligado e sem CPF, nem entra na fila; com ele desligado, entra.
+  it('falta o CPF: avisa e não entra; "Informar CPF" pede a tela, e a escolha fica', async () => {
+    useAuthStore.setState({ isAuthenticated: true });
+    useCpfStore.getState().definir({ required: true, informed: false });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const { getByTestId, findByTestId } = renderWithProviders(<ServiceSelection />);
+    fireEvent.press(await findByTestId('service-s1', {}, { timeout: 15000 }));
+    fireEvent.press(getByTestId('primary-queue'));
+    const [titulo, , botoes] = alerta.mock.calls[0] as [string, string, { text: string; onPress?: () => void }[]];
+    expect(titulo).toBe('Informe o seu CPF');
+    expect(mockNavigate).not.toHaveBeenCalled();
+    act(() => botoes[1].onPress!());
+    expect(useCpfStore.getState().abrindo).toBe(true);
+    // Informado, o mesmo toque segue: o serviço continua marcado.
+    alerta.mockClear();
+    act(() => {
+      useCpfStore.getState().abriu();
+      useCpfStore.getState().definir({ required: true, informed: true });
+    });
+    fireEvent.press(getByTestId('primary-queue'));
+    confirmarChegada(alerta);
+    expect(mockNavigate).toHaveBeenCalledWith('queueStatus', expect.objectContaining({ serviceItemIds: ['s1'] }));
+    alerta.mockRestore();
+    act(() => useCpfStore.getState().definir(null));
   });
 
   it('sem-agendar-consigo-mesmo: o profissional escolhido é o próprio usuário — avisa e não marca', async () => {
