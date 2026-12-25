@@ -142,7 +142,7 @@ describe('useQueueNotifications', () => {
     renderHook(() => useQueueNotifications(true));
     mockAssinaturas['/user/queue/notifications']({ body: JSON.stringify({ type: 'CUT_ACCEPTED', cutRequestId: 'c1' }) });
     const fx = mockHandle.mock.calls[mockHandle.mock.calls.length - 1][1];
-    await fx.pedidoDeCorteRespondido('c1');
+    await fx.pedidoDeCorteRespondido('c1', 'aceita');
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
   });
 
