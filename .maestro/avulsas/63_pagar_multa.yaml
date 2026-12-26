@@ -1,0 +1,33 @@
+# Etapa avulsa 63 (pagar-multa): roda num maestro test proprio.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "63"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "63.P0 · prepara a etapa"
+- runFlow:
+    file: ../etapas/63_pagar_multa.yaml
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "63.E1 · roda 63_pagar_multa"

@@ -1,0 +1,100 @@
+# Pagar multa (CLI-30, DEC-592; DEC-83 e 85): duas multas de R$ 5,00 semeadas pela API de teste. Na escolha de
+# serviços, a explicação soma as duas e "Pagar multa" abre a janela. Com o app cobrando, ela mostra o Pix de R$ 10,00;
+# na fase de testes (PENALTY_PAY_DISABLED), diz que a multa vai no próximo atendimento. A etapa NUNCA paga.
+# Sem a rota /test/penalties no ar (404), pula (PULADO-MULTA).
+# env: API, SENHA, EMAIL_CLIENTE, TAG, LOJA, PROF_ID, SERVICO_ID
+appId: ${APP_ID}
+---
+- runScript:
+    file: ../scripts/multa_de_teste.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+    label: "63.01 · semeia a primeira multa"
+- runFlow:
+    when:
+      true: ${output.MULTA_OK != '1'}
+    commands:
+      - evalScript: "${console.log('PULADO-MULTA: a rota /test/penalties não está no ar')}"
+    label: "63.02 · sem a rota: pula"
+- runFlow:
+    when:
+      true: ${output.MULTA_OK == '1'}
+    commands:
+      - runScript:
+          file: ../scripts/multa_de_teste.js
+          env:
+            API: ${API}
+            SENHA: ${SENHA}
+            EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+          label: "63.03 · semeia a segunda multa"
+      - runFlow:
+          file: ../apoio/abrir_a_loja.yaml
+          label: "63.04 · abre a loja de teste"
+      - runFlow:
+          file: ../apoio/escolher_servico.yaml
+          label: "63.05 · escolhe o serviço"
+      - extendedWaitUntil:
+          visible:
+            id: "multas-pendentes"
+          timeout: ${30000 * LENTO}
+          label: "63.06 · vê a linha da multa"
+      - assertVisible:
+          text: "\\+ R\\$.10,00"
+          label: "63.07 · as duas multas somam + R$ 10,00"
+      - tapOn:
+          id: "ver-multas"
+          label: "63.08 · abre a explicação"
+      - tapOn:
+          id: "pagar-multa-abrir"
+          label: "63.09 · toca em Pagar multa"
+      - extendedWaitUntil:
+          visible:
+            id: "pagar-multa-erro|pagar-multa-valor"
+          timeout: ${30000 * LENTO}
+          label: "63.10 · a janela responde"
+      - runFlow:
+          when:
+            visible:
+              id: "pagar-multa-valor"
+          commands:
+            - assertVisible:
+                id: "pagar-multa-valor"
+                text: "R\\$.10,00"
+                label: "63.11a · o Pix é de R$ 10,00"
+            - assertVisible:
+                id: "qr-do-pix"
+                label: "63.11b · vê o QR"
+            - assertVisible:
+                text: "Copiar o código Pix"
+                label: "63.11c · vê o botão de copiar"
+          label: "63.11 · com o app cobrando: o Pix"
+      - runFlow:
+          when:
+            visible:
+              id: "pagar-multa-erro"
+          commands:
+            - assertVisible:
+                text: "A multa é paga no próximo atendimento, junto com o serviço\\."
+                label: "63.12a · diz quando a multa é paga"
+          label: "63.12 · na fase de testes: sem Pix"
+      # conferencia-por-print (CLI-11): pagar-multa.
+      - runFlow:
+          file: ../apoio/para_o_andre.yaml
+          env:
+            NOME: "63_pagar_multa"
+            O_QUE: "A janela Pagar multa: o Pix de R$ 10,00 ou, na fase de testes, a frase do próximo atendimento (pagar-multa-avulso)."
+          label: "63.13 · print da janela"
+      - tapOn:
+          id: "pagar-multa-fechar"
+          label: "63.14 · fecha"
+      - extendedWaitUntil:
+          notVisible:
+            id: "pagar-multa"
+          timeout: ${10000 * LENTO}
+          label: "63.15 · a janela fechou"
+      - assertVisible:
+          id: "service-${SERVICO_ID}"
+          label: "63.16 · volta à escolha de serviços"
+    label: "63.03a · pagar a multa"
