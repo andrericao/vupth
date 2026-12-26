@@ -41,6 +41,8 @@ export interface IntentionResponse {
   // (0.00 sem multa ou isento). O app mostra como vem, sem calcular.
   toleranceUntil?: string | null;
   exitPenaltyValue?: number | string | null;
+  /** O fuso da loja (DEC-519). Ausente = Backend anterior: vale São Paulo. */
+  time_zone?: string | null;
 }
 
 // "Quadro" da barra de encaixe por profissional (visão de agenda, backend 2026-07-22):

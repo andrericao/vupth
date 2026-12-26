@@ -116,12 +116,12 @@ export function horarioDoPedido(resposta: { desired_time?: string | null }, esco
 
 /** A linha do card “aguardando” em Atendimentos. */
 export function textoDoAguardando(
-  pedido: { desired_time?: string | null; agenda_requested?: boolean },
+  pedido: { desired_time?: string | null; agenda_requested?: boolean; time_zone?: string | null },
   agoraMs: number,
 ): string {
   const ms = Date.parse(pedido.desired_time ?? '');
   if (Number.isNaN(ms)) return 'Aguardando resposta · assim que abrir';
-  const quando = quandoDoPedido(new Date(ms), agoraMs);
+  const quando = quandoDoPedido(new Date(ms), agoraMs, pedido.time_zone);
   return `Aguardando resposta · ${quando}${pedido.agenda_requested ? ' (estimado)' : ''}`;
 }
 

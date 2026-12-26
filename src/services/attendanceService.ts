@@ -45,6 +45,8 @@ export interface ClientAttendance {
   establishmentId: string;
   /** Nome da loja (Backend a883210). Ausente = backend anterior: a tela omite. */
   establishmentName?: string | null;
+  /** O fuso da loja (DEC-519). Ausente = Backend anterior: vale São Paulo. */
+  time_zone?: string | null;
   services: AttendanceServiceLine[];
   status: string;
   totalValue: number;

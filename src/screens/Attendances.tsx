@@ -56,6 +56,8 @@ import { tempoRestanteDoPedido } from "@domain/queue/esperaDoPedido";
 import { useQueueStore } from "@stores/queueStore";
 import { atendimentoAtivo, atendimentoSemAvaliar, filaDoAtendimento, podeAvaliar } from "@domain/queue/reconciliar";
 import { useOutOfQueueSwap } from "@hooks/useOutOfQueueSwap";
+import { InfoDoFuso } from "@components/InfoDoFuso";
+import { dataComAnoNaLoja, Fuso, textoDaHora } from "@domain/establishment/fusoDaLoja";
 import { groupIntentionsByDay, textoDoAgendamento } from "@domain/schedule/agenda";
 import {
   FILTRO_PADRAO,
@@ -68,7 +70,7 @@ import {
   type FiltroDeAgendamentos,
 } from "@domain/schedule/meusAgendamentos";
 import type { IntentionResponse } from "@services/intentionsService";
-import { formatWaitTime, formatClockTime, STATUS_DESCONHECIDO, filaEncerrada } from "@domain/queue/types";
+import { formatWaitTime, STATUS_DESCONHECIDO, filaEncerrada } from "@domain/queue/types";
 import { PilulaVoltarAoTopo } from "@components/PilulaVoltarAoTopo";
 import { usePilulaDeTopo } from "@hooks/usePilulaDeTopo";
 import { fs } from "@stores/fonteStore";
@@ -93,13 +95,10 @@ function statusDoHistorico(cores: Cores): Record<string, { label: string; bg: st
   };
 }
 
-function formatDateTime(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return `${d.toLocaleDateString("pt-BR")} às ${formatClockTime(d)}`;
-  } catch {
-    return "";
-  }
+// O dia e a hora da loja (DEC-519); com o celular em outra hora, as duas.
+function formatDateTime(iso: string, fuso: Fuso): string {
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? "" : `${dataComAnoNaLoja(ms, fuso)} às ${textoDaHora(ms, fuso)}`;
 }
 
 export function Attendances() {
@@ -632,9 +631,12 @@ export function Attendances() {
                             {guardado.establishmentName}
                           </Text>
                         ) : null}
-                        <Text size="xs" color="$brandTextSecondary" mt="$1">
-                          {textoDoAguardando(p, agoraDaTela)}
-                        </Text>
+                        <HStack mt="$1" gap="$2" alignItems="center">
+                          <Text size="xs" color="$brandTextSecondary" flexShrink={1}>
+                            {textoDoAguardando(p, agoraDaTela)}
+                          </Text>
+                          {p.desired_time ? <InfoDoFuso ms={Date.parse(p.desired_time)} fuso={p.time_zone} /> : null}
+                        </HStack>
                       </VStack>
                       <TouchableOpacity
                         onPress={() => handleCancelPedido(p.id, nome)}
@@ -701,7 +703,7 @@ export function Attendances() {
 
             <VStack gap="$3">
               {intentionGroups.map((group) => (
-                <VStack key={group.day.toISOString()} gap="$2">
+                <VStack key={`${group.day.toISOString()} ${group.dayLabel}`} gap="$2">
                   <Text size="xs" color="$brandTextSecondary" fontFamily="$heading">
                     {group.dayLabel}
                   </Text>
@@ -716,12 +718,15 @@ export function Attendances() {
                           <Text size="xs" color="$brandTextSecondary">
                             {i.services.map((s) => s.customName).join(", ") || i.establishmentName}
                           </Text>
-                          <Text size="xs" color="$brandTextSecondary" mt="$1">
-                            {textoDoAgendamento(i.desiredTime)}
-                            {i.estimatedStartTime && i.estimatedStartTime !== i.desiredTime
-                              ? ` · previsto ~${formatClockTime(new Date(i.estimatedStartTime))}`
-                              : ""}
-                          </Text>
+                          <HStack mt="$1" gap="$2" alignItems="center">
+                            <Text size="xs" color="$brandTextSecondary" flexShrink={1}>
+                              {textoDoAgendamento(i.desiredTime, i.time_zone)}
+                              {i.estimatedStartTime && i.estimatedStartTime !== i.desiredTime
+                                ? ` · previsto ~${textoDaHora(Date.parse(i.estimatedStartTime), i.time_zone)}`
+                                : ""}
+                            </Text>
+                            <InfoDoFuso ms={Date.parse(i.desiredTime)} fuso={i.time_zone} />
+                          </HStack>
                           {faixaDaTolerancia(i) ? (
                             <Text size="xs" color="$brandTextSecondary" mt="$1" testID={`tolerancia-agendamento-${i.id}`}>
                               {faixaDaTolerancia(i)}
@@ -796,7 +801,7 @@ export function Attendances() {
                             {a.services.map((s) => s.customName).join(", ") || "—"}
                           </Text>
                           <Text size="xs" color="$brandTextSecondary" mt="$1">
-                            {formatDateTime(a.startTime ?? a.scheduledTime)}
+                            {formatDateTime(a.startTime ?? a.scheduledTime, a.time_zone)}
                           </Text>
                         </VStack>
                         <VStack alignItems="flex-end" gap="$1">

@@ -1,3 +1,8 @@
+/**
+ * O dia e a hora sao os da loja, e sem o fuso vale Sao Paulo (DEC-519): estes casos sao com o celular la. O CI roda em UTC.
+ * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
+ * @jest-environment-options {"tz": "America/Sao_Paulo"}
+ */
 import { comFuso, quandoDoPedido } from '@domain/queue/horarioDoCorte';
 
 // Pedido de corte com dia e horário (S26, Backend 36c4359).

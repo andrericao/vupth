@@ -1,10 +1,13 @@
+import { ReactNode } from "react";
 import { Modal } from "react-native";
 import { VStack, HStack, Box, Text, Heading, Badge, BadgeText, ScrollView } from "@gluestack-ui/themed";
 
 import { Button } from "@components/Button";
+import { InfoDoFuso } from "@components/InfoDoFuso";
 import { floatingShadow } from "@utils/styles";
 import { ClientAttendance } from "@services/attendanceService";
-import { formatClockTime, STATUS_DESCONHECIDO } from "@domain/queue/types";
+import { dataComAnoNaLoja, Fuso, textoDaHora } from "@domain/establishment/fusoDaLoja";
+import { STATUS_DESCONHECIDO } from "@domain/queue/types";
 import type { NomeDeCor } from "@domain/tema";
 import { formatarReais } from "@utils/formatarReais";
 import { useTema } from "@hooks/useTema";
@@ -31,31 +34,20 @@ const STATUS: Record<string, { label: string; bg: NomeDeCor; fg: NomeDeCor }> = 
   SCHEDULED: { label: "Aguardando", bg: "sobrePainel", fg: "textSecondary" },
 };
 
-function dateOnly(iso: string | null): string {
-  if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleDateString("pt-BR");
-  } catch {
-    return "—";
-  }
-}
+// O dia e a hora da loja (DEC-519); com o celular em outra hora, as duas.
+const texto = (iso: string, fuso: Fuso, f: (ms: number, fuso: Fuso) => string) => {
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? "—" : f(ms, fuso);
+};
 
-function timeOnly(iso: string | null): string {
-  if (!iso) return "—";
-  try {
-    return formatClockTime(new Date(iso));
-  } catch {
-    return "—";
-  }
-}
-
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value, extra }: { label: string; value: string; extra?: ReactNode }) {
   return (
-    <HStack w="$full" justifyContent="space-between" mb="$2" alignItems="flex-start">
+    <HStack w="$full" justifyContent="space-between" mb="$2" alignItems="flex-start" gap="$2">
       <Text size="sm" color="$brandTextSecondary">{label}</Text>
       <Text size="sm" fontFamily="$heading" flex={1} textAlign="right" ml="$3">
         {value}
       </Text>
+      {extra}
     </HStack>
   );
 }
@@ -98,9 +90,13 @@ export function AttendanceDetailModal({ attendance, onClose, onRate, canRate = t
                 label="Serviços"
                 value={a.services.map((s) => s.customName).join(", ") || "—"}
               />
-              <Row label="Dia" value={dateOnly(a.startTime ?? a.scheduledTime)} />
-              <Row label="Início" value={timeOnly(a.startTime ?? a.scheduledTime)} />
-              {a.endTime ? <Row label="Término" value={timeOnly(a.endTime)} /> : null}
+              <Row label="Dia" value={texto(a.startTime ?? a.scheduledTime, a.time_zone, dataComAnoNaLoja)} />
+              <Row
+                label="Início"
+                value={texto(a.startTime ?? a.scheduledTime, a.time_zone, textoDaHora)}
+                extra={<InfoDoFuso ms={Date.parse(a.startTime ?? a.scheduledTime)} fuso={a.time_zone} />}
+              />
+              {a.endTime ? <Row label="Término" value={texto(a.endTime, a.time_zone, textoDaHora)} /> : null}
               {a.durationInMinutes != null ? (
                 <Row label="Duração" value={`${a.durationInMinutes} min`} />
               ) : null}

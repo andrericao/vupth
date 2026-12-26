@@ -2,15 +2,13 @@
  * @jest-environment ./src/__tests__/utils/ambienteComFuso.js
  * @jest-environment-options {"tz": "America/Sao_Paulo"}
  */
+import { casosDeFuso } from '../utils/casosDeFuso';
 import { comFuso, quandoDoPedido } from '@domain/queue/horarioDoCorte';
 import { dataISO } from '@domain/establishment/horarios';
 
-// Fuso do aparelho (faltas-de-teste, CLI-23): os mesmos casos de agenda, expediente e "hoje", com o celular em
+// Fuso do aparelho (faltas-de-teste, CLI-23): os mesmos casos de agenda e "hoje", com o celular em
 // America/Sao_Paulo. Fora daqui eles rodam so no fuso do PC.
-import './encaixe.test';
-import './encaixeHorarios.test';
 import './horarioDoCorte.test';
-import './horarios.test';
 import './agenda.test';
 import './slots.test';
 import './days.test';
@@ -33,3 +31,6 @@ describe('celular em America/Sao_Paulo', () => {
     expect(comFuso(new Date('2026-12-27T13:00:00Z'))).toBe('2026-12-27T10:00:00-03:00');
   });
 });
+
+// Bateria do fuso-da-loja (DEC-519).
+casosDeFuso('America/Sao_Paulo');
