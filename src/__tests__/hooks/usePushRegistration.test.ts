@@ -572,10 +572,11 @@ describe('usePushRegistration — toque na notificação', () => {
 });
 
 describe('usePushRegistration — o que sobra (cobertura-98)', () => {
-  it('com o app aberto, o banner não sai (o aviso com OK já diz)', async () => {
+  // DEC-305: no Android a biblioteca publica a notificação se o banner OU a lista for true.
+  it('com o app aberto, nem banner nem notificação na barra (o modal já diz)', async () => {
     await expect(handlerDoModulo.handleNotification()).resolves.toEqual({
       shouldShowBanner: false,
-      shouldShowList: true,
+      shouldShowList: false,
       shouldPlaySound: true,
       shouldSetBadge: false,
     });
