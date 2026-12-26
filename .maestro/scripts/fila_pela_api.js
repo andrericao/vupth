@@ -12,6 +12,8 @@
 //   oferta-de-fora: PROF_ID, SERVICO_ID — quem esta FORA da fila pede para entrar por troca (POST /swap-offers,
 //     EARLIER): quem esta na fila recebe o SWAP_OFFER_CREATED com Trocar e Recusar (botoes-na-notificacao,
 //     DEC-321/333). Saida: output.OFERTA_ID
+//   pedir-troca: ATENDIMENTO_ID — quem ja esta na fila pede para trocar com quem esta na frente. Saida: output.OFERTA_ID
+//   recusar-troca: OFERTA_ID — o cliente recusa o pedido de outro; quem pediu recebe o SWAP_OFFER_REFUSED (DEC-294)
 //   cancelar-oferta: OFERTA_ID — desfaz o pedido (DELETE /swap-offers/{id}); 404/409 (ja aceito ou expirado) passam
 //   pode-marcar-falta: EMAIL_PROF, ATENDIMENTO_ID — pergunta ao servidor se o "Não chegou" ja vale
 //     (GET /attendances/{id}/no-show-status). Saida: output.PODE_MARCAR ("sim"|"nao"). Nao entra com o
@@ -108,8 +110,12 @@ if (ACAO === "pode-marcar-falta") {
     direction: "EARLIER"
   }, token);
   output.OFERTA_ID = oferta.id;
+} else if (ACAO === "pedir-troca") {
+  output.OFERTA_ID = pedir("POST", "/swap-offers", { attendanceId: ATENDIMENTO_ID, direction: "EARLIER" }, token).id;
+} else if (ACAO === "recusar-troca") {
+  pedir("PATCH", "/swap-offers/" + OFERTA_ID + "/refuse", null, token);
 } else if (ACAO === "cancelar-oferta") {
   try { pedir("DELETE", "/swap-offers/" + OFERTA_ID, null, token); } catch (e) { console.log("oferta nao cancelada: " + e); }
 } else {
-  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, iniciar, finalizar, cancelar-oferta ou pode-marcar-falta, veio: " + ACAO);
+  throw new Error("ACAO deve ser entrar, sair, sair-da-ativa, final, concluir, oferta-de-fora, pedir-troca, recusar-troca, iniciar, finalizar, cancelar-oferta ou pode-marcar-falta, veio: " + ACAO);
 }

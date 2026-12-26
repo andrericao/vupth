@@ -1,0 +1,76 @@
+# aviso-de-recusa (DEC-294, 7): o cliente do app pediu a troca e o da frente recusou. Com o app aberto, o aviso chega
+# pelo tempo real (as notificações estão negadas nesta etapa), uma vez por pedido, e o cliente segue na fila.
+# Começa com o app reaberto no Início e a fila ativa. env: API, SENHA, EMAIL_CLIENTE, EMAIL_OUTRO, ATENDIMENTO_ID
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "card-da-fila"
+    timeout: ${60000 * LENTO}
+    label: "58.01 · o Início mostra o card da fila"
+- tapOn:
+    id: "card-da-fila"
+    label: "58.02 · abre a fila (liga o tempo real)"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: ../apoio/esperar_a_fila.yaml
+    label: "58.03 · espera a fila, fechando os avisos"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "58.03b · fecha os avisos ao vivo"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "pedir-troca"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+      ATENDIMENTO_ID: ${ATENDIMENTO_ID}
+    label: "58.04 · o cliente do app pede a troca (API)"
+- assertNotVisible:
+    text: "Pedido recusado"
+    label: "58.05 · ninguém respondeu ainda: sem Pedido recusado"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "recusar-troca"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_OUTRO}
+      OFERTA_ID: ${output.OFERTA_ID}
+    label: "58.06 · o da frente recusa (API)"
+- extendedWaitUntil:
+    visible: "Pedido recusado"
+    timeout: ${30000 * LENTO}
+    label: "58.07 · o app avisa: Pedido recusado"
+- assertVisible:
+    text: "Seu pedido de troca foi recusado. Ele continua aberto.*"
+    label: "58.08 · e diz que o pedido continua aberto"
+- assertVisible:
+    text: "Oferecer a qualquer um da fila"
+    label: "58.09 · com o botão Oferecer a qualquer um da fila"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "58_pedido_recusado"
+      O_QUE: "O aviso a quem pediu a troca: Pedido recusado, o pedido continua aberto, com o botão Oferecer a qualquer um da fila (DEC-294)."
+    label: "58.09p · print do aviso"
+- tapOn:
+    text: "Oferecer a qualquer um da fila"
+    label: "58.10 · toca no botão"
+- extendedWaitUntil:
+    notVisible: "Pedido recusado"
+    timeout: ${10000 * LENTO}
+    label: "58.11 · o aviso fecha"
+- tapOn:
+    text: "Início"
+    label: "58.12 · volta ao Início"
+- extendedWaitUntil:
+    visible:
+      id: "card-da-fila"
+    timeout: ${30000 * LENTO}
+    label: "58.13 · o cliente segue na fila"
+- assertNotVisible:
+    text: "Pedido recusado"
+    label: "58.14 · e o aviso não volta"
