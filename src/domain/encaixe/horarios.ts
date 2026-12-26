@@ -1,18 +1,12 @@
 import { horarioDeHoje, HorariosDaLoja } from '@domain/establishment/horarios';
-import { AgendaPublica, horariosDoDia } from '@domain/schedule/encaixe';
+import { diaNaLoja, instanteDaLoja } from '@domain/establishment/fusoDaLoja';
+import { AgendaPublica, fusoDoAgendar, horariosDoDia } from '@domain/schedule/encaixe';
 import { QueueMember } from '@services/queueService';
 
 // pedir-encaixe (CLI-25, mockup ②, DEC-143): o encaixe vale so para HOJE, num horario ja ocupado ou cruzado pela
 // fila. Os horarios livres seguem no Agendar; os ocupados aparecem ao lado, e o toque oferece "Solicitar encaixe".
 
 const PASSO_MS = 30 * 60_000;
-
-function naHora(dia: Date, hhmm: string | null | undefined, diasDepois = 0): number | null {
-  if (!hhmm) return null;
-  const [h, m] = hhmm.split(':').map(Number);
-  if (!Number.isInteger(h) || !Number.isInteger(m)) return null;
-  return new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + diasDepois, h, m, 0, 0).getTime();
-}
 
 function arredondaParaCima(ms: number): number {
   const d = new Date(ms);
@@ -27,13 +21,14 @@ export function horariosOcupadosDeHoje(p: {
   agenda: AgendaPublica | null | undefined;
   minutosDoServico: number;
 }): Date[] {
-  const hoje = new Date(p.agoraMs);
+  const fuso = fusoDoAgendar(p.horarios, p.agenda);
+  const hoje = diaNaLoja(p.agoraMs, fuso);
   const faixa = horarioDeHoje(p.horarios, hoje);
   if (!faixa || faixa.closed) return [];
-  const abre = naHora(hoje, faixa.opens);
-  let fecha = naHora(hoje, faixa.closes);
+  const abre = instanteDaLoja(hoje, faixa.opens, fuso);
+  let fecha = instanteDaLoja(hoje, faixa.closes, fuso);
   if (abre == null || fecha == null) return [];
-  if (fecha <= abre) fecha = naHora(hoje, faixa.closes, 1) as number;
+  if (fecha <= abre) fecha = instanteDaLoja(hoje, faixa.closes, fuso, 1) as number;
   const servicoMs = Math.max(1, p.minutosDoServico) * 60_000;
 
   const doDia = horariosDoDia({ dia: hoje, agoraMs: p.agoraMs, horarios: p.horarios, agenda: p.agenda, minutosDoServico: p.minutosDoServico });

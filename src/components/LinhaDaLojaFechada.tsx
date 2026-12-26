@@ -26,7 +26,7 @@ export const LinhaDaLojaFechada = memo(function LinhaDaLojaFechada({
   establishment: Establishment;
   onPress: () => void;
 }) {
-  const abre = textoDaProximaAbertura(establishment.next_open, new Date());
+  const abre = textoDaProximaAbertura(establishment.next_open, new Date(), establishment.time_zone);
   return (
     <TouchableOpacity onPress={onPress} testID={`establishment-${establishment.id}`}>
       <Box bg="$brandSurface" p="$3" mb="$3" borderRadius="$card">
