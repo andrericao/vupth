@@ -1,0 +1,143 @@
+# Responder ao "Recebi" (confirmar-ou-contestar-recebi, BAK-16): Atendimentos → pagamento pendente → Já paguei → o
+# profissional diz "Recebi" → o cliente contesta, com motivo → muda de ideia e confirma. Aqui o "Enviar contestação" pode
+# ser tocado: esta contestacao so fica gravada para o ADMIN do staging, sem e-mail (a da etapa 55 e que manda e-mail).
+# env: API, SENHA, EMAIL_CLIENTE, EMAIL_PROF, ATENDIMENTO_ID
+appId: ${APP_ID}
+---
+# O lembrete "Pagamento pendente" abre sozinho uma vez a cada abertura do app e cobre as abas.
+- extendedWaitUntil:
+    visible:
+      id: "aviso-de-pendencia"
+    timeout: ${30000 * LENTO}
+    label: "59.00a · o lembrete do pagamento pendente aparece"
+- tapOn:
+    id: "pendencia-agora-nao"
+    label: "59.00b · Agora não fecha o lembrete"
+- tapOn:
+    text: "Atendimentos"
+    retryTapIfNoChange: true
+    label: "59.01 · toca em Atendimentos"
+- extendedWaitUntil:
+    visible:
+      id: "pagar-${ATENDIMENTO_ID}"
+    timeout: ${30000 * LENTO}
+    label: "59.02 · vê o pagamento pendente"
+- tapOn:
+    id: "pagar-${ATENDIMENTO_ID}"
+    label: "59.03 · abre o pagamento"
+- extendedWaitUntil:
+    visible:
+      id: "pix-ja-paguei"
+    timeout: ${30000 * LENTO}
+    label: "59.04 · vê o Já paguei"
+- assertNotVisible:
+    id: "pix-recebi"
+    label: "59.05 · antes do Recebi, não há o que responder"
+- tapOn:
+    id: "pix-ja-paguei"
+    label: "59.06 · toca em Já paguei"
+- extendedWaitUntil:
+    visible: "Aguardando o profissional confirmar"
+    timeout: ${30000 * LENTO}
+    label: "59.07 · espera o profissional confirmar"
+- runScript:
+    file: ../scripts/pagamento_pendente.js
+    env:
+      ACAO: "receber"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+      EMAIL_PROF: ${EMAIL_PROF}
+      ATENDIMENTO_ID: ${ATENDIMENTO_ID}
+    label: "59.08 · o profissional diz que recebeu (API)"
+# O modal consulta de 5 em 5 s; o aviso ao vivo pode chegar por cima (um botao so).
+- repeat:
+    times: 12
+    while:
+      notVisible:
+        id: "pix-recebi"
+    commands:
+      - runFlow:
+          file: ../apoio/fechar_aviso.yaml
+    label: "59.09 · espera o Recebi chegar à tela"
+- assertVisible:
+    text: "O profissional marcou este pagamento como recebido.*"
+    label: "59.10 · lê a pergunta"
+- assertVisible:
+    text: "Pago"
+    label: "59.11 · o pagamento está Pago"
+- assertNotVisible:
+    id: "pix-ja-paguei"
+    label: "59.12 · o Já paguei saiu"
+- assertVisible:
+    id: "pix-confirmar-recebi"
+    label: "59.13 · pode Confirmar"
+- assertVisible:
+    id: "pix-contestar"
+    label: "59.14 · pode Contestar"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "59_recebi_pergunta"
+      O_QUE: "O profissional marcou como recebido: a pergunta e os botões Confirmar, Contestar e Fechar inteiros (confirmar-ou-contestar-recebi)."
+    label: "59.14p · print da pergunta"
+- tapOn:
+    id: "pix-contestar"
+    label: "59.15 · toca em Contestar"
+- assertVisible:
+    id: "pix-contestar-motivo"
+    label: "59.16 · vê o campo do motivo"
+- tapOn:
+    id: "pix-contestar-voltar"
+    label: "59.17 · Voltar desiste, sem enviar"
+- extendedWaitUntil:
+    visible:
+      id: "pix-contestar"
+    timeout: ${10000 * LENTO}
+    label: "59.18 · a pergunta continua lá"
+- tapOn:
+    id: "pix-contestar"
+    label: "59.19 · toca em Contestar de novo"
+- tapOn:
+    id: "pix-contestar-motivo"
+    label: "59.20 · toca no motivo"
+- inputText:
+    text: "Ainda nao paguei"
+    label: "59.21 · escreve o motivo"
+- hideKeyboard:
+    label: "59.22 · fecha o teclado"
+- tapOn:
+    id: "pix-contestar-enviar"
+    label: "59.23 · toca em Enviar contestação"
+- extendedWaitUntil:
+    visible: "Você contestou.*"
+    timeout: ${30000 * LENTO}
+    label: "59.24 · vê que contestou"
+- assertNotVisible:
+    id: "pix-contestar"
+    label: "59.25 · não contesta duas vezes"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "59_recebi_contestado"
+      O_QUE: "Depois de contestar: a frase Você contestou inteira e só o botão Confirmar, além do Fechar (confirmar-ou-contestar-recebi)."
+    label: "59.25p · print da contestação"
+- tapOn:
+    id: "pix-confirmar-recebi"
+    label: "59.26 · muda de ideia e confirma"
+- extendedWaitUntil:
+    notVisible:
+      id: "pix-recebi"
+    timeout: ${30000 * LENTO}
+    label: "59.27 · respondido, a pergunta some"
+- assertVisible:
+    text: "Pago"
+    label: "59.28 · o pagamento segue Pago"
+- tapOn:
+    id: "pix-ok"
+    label: "59.29 · fecha o pagamento"
+- extendedWaitUntil:
+    notVisible:
+      id: "pagar-${ATENDIMENTO_ID}"
+    timeout: ${30000 * LENTO}
+    label: "59.30 · em Atendimentos, não há mais o que pagar"

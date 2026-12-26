@@ -1,9 +1,11 @@
-// Pagamento pendente para a etapa 55 (contestar-nao-recebi, DEC-304), pela API do staging.
+// Pagamento pendente para as etapas 55 (contestar-nao-recebi, DEC-304) e 59 (confirmar-ou-contestar-recebi), pela API
+// do staging.
 // ACAO "criar": o cliente entra na fila, o profissional atende e finaliza SEM receber (o pagamento fica PENDING).
 // ACAO "recusar": o profissional responde "Não recebi" ao "Já paguei" do cliente.
+// ACAO "receber": o profissional responde "Recebi"; o cliente confirma ou contesta no app.
 //
 // Entradas (env do runScript): ACAO, API, SENHA, EMAIL_CLIENTE, EMAIL_PROF; criar: PROF_ID, LOJA_ID, SERVICO_ID;
-// recusar: ATENDIMENTO_ID
+// recusar e receber: ATENDIMENTO_ID
 // Saida (criar): output.ATENDIMENTO_ID
 
 function pedir(metodo, url, corpo, token) {
@@ -45,6 +47,8 @@ if (ACAO === "criar") {
   output.ATENDIMENTO_ID = feito.id;
 } else if (ACAO === "recusar") {
   pedir("POST", "/attendances/" + ATENDIMENTO_ID + "/payment/refuse", null, tokenProf);
+} else if (ACAO === "receber") {
+  pedir("POST", "/attendances/" + ATENDIMENTO_ID + "/payment/confirm", null, tokenProf);
 } else {
-  throw new Error("ACAO deve ser criar ou recusar, veio: " + ACAO);
+  throw new Error("ACAO deve ser criar, recusar ou receber, veio: " + ACAO);
 }
