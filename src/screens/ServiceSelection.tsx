@@ -926,6 +926,7 @@ export function ServiceSelection() {
         establishmentId={establishmentId}
         serviceItemIds={selectedIds}
         minutosDoServico={totalMinutes}
+        nomesDosServicos={selectedServices.map((x) => x.customName).join(", ")}
         couponCampaignId={cupomId}
         onCupomInvalido={() => setCupomEscolhido(null)}
         onPrecisaLogin={goToLoginAndComeBack}
@@ -950,6 +951,7 @@ export function ServiceSelection() {
         establishmentId={establishmentId}
         serviceItemIds={selectedIds}
         minutosDoServico={totalMinutes}
+        nomesDosServicos={selectedServices.map((x) => x.customName).join(", ")}
         corte={{ onEscolher: handleRequestCut }}
         // DEC-460: no dia liberado esta janela tambem agenda direto.
         couponCampaignId={cupomId}

@@ -14,6 +14,8 @@ import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
 
 import { intentionsService } from "@services/intentionsService";
 import { establishmentService } from "@services/establishmentService";
+import { cruzamentoService } from "@services/cruzamentoService";
+import { CRUZA_FECHAR, CRUZA_MARCAR, CRUZA_OUTRO_HORARIO, CRUZA_TITULO, mensagemDoCruzamento } from "@domain/attendance/cruzamento";
 import { faixaDeAntecedencia, medir, medirRecusa, simNao } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
 import { pendenciasDoErro } from "@domain/pagamento/pendencia";
@@ -36,6 +38,8 @@ type Props = {
   serviceItemIds?: string[];
   /** Duracao somada dos servicos escolhidos — o horario tem de caber inteiro. */
   minutosDoServico?: number;
+  /** Os nomes dos servicos escolhidos, para o aviso de horario que cruza (DEC-599). */
+  nomesDosServicos?: string;
   /** Visitante: o agendar passa pelo login (a selecao volta com ele). */
   onPrecisaLogin?: () => void;
   onAgendado?: () => void;
@@ -69,7 +73,7 @@ const relogio = () => Date.now();
 // incluir essa funcionalidade"). Os horarios vem da agenda publica do
 // profissional (piso da fila e reservados, anonimos) e do horario da loja.
 export function ScheduleModal({
-  visible, onClose, professionalId, establishmentId, serviceItemIds = [], minutosDoServico = 30, onPrecisaLogin, onAgendado, corte, couponCampaignId, onCupomInvalido, onSolicitar, encaixe,
+  visible, onClose, professionalId, establishmentId, serviceItemIds = [], minutosDoServico = 30, nomesDosServicos, onPrecisaLogin, onAgendado, corte, couponCampaignId, onCupomInvalido, onSolicitar, encaixe,
 }: Props) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const adiantado = usePagamentoAdiantado(visible);
@@ -149,6 +153,32 @@ export function ScheduleModal({
       onPrecisaLogin?.();
       return;
     }
+    // cliente-em-duas-lojas (DEC-599, mockup ①): avisa que cruza com outra loja, antes de marcar. So avisa: sem a
+    // resposta (servidor sem a rota, sem rede), o agendar segue como sempre.
+    setEnviando(true);
+    const cruzamento = await cruzamentoService
+      .conferir({ professionalId, serviceItemIds, startTime: horario.toISOString() }, accessToken)
+      .then(({ data }) => mensagemDoCruzamento(data, { servicos: nomesDosServicos, horario }))
+      .catch(() => null);
+    setEnviando(false);
+    if (cruzamento) {
+      Alert.alert(
+        CRUZA_TITULO,
+        cruzamento,
+        [
+          { text: CRUZA_OUTRO_HORARIO, onPress: () => setHorario(null) },
+          { text: CRUZA_MARCAR, onPress: () => { void avisarChegadaEEnviar(horario); } },
+          { text: CRUZA_FECHAR, style: "cancel" },
+        ],
+        // O fechar e o X da caixa, como no horario ocupado (DEC-535). O tipo do Alert so conhece o que e do sistema.
+        { tipo: "atencao", cancelarNoX: true } as never,
+      );
+      return;
+    }
+    await avisarChegadaEEnviar(horario);
+  }
+
+  async function avisarChegadaEEnviar(horario: Date) {
     // aviso-de-chegada-na-entrada (André, 22/10): agendando para daqui a menos de
     // 1 hora, o mesmo aviso diz até que horas estar na loja; Cancelar não agenda.
     const aviso = avisoDeChegada((horario.getTime() - relogio()) / 60000, relogio());

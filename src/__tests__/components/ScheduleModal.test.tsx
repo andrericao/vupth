@@ -28,6 +28,9 @@ jest.mock('@hooks/usePagamentoAdiantado', () => ({
   usePagamentoAdiantado: (...a: unknown[]) => mockAdiantado(...a),
 }));
 jest.mock('@services/establishmentService', () => ({ establishmentService: { getHours: jest.fn() } }));
+// cliente-em-duas-lojas (DEC-599): sem nada que cruze, o agendar segue como sempre.
+const mockConferir = jest.fn();
+jest.mock('@services/cruzamentoService', () => ({ cruzamentoService: { conferir: (...a: unknown[]) => mockConferir(...a) } }));
 jest.setTimeout(90000);
 
 const amanha = () => {
@@ -54,6 +57,7 @@ function abrir(over: Partial<React.ComponentProps<typeof ScheduleModal>> = {}) {
 describe('ScheduleModal — barra de encaixe', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockConferir.mockResolvedValue({ data: { overlaps: [] } });
     mockAdiantado.mockReturnValue(false);
     useAuthStore.setState({ accessToken: 'tk' });
     (intentionsService.getPublicAgenda as jest.Mock).mockResolvedValue({ data: { frame: null, blocks: [] } });
@@ -201,6 +205,75 @@ describe('ScheduleModal — barra de encaixe', () => {
     alerta.mockRestore();
   });
 
+  // cliente-em-duas-lojas (DEC-599, mockup ①): avisa antes de marcar um horario que cruza com o da outra loja.
+  describe('com serviço em outra loja no mesmo horário', () => {
+    const as = (h: number, m: number) => {
+      const d = amanha();
+      d.setHours(h, m, 0, 0);
+      return d.toISOString();
+    };
+    const cruza = {
+      overlaps: [{ establishmentName: 'Studio Bella', professionalName: 'Ana', services: [{ customName: 'Manicure' }], expectedStart: as(8, 30), expectedEnd: as(9, 50) }],
+      expectedStart: as(9, 30),
+      expectedEnd: as(10, 30),
+    };
+    type Botao = { text: string; onPress?: () => void };
+    async function tocarEmAgendar(alerta: jest.SpyInstance) {
+      const tela = abrir({ nomesDosServicos: 'Corte' });
+      await act(async () => {});
+      fireEvent.press(tela.getAllByRole('button')[1]);
+      await tela.findByTestId('horario-09:00');
+      fireEvent.press(tela.getByTestId('horario-09:30'));
+      await act(async () => {
+        fireEvent.press(tela.getByTestId('confirmar-agendamento'));
+      });
+      return { tela, chamada: alerta.mock.calls[0] as [string, string, Botao[], object] };
+    }
+
+    it('avisa e não marca; "Marcar mesmo assim" marca', async () => {
+      const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      (intentionsService.create as jest.Mock).mockResolvedValue({ data: {} });
+      mockConferir.mockResolvedValue({ data: cruza });
+      const { chamada: [titulo, mensagem, botoes, opcoes] } = await tocarEmAgendar(alerta);
+      expect(mockConferir).toHaveBeenCalledWith({ professionalId: 'p1', serviceItemIds: ['s1'], startTime: as(9, 30) }, 'tk');
+      expect(intentionsService.create).not.toHaveBeenCalled();
+      expect(titulo).toBe('Você já tem um horário perto deste');
+      expect(mensagem).toMatch(/^Manicure em Studio Bella, das 08:30 às 09:50\. Corte às 09:30 começa antes/);
+      expect(botoes.map((b) => b.text)).toEqual(['Escolher outro horário', 'Marcar mesmo assim', 'Fechar']);
+      expect(opcoes).toMatchObject({ cancelarNoX: true });
+      await act(async () => {
+        botoes[1].onPress!();
+      });
+      expect(intentionsService.create).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.any(String)));
+      alerta.mockRestore();
+    });
+
+    it('"Escolher outro horário" solta o escolhido e a janela segue aberta', async () => {
+      const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      mockConferir.mockResolvedValue({ data: cruza });
+      const { tela, chamada } = await tocarEmAgendar(alerta);
+      expect(tela.getByTestId('tolerancia')).toBeTruthy();
+      await act(async () => {
+        chamada[2][0].onPress!();
+      });
+      expect(tela.queryByTestId('tolerancia')).toBeNull();
+      expect(tela.props.onClose).not.toHaveBeenCalled();
+      expect(intentionsService.create).not.toHaveBeenCalled();
+      alerta.mockRestore();
+    });
+
+    it('servidor sem a rota ou sem rede: marca como sempre', async () => {
+      const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      (intentionsService.create as jest.Mock).mockResolvedValue({ data: {} });
+      mockConferir.mockRejectedValue({ response: { status: 404 } });
+      await tocarEmAgendar(alerta);
+      expect(intentionsService.create).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.any(String)));
+      alerta.mockRestore();
+    });
+  });
+
   it('a recusa do servidor vira a frase dela', async () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     (intentionsService.create as jest.Mock).mockRejectedValue({ response: { status: 409, data: { code: 'PROFESSIONAL_AGENDA_FULL' } } });
@@ -291,6 +364,7 @@ describe('ScheduleModal — barra de encaixe', () => {
 describe('ScheduleModal — modo corte', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockConferir.mockResolvedValue({ data: { overlaps: [] } });
     useAuthStore.setState({ accessToken: 'tk' });
     (intentionsService.getPublicAgenda as jest.Mock).mockResolvedValue({ data: { frame: null, blocks: [] } });
     (establishmentService.getHours as jest.Mock).mockResolvedValue({
@@ -428,6 +502,7 @@ describe('ScheduleModal — o que sobra (cobertura-98)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockConferir.mockResolvedValue({ data: { overlaps: [] } });
     useAuthStore.setState({ accessToken: 'tk' });
     (intentionsService.getPublicAgenda as jest.Mock).mockResolvedValue({ data: { frame: null, blocks: [] } });
   });
@@ -549,6 +624,7 @@ describe('ScheduleModal — horário ocupado (encaixe)', () => {
   afterAll(() => jest.useRealTimers());
   beforeEach(() => {
     jest.clearAllMocks();
+    mockConferir.mockResolvedValue({ data: { overlaps: [] } });
     mockAdiantado.mockReturnValue(false);
     useAuthStore.setState({ accessToken: 'tk' });
     // A fila vai até daqui a 3 h: os horários até lá estão ocupados.
