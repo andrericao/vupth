@@ -64,8 +64,10 @@ if [ "$MODO" = tudo ]; then
 else
   # projeto-sempre-no-afetado (DEC-532): os testes de src/__tests__/projeto leem arquivos (.maestro, scripts, telas) com o
   # fs, e o --changedSince, que segue os imports, nao os chama. Rodam sempre, depois dos afetados.
+  # testes-que-leem-o-codigo (26/12): fora dessa pasta tambem ha testes que leem telas e imagens; o grep os acha.
+  LEEM=$(grep -rlE 'read(File|dir)Sync' src/__tests__ --include='*.test.ts' --include='*.test.tsx' | grep -v '^src/__tests__/projeto/' | sort || true)
   { $TRAVA npx jest --ci --changedSince="$BASE" --passWithNoTests "$@" 2>&1 &&
-    $TRAVA npx jest --ci src/__tests__/projeto "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
+    $TRAVA npx jest --ci src/__tests__/projeto $LEEM "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
 fi
 RC=$(cat "$CODIGO" 2>/dev/null); RC=${RC:-1}
 rm -f "$CODIGO"

@@ -1,3 +1,4 @@
+import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 
@@ -46,7 +47,20 @@ describe("tools/testes-ci.sh: um script para o PC e o GitHub (DEC-286)", () => {
   // projeto-sempre-no-afetado (DEC-532, André 25/12): estes testes leem arquivos e o --changedSince nao os chama.
   it("o --afetado roda sempre também src/__tests__/projeto, e a falha de qualquer um dos dois reprova", () => {
     const afetado = script.slice(script.indexOf("--changedSince=\"$BASE\""));
-    expect(afetado).toMatch(/2>&1 &&\n\s*\$TRAVA npx jest --ci src\/__tests__\/projeto "\$@" 2>&1; echo \$\? > "\$CODIGO"/);
+    expect(afetado).toMatch(/2>&1 &&\n\s*\$TRAVA npx jest --ci src\/__tests__\/projeto \$LEEM "\$@" 2>&1; echo \$\? > "\$CODIGO"/);
+  });
+
+  // testes-que-leem-o-codigo (26/12): os de fora de projeto/ que leem arquivos com o fs tinham a mesma brecha.
+  it("e os testes de fora de projeto/ que leem arquivos, achados pelo próprio script", () => {
+    const comando = /^\s*LEEM=\$\((.*)\)$/m.exec(script)?.[1] ?? "false";
+    const achados = execFileSync("sh", ["-c", comando], { cwd: ROOT, encoding: "utf8" }).trim().split("\n");
+    const pasta = path.join(ROOT, "src/__tests__");
+    const esperados = (fs.readdirSync(pasta, { recursive: true }) as string[])
+      .filter((f) => /\.test\.tsx?$/.test(f) && !f.startsWith("projeto/"))
+      .filter((f) => /read(File|dir)Sync/.test(fs.readFileSync(path.join(pasta, f), "utf8")))
+      .map((f) => `src/__tests__/${f}`);
+    expect(esperados).toContain("src/__tests__/screens/scrollable.test.ts");
+    expect([...achados].sort()).toEqual(esperados.sort());
   });
 
   it("o --afetado volta para o --tudo quando muda o que o grafo de imports não pega", () => {
