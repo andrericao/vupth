@@ -68,6 +68,12 @@ describe("Maestro 49 — loja aberta libera o dia", () => {
     expect(ler("src/domain/queue/pedidoDeCorte.ts")).toContain("`Aguardando resposta · ${quando}");
   });
 
+  it("nenhuma linha mistura ${...} com outra chave: o Maestro lê até a última } da linha", () => {
+    const comScript = etapa.split("\n").filter((l) => !l.trim().startsWith("#") && /^\s*(element|text|visible): .*\$\{/.test(l));
+    expect(comScript.length).toBeGreaterThan(0);
+    for (const l of comScript) expect(l.match(/\}/g)).toHaveLength(1);
+  });
+
   it("fica fora da bateria padrão até o conserto do Backend chegar ao staging (BAK abrir-loja-libera-o-dia)", () => {
     expect(ler(".maestro/bateria.sh")).not.toMatch(/ETAPAS_PADRAO="[^"]*\b49\b/);
   });

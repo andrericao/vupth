@@ -119,7 +119,7 @@ describe('usePedidoDeCorte', () => {
     const hoje = { id: 'att-hoje', professionalId: 'p1', establishmentId: 'e1', status: 'SCHEDULED', scheduledTime: new Date().toISOString(), services: [] };
     mockHistory.mockResolvedValue({ data: [hoje] });
     // Um pedido de hoje, de outro profissional, mantem a consulta ligada: o de outro dia passa pelo vigia.
-    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: null }), pedido({ id: 'cr2', professionalId: 'p2' })] });
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: Date.now() + 24 * 3_600_000, paraOutroDia: true }), pedido({ id: 'cr2', professionalId: 'p2' })] });
 
     renderHook(() => usePedidoDeCorte(), { wrapper });
 
@@ -131,9 +131,18 @@ describe('usePedidoDeCorte', () => {
   });
 
   it('só com pedido de outro dia, nenhum request: quem avisa a resposta é o servidor', () => {
-    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: null })] });
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: Date.now() + 24 * 3_600_000, paraOutroDia: true })] });
     renderHook(() => usePedidoDeCorte(), { wrapper });
     expect(mockHistory).not.toHaveBeenCalled();
+  });
+
+  it('pedido de outro dia que passou da hora sai do aparelho sem aviso', async () => {
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: Date.now() - 5 * 60_000, paraOutroDia: true })] });
+    mockHistory.mockResolvedValue({ data: [] });
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+    await waitFor(() => expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]));
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(mockMedir).not.toHaveBeenCalled();
   });
 
   it('dentro do prazo e sem atendimento: não diz nada e mantém o pedido', async () => {
