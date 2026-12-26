@@ -28,7 +28,8 @@ export interface ConferenciaDeCruzamento {
 export const ESPERA_DA_CONFERENCIA_MS = 8000;
 
 export const cruzamentoService = {
-  conferir(dados: { professionalId: string; serviceItemIds: string[]; startTime: string }, accessToken: string) {
+  /** Sem `startTime`, é a entrada na fila: o servidor calcula o horário previsto. */
+  conferir(dados: { professionalId: string; serviceItemIds: string[]; startTime?: string }, accessToken: string) {
     return api.get<ConferenciaDeCruzamento>('/attendances/client/me/overlaps/check', {
       headers: { Authorization: `Bearer ${accessToken}` },
       // A lista vai separada por vírgula: o padrão do axios (serviceItemIds[]=) o servidor não lê.

@@ -34,6 +34,11 @@ describe('mensagemDoCruzamento', () => {
     expect(texto).toContain('O novo atendimento às 15:00 começa antes');
   });
 
+  it('ao entrar na fila (DEC-600), o texto fala em entrar', () => {
+    const texto = mensagemDoCruzamento({ overlaps: [manicure] }, { servicos: 'Corte', horario: as(15, 0), fila: true });
+    expect(texto).toMatch(/Se você entrar e chegar atrasado, pode pagar multa\.$/);
+  });
+
   it('nada cruza, ou resposta sem a lista: sem aviso', () => {
     expect(mensagemDoCruzamento({ overlaps: [] }, { horario: as(15, 0) })).toBeNull();
     expect(mensagemDoCruzamento({} as never, { horario: as(15, 0) })).toBeNull();

@@ -60,6 +60,9 @@ jest.mock('@services/paymentService', () => ({
 }));
 jest.mock('@services/cutRequestService', () => ({ cutRequestService: { create: jest.fn() } }));
 
+// cliente-em-duas-lojas (DEC-600): sem nada que cruze, a entrada na fila segue como sempre.
+const mockConferir = jest.fn();
+jest.mock('@services/cruzamentoService', () => ({ cruzamentoService: { conferir: (...a: unknown[]) => mockConferir(...a) } }));
 jest.setTimeout(90000);
 
 const mockGetServices = establishmentService.getServiceItemsByProfessional as jest.Mock;
@@ -75,6 +78,7 @@ let alerta: jest.SpyInstance;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockConferir.mockResolvedValue({ data: { overlaps: [] } });
   mockMultas = [];
   mockPagamentos = [];
   rota({ ...ABERTA });
@@ -121,11 +125,48 @@ describe('ServiceSelection — escolher', () => {
     fireEvent.press(tela.getByTestId('service-s1'));
     fireEvent.press(tela.getByTestId('service-s1'));
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    fireEvent.press(tela.getByTestId('primary-queue'));
+    await act(async () => {
+      fireEvent.press(tela.getByTestId('primary-queue'));
+    });
     const botoes = alerta.mock.calls[0][2] as { text: string; onPress?: () => void }[];
     botoes.find((b) => b.text === 'Confirmar')!.onPress!();
     alerta.mockRestore();
     expect(mockNavigate).toHaveBeenCalledWith('queueStatus', expect.objectContaining({ serviceItemIds: ['s1'] }));
+  });
+
+  // cliente-em-duas-lojas (DEC-600): com horario em outra loja, avisa antes; "Entrar mesmo assim" segue.
+  it('a fila cruza com outra loja: avisa com o X e não entra; "Entrar mesmo assim" segue para o aviso de chegada', async () => {
+    const as = (h: number, m: number) => new Date(2026, 11, 30, h, m).toISOString();
+    mockConferir.mockResolvedValue({
+      data: {
+        overlaps: [{ establishmentName: 'Studio Bella', professionalName: 'Ana', services: [{ customName: 'Manicure' }], expectedStart: as(14, 0), expectedEnd: as(15, 20) }],
+        expectedStart: as(15, 0),
+        expectedEnd: as(15, 30),
+      },
+    });
+    const tela = await escolher();
+    await act(async () => {
+      fireEvent.press(tela.getByTestId('primary-queue'));
+    });
+    expect(mockConferir).toHaveBeenCalledWith({ professionalId: expect.any(String), serviceItemIds: ['s1'] }, 'tok');
+    expect(alerta).toHaveBeenCalledTimes(1);
+    const [titulo, mensagem, botoes, opcoes] = alerta.mock.calls[0] as [string, string, { text: string; onPress?: () => void }[], object];
+    expect(titulo).toBe('Você já tem um horário perto deste');
+    expect(mensagem).toContain('Corte às 15:00 começa antes');
+    expect(botoes.map((b) => b.text)).toEqual(['Entrar mesmo assim', 'Fechar']);
+    expect(opcoes).toMatchObject({ cancelarNoX: true });
+    expect(mockNavigate).not.toHaveBeenCalled();
+    act(() => botoes[0].onPress!());
+    expect(alerta.mock.calls[1][0]).toBe('Esteja na loja');
+  });
+
+  it('o servidor não responde ao cruzamento: a entrada segue', async () => {
+    mockConferir.mockRejectedValue(new Error('sem rota'));
+    const tela = await escolher();
+    await act(async () => {
+      fireEvent.press(tela.getByTestId('primary-queue'));
+    });
+    expect(alerta.mock.calls[0][0]).toBe('Esteja na loja');
   });
 
   // lembrar-multa-pendente-ao-entrar-na-fila (André, 24/10): a cada tentativa, o lembrete da fatura antes de entrar.
@@ -141,7 +182,9 @@ describe('ServiceSelection — escolher', () => {
     expect(botoes.map((b) => b.text)).toEqual(['Cancelar', 'Continuar']);
     expect(mockNavigate).not.toHaveBeenCalledWith('queueStatus', expect.anything());
     // Continuar: segue para o aviso de chegada (espera curta) e so entao entra
-    botoes.find((b) => b.text === 'Continuar')!.onPress!();
+    await act(async () => {
+      botoes.find((b) => b.text === 'Continuar')!.onPress!();
+    });
     expect(alerta.mock.calls[1][0]).toBe('Esteja na loja');
     botoes = alerta.mock.calls[1][2] as { text: string; onPress?: () => void }[];
     botoes.find((b) => b.text === 'Confirmar')!.onPress!();

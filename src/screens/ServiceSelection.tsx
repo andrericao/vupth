@@ -37,6 +37,8 @@ import { useSnapshotDaLoja } from "@hooks/useEstablishments";
 import { cutRequestService } from "@services/cutRequestService";
 import { faixaDePreco, faixaDeServicos, medir, medirRecusa } from "@services/medicao";
 import { swapOfferService } from "@services/swapOfferService";
+import { cruzamentoService } from "@services/cruzamentoService";
+import { CRUZA_ENTRAR, CRUZA_FECHAR, CRUZA_TITULO, mensagemDoCruzamento } from "@domain/attendance/cruzamento";
 import { useAuthStore } from "@stores/authStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
@@ -317,6 +319,7 @@ export function ServiceSelection() {
   }
   const multas = pendentes?.penalties ?? [];
   const [showMultas, setShowMultas] = useState(false);
+  const [conferindo, setConferindo] = useState(false);
   // cupom-em-configuracoes: um cupom ativo por corte, escolhido aqui. O que saiu
   // da lista (usado, vencido) deixa de valer sem a pessoa ter de desmarcar.
   const cuponsAtivos = useMeusCupons();
@@ -366,11 +369,46 @@ export function ServiceSelection() {
     if (lembrete) {
       alertaTipado(lembrete.titulo, lembrete.mensagem, [
         { text: lembrete.cancelar, style: "cancel" },
-        { text: lembrete.continuar, onPress: () => avisarChegadaEEntrar() },
+        { text: lembrete.continuar, onPress: () => { void conferirCruzamentoEEntrar(); } },
       ], { tipo: "dinheiro", selo: "Multa", cancelable: false });
       return;
     }
-    avisarChegadaEEntrar();
+    void conferirCruzamentoEEntrar();
+  }
+
+  // cliente-em-duas-lojas (DEC-600): quem tem horario em outra loja e avisado antes de entrar na fila. So avisa: sem a
+  // resposta (visitante, servidor sem a rota, sem rede), a entrada segue como sempre.
+  async function conferirCruzamentoEEntrar() {
+    if (!isAuthenticated || !accessToken) {
+      avisarChegadaEEntrar();
+      return;
+    }
+    setConferindo(true);
+    const cruzamento = await cruzamentoService
+      .conferir({ professionalId, serviceItemIds: selectedIds }, accessToken)
+      .then(({ data }) =>
+        mensagemDoCruzamento(data, {
+          servicos: selectedServices.map((x) => x.customName).join(", "),
+          horario: new Date(agora() + estimatedWaitMinutes * 60000),
+          fila: true,
+        }),
+      )
+      .catch(() => null);
+    setConferindo(false);
+    if (!cruzamento) {
+      avisarChegadaEEntrar();
+      return;
+    }
+    Alert.alert(
+      CRUZA_TITULO,
+      cruzamento,
+      [
+        { text: CRUZA_ENTRAR, onPress: () => avisarChegadaEEntrar() },
+        { text: CRUZA_FECHAR, style: "cancel" },
+      ],
+      // O fechar e o X da caixa, como no horario ocupado (DEC-535). O tipo do Alert so conhece o que e do sistema.
+      { tipo: "atencao", cancelarNoX: true } as never,
+    );
   }
 
   function avisarChegadaEEntrar() {
@@ -839,6 +877,7 @@ export function ServiceSelection() {
                 <Button
                   title={`Entrar na fila · ${formatarReais(conta.total)}`}
                   testID="primary-queue"
+                  isLoading={conferindo}
                   onPress={handleConfirm}
                 />
               ) : (
