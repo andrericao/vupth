@@ -329,6 +329,21 @@ case "$PERFIL" in
   *) ETAPA_PRAZO="${ETAPA_PRAZO:-1500}"; ATUALIZACAO_PRAZO="${ATUALIZACAO_PRAZO:-600}" ;;
 esac
 
+# maestro-travado-no-inicio (26/12, visto no Partner, rodada 024615): o Maestro escolhe o celular e fica mudo ate o prazo da
+# etapa, sem dar um passo. Normal: o 1o passo sai em 20 a 35 s. Sem nenhum em INICIO_MAX, encerra so o Maestro desta
+# etapa e escreve a marca, para o rodar() repetir uma vez (nada foi criado ainda: serve o mesmo TAG).
+INICIO_MAX="${INICIO_MAX:-240}"
+MUDO="o Maestro ficou mudo no início, duas vezes (não é o app)"
+vigiar_inicio() { # $1 = pasta da etapa
+  sleep "$INICIO_MAX"
+  grep -qE 'RUNNING|COMPLETED' "$1/maestro.log" 2>/dev/null && return 0
+  echo mudo > "$1/sem-inicio"
+  pkill -f -- "--debug-output $1 " 2>/dev/null
+  sleep 10
+  pkill -KILL -f -- "--debug-output $1 " 2>/dev/null
+  return 0
+}
+
 # Roda uma etapa na pasta dela; devolve o status do maestro. Sem o 2o argumento, o fluxo e a avulsa da etapa.
 rodar() {
   local nome="$1" pasta="$RODADA/$1" fluxo="${2:-$DIR/avulsas/$1.yaml}"
@@ -350,13 +365,25 @@ rodar() {
   [ "$nome" = "00_atualizacao" ] && { prazo="$ATUALIZACAO_PRAZO"; verificada=0; }
   case "$nome" in 00b_*) prazo="$FUMACA_PRAZO" ;; esac
   PRAZO_USADO="$prazo"
-  timeout -k 30 "$prazo" maestro "${MAESTRO_APARELHO[@]}" test \
-    -e APP_ID="$APP_ID" -e API="$API" -e SENHA=Teste@123 -e COMMIT="$COMMIT_ACEITOS" \
-    -e TAG="$TAG" -e SUPERVISAO="$SUPERVISAO" -e LENTO="$LENTO" -e PERFIL="$PERFIL" -e VERSAO_VERIFICADA="$verificada" \
-    --debug-output "$pasta" --flatten-debug-output \
-    --test-output-dir "$pasta" \
-    "$fluxo" 2>&1 | tee "$pasta/console.txt"
-  local volta="${PIPESTATUS[0]}"
+  local volta vigia vez
+  for vez in 1 2; do
+    : > "$pasta/sem-inicio"
+    vigiar_inicio "$pasta" &
+    vigia=$!
+    timeout -k 30 "$prazo" maestro "${MAESTRO_APARELHO[@]}" test \
+      -e APP_ID="$APP_ID" -e API="$API" -e SENHA=Teste@123 -e COMMIT="$COMMIT_ACEITOS" \
+      -e TAG="$TAG" -e SUPERVISAO="$SUPERVISAO" -e LENTO="$LENTO" -e PERFIL="$PERFIL" -e VERSAO_VERIFICADA="$verificada" \
+      --debug-output "$pasta" --flatten-debug-output \
+      --test-output-dir "$pasta" \
+      "$fluxo" 2>&1 | tee "$pasta/console.txt"
+    volta="${PIPESTATUS[0]}"
+    pkill -P "$vigia" 2>/dev/null; kill "$vigia" 2>/dev/null; wait "$vigia" 2>/dev/null
+    [ -s "$pasta/sem-inicio" ] || break
+    volta=125   # mudo no inicio: nao e o app nem o fluxo
+    [ "$vez" = 2 ] && break
+    echo "   ↻ $nome · o Maestro ficou mudo no início (${INICIO_MAX}s): repetida uma vez" | tee -a "$RODADA/relatorio.txt"
+    adb forward --remove-all >/dev/null 2>&1
+  done
   kill "$logcat" "$logcat_app" 2>/dev/null
   # teste-apaga-o-que-criou (DEC-469): o que a limpeza da etapa apagou (ou nao) fica no relatorio, que sobra
   # tambem na rodada verde (a pasta da etapa verde e apagada).
@@ -441,6 +468,7 @@ VOLTA_00=0
 [ "$VERSAO_OK" = 0 ] && { rodar 00_atualizacao; VOLTA_00=$?; }
 if [ "$VOLTA_00" -ne 0 ]; then
   [ "$VOLTA_00" -eq 124 ] && echo "⏱ 00 · TEMPO ESGOTADO (${ATUALIZACAO_PRAZO}s)" | tee -a "$RODADA/relatorio.txt"
+  [ "$VOLTA_00" -eq 125 ] && echo "⏱ 00 · $MUDO" | tee -a "$RODADA/relatorio.txt"
   PASSO=$(falhou_em "$RODADA/00_atualizacao")
   echo "❌ 00 · versão — ${PASSO:-antes do primeiro passo}" | tee -a "$RODADA/relatorio.txt"
   print_da_falha "$RODADA/00_atualizacao" "$PASSO"
@@ -521,6 +549,7 @@ else
       STATUS=1
       PASSO=$(falhou_em "$RODADA/$arquivo")
       MOTIVO=""; [ "$VOLTA" -eq 124 ] && MOTIVO=" — TEMPO ESGOTADO (${PRAZO_USADO:-$ETAPA_PRAZO}s)"
+      [ "$VOLTA" -eq 125 ] && MOTIVO=" — $MUDO"
       echo "❌ $arquivo — parou em ${PASSO:-antes do primeiro passo} ($DURA)$MOTIVO" >> "$RODADA/relatorio.txt"
       echo "${PASSO:-}" > "$RODADA/$arquivo/falhou_em"
       print_da_falha "$RODADA/$arquivo" "$PASSO"
