@@ -1,11 +1,16 @@
 import { Alert } from 'react-native';
-import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, configure, fireEvent, waitFor } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { QueueStatus } from '@screens/QueueStatus';
 
 // cobertura-98 (08/10): "Mudar minha vez" — reagendar, ir para o fim e a troca
 // aberta (Adiantar/Atrasar), com os erros de cada um.
+
+// PC cheio (26/12): o menu nao apareceu no 1 s padrao do findBy, num caso so, com os outros do mesmo menu verdes. A
+// espera e maior; o que tem de aparecer continua o mesmo.
+configure({ asyncUtilTimeout: 10000 });
+jest.setTimeout(60000);
 
 const mockRefresh = jest.fn();
 const mockUpdate = jest.fn();
