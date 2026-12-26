@@ -11,6 +11,7 @@
  */
 import { MENSAGEM_SO_AGENDA } from '@domain/professional/modo';
 import { mensagemDoErro } from '@domain/erros/mensagemDoErro';
+import { rescheduleErrorMessage } from '@domain/queue/types';
 
 export type RecusaAoEntrar =
   | { tipo: 'ja-na-fila'; mensagem: string }
@@ -44,6 +45,20 @@ export function recusaAoEntrar(error: unknown): RecusaAoEntrar {
     tipo: 'outro',
     mensagem: mensagemDoErro(e, 'Erro ao entrar na fila'),
   };
+}
+
+/**
+ * erro-ao-agendar-diz-reagendar (25/12): o agendar usava a mensagem do REAGENDAR para tudo. Sem rede, a pessoa lia "Não foi
+ * possível reagendar"; e todo 422 virava "A fila já prevê te atender…", até o de marcar com o próprio profissional.
+ * Os textos do horário seguem os mesmos; o resto diz o que aconteceu.
+ */
+export function mensagemAoAgendar(error: unknown): string {
+  const { status, data } = (error as { response?: { status?: number; data?: { code?: string } } } | null)?.response ?? {};
+  const code = data?.code;
+  if (status === 400 || code === 'AGENDA_SLOT_TAKEN' || code === 'QUEUE_TARGET_NOT_FEASIBLE') return rescheduleErrorMessage(status, code);
+  const doCodigo = code ? mensagemDoErro({ response: { data: { code } } }, '') : '';
+  if (status === 422 && !doCodigo) return rescheduleErrorMessage(status, code);
+  return mensagemDoErro(error, 'Não foi possível agendar. Tente novamente.');
 }
 
 /** O 409 não traz o id do atendimento que já existe — acha-se pelo profissional. */
