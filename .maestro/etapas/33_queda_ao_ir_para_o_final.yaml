@@ -63,14 +63,14 @@ appId: ${APP_ID}
     times: 8
     commands:
       # bateria 2026-12-12_054843 (33.10, Xiaomi): a faixa estava na tela, mas o aviso "Sua vez adiantou" chegou
-      # DEPOIS da 33.08 e a cobria; com ele aberto o Maestro nao ve o que esta por baixo. Fecha no Ok.
+      # DEPOIS da 33.08 e a cobria; com ele aberto o Maestro nao ve o que esta por baixo.
+      # Fecha no VOLTAR, nunca no Ok: o Ok confirma a chegada e encerra a janela sem multa (DEC-128), e a faixa some
+      # (bateria 2026-12-24_220543, 33.10).
       - runFlow:
           when:
             visible: "Sua vez adiantou.*"
           commands:
-            - tapOn:
-                text: "Ok"
-                optional: true
+            - pressKey: back
       - swipe:
           direction: DOWN
           duration: 400
@@ -88,9 +88,7 @@ appId: ${APP_ID}
     when:
       visible: "Sua vez adiantou.*"
     commands:
-      - tapOn:
-          text: "Ok"
-          optional: true
+      - pressKey: back
     label: "33.09b · fecha o aviso da queda, se ainda cobre a faixa"
 # Quem subiu vira o proximo: o "É quase a sua vez!" ao vivo cobre a faixa (bateria 2026-12-21_153350, 33.10).
 - runFlow:
@@ -102,9 +100,7 @@ appId: ${APP_ID}
     when:
       visible: "Sua vez adiantou.*"
     commands:
-      - tapOn:
-          text: "Ok"
-          optional: true
+      - pressKey: back
       - waitForAnimationToEnd:
           timeout: 2000
     label: "33.09d · fecha o aviso da queda que estava por baixo"
