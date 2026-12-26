@@ -176,6 +176,46 @@ describe('useQueueNotifications', () => {
     alerta.mockRestore();
   });
 
+  describe('entrou um cliente sem app atrás de mim (DEC-597): não vejo nada de diferente', () => {
+    const fila = (depois: string[], frente = ['x']) => ({
+      body: JSON.stringify({
+        professionals: [
+          {
+            current_attendance: { id: 'c', status: 'IN_PROGRESS', estimatedMinutes: 30 },
+            waiting_list: [...frente, 'a1', ...depois].map((id) => ({ id, status: 'SCHEDULED', estimatedMinutes: 20 })),
+          },
+        ],
+      }),
+    });
+    const entrei = 1_000;
+
+    beforeEach(() => {
+      useQueueStore.setState({
+        ...useQueueStore.getInitialState(),
+        // O servidor já descontou o que passou do atendimento atual: 25, e não os 50 da soma cheia.
+        activeQueue: { attendanceId: 'a1', establishmentId: 'e1', status: 'SCHEDULED', position: 2, estimatedMinutes: 25, enteredAt: entrei },
+      } as never);
+    });
+
+    it('na primeira mensagem, a posição e a espera ficam como estavam', async () => {
+      renderHook(() => useQueueNotifications(true));
+      mockAssinaturas[FILA](fila(['sem-app']));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(useQueueStore.getState().activeQueue).toMatchObject({ position: 2, estimatedMinutes: 25, enteredAt: entrei });
+    });
+
+    it('nas seguintes também; só quando a minha frente muda a espera muda', async () => {
+      renderHook(() => useQueueNotifications(true));
+      mockAssinaturas[FILA](fila([]));
+      mockAssinaturas[FILA](fila(['sem-app']));
+      mockAssinaturas[FILA](fila(['sem-app', 'outro']));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(useQueueStore.getState().activeQueue).toMatchObject({ position: 2, estimatedMinutes: 25, enteredAt: entrei });
+      mockAssinaturas[FILA](fila(['sem-app', 'outro'], []));
+      await waitFor(() => expect(useQueueStore.getState().activeQueue).toMatchObject({ position: 1, estimatedMinutes: 30 }));
+    });
+  });
+
   it('fora da lista: nada', () => {
     renderHook(() => useQueueNotifications(true));
     mockAssinaturas[FILA]({ body: JSON.stringify({ professionals: [] }) });
