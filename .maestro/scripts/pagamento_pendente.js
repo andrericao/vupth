@@ -21,6 +21,11 @@ function pedir(metodo, url, corpo, token) {
   if (r.status >= 300) throw new Error(metodo + " " + url + " -> " + r.status + " " + r.body);
   return r.body ? json(r.body) : null;
 }
+// cpf-do-cliente (DEC-522): com o Asaas ligado, a fila pede o CPF. O numero e de teste e serve a todas as contas.
+// Backend anterior (404): segue sem ele.
+function informarCpf(token) {
+  try { pedir("PUT", "/clients/me/cpf", { cpf: "52998224725" }, token); } catch (e) { console.log("CPF nao informado: " + e); }
+}
 function entrar(email) {
   return pedir("POST", "/auth/login", { email: email, password: SENHA }).tokens.access_token;
 }
@@ -28,6 +33,7 @@ function entrar(email) {
 var tokenProf = entrar(EMAIL_PROF);
 if (ACAO === "criar") {
   var token = entrar(EMAIL_CLIENTE);
+  informarCpf(token);
   var feito = pedir("POST", "/attendances", { professionalId: PROF_ID, establishmentId: LOJA_ID, serviceItemIds: [SERVICO_ID] }, token);
   // codigo-de-inicio (DEC-303): com a chave ligada o inicio pede o codigo, que so o cliente le; desligada, vai sem ele.
   var codigo = null;
