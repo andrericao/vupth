@@ -1,0 +1,262 @@
+# testar-vaga-por-desistencia (DEC-591; DEC-188 a 191): alguém desiste da fila, abre uma vaga e o cliente que pediu o aviso
+# a recebe com o app aberto. Primeiro outro cliente leva antes; depois, o do app leva. Os outros clientes são pela API.
+# env: API, SENHA, TAG, LOJA, LOJA_ID, PROF_ID, SERVICO_ID, BARBA_ID, MONITOR, FRENTE_1, TRAS_1, FRENTE_2, TRAS_2
+appId: ${APP_ID}
+---
+# 1) Pede o aviso, acha no Perfil e cancela.
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${TAG}
+      LOJA: ${LOJA}
+      PROF_ID: ${PROF_ID}
+    label: "62.01 · abre a loja"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    env:
+      PROF_ID: ${PROF_ID}
+      SERVICO_ID: ${BARBA_ID}
+    label: "62.02 · escolhe a barba"
+- tapOn:
+    id: "more-options"
+    label: "62.03 · abre Mais opções"
+- extendedWaitUntil:
+    visible:
+      id: "more-option-vaga"
+    timeout: ${10000 * LENTO}
+    label: "62.04 · o menu mostra Avisar se abrir vaga"
+- tapOn:
+    id: "more-option-vaga"
+    label: "62.05 · toca em Avisar se abrir vaga"
+- extendedWaitUntil:
+    visible:
+      text: "Aviso pedido"
+    timeout: ${30000 * LENTO}
+    label: "62.06 · o app avisa: Aviso pedido"
+- assertVisible:
+    text: "Se abrir uma vaga com .* hoje, avisamos. Quem aceitar primeiro leva."
+    label: "62.07 · e diz como funciona"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "62_aviso_pedido"
+      O_QUE: "Mais opções, Avisar se abrir vaga: Aviso pedido, com o nome do profissional."
+    label: "62.08 · print do aviso pedido"
+- tapOn:
+    id: "dialogo-botao-0"
+    label: "62.09 · fecha o aviso"
+- pressKey: back
+- tapOn:
+    text: "Perfil"
+    label: "62.10 · toca em Perfil"
+- scrollUntilVisible:
+    element:
+      id: "avisos-de-vaga"
+    label: "62.11 · vê Avisos de vaga no Perfil"
+- assertVisible:
+    text: "Avisar se abrir vaga · até .*"
+    label: "62.12 · com até quando vale"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "62_avisos_de_vaga"
+      O_QUE: "Perfil, Avisos de vaga: a loja, até quando vale e o Cancelar."
+    label: "62.13 · print dos avisos de vaga"
+- tapOn:
+    id: "aviso-de-vaga-cancelar-.*"
+    label: "62.14 · cancela pelo Perfil"
+- extendedWaitUntil:
+    notVisible:
+      id: "avisos-de-vaga"
+    timeout: ${30000 * LENTO}
+    label: "62.15 · a lista some"
+# 2) Pede de novo. O da frente desiste, a vaga chega, e outro cliente leva antes.
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${TAG}
+      LOJA: ${LOJA}
+      PROF_ID: ${PROF_ID}
+    label: "62.16 · abre a loja"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    env:
+      PROF_ID: ${PROF_ID}
+      SERVICO_ID: ${BARBA_ID}
+    label: "62.17 · escolhe a barba"
+- tapOn:
+    id: "more-options"
+    label: "62.18 · abre Mais opções"
+- extendedWaitUntil:
+    visible:
+      id: "more-option-vaga"
+    timeout: ${10000 * LENTO}
+    label: "62.19 · o menu mostra Avisar se abrir vaga"
+- tapOn:
+    id: "more-option-vaga"
+    label: "62.20 · toca em Avisar se abrir vaga"
+- extendedWaitUntil:
+    visible:
+      text: "Aviso pedido"
+    timeout: ${30000 * LENTO}
+    label: "62.21 · o app avisa: Aviso pedido"
+- assertVisible:
+    text: "Se abrir uma vaga com .* hoje, avisamos. Quem aceitar primeiro leva."
+    label: "62.22 · e diz como funciona"
+- tapOn:
+    id: "dialogo-botao-0"
+    label: "62.23 · fecha o aviso"
+- runScript:
+    file: ../scripts/vaga_pela_api.js
+    env:
+      ACAO: "monitorar"
+      API: ${API}
+      SENHA: ${SENHA}
+      MONITOR: ${MONITOR}
+      PROF_ID: ${PROF_ID}
+      LOJA_ID: ${LOJA_ID}
+    label: "62.24 · outro cliente pede o mesmo aviso (API)"
+- runScript:
+    file: ../scripts/vaga_pela_api.js
+    env:
+      ACAO: "entrar-dois"
+      API: ${API}
+      SENHA: ${SENHA}
+      FRENTE: ${FRENTE_1}
+      TRAS: ${TRAS_1}
+      PROF_ID: ${PROF_ID}
+      LOJA_ID: ${LOJA_ID}
+      SERVICO_ID: ${SERVICO_ID}
+    label: "62.25 · dois clientes entram na fila (API)"
+- runScript:
+    file: ../scripts/vaga_pela_api.js
+    env:
+      ACAO: "desistir"
+      API: ${API}
+      SENHA: ${SENHA}
+    label: "62.26 · o da frente desiste (API)"
+- extendedWaitUntil:
+    visible:
+      id: "vaga-popup"
+    timeout: ${60000 * LENTO}
+    label: "62.27 · chega a vaga"
+- assertVisible:
+    text: "Abriu uma vaga às .*"
+    label: "62.28 · Abriu uma vaga, com a hora"
+- assertVisible:
+    text: "(39|40) min livres · quem aceitar primeiro leva."
+    label: "62.29 · com o tempo livre"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "62_abriu_uma_vaga"
+      O_QUE: "Alguém desistiu: Abriu uma vaga, com a hora, o tempo livre, Aceitar vaga e Agora não."
+    label: "62.30 · print da vaga"
+- runScript:
+    file: ../scripts/vaga_pela_api.js
+    env:
+      ACAO: "levar"
+      API: ${API}
+      SENHA: ${SENHA}
+    label: "62.31 · o outro cliente aceita antes (API)"
+- extendedWaitUntil:
+    visible:
+      id: "vaga-preenchida"
+    timeout: ${30000 * LENTO}
+    label: "62.32 · a vaga vira Vaga preenchida"
+- assertVisible:
+    text: "Outra pessoa aceitou antes. O seu horário continua o mesmo."
+    label: "62.33 · e diz o que aconteceu"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "62_vaga_preenchida"
+      O_QUE: "Outro cliente aceitou antes: Vaga preenchida."
+    label: "62.34 · print da vaga preenchida"
+- tapOn:
+    id: "vaga-ok"
+    label: "62.35 · fecha"
+# 3) O aviso segue valendo: outra desistência, e agora o cliente do app leva.
+- runScript:
+    file: ../scripts/vaga_pela_api.js
+    env:
+      ACAO: "esvaziar"
+      API: ${API}
+      SENHA: ${SENHA}
+    label: "62.36 · a fila fica vazia (API)"
+- runScript:
+    file: ../scripts/vaga_pela_api.js
+    env:
+      ACAO: "entrar-dois"
+      API: ${API}
+      SENHA: ${SENHA}
+      FRENTE: ${FRENTE_2}
+      TRAS: ${TRAS_2}
+      PROF_ID: ${PROF_ID}
+      LOJA_ID: ${LOJA_ID}
+      SERVICO_ID: ${SERVICO_ID}
+    label: "62.37 · outros dois clientes entram na fila (API)"
+- runScript:
+    file: ../scripts/vaga_pela_api.js
+    env:
+      ACAO: "desistir"
+      API: ${API}
+      SENHA: ${SENHA}
+    label: "62.38 · o da frente desiste (API)"
+- extendedWaitUntil:
+    visible:
+      id: "vaga-popup"
+    timeout: ${60000 * LENTO}
+    label: "62.39 · chega a segunda vaga"
+- assertVisible:
+    text: "Abriu uma vaga às .*"
+    label: "62.40 · Abriu uma vaga, com a hora"
+- assertVisible:
+    text: "(39|40) min livres · quem aceitar primeiro leva."
+    label: "62.41 · com o tempo livre"
+- tapOn:
+    id: "vaga-aceitar"
+    label: "62.42 · toca em Aceitar vaga"
+# Quem leva vira o primeiro: o "É quase a sua vez!" pode vir por cima do aviso da vaga.
+- repeat:
+    times: 6
+    while:
+      notVisible: "A vaga é sua"
+    commands:
+      - runFlow:
+          when:
+            visible: "É quase a sua vez!|É a sua vez!"
+          commands:
+            - tapOn:
+                id: "dialogo-botao-0"
+                optional: true
+      - extendedWaitUntil:
+          visible: "A vaga é sua"
+          timeout: ${5000 * LENTO}
+          optional: true
+    label: "62.43 · espera o aviso da vaga, fechando o da vez se vier"
+- assertVisible:
+    text: "A vaga é sua"
+    label: "62.44 · o app avisa: A vaga é sua"
+- assertVisible:
+    text: "Você entrou na fila. Veja o horário em Atendimentos."
+    label: "62.45 · e onde ver o horário"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "62_a_vaga_e_sua"
+      O_QUE: "O cliente do app aceitou: A vaga é sua."
+    label: "62.46 · print do aviso"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "62.47 · fecha os avisos"
+- extendedWaitUntil:
+    visible: ${LOJA}
+    timeout: ${60000 * LENTO}
+    label: "62.48 · o atendimento da loja aparece em Atendimentos"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "62_atendimentos"
+      O_QUE: "Atendimentos depois de aceitar a vaga: o atendimento na loja de teste."
+    label: "62.49 · print de Atendimentos"

@@ -1,0 +1,55 @@
+# Etapa avulsa 62 (testar-vaga-por-desistencia, DEC-591): o cliente do app pede o aviso de vaga; clientes da API entram na
+# fila e desistem. O corte dura 40 min e a barba, 30: ver scripts/vaga_pela_api.js.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe. Ela tira cada uma da fila.
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "62"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+      MINUTOS: "40"
+    label: "62.P0 · prepara a etapa"
+- evalScript:
+    script: "${output.FRENTE_1 = 'client_o' + output.TAG + '@teste.com'; output.TRAS_1 = 'client_t' + output.TAG + '@teste.com'; output.MONITOR = 'fila_c' + output.TAG + '@teste.com'}"
+    label: "62.P1 · e-mails dos outros clientes"
+# Os dois da segunda desistência entram na limpeza por EMAIL_CONSULTA (o EXTRA da limpar_contas.js).
+- evalScript:
+    script: "${output.FRENTE_2 = 'vaga_f' + output.TAG + '@teste.com'; output.TRAS_2 = 'vaga_t' + output.TAG + '@teste.com'; output.EMAIL_CONSULTA = output.FRENTE_2 + ',' + output.TRAS_2}"
+    label: "62.P2 · e-mails da segunda desistência"
+- runScript:
+    file: ../scripts/vaga_pela_api.js
+    env:
+      ACAO: "servico"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      LOJA_ID: ${output.LOJA_ID}
+    label: "62.P3 · cria a barba de 30 min (API)"
+- runFlow:
+    file: ../etapas/62_vaga_por_desistencia.yaml
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      LOJA_ID: ${output.LOJA_ID}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      BARBA_ID: ${output.BARBA_ID}
+      MONITOR: ${output.MONITOR}
+      FRENTE_1: ${output.FRENTE_1}
+      TRAS_1: ${output.TRAS_1}
+      FRENTE_2: ${output.FRENTE_2}
+      TRAS_2: ${output.TRAS_2}
+    label: "62.E1 · roda 62_vaga_por_desistencia"
