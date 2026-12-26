@@ -28,6 +28,26 @@ describe('handleQueueNotification', () => {
     expect(f.alert).toHaveBeenCalledWith('Atendimento concluído', 'msg');
   });
 
+  // aviso-de-outro-atendimento: com servico em duas lojas, o inicio ou o fim em uma mudava a fila da outra.
+  it.each([
+    ['ATTENDANCE_STARTED', 'É a sua vez'],
+    ['ATTENDANCE_FINISHED', 'Atendimento concluído'],
+  ] as const)('%s de OUTRO attendance → alerta sem mexer na fila', (tipo, titulo) => {
+    const f = fx();
+    handleQueueNotification(notif(tipo, 'att-OUTRO'), f);
+    expect(f.updateQueue).not.toHaveBeenCalled();
+    expect(f.alert).toHaveBeenCalledWith(titulo, 'msg');
+  });
+
+  it('sem o id da fila (acabou de entrar) ou do aviso, vale como antes', () => {
+    const semFila = { ...fx(), activeAttendanceId: null };
+    handleQueueNotification(notif('ATTENDANCE_STARTED'), semFila);
+    expect(semFila.updateQueue).toHaveBeenCalledWith({ status: 'IN_PROGRESS' });
+    const semId = fx();
+    handleQueueNotification(notif('ATTENDANCE_FINISHED', ''), semId);
+    expect(semId.updateQueue).toHaveBeenCalledWith({ status: 'FINISHED' });
+  });
+
   it('ATTENDANCE_PROMOTED → só alerta (intenção virou fila; sem fila ativa local)', () => {
     const f = fx();
     handleQueueNotification(notif('ATTENDANCE_PROMOTED'), f);

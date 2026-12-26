@@ -29,7 +29,7 @@ export interface QueueNotificationEffects {
 /**
  * Reage a uma notificação pessoal do WS `/user/queue/notifications`.
  *
- * - ATTENDANCE_STARTED/FINISHED: reflete o status na fila ativa + alerta.
+ * - ATTENDANCE_STARTED/FINISHED: reflete o status na fila ativa, se for a dela, + alerta.
  * - ATTENDANCE_PROMOTED (backend 2026-07-22): a INTENÇÃO virou SCHEDULED e entrou
  *   na fila viva — só alerta (não há fila ativa local para atualizar; a tela de
  *   Atendimentos reflete via poll). ⚠️ Entrega in-app é melhor-esforço: o WS só
@@ -41,13 +41,16 @@ export function handleQueueNotification(
   notif: QueueNotification,
   fx: QueueNotificationEffects,
 ): void {
+  // aviso-de-outro-atendimento (25/12): quem tem servico em duas lojas recebe o aviso das duas, e o app guarda uma fila
+  // so. O de outro atendimento avisa, mas nao mexe nela. Sem um dos ids, vale como antes.
+  const deOutro = !!fx.activeAttendanceId && !!notif.attendanceId && notif.attendanceId !== fx.activeAttendanceId;
   switch (notif.type) {
     case 'ATTENDANCE_STARTED':
-      fx.updateQueue({ status: 'IN_PROGRESS' });
+      if (!deOutro) fx.updateQueue({ status: 'IN_PROGRESS' });
       fx.alert('É a sua vez', notif.message);
       break;
     case 'ATTENDANCE_FINISHED':
-      fx.updateQueue({ status: 'FINISHED' });
+      if (!deOutro) fx.updateQueue({ status: 'FINISHED' });
       fx.alert('Atendimento concluído', notif.message);
       break;
     case 'ATTENDANCE_PROMOTED':
