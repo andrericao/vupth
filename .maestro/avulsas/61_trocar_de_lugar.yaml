@@ -1,0 +1,83 @@
+# Etapa avulsa 61 (trocar-de-lugar-pela-tela, CLI-21): o cliente pede para adiantar por Opções > Trocar de lugar, cancela,
+# pede de novo e quem está na frente aceita. O segundo cliente está na frente; o do app entra atrás dele. Os dois
+# entram pela API, e o app reabre com a fila ativa (como a 47).
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  - runScript:
+      file: ../scripts/fila_pela_api.js
+      env:
+        ACAO: "sair-da-ativa"
+        EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+  - runScript:
+      file: ../scripts/fila_pela_api.js
+      env:
+        ACAO: "sair-da-ativa"
+        EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "61"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "61.P0 · prepara a etapa"
+- evalScript:
+    script: "${output.EMAIL_OUTRO = 'client_o' + output.TAG + '@teste.com'}"
+    label: "61.P1 · e-mail do cliente da frente"
+- runScript:
+    file: ../scripts/cliente.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      NOME_CLIENTE: "Frente${output.TAG}"
+    label: "61.P2 · cria o cliente da frente"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_OUTRO}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "61.P3 · o cliente da frente entra na fila (API)"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "61.P4 · o cliente do app entra atrás dele (API)"
+- stopApp:
+    label: "61.P5 · fecha o app"
+- launchApp:
+    permissions:
+      location: deny
+      notifications: deny
+    label: "61.P6 · abre o app de novo (traz a fila ativa)"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "61.P7 · fecha as caixas"
+- runFlow:
+    file: ../etapas/61_trocar_de_lugar.yaml
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_OUTRO: ${output.EMAIL_OUTRO}
+      PROF_ID: ${output.PROF_ID}
+    label: "61.E1 · roda 61_trocar_de_lugar"

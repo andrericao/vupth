@@ -1,0 +1,248 @@
+# trocar-de-lugar-pela-tela (CLI-21): o caminho inteiro de Opções > Trocar de lugar, pela tela. O outro cliente só responde
+# pela API. Começa com o app reaberto no Início e a fila ativa. env: API, SENHA, EMAIL_OUTRO, PROF_ID
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "card-da-fila"
+    timeout: ${60000 * LENTO}
+    label: "61.01 · o Início mostra o card da fila"
+- tapOn:
+    id: "card-da-fila"
+    label: "61.02 · abre a fila (liga o tempo real)"
+- runFlow:
+    file: ../apoio/esperar_a_fila.yaml
+    label: "61.03 · espera a fila, fechando os avisos"
+- assertVisible:
+    id: "queue-position"
+    text: "1"
+    label: "61.04 · há 1 pessoa na frente"
+# 1) Pede para adiantar.
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "61.05 · fecha os avisos ao vivo"
+- tapOn:
+    id: "queue-options"
+    label: "61.06 · abre Opções"
+- extendedWaitUntil:
+    visible:
+      id: "more-option-change-turn"
+    timeout: ${10000 * LENTO}
+    label: "61.07 · o menu mostra Trocar de lugar"
+- tapOn:
+    id: "more-option-change-turn"
+    label: "61.08 · toca em Trocar de lugar"
+- extendedWaitUntil:
+    visible: "Mudar minha vez"
+    timeout: ${15000 * LENTO}
+    label: "61.09 · abre Mudar minha vez"
+- assertVisible:
+    text: "Adiantar"
+    label: "61.10 · com Adiantar"
+- assertVisible:
+    text: "Trocar"
+    label: "61.11 · Trocar"
+- assertVisible:
+    text: "Ir para o fim"
+    label: "61.12 · Ir para o fim"
+- assertVisible:
+    text: "Agendar"
+    label: "61.13 · e Agendar"
+- assertVisible:
+    text: "Você já é o último da fila."
+    label: "61.14 · quem é o último não pode ir para o fim"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "61_mudar_minha_vez"
+      O_QUE: "Mudar minha vez, com as quatro opções; Ir para o fim apagado, porque o cliente já é o último."
+    label: "61.15 · print das opções"
+- tapOn:
+    id: "change-turn-earlier"
+    label: "61.16 · marca Adiantar"
+- tapOn:
+    id: "change-turn-confirm"
+    label: "61.17 · confirma"
+- extendedWaitUntil:
+    visible: "Pedido publicado"
+    timeout: ${30000 * LENTO}
+    label: "61.18 · o app avisa: Pedido publicado"
+- assertVisible:
+    text: "Se alguém à sua frente aceitar, vocês trocam de lugar.*"
+    label: "61.19 · e diz o que acontece se alguém aceitar"
+- runScript:
+    file: ../scripts/troca_pela_api.js
+    env:
+      ACAO: "conferir"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_OUTRO}
+      PROF_ID: ${PROF_ID}
+    label: "61.20 · o da frente procura os pedidos (API)"
+- assertTrue:
+    condition: ${output.PEDIDOS === "1"}
+    label: "61.21 · e vê 1 pedido"
+# 2) Com o pedido aberto não dá para pedir outro; ele aparece em Meus pedidos, e Cancelar o tira da lista.
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "61.22 · fecha os avisos ao vivo"
+- tapOn:
+    id: "queue-options"
+    label: "61.23 · abre Opções"
+- extendedWaitUntil:
+    visible:
+      id: "more-option-change-turn"
+    timeout: ${10000 * LENTO}
+    label: "61.24 · o menu mostra Trocar de lugar"
+- tapOn:
+    id: "more-option-change-turn"
+    label: "61.25 · toca em Trocar de lugar"
+- extendedWaitUntil:
+    visible: "Mudar minha vez"
+    timeout: ${15000 * LENTO}
+    label: "61.26 · abre Mudar minha vez"
+- extendedWaitUntil:
+    visible: "Você já tem um pedido de troca aberto. Veja em Pedidos de troca."
+    timeout: ${20000 * LENTO}
+    label: "61.27 · com um pedido aberto, Adiantar e Trocar ficam apagados"
+- tapOn:
+    id: "change-turn-cancel"
+    label: "61.28 · fecha Mudar minha vez"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "61.29 · fecha o aviso"
+- tapOn:
+    id: "queue-options"
+    label: "61.30 · abre Opções"
+- extendedWaitUntil:
+    visible:
+      id: "more-option-ver-trocas"
+    timeout: ${10000 * LENTO}
+    label: "61.31 · o menu mostra Pedidos de troca"
+- tapOn:
+    id: "more-option-ver-trocas"
+    label: "61.32 · abre Pedidos de troca"
+- extendedWaitUntil:
+    visible: "Pedido para adiantar"
+    timeout: ${30000 * LENTO}
+    label: "61.33 · o meu pedido está na lista"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "61_meu_pedido"
+      O_QUE: "Pedidos de troca: em Meus pedidos, Pedido para adiantar, com Cancelar."
+    label: "61.34 · print do meu pedido"
+- tapOn:
+    text: "Cancelar"
+    label: "61.35 · cancela o pedido"
+- extendedWaitUntil:
+    visible: "Nenhuma oferta de troca no momento.*"
+    timeout: ${30000 * LENTO}
+    label: "61.36 · a lista fica vazia"
+- assertNotVisible:
+    text: "Pedido para adiantar"
+    label: "61.37 · sem o meu pedido"
+- runScript:
+    file: ../scripts/troca_pela_api.js
+    env:
+      ACAO: "conferir"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_OUTRO}
+      PROF_ID: ${PROF_ID}
+    label: "61.38 · o da frente procura de novo (API)"
+- assertTrue:
+    condition: ${output.PEDIDOS === "0"}
+    label: "61.39 · e não vê mais nenhum"
+- tapOn:
+    text: "Fechar"
+    label: "61.40 · fecha a lista"
+# 3) Pede de novo, e o da frente aceita: o app avisa e o cliente passa para a frente.
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "61.41 · fecha os avisos ao vivo"
+- tapOn:
+    id: "queue-options"
+    label: "61.42 · abre Opções"
+- extendedWaitUntil:
+    visible:
+      id: "more-option-change-turn"
+    timeout: ${10000 * LENTO}
+    label: "61.43 · o menu mostra Trocar de lugar"
+- tapOn:
+    id: "more-option-change-turn"
+    label: "61.44 · toca em Trocar de lugar"
+- extendedWaitUntil:
+    visible: "Mudar minha vez"
+    timeout: ${15000 * LENTO}
+    label: "61.45 · abre Mudar minha vez"
+- tapOn:
+    id: "change-turn-earlier"
+    label: "61.46 · marca Adiantar"
+- tapOn:
+    id: "change-turn-confirm"
+    label: "61.47 · confirma"
+- extendedWaitUntil:
+    visible: "Pedido publicado"
+    timeout: ${30000 * LENTO}
+    label: "61.48 · o app avisa: Pedido publicado"
+- assertVisible:
+    text: "Se alguém à sua frente aceitar, vocês trocam de lugar.*"
+    label: "61.49 · e diz o que acontece se alguém aceitar"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "61.50 · fecha o aviso"
+- runScript:
+    file: ../scripts/troca_pela_api.js
+    env:
+      ACAO: "aceitar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_OUTRO}
+      PROF_ID: ${PROF_ID}
+    label: "61.51 · o da frente aceita (API)"
+# Primeiro da fila, ele pode receber também o "É quase a sua vez!", por cima do aviso da troca.
+- repeat:
+    times: 6
+    while:
+      notVisible: "Troca feita"
+    commands:
+      - runFlow:
+          when:
+            visible: "É quase a sua vez!|É a sua vez!"
+          commands:
+            - tapOn:
+                id: "dialogo-botao-0"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Troca feita"
+          timeout: ${5000 * LENTO}
+          optional: true
+    label: "61.52 · espera o aviso da troca, fechando o da vez se vier"
+- assertVisible:
+    text: "Troca feita"
+    label: "61.53 · o app avisa: Troca feita"
+- assertVisible:
+    text: "Sua posição na fila foi atualizada."
+    label: "61.54 · e que a posição mudou"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "61_troca_feita"
+      O_QUE: "Depois que o da frente aceitou: Troca feita, Sua posição na fila foi atualizada."
+    label: "61.55 · print do aviso"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "61.56 · fecha o aviso"
+- extendedWaitUntil:
+    visible:
+      id: "queue-position"
+      text: "0"
+    timeout: ${90000 * LENTO}
+    label: "61.57 · agora não há ninguém na frente"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "61_primeiro_da_fila"
+      O_QUE: "A fila depois da troca: Pessoas na frente, 0."
+    label: "61.58 · print da fila"
