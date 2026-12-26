@@ -132,4 +132,19 @@ describe('handleQueueNotification', () => {
       expect(g.pedidoDeCorteRespondido).not.toHaveBeenCalled();
     }
   });
+
+  // aviso-de-horario-ocupado (DEC-515): SLOT_TAKEN tem aviso próprio; sem o motivo, segue "Pedido expirou".
+  it('CUT_EXPIRED com SLOT_TAKEN → o aviso do horário ocupado, no lugar de "Pedido expirou"', () => {
+    const f = { ...fx(), horarioDoPedidoOcupado: jest.fn() };
+    handleQueueNotification({ ...notif('CUT_EXPIRED'), cutRequestId: 'c1', reason: 'SLOT_TAKEN' }, f);
+    expect(f.horarioDoPedidoOcupado).toHaveBeenCalledWith(
+      { cutRequestId: 'c1', establishmentId: 'est-1', professionalId: null },
+      'msg',
+    );
+    expect(f.alert).not.toHaveBeenCalled();
+
+    handleQueueNotification({ ...notif('CUT_EXPIRED'), cutRequestId: 'c2' }, f);
+    expect(f.horarioDoPedidoOcupado).toHaveBeenCalledTimes(1);
+    expect(f.alert).toHaveBeenCalledWith('Pedido expirou', 'msg');
+  });
 });

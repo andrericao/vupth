@@ -1,0 +1,136 @@
+# aviso-de-horario-ocupado (DEC-515, André 24/12): o pedido pendente se encerra sozinho quando outra pessoa fica com o
+# horario; o cliente e avisado na hora e levado a escolher outro. O profissional nao toca em nada.
+# Precisa do Backend horario-ocupado-avisa-o-cliente (BAK-30) no staging; antes dele FALHA no 54.09.
+# Continua na escolha de servicos, com o servico marcado. Loja sem a semana montada: amanha so aceita solicitacao.
+# env: EMAIL_PROF, SERVICO_ID
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "more-options"
+    label: "54.01 · toca em Mais opções"
+- tapOn:
+    id: "more-option-schedule"
+    label: "54.02 · toca em Agendar, no menu"
+- tapOn:
+    text: "Dia \\d+"
+    index: 0
+    label: "54.03 · escolhe o primeiro dia depois de hoje (amanhã)"
+- extendedWaitUntil:
+    visible:
+      id: "agenda-nao-liberada"
+    timeout: ${30000 * LENTO}
+    label: "54.04 · amanhã só por solicitação"
+- tapOn:
+    id: "horario-.*"
+    index: 0
+    label: "54.05 · escolhe o primeiro horário"
+- tapOn:
+    id: "confirmar-agendamento"
+    label: "54.06 · toca em Solicitar agendamento"
+- extendedWaitUntil:
+    visible: "Pedido enviado.*"
+    timeout: ${30000 * LENTO}
+    label: "54.07 · a solicitação foi enviada"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "54.07b · fecha o aviso"
+- runScript:
+    file: ../scripts/ocupar_horario.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${EMAIL_PROF}
+    label: "54.08 · o profissional marca outra pessoa no mesmo horário (API)"
+- extendedWaitUntil:
+    visible: "Horário ocupado"
+    timeout: ${30000 * LENTO}
+    label: "54.09 · o cliente é avisado na hora: Horário ocupado"
+- assertVisible:
+    text: ".*acabou de ser ocupado. Escolha outro."
+    label: "54.10 · o texto diz para escolher outro"
+- assertNotVisible:
+    text: "Pedido expirou"
+    label: "54.11 · sem o aviso antigo 'Pedido expirou'"
+# horario-ocupado-com-x (DEC-535): so o Escolher outro e um X, como no mockup aprovado.
+- assertVisible:
+    text: "Escolher outro"
+    label: "54.11a · tem o Escolher outro"
+- assertVisible:
+    id: "dialogo-fechar-x"
+    label: "54.11b · tem o X que fecha"
+- assertNotVisible:
+    text: "Agora não"
+    label: "54.11c · não tem o Agora não"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "54_horario_ocupado"
+      O_QUE: "O aviso Horário ocupado, com o dia e a hora, o Escolher outro e o X no canto, sem Agora não (DEC-535)."
+    label: "54.11p · print do aviso"
+- tapOn:
+    text: "Escolher outro"
+    label: "54.12 · toca em Escolher outro"
+- extendedWaitUntil:
+    visible:
+      id: "service-${SERVICO_ID}"
+    timeout: ${30000 * LENTO}
+    label: "54.13 · abre os serviços do mesmo profissional, para escolher outro horário"
+- assertNotVisible:
+    text: "Horário ocupado"
+    label: "54.14 · o aviso não se repete"
+# De novo, para provar o X: ele so fecha a caixa e a pessoa continua onde estava.
+- tapOn:
+    id: "service-${SERVICO_ID}"
+    label: "54.15 · marca o serviço de novo"
+- tapOn:
+    id: "more-options"
+    label: "54.16 · toca em Mais opções"
+- tapOn:
+    id: "more-option-schedule"
+    label: "54.17 · toca em Agendar, no menu"
+- tapOn:
+    text: "Dia \\d+"
+    index: 0
+    label: "54.18 · escolhe amanhã de novo"
+- extendedWaitUntil:
+    visible:
+      id: "agenda-nao-liberada"
+    timeout: ${30000 * LENTO}
+    label: "54.19 · amanhã segue só por solicitação"
+# O terceiro da lista: longe do horario que acabou de ser ocupado.
+- tapOn:
+    id: "horario-.*"
+    index: 2
+    label: "54.20 · escolhe outro horário"
+- tapOn:
+    id: "confirmar-agendamento"
+    label: "54.21 · toca em Solicitar agendamento"
+- extendedWaitUntil:
+    visible: "Pedido enviado.*"
+    timeout: ${30000 * LENTO}
+    label: "54.22 · a segunda solicitação foi enviada"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "54.22b · fecha o aviso"
+- runScript:
+    file: ../scripts/ocupar_horario.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${EMAIL_PROF}
+    label: "54.23 · outra pessoa fica com esse horário também (API)"
+- extendedWaitUntil:
+    visible: "Horário ocupado"
+    timeout: ${30000 * LENTO}
+    label: "54.24 · o aviso vem de novo, para o outro pedido"
+- tapOn:
+    id: "dialogo-fechar-x"
+    label: "54.25 · toca no X"
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertNotVisible:
+    text: "Horário ocupado"
+    label: "54.26 · a caixa fechou"
+- assertNotVisible:
+    id: "service-${SERVICO_ID}"
+    label: "54.27 · e não abriu os serviços: o X só fecha"

@@ -14,6 +14,7 @@ import { QueueNotification, AttendanceStatus } from "@domain/queue/types";
 import { handleQueueNotification } from "@domain/queue/notifications";
 import { oferecerVezAdiantada } from "@utils/vezAdiantada";
 import { perguntarInicioSemCodigo } from "@utils/inicioSemCodigo";
+import { avisarHorarioOcupado } from "@utils/horarioOcupado";
 import { findMyPosition, QueueBroadcast } from "@domain/queue/broadcast";
 
 /**
@@ -48,6 +49,7 @@ export function useQueueNotifications(enabled: boolean) {
           oferecerVezAdiantada,
           novoPedidoDeTroca: () => useConviteDeTrocaStore.getState().pedirBusca(),
           pedidoDeCorteRespondido: (cutRequestId, resposta) => void pedidoRespondido(cutRequestId, resposta),
+          horarioDoPedidoOcupado: avisarHorarioOcupado,
           pedidoDeTrocaEncerrado: (swapId) => {
             useConviteDeTrocaStore.getState().encerrar(swapId);
             void usePendingSwapStore.getState().removePending(swapId);

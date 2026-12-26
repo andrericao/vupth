@@ -1,4 +1,5 @@
 import { AttendanceStatus, QueueNotification } from './types';
+import { HorarioOcupado, horarioOcupado } from './horarioOcupado';
 import { avisarTrocaFeitaDoServidor } from './trocaFeita';
 
 // Efeitos que o handler pode disparar — injetados pelo hook (testável puro).
@@ -24,6 +25,8 @@ export interface QueueNotificationEffects {
   inicioSemCodigo?: (attendanceId: string) => void;
   // CUT_* (aceite-agendado): o pedido teve resposta; sai do aparelho (o de outro dia ficava guardado para sempre).
   pedidoDeCorteRespondido?: (cutRequestId: string, resposta: 'aceita' | 'nao_aceita') => void;
+  // CUT_EXPIRED com SLOT_TAKEN (DEC-515): outra pessoa ficou com o horario; avisa e leva a escolher outro.
+  horarioDoPedidoOcupado?: (ocupado: HorarioOcupado, mensagem: string) => void;
 }
 
 /**
@@ -71,10 +74,16 @@ export function handleQueueNotification(
       if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId, 'nao_aceita');
       fx.alert('Pedido recusado', notif.message);
       break;
-    case 'CUT_EXPIRED':
+    case 'CUT_EXPIRED': {
+      const ocupado = horarioOcupado(notif);
+      if (ocupado && fx.horarioDoPedidoOcupado) {
+        fx.horarioDoPedidoOcupado(ocupado, notif.message);
+        break;
+      }
       if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId, 'nao_aceita');
       fx.alert('Pedido expirou', notif.message);
       break;
+    }
     // Troca aceita (C13): a posição na fila mudou. O poll da fila/QueueStatus
     // reflete; aqui só avisa — uma vez só, com o texto do app (troca-um-modal-so).
     case 'SWAP_OFFER_ACCEPTED':
