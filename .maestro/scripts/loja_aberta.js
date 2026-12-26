@@ -7,8 +7,9 @@
 //   profissional recebe), para a tela sair com nomes apresentaveis; CHAVE_PIX (telefone). Sem eles, os nomes de teste de sempre.
 //   SEM_SEMANA "1" (abrir-loja-libera-o-dia, DEC-456): o profissional NAO monta a semana; so a loja abre.
 //   FOLGA "1" (folga-sem-solicitacao, DEC-461): a semana e montada com o dia de depois de amanha fechado.
+//   EXPEDIENTE "10:00-13:00" (agenda-so-no-expediente, CLI-18): o expediente do profissional AMANHA; a loja segue o dia todo.
 //   MINUTOS (horarios-a-partir-do-fim-do-anterior, DEC-475): a duracao do servico; sem ele, 30.
-// Saidas: output.DIA_ABERTO e output.DIA_FOLGA (com FOLGA), output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
+// Saidas: output.DIA_ABERTO (com FOLGA ou EXPEDIENTE) e output.DIA_FOLGA (com FOLGA), output.LOJA, output.LOJA_ID, output.PROF, output.PROF_ID,
 //         output.SERVICO_ID, output.EMAIL_PROF
 
 function pedir(metodo, url, corpo, token) {
@@ -80,6 +81,14 @@ if (typeof FOLGA !== "undefined" && FOLGA === "1") {
   dias[(folga.getDay() + 6) % 7] = { day: dias[(folga.getDay() + 6) % 7].day, closed: true, opens: null, closes: null };
   output.DIA_ABERTO = String(amanha.getDate());
   output.DIA_FOLGA = String(folga.getDate());
+}
+// agenda-so-no-expediente (CLI-18, etapa 57): amanha o profissional atende menos horas do que a loja abre.
+if (typeof EXPEDIENTE !== "undefined" && EXPEDIENTE) {
+  var agora = new Date();
+  var diaCurto = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+  var faixa = String(EXPEDIENTE).split("-");
+  dias[(diaCurto.getDay() + 6) % 7] = { day: dias[(diaCurto.getDay() + 6) % 7].day, closed: false, opens: faixa[0], closes: faixa[1] };
+  output.DIA_ABERTO = String(diaCurto.getDate());
 }
 // abrir-loja-libera-o-dia (DEC-456, etapa 49): sem a semana, so a loja aberta libera o dia de hoje.
 if (!(typeof SEM_SEMANA !== "undefined" && SEM_SEMANA === "1")) {

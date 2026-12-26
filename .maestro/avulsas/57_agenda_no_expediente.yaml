@@ -1,0 +1,74 @@
+# Etapa avulsa 57 (agenda-so-no-expediente, CLI-18, e horario-marcado-pelo-profissional, DEC-299): amanhã a loja abre
+# o dia todo, o profissional atende das 10:00 às 13:00 e já marcou um cliente às 11:00 (serviço de 30 min).
+# Começa na escolha do serviço, com o serviço marcado.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # A marcação sai antes das contas: com horário futuro, a loja não pode ser apagada.
+  - runScript:
+      file: ../scripts/marcacao_do_profissional.js
+      env:
+        API: ${API}
+        SENHA: ${SENHA}
+        EMAIL_PROF: "${typeof output !== 'undefined' && output.EMAIL_PROF ? output.EMAIL_PROF : ''}"
+        MARCACAO_ID: "${typeof output !== 'undefined' && output.MARCACAO_ID ? output.MARCACAO_ID : ''}"
+        ACAO: desmarcar
+      label: "57.Z1 · o profissional desmarca o cliente"
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "57"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+      EXPEDIENTE: "10:00-13:00"
+    label: "57.P0 · prepara a etapa (amanhã, das 10:00 às 13:00)"
+- runScript:
+    file: ../scripts/marcacao_do_profissional.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      SERVICO_ID: ${output.SERVICO_ID}
+      HORA: "11:00"
+      ACAO: marcar
+    label: "57.P1 · o profissional marca um cliente amanhã às 11:00 (API)"
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "57.L1 · abre a loja de teste"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "57.L2 · escolhe o serviço"
+- runFlow:
+    file: ../etapas/57_agenda_no_expediente.yaml
+    env:
+      TAG: ${output.TAG}
+      LOJA: ${output.LOJA}
+      PROF: ${output.PROF}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+      DIA_ABERTO: ${output.DIA_ABERTO}
+      EMAIL_PROF: ${output.EMAIL_PROF}
+    label: "57.E1 · roda 57_agenda_no_expediente"
