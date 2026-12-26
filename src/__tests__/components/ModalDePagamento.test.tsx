@@ -20,7 +20,6 @@ jest.mock('@services/medicao', () => ({
   ...jest.requireActual('@services/medicao'),
   medir: (...a: unknown[]) => mockMedir(...a),
 }));
-jest.mock('react-native-qrcode-svg', () => () => null);
 const mockCopiar = jest.fn(async (_texto: string) => true);
 jest.mock('@utils/copiar', () => ({ copiarTexto: (texto: string) => mockCopiar(texto) }));
 jest.mock('@services/comprovante', () => ({ escolherComprovante: jest.fn(), escolherArquivo: jest.fn() }));
