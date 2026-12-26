@@ -25,6 +25,50 @@ describe("Maestro — a etapa apaga o que criou (DEC-469)", () => {
     expect(script).toContain("var senha = SENHA;");
   });
 
+  // limpeza-apaga-a-loja (25/12): a loja ficava (409) e passou de 200 no staging, o teto da lista do "Pra ontem" (03.07).
+  describe("apaga a loja e sai da fila antes das contas", () => {
+    type Pedido = { metodo: string; url: string; corpo: unknown; quem: string };
+    const rodar = (atendimentos: { id: string; status: string }[]) => {
+      const pedidos: Pedido[] = [];
+      const request = (url: string, o: { method: string; headers: Record<string, string>; body?: string }) => {
+        const corpo = o.body ? JSON.parse(o.body) : undefined;
+        const quem = (o.headers.Authorization ?? "").replace("Bearer ", "");
+        pedidos.push({ metodo: o.method, url, corpo, quem });
+        const ok = (dado: unknown) => ({ status: 200, body: JSON.stringify(dado) });
+        if (url === "/auth/login") {
+          return /^(client_c|prop_c)/.test(corpo.email) ? ok({ tokens: { access_token: corpo.email.slice(0, 6) } }) : { status: 401, body: "" };
+        }
+        if (url === "/attendances/client/me") return ok(atendimentos);
+        if (url === "/establishment/mine") return ok([{ id: "loja1", name: "Loja C1" }]);
+        return { status: 204, body: "" };
+      };
+      const output: Record<string, string> = {};
+      new Function("http", "json", "API", "SENHA", "TAG", "EXTRA", "output", "console", script)(
+        { request }, JSON.parse, "", "Teste@123", "1", "", output, { log: () => undefined },
+      );
+      return { pedidos: pedidos.filter((p) => p.url !== "/auth/login" && p.metodo !== "GET"), output };
+    };
+
+    it("cancela o que está em aberto, encerra o que começou, apaga a loja e depois as contas", () => {
+      const { pedidos, output } = rodar([
+        { id: "a1", status: "SCHEDULED" }, { id: "a2", status: "IN_PROGRESS" }, { id: "a3", status: "FINISHED" },
+      ]);
+      expect(pedidos.map((p) => `${p.quem} ${p.metodo} ${p.url}`)).toEqual([
+        "client PUT /attendances/a1/cancel",
+        "prop_c PATCH /attendances/a2/finish",
+        "prop_c DELETE /establishment/loja1",
+        "client DELETE /profile/delete/me",
+        "prop_c DELETE /profile/delete/me",
+      ]);
+      expect(pedidos[2].corpo).toEqual({ current_password: "Teste@123" });
+      expect(output.LIMPEZA).toBe("apagadas 2, ficaram 0");
+    });
+
+    it("sem nada em aberto, só a loja e as contas", () => {
+      expect(rodar([]).pedidos.map((p) => p.url)).toEqual(["/establishment/loja1", "/profile/delete/me", "/profile/delete/me"]);
+    });
+  });
+
   it("só as contas da TAG da etapa: cada prefixo que os fluxos criam, e nenhuma conta fixa", () => {
     for (const prefixo of ["client_c", "client_o", "client_t", "prop_c", "fila_c"]) {
       expect(script).toContain(`"${prefixo}"`);
