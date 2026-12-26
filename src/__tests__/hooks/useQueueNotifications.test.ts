@@ -1,4 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 
 import { useQueueNotifications } from '@hooks/useQueueNotifications';
 import { useQueueStore } from '@stores/queueStore';
@@ -11,8 +12,10 @@ type Handler = (m: { body: string }) => void;
 const mockAssinaturas: Record<string, Handler> = {};
 const mockSair = jest.fn();
 const mockHandle = jest.fn();
+const mockNotificar = jest.fn();
 
 jest.mock('expo-secure-store');
+jest.mock('expo-notifications', () => ({ scheduleNotificationAsync: (...a: unknown[]) => mockNotificar(...a) }));
 jest.mock('@services/stompCompartilhado', () => ({
   assinar: (destino: string, _papel: string, fn: Handler) => {
     mockAssinaturas[destino] = fn;
@@ -144,6 +147,33 @@ describe('useQueueNotifications', () => {
     const fx = mockHandle.mock.calls[mockHandle.mock.calls.length - 1][1];
     await fx.pedidoDeCorteRespondido('c1', 'aceita');
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
+  });
+
+  it('entrou um cliente sem app: só a posição e a espera mudam, sem aviso nem notificação (DEC-597)', () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    renderHook(() => useQueueNotifications(true));
+    mockAssinaturas[FILA]({
+      body: JSON.stringify({
+        professionals: [
+          {
+            current_attendance: null,
+            waiting_list: [
+              { id: 'x', status: 'SCHEDULED', estimatedMinutes: 20 },
+              { id: 'sem-app', status: 'SCHEDULED', estimatedMinutes: 30 },
+              { id: 'a1', status: 'SCHEDULED' },
+            ],
+          },
+        ],
+      }),
+    });
+    expect(updateQueue).toHaveBeenCalledTimes(1);
+    expect(updateQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'SCHEDULED', position: 3, estimatedMinutes: 50 }),
+    );
+    expect(mockHandle).not.toHaveBeenCalled();
+    expect(alerta).not.toHaveBeenCalled();
+    expect(mockNotificar).not.toHaveBeenCalled();
+    alerta.mockRestore();
   });
 
   it('fora da lista: nada', () => {
