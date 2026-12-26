@@ -1,3 +1,4 @@
+import { MENSAGEM_HORARIO_OCUPADO } from '@domain/schedule/encaixe';
 import { Alert, Linking, StyleSheet } from 'react-native';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '../utils/renderWithProviders';
@@ -937,6 +938,18 @@ describe('ServiceSelection — pedido de corte com dia e horário', () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await escolherAmanhaAs0930();
     expect(alerta).toHaveBeenCalledWith('Erro', 'Outra pessoa já pediu um horário próximo deste. Escolha outro.');
+    alerta.mockRestore();
+  });
+
+  // aviso-de-horario-ocupado (DEC-515): o horário já é de alguém.
+  it('horário que já tem dono (409 AGENDA_SLOT_TAKEN): pede outro e segue na tela', async () => {
+    mockCreateCut.mockRejectedValue({ response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mockNavigate.mockClear();
+    await escolherAmanhaAs0930();
+    expect(alerta).toHaveBeenCalledTimes(1);
+    expect(alerta).toHaveBeenCalledWith('Erro', MENSAGEM_HORARIO_OCUPADO);
+    expect(mockNavigate).not.toHaveBeenCalled();
     alerta.mockRestore();
   });
 
