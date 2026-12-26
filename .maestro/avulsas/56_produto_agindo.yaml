@@ -1,0 +1,77 @@
+# Etapa avulsa 56 (deixar-agindo, DEC-545/559): o profissional deixa o produto agir e o cliente ve quanto falta.
+# So o Client: o profissional age pela API.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe.
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "56"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "56.P0 · prepara a etapa"
+# A chave é do André: a etapa só lê. Desligada, não há o que provar: pula (PULADO-AGINDO).
+- runScript:
+    file: ../scripts/deixar_agindo.js
+    env:
+      ACAO: "preparar"
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      LOJA_ID: ${output.LOJA_ID}
+    label: "56.PB · lê a chave e cria o serviço que age"
+- runFlow:
+    when:
+      true: ${output.AGINDO_LIGADO !== 'sim'}
+    commands:
+      - evalScript: "${console.log('PULADO-AGINDO: a chave deixar_agindo está desligada no staging')}"
+    label: "56.PC · chave desligada: pula"
+- runFlow:
+    when:
+      true: ${output.AGINDO_LIGADO === 'sim'}
+    commands:
+      - runScript:
+          file: ../scripts/fila_pela_api.js
+          env:
+            ACAO: "entrar"
+            EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+            PROF_ID: ${output.PROF_ID}
+            LOJA_ID: ${output.LOJA_ID}
+            SERVICO_ID: ${output.SERVICO_AGINDO}
+          label: "56.PD · entra na fila pela API"
+      - runScript:
+          file: ../scripts/fila_pela_api.js
+          env:
+            ACAO: "iniciar"
+            EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+            EMAIL_PROF: ${output.EMAIL_PROF}
+          label: "56.PE · o profissional inicia: está aplicando"
+      # Reabrir o app traz a fila ativa do servidor (o mesmo da 21a).
+      - stopApp:
+          label: "56.PF · fecha o app"
+      - launchApp:
+          permissions:
+            location: deny
+            notifications: deny
+          label: "56.PG · abre o app de novo (traz o atendimento)"
+      - runFlow:
+          file: ../apoio/fechar_aviso.yaml
+          label: "56.PH · fecha as caixas"
+      - runFlow:
+          file: ../etapas/56_produto_agindo.yaml
+          label: "56.E1 · roda 56_produto_agindo"
+      - runScript:
+          file: ../scripts/fila_pela_api.js
+          env:
+            ACAO: "finalizar"
+            EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+            EMAIL_PROF: ${output.EMAIL_PROF}
+          label: "56.PI · o profissional finaliza: nada fica em aberto"
+    label: "56.PD–PI · com a chave ligada, a etapa inteira"

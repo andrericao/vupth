@@ -1,0 +1,81 @@
+# O produto agindo na tela do cliente (DEC-545/559): segue "Em atendimento"; enquanto age, diz quanto falta; mudou o
+# tempo, muda a conta; no zero só some o "Falta"; na revisão, o aviso sai.
+# Começa logado, já em atendimento (pela API). A tela consulta o servidor em até 2 min: por isso as esperas longas.
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Início"
+    label: "56.01 · toca em Início"
+- extendedWaitUntil:
+    visible:
+      id: "card-da-fila"
+    timeout: ${60000 * LENTO}
+    label: "56.02 · espera o card do atendimento"
+- tapOn:
+    id: "card-da-fila"
+    label: "56.03 · abre o atendimento"
+- extendedWaitUntil:
+    visible: "Em atendimento!"
+    timeout: ${60000 * LENTO}
+    label: "56.04 · Em atendimento!"
+- assertNotVisible:
+    id: "em-atendimento-agindo"
+    label: "56.05 · aplicando: sem o aviso do produto"
+- runScript:
+    file: ../scripts/deixar_agindo.js
+    env:
+      ACAO: "agir"
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+      MINUTOS: "20"
+    label: "56.06 · o profissional deixa agir por 20 min"
+- extendedWaitUntil:
+    visible: "O produto está agindo\\."
+    timeout: ${150000 * LENTO}
+    label: "56.07 · O produto está agindo."
+- assertVisible:
+    text: "Faltam cerca de (20|19|18|17) min\\."
+    label: "56.08 · Faltam cerca de N min."
+- assertVisible:
+    text: "Em atendimento!"
+    label: "56.09 · segue Em atendimento!"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "56_produto_agindo"
+      O_QUE: "O aviso O produto está agindo, com quanto falta, dentro do cartão do atendimento."
+    label: "56.10 · print do produto agindo"
+- runScript:
+    file: ../scripts/deixar_agindo.js
+    env:
+      ACAO: "mudar"
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+      MINUTOS: "4"
+    label: "56.11 · o profissional muda para 4 min"
+- extendedWaitUntil:
+    visible: "Faltam cerca de [234] min\\."
+    timeout: ${150000 * LENTO}
+    label: "56.12 · a conta acompanha o tempo novo"
+- extendedWaitUntil:
+    notVisible: "Falta(m)? cerca de .*"
+    timeout: ${270000 * LENTO}
+    label: "56.13 · no zero, o Falta some"
+- assertVisible:
+    text: "O produto está agindo\\."
+    label: "56.14 · e o produto segue agindo (nada muda sozinho)"
+- runScript:
+    file: ../scripts/deixar_agindo.js
+    env:
+      ACAO: "revisar"
+      EMAIL_PROF: ${output.EMAIL_PROF}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "56.15 · o profissional revisa"
+- extendedWaitUntil:
+    notVisible:
+      id: "em-atendimento-agindo"
+    timeout: ${150000 * LENTO}
+    label: "56.16 · o aviso sai"
+- assertVisible:
+    text: "Em atendimento!"
+    label: "56.17 · segue Em atendimento!"
