@@ -12,7 +12,6 @@ jest.mock('@services/penaltyService', () => ({
 }));
 const mockCopiar = jest.fn();
 jest.mock('@utils/copiar', () => ({ copiarTexto: (...a: unknown[]) => mockCopiar(...a) }));
-jest.mock('react-native-qrcode-svg', () => 'QRCode');
 
 const pagamento = (status: string) => ({ data: { id: 'p1', amount: '8.00', status, pix_copy_paste: '000201pix', holder_name: 'Vupth' } });
 
