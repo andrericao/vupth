@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
-import QRCode from "react-native-qrcode-svg";
 import { copiarTexto } from "@utils/copiar";
 import { COPIAR_PIX_FALHOU } from "@domain/erros/mensagemDoErro";
 
@@ -24,12 +23,10 @@ import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { fs } from "@stores/fonteStore";
 import { FaixaESelo } from "@components/FaixaESelo";
+import { QrDoPix } from "@components/QrDoPix";
 import { SaibaMaisDoPreco } from "@components/SaibaMaisDoPreco";
 import { useTema } from "@hooks/useTema";
 import { ContestarNaoRecebi } from "@components/ContestarNaoRecebi";
-
-// tema-fixo: o leitor do banco nao le o codigo invertido; o QR e branco nos dois temas.
-export const FUNDO_DO_QR = "#FFFFFF";
 
 function Botao({ titulo, onPress, claro, testID, desligado }: {
   titulo: string; onPress: () => void; claro?: boolean; testID: string; desligado?: boolean;
@@ -282,10 +279,7 @@ export function ModalDePagamento() {
                   profissional ou da loja nao aparece aqui. Sem gateway, o Pix do profissional, se houver chave (DEC-438). */}
               {mostraPix && pix.codigo ? (
                 <View testID={pix.viaAsaas ? "pix-do-gateway" : "pix-do-profissional"} style={{ gap: 10 }}>
-                  {/* tema-fixo: QR escuro sobre branco nos dois temas; o leitor do banco nao le o codigo invertido */}
-                  <View style={{ alignSelf: "center", padding: 8, backgroundColor: FUNDO_DO_QR, borderRadius: 12 }}>
-                    <QRCode value={pix.codigo} size={180} color={cores.forest} backgroundColor={FUNDO_DO_QR} />
-                  </View>
+                  <QrDoPix codigo={pix.codigo} />
                   {chave ? (
                     <Text selectable testID="pix-chave" style={{ color: cores.textPrimary, fontSize: fs(14), textAlign: "center" }}>
                       Chave Pix: {chave}
