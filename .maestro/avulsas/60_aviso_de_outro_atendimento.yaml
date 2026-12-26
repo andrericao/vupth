@@ -1,0 +1,73 @@
+# Etapa avulsa 60 (aviso-de-outro-atendimento): roda num maestro test proprio. A conta nova entra na fila da loja A pela
+# API, e o app reabre com ela. Depois a mesma conta entra na fila de uma segunda loja, B, tambem pela API.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe. A da loja B vai no
+  # EMAIL_CONSULTA (as contas a mais do limpar.yaml).
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "60"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "60.P0 · prepara a etapa"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "60.PD · entra na fila da loja A pela API"
+# A loja B grava por cima destas saidas: guarda as da A antes.
+- evalScript:
+    script: "${output.LOJA_A = output.LOJA; output.PROF_A = output.PROF; output.EMAIL_CONSULTA = 'prop_c' + output.TAG + 'b@teste.com'}"
+    label: "60.PE · guarda a loja A"
+- runScript:
+    file: ../scripts/loja_aberta.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      TAG: "${output.TAG + 'b'}"
+    label: "60.PF · monta a loja B pela API"
+- stopApp:
+    label: "60.PG · fecha o app"
+- launchApp:
+    permissions:
+      location: deny
+      notifications: deny
+    label: "60.PH · abre o app de novo (traz a fila da loja A)"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "60.PI · fecha as caixas"
+- runFlow:
+    file: ../etapas/60_aviso_de_outro_atendimento.yaml
+    env:
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      LOJA_A: ${output.LOJA_A}
+      PROF_A: ${output.PROF_A}
+      EMAIL_PROF_B: ${output.EMAIL_PROF}
+      PROF_B_ID: ${output.PROF_ID}
+      LOJA_B_ID: ${output.LOJA_ID}
+      SERVICO_B_ID: ${output.SERVICO_ID}
+    label: "60.E1 · roda 60_aviso_de_outro_atendimento"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "sair-da-ativa"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+    label: "60.PJ · sai da fila da loja A pela API"
