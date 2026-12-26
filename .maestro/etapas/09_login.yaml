@@ -69,6 +69,19 @@ appId: ${APP_ID}
     label: "09.12 · digita ${SENHA}"
 - hideKeyboard:
     label: "09.13 · fecha o teclado"
+# recursos-sem-teste (CLI-28): o olho da senha mostra o que foi digitado e esconde de novo.
+- tapOn:
+    id: "input-ver-senha"
+    label: "09.13a · toca no olho da senha"
+- assertVisible:
+    text: "${SENHA}"
+    label: "09.13b · a senha aparece como foi digitada"
+- tapOn:
+    id: "input-ver-senha"
+    label: "09.13c · toca no olho de novo"
+- assertNotVisible:
+    text: "${SENHA}"
+    label: "09.13d · a senha volta a ficar escondida"
 - tapOn:
     id: "primary-login"
     label: "09.14 · toca em primary-login"
