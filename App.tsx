@@ -72,7 +72,9 @@ import { aplicarOtaNaAbertura } from "@services/otaNaAbertura";
 
 import { useReconciliarFila } from "@hooks/useReconciliarFila";
 import { useAvisoDeAtraso } from "@hooks/useAvisoDeAtraso";
+import { useMedirAtendimento } from "@hooks/useMedirAtendimento";
 import { devePersistir, persisterDaAbertura, VALIDADE_MS } from "@services/queryPersist";
+import { medir } from "@services/medicao";
 import { confirmarAbertura, CONFIRMA_POR_TEMPO_MS, iniciarAbertura } from "./src/boot/aberturas";
 import { AvisoModoSeguro } from "@components/AvisoModoSeguro";
 import { capturarErro, registrarMotivo } from "@utils/sentry";
@@ -178,6 +180,7 @@ export default function App() {
       restorePedidosDeCorte(),
     ]).then(() => {
       if (!useAuthStore.getState().isAuthenticated) void limparDadosDaConta();
+      void medir("abriu_o_app", {});
     });
     restoreComingSoon();
     restoreLocation();
@@ -248,6 +251,7 @@ export default function App() {
   // surdina", Andre 18/09). Fica aqui, e nao na tela da fila, porque o atraso
   // acontece justamente quando a pessoa nao esta olhando o app.
   useAvisoDeAtraso();
+  useMedirAtendimento();
   useContextoDoSentry();
 
   // Push (background/fechado): registra o device (POST /devices) quando autentica

@@ -20,6 +20,14 @@ const mockHistorico = jest.fn();
 let mockFila: Record<string, unknown> | null = null;
 let mockParams: Record<string, unknown> = {};
 
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+const mockMedirRecusa = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+  medirRecusa: (...a: unknown[]) => mockMedirRecusa(...a),
+}));
 // A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn().mockResolvedValue('1'), setItemAsync: jest.fn() }));
@@ -104,6 +112,20 @@ describe('QueueStatus — entrar na fila', () => {
     expect(mockCreate.mock.calls[0][0]).toHaveProperty('scheduledTime');
   });
 
+  it('mede a entrada só depois de o servidor criar: faixa de espera e cupom', async () => {
+    mockParams.estimatedWaitMinutes = 45;
+    mockParams.couponCampaignId = 'cp1';
+    const { unmount } = renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockMedir.mock.calls).toEqual([['entrou_na_fila', { espera: '30_a_60', cupom: 'sim' }]]));
+    unmount();
+    mockMedir.mockClear();
+    delete mockParams.estimatedWaitMinutes;
+    delete mockParams.couponCampaignId;
+    renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockMedir.mock.calls).toEqual([['entrou_na_fila', { espera: 'sem_previsao', cupom: 'nao' }]]));
+    expect(mockMedirRecusa).not.toHaveBeenCalled();
+  });
+
   // cupom-em-configuracoes: o cupom escolhido na selecao vai no corpo do atendimento.
   it('com cupom escolhido, manda o coupon_campaign_id; sem cupom, não manda', async () => {
     mockParams.couponCampaignId = 'cp1';
@@ -124,6 +146,8 @@ describe('QueueStatus — entrar na fila', () => {
     renderWithProviders(<QueueStatus />);
     await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Cupom', 'Este cupom não está valendo. Escolha outro ou siga sem cupom.'));
     expect(mockGoBack).toHaveBeenCalled();
+    expect(mockMedirRecusa).toHaveBeenCalledWith({ response: { status: 422, data: { code: 'COUPON_NOT_ACTIVE' } } });
+    expect(mockMedir).not.toHaveBeenCalled();
   });
 
   it('agendar manda o horário pedido', async () => {
@@ -235,6 +259,7 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
       'tk',
     ));
     await waitFor(() => expect(mockAdicionar).toHaveBeenCalled());
+    expect(mockMedir.mock.calls).toEqual([['solicitou', { tipo: 'atendimento' }]]);
     // Guia de texto §4.6: título que diz o fato, quem responde e até quando, e "Ok".
     expect(alertSpy).toHaveBeenLastCalledWith(
       'Pedido enviado',
@@ -345,6 +370,21 @@ describe('QueueStatus — pagamento pendente (CLI-30)', () => {
     expect(mockLeave).toHaveBeenCalled();
     expect(mockGoBack).toHaveBeenCalled();
     usePendenciaStore.getState().fechar();
+  });
+});
+
+// cpf-do-cliente (DEC-522): o app ainda nao sabia que o CPF era exigido; quem decide e o servidor.
+describe('QueueStatus — falta o CPF', () => {
+  it('409 CPF_REQUIRED: limpa a fila, avisa, acende a bolinha e volta', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { useCpfStore } = require('@stores/cpfStore');
+    mockCreate.mockRejectedValue({ response: { status: 409, data: { code: 'CPF_REQUIRED' } } });
+    renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
+    expect(mockLeave).toHaveBeenCalled();
+    expect(alertSpy.mock.calls.map((c: unknown[]) => c[0])).toEqual(['Informe o seu CPF']);
+    expect(useCpfStore.getState().situacao).toEqual({ required: true, informed: false });
+    useCpfStore.getState().definir(null);
   });
 });
 

@@ -105,6 +105,7 @@
     "expo-updates": "~29.0.20",
     "lucide-react-native": "^1.92.0",
     "nativewind": "^4.2.7",
+    "qrcode": "1.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",

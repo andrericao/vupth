@@ -1,46 +1,47 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 
 import { attendanceService } from '@services/attendanceService';
 import { intentionsService } from '@services/intentionsService';
-import { desfechoDoPedido, avisoDoPedidoAgendado, avisoDoPedidoNaoAceito } from '@domain/queue/pedidoDeCorte';
+import { desfechoDoPedido, avisoDoPedidoAgendado, avisoDoPedidoNaoAceito, precisaDoVigia, respostaVemPelaFila } from '@domain/queue/pedidoDeCorte';
 import { filaDoAtendimento } from '@domain/queue/reconciliar';
 import { filaEncerrada } from '@domain/queue/types';
 import { useAuthStore } from '@stores/authStore';
 import { useQueueStore } from '@stores/queueStore';
 import { usePedidoDeCorteStore } from '@stores/pedidoDeCorteStore';
 import { abrirLoja } from '@routes/navigationRef';
+import { pedidoRespondido } from '@utils/pedidoRespondido';
 
 /**
  * Vigia os pedidos de corte que esperam resposta e AVISA o desfecho — aceito
  * (e ja poe o cliente na fila) ou sem aceite no prazo. Ver `pedidoDeCorte.ts`
  * para o porque: nenhum dos dois canais de aviso chegava a quem so pediu corte.
  *
- * So roda com pedido guardado: sem pedido, nenhum request. Vive no App (dentro
+ * So roda com pedido de hoje guardado: sem ele, nenhum request (o de outro dia, quem avisa e o servidor). Vive no App (dentro
  * do QueryClientProvider), porque a resposta chega com a pessoa em qualquer tela.
  */
 export function usePedidoDeCorte() {
   const accessToken = useAuthStore((s) => s.accessToken);
   const pedidos = usePedidoDeCorteStore((s) => s.pedidos);
-  const remover = usePedidoDeCorteStore((s) => s.remover);
   const resolvendo = useRef(false);
+  const [abertura] = useState(Date.now);
 
   const { data: historico } = useQuery({
     queryKey: ['pedido-de-corte-historico'],
     queryFn: () => attendanceService.listClientHistory(accessToken!).then((r) => r.data),
-    enabled: !!accessToken && pedidos.length > 0,
+    enabled: !!accessToken && pedidos.some((p) => precisaDoVigia(p, abertura)),
     // 15 s: o pedido vale 5 min, e o cliente esta decidindo se sai de casa.
     refetchInterval: 15000,
     staleTime: 0,
   });
 
-  // solicitar-nos-dois-modos (DEC-484): o pedido com dia e hora, aceito, vira agendamento. A mesma leitura de "Meus
-  // agendamentos" (mesma chave): a aba já mostra o horário novo.
+  // solicitar-nos-dois-modos (DEC-484): em quem só usa agenda, o pedido com hora para hoje, aceito, vira agendamento. A
+  // mesma leitura de "Meus agendamentos" (mesma chave): a aba já mostra o horário novo.
   const { data: agenda } = useQuery({
     queryKey: ['client-intentions'],
     queryFn: () => intentionsService.getClientAgenda(accessToken!).then((r) => r.data),
-    enabled: !!accessToken && pedidos.some((p) => p.desejadoEm != null),
+    enabled: !!accessToken && pedidos.some((p) => p.desejadoEm != null && respostaVemPelaFila(p)),
     refetchInterval: 15000,
     staleTime: 0,
   });
@@ -52,8 +53,12 @@ export function usePedidoDeCorte() {
       for (const pedido of pedidos) {
         const desfecho = desfechoDoPedido(pedido, historico, Date.now(), agenda?.intentions);
         if (desfecho.tipo === 'aguardando') continue;
+        if (desfecho.tipo === 'encerrado') {
+          await usePedidoDeCorteStore.getState().remover(pedido.id);
+          continue;
+        }
 
-        await remover(pedido.id);
+        await pedidoRespondido(pedido.id, desfecho.tipo === 'sem_resposta' ? 'nao_aceita' : 'aceita');
 
         if (desfecho.tipo === 'agendado') {
           const aviso = avisoDoPedidoAgendado(pedido, desfecho.quando, Date.now());
@@ -94,7 +99,7 @@ export function usePedidoDeCorte() {
     } finally {
       resolvendo.current = false;
     }
-  }, [historico, agenda, pedidos, remover]);
+  }, [historico, agenda, pedidos]);
 
   useEffect(() => {
     resolver();
