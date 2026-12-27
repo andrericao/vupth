@@ -34,6 +34,8 @@ export interface MyQueuePosition {
   peopleAhead: number;
   /** Minutos estimados até a minha vez (soma das durações à frente). */
   minutesAhead: number;
+  /** Quem esta em atendimento e quem espera a minha frente, com a duracao de cada um. Igual = nada mudou para mim. */
+  frente: string;
 }
 
 const DEFAULT_SERVICE_MINUTES = 30;
@@ -70,8 +72,28 @@ export function findMyPosition(
       status: list[index].status,
       peopleAhead: index,
       minutesAhead: ahead + inProgress,
+      frente: [prof.current_attendance, ...list.slice(0, index)]
+        .map((a) => (a ? `${a.id}:${minutesOf(a)}` : '-'))
+        .join(' '),
     };
   }
 
   return null;
+}
+
+/**
+ * sem-app-nao-gera-aviso (DEC-597): a fila da loja tambem chega quando alguem entra ATRAS de mim, e ai a minha espera
+ * nao muda. O `minutesAhead` e a soma das duracoes cheias (nao desconta o que ja passou do atendimento atual, nem a
+ * folga do servidor): gravado a toa, a espera pulava para cima. So vale quando a minha frente mudou.
+ *
+ * Na primeira mensagem nao ha frente anterior para comparar: decide pela posicao.
+ */
+export function minhaFrenteMudou(
+  mine: MyQueuePosition,
+  frenteAnterior: string | null,
+  fila: { position?: number | null; estimatedMinutes?: number | null } | null | undefined,
+): boolean {
+  if (fila?.estimatedMinutes == null) return true;
+  if (frenteAnterior != null) return mine.frente !== frenteAnterior;
+  return fila.position !== mine.peopleAhead + 1;
 }
