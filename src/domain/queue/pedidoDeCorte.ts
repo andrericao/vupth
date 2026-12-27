@@ -27,18 +27,32 @@ export interface PedidoDeCorte {
   /** ms — quando o pedido foi criado. */
   criadoEm: number;
   /**
-   * ms — o `expires_at` do servidor (5 min depois da criacao). `null` = pedido
-   * para outro dia (DEC-27, Backend d8039b5): vale ate o profissional decidir.
+   * ms — o `expires_at` do servidor: 5 min depois da criacao ou, com horario, o proprio horario pedido
+   * (pedido-vence-no-horario). `null` = sem prazo (Backend anterior a essa regra).
    */
   expiraEm: number | null;
+  /** O horario pedido e de outro dia: aceito, vira agendamento. O prazo NAO diz isso, porque ele tambem tem um. */
+  paraOutroDia?: boolean;
 }
 
 /** O timer do servidor nega no prazo; a folga cobre relogio e poll atrasados. */
 export const FOLGA_DO_PRAZO_MS = 60_000;
 
+/** So o pedido de hoje vira atendimento na fila quando e aceito. */
+export const respostaVemPelaFila = (pedido: PedidoDeCorte): boolean => !pedido.paraOutroDia && pedido.expiraEm != null;
+
+const venceu = (pedido: PedidoDeCorte, agora: number): boolean =>
+  pedido.expiraEm != null && agora > pedido.expiraEm + FOLGA_DO_PRAZO_MS;
+
+/** O de outro dia so precisa do vigia depois de vencer, para sair do aparelho. */
+export const precisaDoVigia = (pedido: PedidoDeCorte, agora: number): boolean =>
+  respostaVemPelaFila(pedido) || venceu(pedido, agora);
+
 export type DesfechoDoPedido =
   | { tipo: 'aceito'; atendimento: ClientAttendance }
   | { tipo: 'sem_resposta' }
+  /** O de outro dia passou da hora: sai do aparelho sem aviso (a resposta quem deu foi o servidor). */
+  | { tipo: 'encerrado' }
   | { tipo: 'aguardando' };
 
 /**
@@ -51,26 +65,31 @@ export function desfechoDoPedido(
   historico: ClientAttendance[],
   agora: number,
 ): DesfechoDoPedido {
+  // O de outro dia, aceito, vira agendamento: nao entra na fila, e quem avisa a resposta e o servidor (CUT_*).
+  if (!respostaVemPelaFila(pedido)) return { tipo: venceu(pedido, agora) ? 'encerrado' : 'aguardando' };
   const atendimento = historico.find(
     (a) => a.professionalId === pedido.professionalId && estaAtivo(a.status),
   );
   if (atendimento) return { tipo: 'aceito', atendimento };
-  if (pedido.expiraEm != null && agora > pedido.expiraEm + FOLGA_DO_PRAZO_MS) return { tipo: 'sem_resposta' };
+  if (venceu(pedido, agora)) return { tipo: 'sem_resposta' };
   return { tipo: 'aguardando' };
 }
 
 /** Monta o pedido a partir da resposta do `POST /attendances/cut-requests`. */
 export function pedidoDaResposta(
-  resposta: { id: string; created_at?: string | null; expires_at?: string | null },
+  resposta: { id: string; created_at?: string | null; expires_at?: string | null; desired_time?: string | null },
   contexto: Pick<PedidoDeCorte, 'professionalId' | 'professionalName' | 'establishmentId' | 'establishmentName'>,
   agora: number,
 ): PedidoDeCorte {
   const criadoEm = Date.parse(resposta.created_at ?? '') || agora;
+  const pedidoPara = Date.parse(resposta.desired_time ?? '');
+  const outroDia = !Number.isNaN(pedidoPara) && new Date(pedidoPara).toDateString() !== new Date(criadoEm).toDateString();
+  const paraOutroDia = outroDia ? { paraOutroDia: true } : {};
   // `expires_at: null` = pedido para outro dia, sem prazo (DEC-27). Sem o campo
   // (backend anterior) ou ilegivel, vale o contrato antigo: 5 minutos.
-  if (resposta.expires_at === null) return { id: resposta.id, ...contexto, criadoEm, expiraEm: null };
+  if (resposta.expires_at === null) return { id: resposta.id, ...contexto, criadoEm, expiraEm: null, ...paraOutroDia };
   const expiraEm = Date.parse(resposta.expires_at ?? '') || criadoEm + 5 * 60_000;
-  return { id: resposta.id, ...contexto, criadoEm, expiraEm };
+  return { id: resposta.id, ...contexto, criadoEm, expiraEm, ...paraOutroDia };
 }
 
 /**
