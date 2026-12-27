@@ -17,7 +17,7 @@ describe("Maestro 59 — responder ao Recebi", () => {
   });
 
   it("procura as frases do app", () => {
-    for (const inicio of ["O profissional marcou este pagamento como recebido.", "Você contestou"]) {
+    for (const inicio of ["O profissional marcou este pagamento como recebido", "Você contestou"]) {
       expect(etapa).toContain(`"${inicio}.*"`);
       expect(modal).toContain(`"${inicio}`);
     }
