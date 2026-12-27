@@ -44,6 +44,8 @@ import { useConviteDeTrocaStore } from "@stores/conviteDeTrocaStore";
 import { avisoDaVaga } from "@domain/vaga/vaga";
 import { mostrarVaga } from "@utils/mostrarVaga";
 import { avisarRecusaDoPedido, recusaDoPedido } from "@domain/queue/recusaDoPedido";
+import { horarioOcupado } from "@domain/queue/horarioOcupado";
+import { abrirDoHorarioOcupado } from "@utils/horarioOcupado";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
 import { useModoSeguroStore } from "@stores/modoSeguroStore";
@@ -275,6 +277,13 @@ export function usePushRegistration() {
       if (agendaAberta) {
         Notifications.dismissNotificationAsync(id).catch(() => {});
         abrirLoja(agendaAberta.establishmentId, agendaAberta.professionalId);
+        return;
+      }
+      // CUT_EXPIRED com SLOT_TAKEN (DEC-515): o horario pedido foi ocupado; o toque leva aos horarios do profissional.
+      const ocupado = horarioOcupado(data);
+      if (ocupado) {
+        Notifications.dismissNotificationAsync(id).catch(() => {});
+        abrirDoHorarioOcupado(ocupado);
         return;
       }
       // OPEN_WATCH_* (avisar-quando-abrir, DEC-160): o aviso pedido disparou; o toque leva a loja, no profissional.
