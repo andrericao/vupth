@@ -72,6 +72,9 @@ export interface QueueNotification {
   // CUT_*: id do pedido de corte viaja em campo próprio (CUT_ACCEPTED também
   // preenche attendanceId com o atendimento gerado).
   cutRequestId?: string | null;
+  /** CUT_EXPIRED: "SLOT_TAKEN" = outra pessoa ficou com o horario (DEC-515); ausente = o prazo venceu. */
+  reason?: string | null;
+  professionalId?: string | null;
   /** SWAP_OFFER_CLOSED / SWAP_REQUEST_CLOSED: o id do pedido que encerrou. SWAP_OFFER_REFUSED: o recusado. */
   swapId?: string;
 }

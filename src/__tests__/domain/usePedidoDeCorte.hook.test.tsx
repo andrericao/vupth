@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Alert } from 'react-native';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { usePedidoDeCorte } from '@hooks/usePedidoDeCorte';
@@ -14,11 +14,20 @@ import { PedidoDeCorte } from '@domain/queue/pedidoDeCorte';
 // WebSocket (só com fila ativa) nem o push alcançavam quem só pediu corte.
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
 const mockAbrirLoja = jest.fn();
 jest.mock('@routes/navigationRef', () => ({ abrirLoja: (...a: unknown[]) => mockAbrirLoja(...a) }));
 jest.mock('@services/attendanceService', () => ({
   attendanceService: { listClientHistory: jest.fn() },
 }));
+
+const mockAgenda = jest.fn();
+jest.mock('@services/intentionsService', () => ({ intentionsService: { getClientAgenda: (...a: unknown[]) => mockAgenda(...a) } }));
 
 const mockHistory = attendanceService.listClientHistory as jest.Mock;
 
@@ -68,6 +77,7 @@ describe('usePedidoDeCorte', () => {
     expect(fila.establishmentName).toBe('Barbearia');
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
     expect(Alert.alert).toHaveBeenCalledWith('Pedido aceito', expect.stringMatching(/Carlos aceitou/));
+    expect(mockMedir.mock.calls).toEqual([['recebeu_resposta', { resposta: 'aceita' }]]);
   });
 
   it('prazo vencido sem atendimento: avisa que não foi aceito e limpa', async () => {
@@ -89,6 +99,7 @@ describe('usePedidoDeCorte', () => {
     );
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
     expect(useQueueStore.getState().activeQueue).toBeNull();
+    expect(mockMedir.mock.calls).toEqual([['recebeu_resposta', { resposta: 'nao_aceita' }]]);
   });
 
   it('"Escolher outro" abre a loja; "Agendar" abre a loja já nos serviços do mesmo profissional', async () => {
@@ -107,6 +118,36 @@ describe('usePedidoDeCorte', () => {
     expect(mockAbrirLoja).toHaveBeenLastCalledWith('e1', 'p1');
   });
 
+  it('pedido de outro dia, com a pessoa hoje na fila do mesmo profissional: não diz que foi aceito', async () => {
+    const hoje = { id: 'att-hoje', professionalId: 'p1', establishmentId: 'e1', status: 'SCHEDULED', scheduledTime: new Date().toISOString(), services: [] };
+    mockHistory.mockResolvedValue({ data: [hoje] });
+    // Um pedido de hoje, de outro profissional, mantem a consulta ligada: o de outro dia passa pelo vigia.
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: Date.now() + 24 * 3_600_000, paraOutroDia: true }), pedido({ id: 'cr2', professionalId: 'p2' })] });
+
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+
+    await waitFor(() => expect(mockHistory).toHaveBeenCalled());
+    await act(async () => {});
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(useQueueStore.getState().activeQueue).toBeNull();
+    expect(usePedidoDeCorteStore.getState().pedidos.map((p) => p.id)).toEqual(['cr1', 'cr2']);
+  });
+
+  it('só com pedido de outro dia, nenhum request: quem avisa a resposta é o servidor', () => {
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: Date.now() + 24 * 3_600_000, paraOutroDia: true })] });
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+    expect(mockHistory).not.toHaveBeenCalled();
+  });
+
+  it('pedido de outro dia que passou da hora sai do aparelho sem aviso', async () => {
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ expiraEm: Date.now() - 5 * 60_000, paraOutroDia: true })] });
+    mockHistory.mockResolvedValue({ data: [] });
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+    await waitFor(() => expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]));
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(mockMedir).not.toHaveBeenCalled();
+  });
+
   it('dentro do prazo e sem atendimento: não diz nada e mantém o pedido', async () => {
     usePedidoDeCorteStore.setState({ pedidos: [pedido()] });
     mockHistory.mockResolvedValue({ data: [] });
@@ -116,6 +157,43 @@ describe('usePedidoDeCorte', () => {
     await waitFor(() => expect(mockHistory).toHaveBeenCalled());
     expect(Alert.alert).not.toHaveBeenCalled();
     expect(usePedidoDeCorteStore.getState().pedidos).toHaveLength(1);
+  });
+
+  // solicitar-nos-dois-modos (DEC-484): antes, passado o horário, isto virava "Pedido não aceito".
+  it('aceito como agendamento: avisa o horário, limpa o pedido e não cria fila', async () => {
+    const quando = Date.now() - 5 * 60_000;
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ desejadoEm: quando, expiraEm: quando })] });
+    mockHistory.mockResolvedValue({ data: [] });
+    mockAgenda.mockResolvedValue({ data: { frames: [], intentions: [{ professionalId: 'p1', desiredTime: new Date(quando).toISOString() }] } });
+
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Pedido aceito', expect.stringMatching(/^Carlos aceitou\. Seu horário ficou para /)));
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
+    expect(useQueueStore.getState().activeQueue).toBeNull();
+  });
+
+  it('a leitura dos agendamentos falhou: o pedido com hora espera, sem dizer "não aceito"', async () => {
+    const quando = Date.now() - 5 * 60_000;
+    usePedidoDeCorteStore.setState({ pedidos: [pedido({ desejadoEm: quando, expiraEm: quando })] });
+    mockHistory.mockResolvedValue({ data: [] });
+    mockAgenda.mockRejectedValue(new Error('sem rede'));
+
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+
+    await waitFor(() => expect(mockAgenda).toHaveBeenCalled());
+    await waitFor(() => expect(client.getQueryState(['client-intentions'])?.status).toBe('error'));
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(usePedidoDeCorteStore.getState().pedidos).toHaveLength(1);
+  });
+
+  it('pedido "assim que abrir" não lê os agendamentos', async () => {
+    usePedidoDeCorteStore.setState({ pedidos: [pedido()] });
+    mockHistory.mockResolvedValue({ data: [] });
+    renderHook(() => usePedidoDeCorte(), { wrapper });
+    await waitFor(() => expect(mockHistory).toHaveBeenCalled());
+    expect(mockAgenda).not.toHaveBeenCalled();
   });
 
   it('sem pedido guardado, nenhum request', () => {

@@ -23,8 +23,13 @@ describe("Maestro 40 — tela da troca por print", () => {
     expect(avulsa).toContain('visible: "Troca feita"');
   });
 
-  it.each(["40_tela_da_troca", "40_troca_recusada", "40_troca_aceita"])("tira o print %s", (nome) => {
+  it.each(["40_tela_da_troca", "40_troca_recusada", "40_troca_aceita", "40_barra_sem_a_troca"])("tira o print %s", (nome) => {
     expect(avulsa).toMatch(new RegExp(`NOME: "${nome}"\\n\\s*O_QUE: ".+"`));
+  });
+
+  // modal-antes-de-push (DEC-305): com o app aberto, o pedido não fica na barra do celular.
+  it("no fim abre a gaveta, confere que o pedido não está nela e a fecha", () => {
+    expect(avulsa).toMatch(/troca_aceita[\s\S]*40\.30 ·[\s\S]*assertNotVisible:\n\s*text: "Troca de posição"[\s\S]*fechar_cortina\.yaml/);
   });
 
   it("não fica na bateria padrão (roda com ETAPAS=\"40\", como a 37)", () => {

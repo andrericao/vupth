@@ -8,7 +8,7 @@
 #   --tudo     (padrão) lint, typecheck, jest inteiro com a cobertura mínima e expo-doctor. A noite (noite.yml)
 #              e o PR dev → main.
 #   --afetado  lint e typecheck inteiros; o jest só dos testes ligados ao que mudou desde a base
-#              (TESTES_BASE, padrão origin/dev), sem a cobertura (rodada parcial não mede os 80%); o
+#              (TESTES_BASE, padrão origin/dev), e sempre os de src/__tests__/projeto (DEC-532), sem a cobertura (rodada parcial não mede os 80%); o
 #              expo-doctor só se mudou dependência ou o app.json. O pre-push e o PR para a dev.
 #              Volta sozinho para o --tudo quando mudou o que o grafo de imports não pega (dependências,
 #              config do jest, do babel ou do TypeScript, __mocks__, este script) ou quando não acha a base.
@@ -62,7 +62,10 @@ TRAVA="sh tools/com-trava-do-pc.sh"
 if [ "$MODO" = tudo ]; then
   { $TRAVA npx jest --ci --coverage "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
 else
-  { $TRAVA npx jest --ci --changedSince="$BASE" --passWithNoTests "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
+  # projeto-sempre-no-afetado (DEC-532): os testes de src/__tests__/projeto leem arquivos (.maestro, scripts, telas) com o
+  # fs, e o --changedSince, que segue os imports, nao os chama. Rodam sempre, depois dos afetados.
+  { $TRAVA npx jest --ci --changedSince="$BASE" --passWithNoTests "$@" 2>&1 &&
+    $TRAVA npx jest --ci src/__tests__/projeto "$@" 2>&1; echo $? > "$CODIGO"; } | tee "$SAIDA"
 fi
 RC=$(cat "$CODIGO" 2>/dev/null); RC=${RC:-1}
 rm -f "$CODIGO"

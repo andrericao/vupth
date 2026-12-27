@@ -37,9 +37,26 @@ export interface AgendaPublica {
  * Folga (`day_off`, DEC-461) = `fechado`: o profissional montou a semana e fechou o dia; não recebe solicitação.
  * Sem o item do dia (Backend anterior), `null`: o app decide pelo horário da loja, como antes.
  */
+const isoDoDia = (dia: Date) =>
+  `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
+
 function diaDaAgenda(agenda: AgendaPublica | null | undefined, dia: Date): DiaDaAgenda | undefined {
-  const iso = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
+  const iso = isoDoDia(dia);
   return agenda?.days?.find((x) => x.date === iso);
+}
+
+/**
+ * agenda-desligada-leva-a-solicitar (DEC-583): o profissional desligou a agenda do dia com a janela aberta (409
+ * AGENDA_NOT_ACCEPTING_NEW). A agenda lida ao abrir ficou velha: aquele dia passa a "solicitar", sem outra leitura.
+ */
+export function comDiaDesligado(agenda: AgendaPublica | null, dia: Date): AgendaPublica {
+  const date = isoDoDia(dia);
+  const desligado: DiaDaAgenda = { ...diaDaAgenda(agenda, dia), date, agenda_released: false, day_off: false };
+  return {
+    frame: agenda?.frame ?? null,
+    blocks: agenda?.blocks ?? [],
+    days: [...(agenda?.days ?? []).filter((d) => d.date !== date), desligado],
+  };
 }
 
 export function situacaoDoDia(agenda: AgendaPublica | null | undefined, dia: Date): 'fechado' | 'solicitar' | 'livre' | null {
@@ -121,6 +138,9 @@ export function agendaEnvelheceu(code?: string): boolean {
   return code === 'AGENDA_SLOT_TAKEN' || code === 'PROFESSIONAL_AGENDA_FULL';
 }
 
+/** 409 AGENDA_NOT_ACCEPTING_NEW (DEC-583): o profissional desligou "Agenda liberada" neste dia. */
+export const MENSAGEM_AGENDA_DESLIGADA = 'O profissional fechou a agenda deste dia. Você ainda pode solicitar o horário.';
+
 export function mensagemDoAgendamento(status?: number, code?: string): string {
   switch (code) {
     case 'INTENTION_OUTSIDE_BUSINESS_HOURS':
@@ -136,6 +156,8 @@ export function mensagemDoAgendamento(status?: number, code?: string): string {
     // horario-marcado-pelo-profissional (DEC-299, Backend BAK-15): o profissional marcou alguém nesse horário.
     case 'AGENDA_SLOT_TAKEN':
       return MENSAGEM_HORARIO_OCUPADO;
+    case 'AGENDA_NOT_ACCEPTING_NEW':
+      return MENSAGEM_AGENDA_DESLIGADA;
   }
   if (status === 400) return 'Esse horário já passou. Escolha outro.';
   return 'Não foi possível agendar. Tente de novo.';

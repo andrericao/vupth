@@ -1,3 +1,4 @@
+import { avisarCpfExigido, avisarSeFaltaCpf } from "@utils/avisoDoCpf";
 import { avisarLimiteDeMultas } from "@utils/limiteDeMultas";
 import { useMultaStore } from "@stores/multaStore";
 import { useState, useEffect } from "react";
@@ -45,6 +46,7 @@ import {
   horarioDoPedido,
   MENSAGEM_HORARIO_JA_PEDIDO,
 } from "@domain/queue/pedidoDeCorte";
+import { MENSAGEM_HORARIO_OCUPADO } from "@domain/schedule/encaixe";
 import { comFuso, quandoDoPedido } from "@domain/queue/horarioDoCorte";
 import { contaComMultas, lembreteDaMulta, origemDaMulta, reais } from "@domain/queue/multasPendentes";
 import { usePreviaDoDesconto } from "@hooks/usePreviaDoDesconto";
@@ -209,7 +211,12 @@ export function ServiceSelection() {
       alertaTipado(AVISO_CONSIGO_MESMO.titulo, AVISO_CONSIGO_MESMO.mensagem, [{ text: "Ok" }], { tipo: "atencao" });
       return false;
     }
-    if (pagamentosPendentes.length === 0) return true;
+    if (pagamentosPendentes.length === 0) {
+      // cpf-do-cliente (DEC-522): com o Asaas ligado, sem CPF não entra na fila nem agenda.
+      if (!avisarSeFaltaCpf()) return true;
+      setShowMoreOptions(false);
+      return false;
+    }
     setShowMoreOptions(false);
     usePendenciaStore.getState().avisar(pagamentosPendentes);
     return false;
@@ -299,6 +306,10 @@ export function ServiceSelection() {
       setEncaixeEm(null);
       Alert.alert("Pedido de encaixe enviado", "O profissional responde por aqui. Acompanhe em Atendimentos.");
     } catch (e) {
+      if (avisarCpfExigido(e)) {
+        setEncaixeEm(null);
+        return;
+      }
       Alert.alert("Encaixe", mensagemDoEncaixe((e as { response?: { data?: { code?: string } } })?.response?.data?.code));
     } finally {
       setEnviandoEncaixe(false);
@@ -434,6 +445,7 @@ export function ServiceSelection() {
       );
       navigation.navigate("home", undefined, { pop: true });
     } catch (error: any) {
+      if (avisarCpfExigido(error)) return;
       Alert.alert(
         "Não foi possível publicar",
         outOfQueueOfferErrorMessage(
@@ -503,7 +515,7 @@ export function ServiceSelection() {
         return;
       }
       // multa-bloqueia-entrada (DEC-83): com duas multas pendentes, o aviso com o "Pagar multa".
-      if (avisarLimiteDeMultas(error)) return;
+      if (avisarLimiteDeMultas(error) || avisarCpfExigido(error)) return;
       const code = error.response?.data?.code;
       // Cupom que nao vale mais (422 COUPON_NOT_ACTIVE): o pedido nao saiu; o cupom sai da escolha e o aviso diz por que.
       if (code === "COUPON_NOT_ACTIVE") {
@@ -524,6 +536,8 @@ export function ServiceSelection() {
           ? MENSAGEM_SO_AGENDA
           : code === "AGENDA_SLOT_REQUESTED"
           ? MENSAGEM_HORARIO_JA_PEDIDO
+          : code === "AGENDA_SLOT_TAKEN" // DEC-515: o horario ja e de alguem
+          ? MENSAGEM_HORARIO_OCUPADO
           : code === "CUT_REQUEST_NOT_ALLOWED"
           ? // Desde o Backend d8039b5 (DEC-27) o servidor aceita o pedido com o
             // profissional em Fora; o codigo so volta de backend anterior.

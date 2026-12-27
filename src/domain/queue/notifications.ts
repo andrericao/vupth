@@ -1,4 +1,5 @@
 import { AttendanceStatus, QueueNotification } from './types';
+import { HorarioOcupado, horarioOcupado } from './horarioOcupado';
 import { avisarTrocaFeitaDoServidor } from './trocaFeita';
 
 // Efeitos que o handler pode disparar — injetados pelo hook (testável puro).
@@ -23,13 +24,15 @@ export interface QueueNotificationEffects {
   // START_WITHOUT_CODE (DEC-303): pergunta "Foi você?" (confirma ou contesta o inicio sem codigo).
   inicioSemCodigo?: (attendanceId: string) => void;
   // CUT_* (aceite-agendado): o pedido teve resposta; sai do aparelho (o de outro dia ficava guardado para sempre).
-  pedidoDeCorteRespondido?: (cutRequestId: string) => void;
+  pedidoDeCorteRespondido?: (cutRequestId: string, resposta: 'aceita' | 'nao_aceita') => void;
+  // CUT_EXPIRED com SLOT_TAKEN (DEC-515): outra pessoa ficou com o horario; avisa e leva a escolher outro.
+  horarioDoPedidoOcupado?: (ocupado: HorarioOcupado, mensagem: string) => void;
 }
 
 /**
  * Reage a uma notificação pessoal do WS `/user/queue/notifications`.
  *
- * - ATTENDANCE_STARTED/FINISHED: reflete o status na fila ativa + alerta.
+ * - ATTENDANCE_STARTED/FINISHED: reflete o status na fila ativa, se for a dela, + alerta.
  * - ATTENDANCE_PROMOTED (backend 2026-07-22): a INTENÇÃO virou SCHEDULED e entrou
  *   na fila viva — só alerta (não há fila ativa local para atualizar; a tela de
  *   Atendimentos reflete via poll). ⚠️ Entrega in-app é melhor-esforço: o WS só
@@ -41,13 +44,16 @@ export function handleQueueNotification(
   notif: QueueNotification,
   fx: QueueNotificationEffects,
 ): void {
+  // aviso-de-outro-atendimento (25/12): quem tem servico em duas lojas recebe o aviso das duas, e o app guarda uma fila
+  // so. O de outro atendimento avisa, mas nao mexe nela. Sem um dos ids, vale como antes.
+  const deOutro = !!fx.activeAttendanceId && !!notif.attendanceId && notif.attendanceId !== fx.activeAttendanceId;
   switch (notif.type) {
     case 'ATTENDANCE_STARTED':
-      fx.updateQueue({ status: 'IN_PROGRESS' });
+      if (!deOutro) fx.updateQueue({ status: 'IN_PROGRESS' });
       fx.alert('É a sua vez', notif.message);
       break;
     case 'ATTENDANCE_FINISHED':
-      fx.updateQueue({ status: 'FINISHED' });
+      if (!deOutro) fx.updateQueue({ status: 'FINISHED' });
       fx.alert('Atendimento concluído', notif.message);
       break;
     case 'ATTENDANCE_PROMOTED':
@@ -64,17 +70,23 @@ export function handleQueueNotification(
     // aceite-agendado: o de outro dia vira agendamento, e a mensagem do servidor ja diz
     // "voce esta agendado para <dia>".
     case 'CUT_ACCEPTED':
-      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId, 'aceita');
       fx.alert('Pedido aceito', notif.message);
       break;
     case 'CUT_REFUSED':
-      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId, 'nao_aceita');
       fx.alert('Pedido recusado', notif.message);
       break;
-    case 'CUT_EXPIRED':
-      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId);
+    case 'CUT_EXPIRED': {
+      const ocupado = horarioOcupado(notif);
+      if (ocupado && fx.horarioDoPedidoOcupado) {
+        fx.horarioDoPedidoOcupado(ocupado, notif.message);
+        break;
+      }
+      if (notif.cutRequestId) fx.pedidoDeCorteRespondido?.(notif.cutRequestId, 'nao_aceita');
       fx.alert('Pedido expirou', notif.message);
       break;
+    }
     // Troca aceita (C13): a posição na fila mudou. O poll da fila/QueueStatus
     // reflete; aqui só avisa — uma vez só, com o texto do app (troca-um-modal-so).
     case 'SWAP_OFFER_ACCEPTED':

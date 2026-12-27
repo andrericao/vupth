@@ -1,4 +1,4 @@
-import { findMyPosition, QueueBroadcast } from '@domain/queue/broadcast';
+import { findMyPosition, minhaFrenteMudou, QueueBroadcast } from '@domain/queue/broadcast';
 
 // Payload real capturado no diagnóstico de 2026-08-01 (página ws-test.html),
 // enxugado: dois profissionais, cada um com um cliente aguardando.
@@ -27,7 +27,7 @@ function broadcast(over: Partial<QueueBroadcast> = {}): QueueBroadcast {
 
 describe('broadcast da fila — findMyPosition', () => {
   it('soma a espera de quem está à minha frente', () => {
-    expect(findMyPosition(broadcast(), 'meu')).toEqual({
+    expect(findMyPosition(broadcast(), 'meu')).toMatchObject({
       status: 'SCHEDULED',
       peopleAhead: 2,
       minutesAhead: 50,
@@ -35,7 +35,7 @@ describe('broadcast da fila — findMyPosition', () => {
   });
 
   it('primeiro da fila: ninguém à frente', () => {
-    expect(findMyPosition(broadcast(), 'att-1')).toEqual({
+    expect(findMyPosition(broadcast(), 'att-1')).toMatchObject({
       status: 'SCHEDULED',
       peopleAhead: 0,
       minutesAhead: 0,
@@ -91,5 +91,24 @@ describe('broadcast da fila — findMyPosition', () => {
   it('payload sem profissionais/lista não quebra', () => {
     expect(findMyPosition({ id: 'est-1' }, 'meu')).toBeNull();
     expect(findMyPosition({ id: 'est-1', professionals: [{ id: 'p' }] }, 'meu')).toBeNull();
+  });
+});
+
+describe('minhaFrenteMudou (DEC-597)', () => {
+  const mine = { status: 'SCHEDULED', peopleAhead: 1, minutesAhead: 50, frente: 'c:30 x:20' };
+
+  it('sem previsão ainda: vale a da fila', () => {
+    expect(minhaFrenteMudou(mine, 'c:30 x:20', { position: 2, estimatedMinutes: null })).toBe(true);
+    expect(minhaFrenteMudou(mine, null, null)).toBe(true);
+  });
+
+  it('com mensagem anterior, compara quem está na frente', () => {
+    expect(minhaFrenteMudou(mine, 'c:30 x:20', { position: 2, estimatedMinutes: 25 })).toBe(false);
+    expect(minhaFrenteMudou(mine, 'c:30 x:40', { position: 2, estimatedMinutes: 25 })).toBe(true);
+  });
+
+  it('na primeira mensagem, compara a posição', () => {
+    expect(minhaFrenteMudou(mine, null, { position: 2, estimatedMinutes: 25 })).toBe(false);
+    expect(minhaFrenteMudou(mine, null, { position: 3, estimatedMinutes: 25 })).toBe(true);
   });
 });

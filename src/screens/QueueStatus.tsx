@@ -16,6 +16,7 @@ import {
 import { RatingModal } from "@components/RatingModal";
 import { RescheduleModal } from "@components/RescheduleModal";
 import { MoreOptionsModal } from "@components/MoreOptionsModal";
+import { avisarCpfExigido } from "@utils/avisoDoCpf";
 import { avisarLimiteDeMultas } from "@utils/limiteDeMultas";
 import { SuaVezChegou } from "@components/SuaVezChegou";
 import { CarrosselDeCampanhas } from "@components/CarrosselDeCampanhas";
@@ -24,8 +25,9 @@ import { useTema } from "@hooks/useTema";
 import { saidaDaFila, ehToqueDuplo, avisoDaMultaDoServidor, AVISO_DO_SEGUNDO_TOQUE } from "@domain/queue/saidaDaFila";
 import { FaixaDaTolerancia } from "@components/FaixaDaTolerancia";
 import { pedidoDaResposta, avisoDoPedidoEnviado } from "@domain/queue/pedidoDeCorte";
+import { faixaDeEspera, medir, medirRecusa, simNao } from "@services/medicao";
 import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
-import { recusaAoEntrar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
+import { recusaAoEntrar, mensagemAoAgendar, atendimentoNaFilaDoProfissional, avisoDeFilaExistente } from "@domain/queue/entrarNaFila";
 import { filaDoAtendimento } from "@domain/queue/reconciliar";
 import { avisoDepoisDoIntervalo, avisoDoReagendamento } from "@domain/queue/horarioPedido";
 import { CodigoDeInicio } from "@components/CodigoDeInicio";
@@ -299,6 +301,7 @@ export function QueueStatus() {
           },
           accessToken!,
         );
+        void medir("entrou_na_fila", { espera: faixaDeEspera(estimatedWaitMinutes), cupom: simNao(couponCampaignId) });
         // Criado: o id é guardado mesmo com a tela fechada. Sem ele, a fila não se atualizava e o "Sair" não chamava o servidor.
         if (aindaEEstaEntrada()) await updateQueue({ attendanceId: data.id });
         if (mountedRef.current) {
@@ -306,10 +309,10 @@ export function QueueStatus() {
           if (aviso) alertaTipado(aviso.titulo, aviso.mensagem, undefined, { tipo: "informacao" });
         }
       } catch (error: any) {
+        medirRecusa(error);
         // Limpa a fila otimista para não deixar tarja/banner residual sem atendimento real.
         if (aindaEEstaEntrada()) await leaveQueue();
         if (mountedRef.current) {
-          const status = error.response?.status;
           const code = error.response?.data?.code;
           const recusa = recusaAoEntrar(error);
 
@@ -322,7 +325,8 @@ export function QueueStatus() {
             return;
           }
           // multa-bloqueia-entrada (DEC-83): com duas multas pendentes, o aviso com o "Pagar multa".
-          if (avisarLimiteDeMultas(error)) {
+          // cpf-do-cliente (DEC-522): 409 CPF_REQUIRED, o aviso com o "Informar CPF".
+          if (avisarLimiteDeMultas(error) || avisarCpfExigido(error)) {
             navigation.goBack();
             return;
           }
@@ -388,7 +392,7 @@ export function QueueStatus() {
           // Agendamento (#40): 422 alvo inviável / 400 passado -> mensagem amigável
           // sugerindo outro horário; senão, mensagem genérica de entrada na fila.
           const msg = targetTime
-            ? rescheduleErrorMessage(status, code)
+            ? mensagemAoAgendar(error)
             : mensagemDoErro(error, "Erro ao entrar na fila");
           setCreateError(msg);
         }
@@ -490,6 +494,7 @@ export function QueueStatus() {
     try {
       if (attendanceId && accessToken) {
         await attendanceService.cancel(attendanceId, accessToken, valorConfirmado ?? undefined);
+        void medir("desistiu", { de: "fila", multa: simNao(valorConfirmado) });
       }
     } catch (error) {
       // Ciencia da multa: o servidor so tira da fila com o "Sim" ao valor que
@@ -750,6 +755,7 @@ export function QueueStatus() {
                     { professionalId, establishmentId, serviceItemIds: serviceItemIds ?? [] },
                     accessToken,
                   );
+                  void medir("solicitou", { tipo: "atendimento" });
                   // Guarda o pedido para o app avisar a resposta (usePedidoDeCorte).
                   const guardado = pedidoDaResposta(
                     pedido,
@@ -766,6 +772,7 @@ export function QueueStatus() {
                   Alert.alert(enviado.titulo, enviado.mensagem, [{ text: "Ok" }]);
                   navigation.goBack();
                 } catch (error: any) {
+                  medirRecusa(error);
                   const code = error.response?.data?.code;
                   const msg =
                     code === "CUT_REQUEST_NOT_ALLOWED"

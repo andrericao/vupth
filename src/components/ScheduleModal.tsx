@@ -1,3 +1,4 @@
+import { avisarCpfExigido } from "@utils/avisoDoCpf";
 import { avisarLimiteDeMultas } from "@utils/limiteDeMultas";
 import { useEffect, useState } from "react";
 import { Alert, Modal, ScrollView, TouchableOpacity } from "react-native";
@@ -6,7 +7,7 @@ import { VStack, HStack, Box, Text, Heading, Spinner } from "@gluestack-ui/theme
 import { Button } from "@components/Button";
 import { DaySelector } from "@components/DaySelector";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { agendaEnvelheceu, horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
+import { agendaEnvelheceu, comDiaDesligado, horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
 import { horariosOcupadosDeHoje } from "@domain/encaixe/horarios";
 import { formatClockTime } from "@domain/queue/types";
 import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
@@ -197,7 +198,8 @@ export function ScheduleModal({
         return;
       }
       // multa-bloqueia-entrada (DEC-83): com duas multas pendentes, o aviso com o "Pagar multa".
-      if (avisarLimiteDeMultas(error)) {
+      // cpf-do-cliente (DEC-522): 409 CPF_REQUIRED, o aviso com o "Informar CPF".
+      if (avisarLimiteDeMultas(error) || avisarCpfExigido(error)) {
         close();
         return;
       }
@@ -212,6 +214,8 @@ export function ScheduleModal({
         setHorario(null);
         setRecarga((n) => n + 1);
       }
+      // agenda-desligada-leva-a-solicitar (DEC-583): a janela fica aberta, com o horário escolhido, e passa a Solicitar.
+      if (error?.response?.data?.code === "AGENDA_NOT_ACCEPTING_NEW") setAgenda((a) => comDiaDesligado(a, horario));
       Alert.alert("Não foi possível agendar", mensagemDoAgendamento(error?.response?.status, error?.response?.data?.code));
     } finally {
       setEnviando(false);

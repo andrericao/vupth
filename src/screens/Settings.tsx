@@ -27,6 +27,7 @@ import { sentryLigado } from "@utils/sentry";
 import { LinksLegais } from "@components/LinksLegais";
 import { MedicaoDeUso } from "@components/MedicaoDeUso";
 import { useAuthStore } from "@stores/authStore";
+import { faltaCpf, useCpfStore } from "@stores/cpfStore";
 import { useFaltas } from "@hooks/useFaltas";
 import { useMultasPendentes } from "@hooks/useMultasPendentes";
 import { resumoDosRecentes } from "@domain/perfil/recentes";
@@ -49,6 +50,7 @@ export function Settings() {
   // perfil-em-menus (CLI-12): o resumo do "Recentes" (a multa ou as faltas).
   const { data: faltas } = useFaltas();
   const { data: multas } = useMultasPendentes();
+  const semCpf = useCpfStore(faltaCpf);
 
   // Mesma regra da Home, numa funcao so — eram duas copias que ja divergiam
   // (aqui caia no e-mail, la caia no texto de visitante).
@@ -143,6 +145,8 @@ export function Settings() {
                 label="Dados cadastrais"
                 value={[nomeDoTopo, user?.email].filter(Boolean).join(" · ")}
                 onPress={() => navigation.navigate("dadosCadastrais")}
+                testID="perfil-dados-cadastrais"
+                comAviso={semCpf}
               />
               {/* perfil-em-menus (CLI-12): faltas, multas pendentes e as últimas atividades. */}
               <MenuItem

@@ -1,4 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 
 import { useQueueNotifications } from '@hooks/useQueueNotifications';
 import { useQueueStore } from '@stores/queueStore';
@@ -11,8 +12,10 @@ type Handler = (m: { body: string }) => void;
 const mockAssinaturas: Record<string, Handler> = {};
 const mockSair = jest.fn();
 const mockHandle = jest.fn();
+const mockNotificar = jest.fn();
 
 jest.mock('expo-secure-store');
+jest.mock('expo-notifications', () => ({ scheduleNotificationAsync: (...a: unknown[]) => mockNotificar(...a) }));
 jest.mock('@services/stompCompartilhado', () => ({
   assinar: (destino: string, _papel: string, fn: Handler) => {
     mockAssinaturas[destino] = fn;
@@ -142,8 +145,75 @@ describe('useQueueNotifications', () => {
     renderHook(() => useQueueNotifications(true));
     mockAssinaturas['/user/queue/notifications']({ body: JSON.stringify({ type: 'CUT_ACCEPTED', cutRequestId: 'c1' }) });
     const fx = mockHandle.mock.calls[mockHandle.mock.calls.length - 1][1];
-    await fx.pedidoDeCorteRespondido('c1');
+    await fx.pedidoDeCorteRespondido('c1', 'aceita');
     expect(usePedidoDeCorteStore.getState().pedidos).toEqual([]);
+  });
+
+  it('entrou um cliente sem app: só a posição e a espera mudam, sem aviso nem notificação (DEC-597)', () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    renderHook(() => useQueueNotifications(true));
+    mockAssinaturas[FILA]({
+      body: JSON.stringify({
+        professionals: [
+          {
+            current_attendance: null,
+            waiting_list: [
+              { id: 'x', status: 'SCHEDULED', estimatedMinutes: 20 },
+              { id: 'sem-app', status: 'SCHEDULED', estimatedMinutes: 30 },
+              { id: 'a1', status: 'SCHEDULED' },
+            ],
+          },
+        ],
+      }),
+    });
+    expect(updateQueue).toHaveBeenCalledTimes(1);
+    expect(updateQueue).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'SCHEDULED', position: 3, estimatedMinutes: 50 }),
+    );
+    expect(mockHandle).not.toHaveBeenCalled();
+    expect(alerta).not.toHaveBeenCalled();
+    expect(mockNotificar).not.toHaveBeenCalled();
+    alerta.mockRestore();
+  });
+
+  describe('entrou um cliente sem app atrás de mim (DEC-597): não vejo nada de diferente', () => {
+    const fila = (depois: string[], frente = ['x']) => ({
+      body: JSON.stringify({
+        professionals: [
+          {
+            current_attendance: { id: 'c', status: 'IN_PROGRESS', estimatedMinutes: 30 },
+            waiting_list: [...frente, 'a1', ...depois].map((id) => ({ id, status: 'SCHEDULED', estimatedMinutes: 20 })),
+          },
+        ],
+      }),
+    });
+    const entrei = 1_000;
+
+    beforeEach(() => {
+      useQueueStore.setState({
+        ...useQueueStore.getInitialState(),
+        // O servidor já descontou o que passou do atendimento atual: 25, e não os 50 da soma cheia.
+        activeQueue: { attendanceId: 'a1', establishmentId: 'e1', status: 'SCHEDULED', position: 2, estimatedMinutes: 25, enteredAt: entrei },
+      } as never);
+    });
+
+    it('na primeira mensagem, a posição e a espera ficam como estavam', async () => {
+      renderHook(() => useQueueNotifications(true));
+      mockAssinaturas[FILA](fila(['sem-app']));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(useQueueStore.getState().activeQueue).toMatchObject({ position: 2, estimatedMinutes: 25, enteredAt: entrei });
+    });
+
+    it('nas seguintes também; só quando a minha frente muda a espera muda', async () => {
+      renderHook(() => useQueueNotifications(true));
+      mockAssinaturas[FILA](fila([]));
+      mockAssinaturas[FILA](fila(['sem-app']));
+      mockAssinaturas[FILA](fila(['sem-app', 'outro']));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(useQueueStore.getState().activeQueue).toMatchObject({ position: 2, estimatedMinutes: 25, enteredAt: entrei });
+      mockAssinaturas[FILA](fila(['sem-app', 'outro'], []));
+      await waitFor(() => expect(useQueueStore.getState().activeQueue).toMatchObject({ position: 1, estimatedMinutes: 30 }));
+    });
   });
 
   it('fora da lista: nada', () => {
