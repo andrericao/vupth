@@ -18,6 +18,7 @@ const par = {
   second: { attendanceId: 'b', status: 'SCHEDULED' },
   kept: false,
   canRequestSwap: true,
+  needsChoice: true,
 };
 const doPar = () => useCruzamentoStore.getState().par;
 

@@ -109,8 +109,11 @@ describe('horários que passaram a cruzar', () => {
   });
 
   it('avisa só o par sem escolha: nem mantido, nem com a troca pedida', () => {
-    expect(parParaAvisar([{ ...par, kept: true }, par], [])).toBe(par);
-    expect(parParaAvisar([par], [{ status: 'OPEN', requesterAttendanceId: 'b' }])).toBeNull();
+    const aEscolher = { ...par, needsChoice: true };
+    expect(parParaAvisar([{ ...aEscolher, kept: true }, aEscolher], [])).toBe(aEscolher);
+    // Marcou já sabendo que cruzava, ou o servidor ainda não manda o campo.
+    expect(parParaAvisar([{ ...par, needsChoice: false }, par], [])).toBeNull();
+    expect(parParaAvisar([aEscolher], [{ status: 'OPEN', requesterAttendanceId: 'b' }])).toBeNull();
     expect(parParaAvisar(undefined, [])).toBeNull();
   });
 });

@@ -31,6 +31,11 @@ export interface ParQueCruza {
   /** O cliente já tocou em "Manter os dois". */
   kept: boolean;
   canRequestSwap: boolean;
+  /**
+   * O cliente ainda precisa escolher: o servidor avisou (ou vai avisar). `false` para quem marcou já sabendo que
+   * cruzava. Pedido ao Backend em 27/12; sem o campo, o app só abre o aviso pelo push ou ao vivo.
+   */
+  needsChoice?: boolean | null;
 }
 
 /** Quanto o agendar espera por esta conferência: ela avisa, e nunca segura quem quer marcar. */

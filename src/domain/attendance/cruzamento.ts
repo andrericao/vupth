@@ -105,7 +105,7 @@ export function marcaDoSegundo(
   return doSegundo.some((p) => p.kept) ? { estado: 'Mantido', linha: 'atraso ou desistência têm multa', semHorario: false } : null;
 }
 
-/** O par que ainda espera a escolha do cliente. Quem já pediu a troca escolheu. */
+/** O par que ainda espera a escolha do cliente. Quem marcou já avisado (`needsChoice`) ou pediu a troca escolheu. */
 export function parParaAvisar(pares: ParQueCruza[] | null | undefined, pedidos: PedidoDeTroca[]): ParQueCruza | null {
-  return (pares ?? []).find((p) => !p.kept && !pediuTroca(pedidos, p.second.attendanceId)) ?? null;
+  return (pares ?? []).find((p) => p.needsChoice === true && !p.kept && !pediuTroca(pedidos, p.second.attendanceId)) ?? null;
 }
