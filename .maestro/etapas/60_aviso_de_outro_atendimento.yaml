@@ -38,6 +38,34 @@ appId: ${APP_ID}
 - runFlow:
     file: ../apoio/fechar_avisos_ao_vivo.yaml
     label: "60.07 · fecha os avisos que chegaram"
+# cliente-em-duas-lojas (DEC-599, mockup ②): a segunda loja aparece em Atendimentos, abaixo da fila guardada, com o
+# horario previsto pelo servidor. Volta para a fila da A antes de seguir.
+- tapOn:
+    text: "Atendimentos"
+    label: "60.07a · toca em Atendimentos"
+- extendedWaitUntil:
+    visible:
+      id: "outro-atendimento-horario-.*"
+      text: "Hoje às [0-9]{2}:[0-9]{2}"
+    timeout: ${45000 * LENTO}
+    label: "60.07b · a loja B aparece, com o horário previsto"
+- assertVisible:
+    text: "Na fila"
+    label: "60.07c · e diz Na fila"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "60_as_duas_lojas"
+      O_QUE: "Atendimentos com as duas lojas: a fila da A em cima e a B embaixo, com serviço, loja e horário (cliente-em-duas-lojas)."
+    label: "60.07p · print das duas lojas"
+- tapOn:
+    text: "Início"
+    label: "60.07d · volta para o Início"
+- extendedWaitUntil:
+    visible:
+      id: "queue-position"
+    timeout: ${20000 * LENTO}
+    label: "60.07e · a fila da loja A segue aberta"
 - runScript:
     file: ../scripts/fila_pela_api.js
     env:

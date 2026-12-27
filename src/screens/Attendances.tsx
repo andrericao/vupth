@@ -48,6 +48,8 @@ import { reais, textoDoStatus } from "@domain/pagamento/pendencia";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { AttendanceDetailModal } from "@components/AttendanceDetailModal";
 import { CartoesDeEncaixe } from "@components/CartoesDeEncaixe";
+import { CardDeOutroAtendimento } from "@components/CardDeOutroAtendimento";
+import { outrosAtendimentos } from "@domain/attendance/outrosAtendimentos";
 import { ClientAttendance } from "@services/attendanceService";
 import { intentionsService } from "@services/intentionsService";
 import { swapOfferService } from "@services/swapOfferService";
@@ -325,6 +327,10 @@ export function Attendances() {
   // acabado, enquanto o profissional ainda esperava para comecar o corte.
   const realizados = history.filter((a) => filaEncerrada(a.status));
 
+  // cliente-em-duas-lojas (DEC-599): os vivos além da fila que o app guarda (o da outra loja, no mesmo dia).
+  const filaViva = activeQueue && !filaEncerrada(activeQueue.status) ? activeQueue.attendanceId : null;
+  const outros = outrosAtendimentos(history, filaViva);
+
   function handleGoToQueue() {
     if (!activeQueue) return;
     // queueStatus vive na aba Início (pai = tabs).
@@ -550,6 +556,9 @@ export function Attendances() {
               </Text>
             </Box>
           )}
+          {outros.map((a) => (
+            <CardDeOutroAtendimento key={a.id} atendimento={a} agoraMs={agoraDaTela} />
+          ))}
         </VStack>
 
         {pendingSwaps.length > 0 && (

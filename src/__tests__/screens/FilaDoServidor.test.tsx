@@ -17,6 +17,11 @@ const mockJoin = jest.fn();
 jest.mock('expo-secure-store');
 // pedir-encaixe (CLI-25): o card do encaixe tem o proprio teste (CartoesDeEncaixe.test).
 jest.mock('@components/CartoesDeEncaixe', () => ({ CartoesDeEncaixe: () => null }));
+// cliente-em-duas-lojas (DEC-599): o card da outra loja tem o proprio teste (CardDeOutroAtendimento.test).
+jest.mock('@components/CardDeOutroAtendimento', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { CardDeOutroAtendimento: ({ atendimento }: { atendimento: { id: string } }) => <Text>{`outro ${atendimento.id}`}</Text> };
+});
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: jest.fn(), setParams: jest.fn() }),
@@ -173,5 +178,26 @@ describe('Atendimentos — o atrasado segue em andamento', () => {
     const { getByText, queryByText } = renderWithProviders(<Attendances />);
     expect(getByText('Você foi chamado')).toBeTruthy();
     expect(queryByText('Nenhum atendimento em andamento')).toBeNull();
+  });
+});
+
+describe('Atendimentos — serviço em duas lojas no mesmo dia (DEC-599)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('com a fila de uma guardada, a da outra aparece embaixo; a guardada não se repete', () => {
+    mockCountdown.mockReturnValue({
+      activeQueue: { attendanceId: 'a1', status: 'SCHEDULED', establishmentName: 'Studio Bella', professionalName: 'Carlos', enteredAt: Date.now(), estimatedMinutes: 20 },
+      remaining: 20, semPrevisao: false, isInQueue: true, isBeingAttended: false, isPaused: false,
+    });
+    mockHistory.mockReturnValue({
+      data: [aguardando, { ...aguardando, id: 'b1', establishmentId: 'e2' }, { ...aguardando, id: 'c1', status: 'FINISHED', totalValue: 30 }],
+      isLoading: false, refetch: jest.fn(), isRefetching: false,
+    });
+
+    const { getByText, queryByText } = renderWithProviders(<Attendances />);
+    expect(getByText('outro b1')).toBeTruthy();
+    expect(queryByText('outro a1')).toBeNull();
+    expect(queryByText('outro c1')).toBeNull();
+    expect(mockJoin).not.toHaveBeenCalled();
   });
 });
