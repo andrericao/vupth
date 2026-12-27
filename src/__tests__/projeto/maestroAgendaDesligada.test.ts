@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { avisoDoPedidoAgendado } from "@domain/queue/pedidoDeCorte";
 import { MENSAGEM_AGENDA_DESLIGADA } from "@domain/schedule/encaixe";
 
 // agenda-desligada-leva-a-solicitar (DEC-583 e 588): a etapa 64 desliga a agenda com a janela aberta e solicita.
@@ -24,6 +25,15 @@ describe("Maestro 64 — agenda desligada com a janela aberta", () => {
     expect(passos.every((p) => p > 0)).toBe(true);
     expect([...passos].sort((a, b) => a - b)).toEqual(passos);
     expect(etapa.slice(passos[1])).not.toContain('id: "horario-');
+  });
+
+  it("depois, o aceite do pedido para hoje traz o aviso do app, com o horário (DEC-484)", () => {
+    const aviso = avisoDoPedidoAgendado({ professionalName: "Ana" }, Date.UTC(2026, 11, 27, 18), Date.UTC(2026, 11, 27, 12));
+    const texto = /text: "(.*aceitou.*)"/.exec(etapa)![1];
+    expect(etapa).toContain(`notVisible: "${aviso.titulo}"`);
+    expect(aviso.mensagem).toMatch(new RegExp(`^${texto}$`));
+    expect(etapa.indexOf("ACAO: accept")).toBeGreaterThan(etapa.indexOf('label: "64.12 ·'));
+    expect(etapa.indexOf("ACAO: accept")).toBeLessThan(etapa.indexOf('label: "64.16 ·'));
   });
 
   it("a frase e os ids são os do app", () => {

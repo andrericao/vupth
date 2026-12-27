@@ -75,3 +75,43 @@ appId: ${APP_ID}
     visible: "Pedido enviado.*"
     timeout: ${30000 * LENTO}
     label: "64.12 · a solicitação foi enviada, com o mesmo horário"
+# solicitar-nos-dois-modos (DEC-484, #316): o aceite de um pedido para HOJE, em quem so usa agenda, vira agendamento. O app
+# confere a agenda de 15 em 15 s; antes ele dizia "Pedido não aceito". A 53 pede para amanha, e la quem avisa e o servidor.
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "64.13 · fecha o Pedido enviado"
+- runScript:
+    file: ../scripts/responder_pedido.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${EMAIL_PROF}
+      ACAO: accept
+    label: "64.14 · o profissional aceita, com a agenda ainda desligada (API)"
+# O aviso do servidor ("Pedido de atendimento aceito") pode vir antes e cobrir o do app: so ele e fechado aqui.
+- repeat:
+    times: 12
+    while:
+      notVisible: "Pedido aceito"
+    commands:
+      - runFlow:
+          when:
+            visible: "Pedido de atendimento aceito"
+          commands:
+            - tapOn:
+                id: "dialogo-botao-0"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Pedido aceito"
+          timeout: 5000
+          optional: true
+    label: "64.15 · espera o aviso do app"
+- assertVisible:
+    text: ".*aceitou. Seu horário ficou para .*"
+    label: "64.16 · Pedido aceito, com o horário"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "64_aceito_para_hoje"
+      O_QUE: "O aviso Pedido aceito de um pedido para hoje, com o horário, em quem só usa agenda (DEC-484)."
+    label: "64.16p · print do aceite"
