@@ -30,9 +30,11 @@ appId: ${APP_ID}
       id: "pix-ja-paguei"
     timeout: ${30000 * LENTO}
     label: "55.04 · vê o Já paguei"
-- assertNotVisible:
+# Finalizar sem receber ja e o "Não recebi" do profissional (DEC-531): o refused_at vem preenchido desde o comeco, sem
+# push e sem recusa ao vivo (bateria 2026-12-26_191610).
+- assertVisible:
     id: "contestar-nao-recebi"
-    label: "55.05 · antes da recusa, não há o que contestar"
+    label: "55.05 · finalizado sem receber, já pode contestar"
 - tapOn:
     id: "pix-ja-paguei"
     label: "55.06 · toca em Já paguei"
@@ -40,6 +42,9 @@ appId: ${APP_ID}
     visible: "Aguardando o profissional confirmar"
     timeout: ${30000 * LENTO}
     label: "55.07 · espera o profissional confirmar"
+- assertNotVisible:
+    id: "contestar-nao-recebi"
+    label: "55.07b · com o Já paguei esperando resposta, não há o que contestar"
 - runScript:
     file: ../scripts/pagamento_pendente.js
     env:

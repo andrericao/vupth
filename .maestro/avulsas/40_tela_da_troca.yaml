@@ -299,3 +299,24 @@ onFlowComplete:
 - runFlow:
     file: ../apoio/fechar_aviso.yaml
     label: "40.16 · fecha o aviso"
+
+# 3) modal-antes-de-push (DEC-305): com o app aberto os pedidos de troca viraram a tela; nada deles fica na barra do
+# celular. O print mostra a gaveta aberta (sem ele, a gaveta fechada passaria na conferência).
+- swipe:
+    start: "50%, 0%"
+    end: "50%, 80%"
+    label: "40.30 · abre a gaveta de notificações"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "40_barra_sem_a_troca"
+      O_QUE: "A gaveta aberta, sem o pedido de troca que chegou com o app aberto (modal-antes-de-push)."
+    label: "40.30p · print da gaveta"
+- assertNotVisible:
+    text: "Troca de posição"
+    label: "40.31 · o pedido de troca não ficou na barra"
+- runFlow:
+    file: ../apoio/fechar_cortina.yaml
+    label: "40.32 · fecha a gaveta"

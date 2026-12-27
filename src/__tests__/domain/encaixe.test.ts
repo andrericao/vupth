@@ -1,4 +1,4 @@
-import { horariosDoDia, mensagemDoAgendamento, situacaoDoDia } from '@domain/schedule/encaixe';
+import { comDiaDesligado, horariosDoDia, mensagemDoAgendamento, situacaoDoDia } from '@domain/schedule/encaixe';
 import { formatClockTime } from '@domain/queue/types';
 import { HorariosDaLoja } from '@domain/establishment/horarios';
 
@@ -145,6 +145,25 @@ describe('situacaoDoDia', () => {
   it('sem folga (day_off=false): segue solicitar ou livre', () => {
     expect(situacaoDoDia(agenda({ closed: true, store_open: true, agenda_released: false, day_off: false }), dia)).toBe('solicitar');
     expect(situacaoDoDia(agenda({ closed: false, store_open: true, agenda_released: true, day_off: false }), dia)).toBe('livre');
+  });
+
+  // agenda-desligada-leva-a-solicitar (DEC-583)
+  it('o dia desligado com a janela aberta passa a solicitar; os outros dias, os reservados e o horário ficam', () => {
+    const antes = {
+      frame: { projectedQueueEnd: null },
+      blocks: [{ start: '2026-10-26T12:00:00Z', durationMinutes: 30 }],
+      days: [
+        { date: '2026-10-26', store_open: true, agenda_released: true, opens: '09:00', closes: '11:00' },
+        { date: '2026-10-27', store_open: true, agenda_released: true },
+      ],
+    };
+    const depois = comDiaDesligado(antes, dia);
+    expect(situacaoDoDia(depois, dia)).toBe('solicitar');
+    expect(situacaoDoDia(depois, new Date(2026, 9, 27))).toBe('livre');
+    expect(depois.blocks).toEqual(antes.blocks);
+    expect(depois.days?.find((d) => d.date === '2026-10-26')).toMatchObject({ opens: '09:00', closes: '11:00' });
+    expect(situacaoDoDia(antes, dia)).toBe('livre'); // a agenda lida não é alterada
+    expect(situacaoDoDia(comDiaDesligado(null, dia), dia)).toBe('solicitar');
   });
 
   it('sem o item do dia ou sem agenda (Backend anterior): null, e o app decide pelo horário da loja', () => {

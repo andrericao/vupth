@@ -29,6 +29,14 @@ describe("Maestro 55 — contestar o não recebi", () => {
     expect(etapa.indexOf('ACAO: "recusar"')).toBeGreaterThan(etapa.indexOf('id: "pix-ja-paguei"\n    label: "55.06'));
   });
 
+  // DEC-531: finalizar sem receber ja e um "Não recebi"; o novo "Já paguei" tira o contestar ate a proxima recusa.
+  it("o contestar aparece antes do Já paguei, some com ele e volta com a recusa", () => {
+    const some = etapa.indexOf('assertNotVisible:\n    id: "contestar-nao-recebi"');
+    expect(etapa.indexOf('assertVisible:\n    id: "contestar-nao-recebi"\n    label: "55.05')).toBeGreaterThan(-1);
+    expect(some).toBeGreaterThan(etapa.indexOf('label: "55.06'));
+    expect(some).toBeLessThan(etapa.indexOf('ACAO: "recusar"'));
+  });
+
   it("depois da recusa, fecha e abre o app e o contestar continua lá (contestar-some-ao-fechar)", () => {
     const reabriu = etapa.indexOf("- stopApp", etapa.indexOf('ACAO: "recusar"'));
     expect(reabriu).toBeGreaterThan(-1);

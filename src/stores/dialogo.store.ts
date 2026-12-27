@@ -40,6 +40,8 @@ export type PedidoDialogo = {
   tipo?: TipoDeDialogo;
   /** Troca o rótulo do selo sem trocar o tipo ("Multa" em vez de "Pagamento"). */
   selo?: string;
+  /** O botao "cancel" vira um X no canto da caixa (horario-ocupado-com-x, DEC-535). O texto dele e lido pelo leitor de tela. */
+  cancelarNoX?: boolean;
 };
 
 export type DialogoNaTela = {
@@ -49,6 +51,7 @@ export type DialogoNaTela = {
   cancelavel: boolean;
   tipo?: TipoDeDialogo;
   selo?: string;
+  cancelarNoX?: boolean;
   resolver: (indice: number) => void;
 };
 
@@ -102,6 +105,7 @@ export function abrirDialogo(pedido: PedidoDialogo): Promise<number> {
       // melhor a caixa de sempre do que uma tela sem selo e sem explicação.
       tipo: tipoValido(pedido.tipo) ? pedido.tipo : undefined,
       selo: pedido.selo,
+      cancelarNoX: pedido.cancelarNoX,
       resolver: resolve,
     });
   });
