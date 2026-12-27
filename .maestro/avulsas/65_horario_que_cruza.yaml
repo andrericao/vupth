@@ -1,0 +1,60 @@
+# Etapa avulsa 65 (cliente-em-duas-lojas, DEC-599 e 600, passo 2): o cliente tem um horário amanhã na loja A. Na loja B, o
+# app avisa antes de marcar o mesmo horário e antes de entrar na fila que cruza.
+# Precisa da chave duas_lojas ligada no staging (comando do Painel, DEC-576), do começo ao fim; depois ela volta como estava.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe. A da loja B vai no
+  # EMAIL_CONSULTA (as contas a mais do limpar.yaml).
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "65"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+    label: "65.P0 · prepara a etapa"
+- runScript:
+    file: ../scripts/duas_lojas.js
+    env:
+      ACAO: "marcar"
+      HORA: "00:30"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "65.PD · marca amanhã às 00:30 na loja A (API)"
+# A loja B grava por cima destas saidas: guarda as da A antes.
+- evalScript:
+    script: "${output.LOJA_A = output.LOJA; output.LOJA_A_ID = output.LOJA_ID; output.PROF_A_ID = output.PROF_ID; output.SERVICO_A_ID = output.SERVICO_ID; output.EMAIL_CONSULTA = 'prop_c' + output.TAG + 'b@teste.com'}"
+    label: "65.PE · guarda a loja A"
+- runScript:
+    file: ../scripts/loja_aberta.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      TAG: "${output.TAG + 'b'}"
+    label: "65.PF · monta a loja B pela API"
+- runFlow:
+    file: ../etapas/65_horario_que_cruza.yaml
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      LOJA_A: ${output.LOJA_A}
+      LOJA_A_ID: ${output.LOJA_A_ID}
+      PROF_A_ID: ${output.PROF_A_ID}
+      SERVICO_A_ID: ${output.SERVICO_A_ID}
+      TAG: "${output.TAG + 'b'}"
+      LOJA: ${output.LOJA}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "65.E1 · roda 65_horario_que_cruza"
