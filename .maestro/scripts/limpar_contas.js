@@ -46,6 +46,8 @@ function sairDaFila(token) {
   lista("/attendances/client/me", token).forEach(function (a) {
     if (["FINISHED", "CANCELLED", "REMOVED", "NO_SHOW"].indexOf(a.status) >= 0) return;
     if (a.status === "IN_PROGRESS" || a.status === "PAUSED") { emCurso.push(a.id); return; }
+    // Agendamento que ainda nao entrou na fila (27/12, etapa 64): sai por outra rota; pela da fila, a loja e as contas ficavam.
+    if (a.status === "INTENTION") { tentar("DELETE", "/attendances/intentions/" + a.id, null, token); return; }
     tentar("PUT", "/attendances/" + a.id + "/cancel", {}, token);
   });
 }

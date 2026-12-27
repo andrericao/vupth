@@ -64,6 +64,16 @@ describe("Maestro — a etapa apaga o que criou (DEC-469)", () => {
       expect(output.LIMPEZA).toBe("apagadas 2, ficaram 0");
     });
 
+    it("o agendamento que ainda não entrou na fila sai pela rota dele (o mesmo pedido do app)", () => {
+      expect(rodar([{ id: "a1", status: "INTENTION" }]).pedidos.map((p) => `${p.quem} ${p.metodo} ${p.url}`)).toEqual([
+        "client DELETE /attendances/intentions/a1",
+        "prop_c DELETE /establishment/loja1",
+        "client DELETE /profile/delete/me",
+        "prop_c DELETE /profile/delete/me",
+      ]);
+      expect(ler("src/services/intentionsService.ts")).toContain("api.delete<void>(`/attendances/intentions/${intentionId}`");
+    });
+
     it("sem nada em aberto, só a loja e as contas", () => {
       expect(rodar([]).pedidos.map((p) => p.url)).toEqual(["/establishment/loja1", "/profile/delete/me", "/profile/delete/me"]);
     });
