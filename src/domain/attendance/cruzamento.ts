@@ -1,6 +1,7 @@
 import { formatClockTime } from '@domain/queue/types';
 import { horariosDoDia } from '@domain/schedule/encaixe';
 import type { AtendimentoQueCruza, ConferenciaDeCruzamento, ParQueCruza } from '@services/cruzamentoService';
+import type { SwapOfferResponse } from '@services/swapOfferService';
 
 export const CRUZA_TITULO = 'Você já tem um horário perto deste';
 export const CRUZA_OUTRO_HORARIO = 'Escolher outro horário';
@@ -54,12 +55,13 @@ export function parDoAviso(pares: ParQueCruza[] | null | undefined, ids: string[
   return abertos.find((p) => ids.includes(p.first.attendanceId) && ids.includes(p.second.attendanceId)) ?? abertos[0] ?? null;
 }
 
-export function mensagemDoPar({ first, second }: ParQueCruza): string {
+export function mensagemDoPar({ first, second, canRequestSwap }: ParQueCruza): string {
   const segundo = servicosDe(second);
   const semMulta = podeDesistir(second.status) ? `Se desistir de ${segundo} agora, você não paga multa. ` : '';
+  const troca = canRequestSwap ? 'Peça para trocar de lugar com alguém depois de você. ' : '';
   return (
     `${servicosDe(first)} deve terminar às ${hora(first.expectedEnd)}, e ${segundo} é às ${hora(second.expectedStart)}. ` +
-    `${semMulta}Se mantiver os dois, paga multa ao chegar atrasado ou desistir depois.`
+    `${troca}${semMulta}Se mantiver os dois, paga multa ao chegar atrasado ou desistir depois.`
   );
 }
 
@@ -78,4 +80,32 @@ export function horariosDepoisDoPrimeiro(par: ParQueCruza, livre: Omit<Parameter
   const doDia = horariosDoDia({ ...livre, dia: new Date(par.second.expectedStart), minutosDoServico: minutos || 30 });
   const fim = Date.parse(par.first.expectedEnd);
   return doDia.tipo === 'livres' ? doDia.horarios.filter((h) => h.getTime() >= fim) : [];
+}
+
+export interface MarcaDoSegundo {
+  estado: string;
+  linha: string;
+  /** Com a troca pedida, a hora prevista sai do cartão: ela está para mudar (mockup ⑦). */
+  semHorario: boolean;
+}
+
+type PedidoDeTroca = Pick<SwapOfferResponse, 'status' | 'requesterAttendanceId'>;
+const pediuTroca = (pedidos: PedidoDeTroca[] | null | undefined, id: string) =>
+  (pedidos ?? []).some((p) => p.status === 'OPEN' && p.requesterAttendanceId === id);
+
+/** O que o cartão do segundo atendimento diz depois da escolha (mockup ⑤ e ⑦). Chamado, vale o estado da fila. */
+export function marcaDoSegundo(
+  pares: ParQueCruza[] | null | undefined,
+  pedidos: PedidoDeTroca[] | null | undefined,
+  attendanceId: string,
+): MarcaDoSegundo | null {
+  const doSegundo = (pares ?? []).filter((p) => p.second.attendanceId === attendanceId && podeDesistir(p.second.status));
+  if (!doSegundo.length) return null;
+  if (pediuTroca(pedidos, attendanceId)) return { estado: 'Troca pedida', linha: 'Esperando alguém aceitar a troca', semHorario: true };
+  return doSegundo.some((p) => p.kept) ? { estado: 'Mantido', linha: 'atraso ou desistência têm multa', semHorario: false } : null;
+}
+
+/** O par que ainda espera a escolha do cliente. Quem já pediu a troca escolheu. */
+export function parParaAvisar(pares: ParQueCruza[] | null | undefined, pedidos: PedidoDeTroca[]): ParQueCruza | null {
+  return (pares ?? []).find((p) => !p.kept && !pediuTroca(pedidos, p.second.attendanceId)) ?? null;
 }

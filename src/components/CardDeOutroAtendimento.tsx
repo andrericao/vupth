@@ -1,16 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { Box, HStack, Text, VStack } from "@gluestack-ui/themed";
 
+import type { MarcaDoSegundo } from "@domain/attendance/cruzamento";
 import { estadoDoAtendimento, horarioDoAtendimento, servicosDoAtendimento } from "@domain/attendance/outrosAtendimentos";
 import { useTelaEmFoco } from "@hooks/useTelaEmFoco";
 import type { ClientAttendance } from "@services/attendanceService";
 import { queueService } from "@services/queueService";
 import { useAuthStore } from "@stores/authStore";
 
-type Props = { atendimento: ClientAttendance; agoraMs: number };
+type Props = { atendimento: ClientAttendance; agoraMs: number; marca?: MarcaDoSegundo | null };
 
 /** cliente-em-duas-lojas (DEC-599, mockup ②): o atendimento da outra loja, abaixo do que o app já acompanha. */
-export function CardDeOutroAtendimento({ atendimento, agoraMs }: Props) {
+export function CardDeOutroAtendimento({ atendimento, agoraMs, marca }: Props) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const emFoco = useTelaEmFoco();
   const { data: inicioPrevisto } = useQuery({
@@ -24,7 +25,8 @@ export function CardDeOutroAtendimento({ atendimento, agoraMs }: Props) {
     staleTime: 30000,
     refetchInterval: emFoco ? 30000 : false,
   });
-  const horario = horarioDoAtendimento(atendimento, inicioPrevisto ?? null, agoraMs);
+  const previsto = horarioDoAtendimento(atendimento, inicioPrevisto ?? null, agoraMs);
+  const horario = marca ? [marca.semHorario ? null : previsto, marca.linha].filter(Boolean).join(" · ") : previsto;
 
   return (
     <Box bg="$brandSurface" p="$4" borderRadius="$card" mt="$3" testID={`outro-atendimento-${atendimento.id}`}>
@@ -33,7 +35,7 @@ export function CardDeOutroAtendimento({ atendimento, agoraMs }: Props) {
           {servicosDoAtendimento(atendimento)}
         </Text>
         <Text size="xs" color="$brandTextPrimary" fontFamily="$heading">
-          {estadoDoAtendimento(atendimento.status)}
+          {marca?.estado ?? estadoDoAtendimento(atendimento.status)}
         </Text>
       </HStack>
       <VStack>

@@ -50,13 +50,14 @@ import { AttendanceDetailModal } from "@components/AttendanceDetailModal";
 import { CartoesDeEncaixe } from "@components/CartoesDeEncaixe";
 import { CardDeOutroAtendimento } from "@components/CardDeOutroAtendimento";
 import { outrosAtendimentos } from "@domain/attendance/outrosAtendimentos";
+import { useCruzamentos } from "@hooks/useCruzamentos";
 import { ClientAttendance } from "@services/attendanceService";
 import { intentionsService } from "@services/intentionsService";
 import { swapOfferService } from "@services/swapOfferService";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { tempoRestanteDoPedido } from "@domain/queue/esperaDoPedido";
 import { useQueueStore } from "@stores/queueStore";
-import { atendimentoAtivo, atendimentoSemAvaliar, filaDoAtendimento, podeAvaliar } from "@domain/queue/reconciliar";
+import { atendimentoAtivo, atendimentoSemAvaliar, estaAtivo, filaDoAtendimento, podeAvaliar } from "@domain/queue/reconciliar";
 import { useOutOfQueueSwap } from "@hooks/useOutOfQueueSwap";
 import { groupIntentionsByDay, textoDoAgendamento } from "@domain/schedule/agenda";
 import {
@@ -330,6 +331,10 @@ export function Attendances() {
   // cliente-em-duas-lojas (DEC-599): os vivos além da fila que o app guarda (o da outra loja, no mesmo dia).
   const filaViva = activeQueue && !filaEncerrada(activeQueue.status) ? activeQueue.attendanceId : null;
   const outros = outrosAtendimentos(history, filaViva);
+  // O que ele escolheu para o segundo de dois horários que se cruzam (mockup ⑤ e ⑦).
+  const vivos = history.filter((a) => estaAtivo(a.status)).length + (agenda?.intentions?.length ?? 0);
+  const marcaDe = useCruzamentos(vivos);
+  const marcaDaFila = activeQueue?.attendanceId ? marcaDe(activeQueue.attendanceId) : null;
 
   function handleGoToQueue() {
     if (!activeQueue) return;
@@ -547,6 +552,11 @@ export function Attendances() {
                           : formatWaitTime(remaining)}
                   </Text>
                 </HStack>
+                {marcaDaFila ? (
+                  <Text size="xs" color="$brandTextSecondary" testID="cruzamento-da-fila">
+                    {`${marcaDaFila.estado} · ${marcaDaFila.linha}`}
+                  </Text>
+                ) : null}
               </VStack>
             </TouchableOpacity>
           ) : (
@@ -557,7 +567,7 @@ export function Attendances() {
             </Box>
           )}
           {outros.map((a) => (
-            <CardDeOutroAtendimento key={a.id} atendimento={a} agoraMs={agoraDaTela} />
+            <CardDeOutroAtendimento key={a.id} atendimento={a} agoraMs={agoraDaTela} marca={marcaDe(a.id)} />
           ))}
         </VStack>
 
@@ -731,6 +741,11 @@ export function Attendances() {
                               ? ` · previsto ~${formatClockTime(new Date(i.estimatedStartTime))}`
                               : ""}
                           </Text>
+                          {marcaDe(i.id) ? (
+                            <Text size="xs" color="$brandTextSecondary" mt="$1" testID={`cruzamento-agendamento-${i.id}`}>
+                              {`${marcaDe(i.id)!.estado} · ${marcaDe(i.id)!.linha}`}
+                            </Text>
+                          ) : null}
                           {faixaDaTolerancia(i) ? (
                             <Text size="xs" color="$brandTextSecondary" mt="$1" testID={`tolerancia-agendamento-${i.id}`}>
                               {faixaDaTolerancia(i)}

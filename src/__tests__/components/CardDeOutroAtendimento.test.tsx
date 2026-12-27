@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { CardDeOutroAtendimento } from '@components/CardDeOutroAtendimento';
+import type { MarcaDoSegundo } from '@domain/attendance/cruzamento';
 import { formatClockTime } from '@domain/queue/types';
 import type { ClientAttendance } from '@services/attendanceService';
 import { queueService } from '@services/queueService';
@@ -24,11 +25,11 @@ const corte = {
   services: [{ id: 's', customName: 'Corte', estimatedMinutes: 30 }],
 } as unknown as ClientAttendance;
 
-function montar(atendimento: ClientAttendance) {
+function montar(atendimento: ClientAttendance, marca?: MarcaDoSegundo) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return renderWithProviders(
     <QueryClientProvider client={client}>
-      <CardDeOutroAtendimento atendimento={atendimento} agoraMs={Date.now()} />
+      <CardDeOutroAtendimento atendimento={atendimento} agoraMs={Date.now()} marca={marca} />
     </QueryClientProvider>,
   );
 }
@@ -60,4 +61,18 @@ it('em atendimento: não pergunta a espera; sem o nome da loja, omite', async ()
   expect(getByText(`Termina por volta de ${formatClockTime(new Date(inicio.getTime() + 30 * 60000))}`)).toBeTruthy();
   expect(queryByText('Barbearia do Ricardo')).toBeNull();
   expect(espera).not.toHaveBeenCalled();
+});
+
+it('mantido: o estado muda e a hora leva a multa; troca pedida: sem a hora (mockup ⑤ e ⑦)', async () => {
+  espera.mockResolvedValue({ data: { estimatedWaitingTime: 90, position: 3 } });
+  const mantido = montar(corte, { estado: 'Mantido', linha: 'atraso ou desistência têm multa', semHorario: false });
+  expect(mantido.getByText('Mantido')).toBeTruthy();
+  expect(mantido.queryByText('Na fila')).toBeNull();
+  await waitFor(() =>
+    expect(mantido.getByTestId('outro-atendimento-horario-b1')).toHaveTextContent(/^Hoje às \d{2}:\d{2} · atraso ou desistência têm multa$/),
+  );
+  mantido.unmount();
+  const troca = montar(corte, { estado: 'Troca pedida', linha: 'Esperando alguém aceitar a troca', semHorario: true });
+  expect(troca.getByText('Troca pedida')).toBeTruthy();
+  expect(troca.getByTestId('outro-atendimento-horario-b1')).toHaveTextContent('Esperando alguém aceitar a troca');
 });

@@ -7,6 +7,7 @@ import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
 import { PODEM_SE_CRUZAR, horariosDepoisDoPrimeiro, mensagemDoPar, podeDesistir, saidaDoSegundo, servicosDe } from "@domain/attendance/cruzamento";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
+import { inQueueOfferErrorMessage } from "@domain/queue/swap";
 import { mensagemDoAgendamento } from "@domain/schedule/encaixe";
 import { formatClockTime } from "@domain/queue/types";
 import { useTema } from "@hooks/useTema";
@@ -15,6 +16,7 @@ import { cruzamentoService, type ParQueCruza } from "@services/cruzamentoService
 import { establishmentService } from "@services/establishmentService";
 import { intentionsService } from "@services/intentionsService";
 import { queueService } from "@services/queueService";
+import { swapOfferService } from "@services/swapOfferService";
 import { useAuthStore } from "@stores/authStore";
 import { useCruzamentoStore } from "@stores/cruzamentoStore";
 import { fs } from "@stores/fonteStore";
@@ -24,7 +26,7 @@ const codigoDo = (e: unknown) => (e as { response?: { data?: { code?: string } }
 const statusDo = (e: unknown) => (e as { response?: { status?: number } })?.response?.status;
 
 /**
- * cliente-em-duas-lojas (DEC-599, mockup ③, ④ e ⑥): durante o dia, os horários de duas lojas passaram a cruzar. O
+ * cliente-em-duas-lojas (DEC-599, mockup ③, ④, ⑥ e ⑦): durante o dia, os horários de duas lojas passaram a cruzar. O
  * cliente muda o segundo, mantém os dois (o X faz o mesmo, DEC-551) ou desiste do segundo sem multa (DEC-549).
  * Um só na árvore (App).
  */
@@ -46,12 +48,14 @@ function DoPar({ par }: { par: ParQueCruza }) {
 
   const { second } = par;
   const servico = servicosDe(second);
-  const saida = saidaDoSegundo(second.status);
+  // Na cadeira, a saída é a troca (mockup ⑦).
+  const saida = par.canRequestSwap ? null : saidaDoSegundo(second.status);
 
   function concluir() {
     fechar();
     void queryClient.invalidateQueries({ queryKey: ["client-intentions"] });
     void queryClient.invalidateQueries({ queryKey: ["client-attendances"] });
+    void queryClient.invalidateQueries({ queryKey: ["cruzamentos"] });
   }
 
   /** Uma ação por vez; a falha avisa e o modal continua aberto. */
@@ -120,6 +124,19 @@ function DoPar({ par }: { par: ParQueCruza }) {
       (e) => Alert.alert("Ir para o final da fila", mensagemDoErro(e, "Não foi possível mudar a sua vez agora. Tente de novo.")),
     );
 
+  // Na cadeira do primeiro (DEC-557): o pedido de troca de hoje, com quem está depois. O app não passa a vez dele.
+  const pedirTroca = () =>
+    fazer(
+      async (token) => {
+        await swapOfferService.create({ attendanceId: second.attendanceId, direction: "LATER" }, token);
+        void queryClient.invalidateQueries({ queryKey: ["swap-offers-mine"] });
+        concluir();
+      },
+      (e) => {
+        Alert.alert("Pedir troca", inQueueOfferErrorMessage(codigoDo(e)) ?? mensagemDoErro(e, "Não foi possível pedir a troca agora. Tente de novo."));
+      },
+    );
+
   const desistir = () =>
     fazer(
       async (token) => {
@@ -141,7 +158,7 @@ function DoPar({ par }: { par: ParQueCruza }) {
     );
 
   const voltar = () => (etapa === "aviso" ? void manter() : setEtapa("aviso"));
-  const titulo = { aviso: PODEM_SE_CRUZAR, horarios: "Mudar o horário", desistir: `Desistir de ${servico}?` }[etapa];
+  const titulo = { aviso: par.canRequestSwap ? `Peça uma troca em ${servico}` : PODEM_SE_CRUZAR, horarios: "Mudar o horário", desistir: `Desistir de ${servico}?` }[etapa];
   const fim = formatClockTime(new Date(par.first.expectedEnd));
   const texto = {
     aviso: mensagemDoPar(par),
@@ -157,6 +174,7 @@ function DoPar({ par }: { par: ParQueCruza }) {
         rodape={
           etapa === "aviso" ? (
             <View style={{ gap: 10 }}>
+              {par.canRequestSwap && <Button title="Pedir troca" testID="cruzamento-pedir-troca" isDisabled={ocupado} onPress={pedirTroca} />}
               {saida === "horario" && <Button title="Mudar o horário" testID="cruzamento-mudar" isDisabled={ocupado} onPress={verHorarios} />}
               {saida === "final" && <Button title="Ir para o final da fila" testID="cruzamento-final" isDisabled={ocupado} onPress={irParaOFinal} />}
               <Button title="Manter os dois" variant="outline" testID="cruzamento-manter" isDisabled={ocupado} onPress={manter} />

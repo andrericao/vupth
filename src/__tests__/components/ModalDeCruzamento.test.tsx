@@ -33,6 +33,8 @@ const mockHoras = jest.fn();
 jest.mock('@services/establishmentService', () => ({ establishmentService: { getHours: (...a: unknown[]) => mockHoras(...a) } }));
 const mockEspera = jest.fn();
 jest.mock('@services/queueService', () => ({ queueService: { getWaitTime: (...a: unknown[]) => mockEspera(...a) } }));
+const mockTroca = jest.fn();
+jest.mock('@services/swapOfferService', () => ({ swapOfferService: { create: (...a: unknown[]) => mockTroca(...a) } }));
 jest.setTimeout(90000);
 
 const amanha = (h: number, m: number) => {
@@ -51,9 +53,9 @@ const par = (status: string) => ({
 const doPar = () => useCruzamentoStore.getState().par;
 let alerta: jest.SpyInstance;
 
-async function abrir(status = 'INTENTION') {
+async function abrir(status = 'INTENTION', canRequestSwap = false) {
   const tela = renderWithProviders(<ModalDeCruzamento />);
-  mockPares.mockResolvedValue({ data: { pairs: [par(status)] } });
+  mockPares.mockResolvedValue({ data: { pairs: [{ ...par(status), canRequestSwap }] } });
   await act(async () => {
     await mostrarCruzamento(['a', 'b']);
   });
@@ -190,5 +192,25 @@ describe('ModalDeCruzamento', () => {
     fireEvent.press(tela.getByTestId('cruzamento-desistir-sim'));
     await waitFor(() => expect(alerta).toHaveBeenCalledWith('Desistir', expect.stringContaining('Você continua com os dois')));
     expect(doPar()).toBeNull();
+  });
+
+  it('na cadeira do primeiro: a saída é pedir a troca, com quem está depois (mockup ⑦)', async () => {
+    mockTroca.mockResolvedValue({ data: {} });
+    const tela = await abrir('SCHEDULED', true);
+    expect(tela.getByText('Peça uma troca em Corte')).toBeTruthy();
+    expect(tela.queryByTestId('cruzamento-final')).toBeNull();
+    for (const t of ['Manter os dois', 'Desistir de Corte']) expect(tela.getByText(t)).toBeTruthy();
+    fireEvent.press(tela.getByTestId('cruzamento-pedir-troca'));
+    await waitFor(() => expect(doPar()).toBeNull());
+    expect(mockTroca).toHaveBeenCalledWith({ attendanceId: 'b', direction: 'LATER' }, 'tk');
+    expect(mockManter).not.toHaveBeenCalled();
+  });
+
+  it('a troca que o servidor recusa avisa, e o aviso continua aberto', async () => {
+    mockTroca.mockRejectedValue({ response: { status: 422, data: { code: 'QUEUE_SWAP_OFFER_NOT_ALLOWED' } } });
+    const tela = await abrir('SCHEDULED', true);
+    fireEvent.press(tela.getByTestId('cruzamento-pedir-troca'));
+    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Pedir troca', 'A troca só vale enquanto você está aguardando na fila.'));
+    expect(doPar()).not.toBeNull();
   });
 });

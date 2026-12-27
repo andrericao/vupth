@@ -30,6 +30,15 @@ jest.mock('@react-navigation/native', () => ({
   useScrollToTop: jest.fn(),
 }));
 jest.mock('@hooks/useAttendances', () => ({ useClientAttendances: jest.fn() }));
+// cliente-em-duas-lojas (DEC-599): o hook tem o próprio teste; aqui, o que a tela faz com a resposta dele.
+const mockCruzamentos = jest.fn();
+let mockMarca: { estado: string; linha: string; semHorario: boolean } | null = null;
+jest.mock('@hooks/useCruzamentos', () => ({
+  useCruzamentos: (quantos: number) => {
+    mockCruzamentos(quantos);
+    return () => mockMarca;
+  },
+}));
 jest.mock('@hooks/useIntentions', () => ({ useClientIntentions: () => ({ data: null, refetch: jest.fn() }) }));
 jest.mock('@hooks/usePagamentosPendentes', () => ({ usePagamentosPendentes: () => ({ data: undefined, refetch: jest.fn() }) }));
 // agenda-liberada-e-solicitacao (DEC-302): sem pedido aguardando.
@@ -96,6 +105,34 @@ describe('Atendimentos — o convite para avaliar, em vez de pedágio', () => {
     });
     const { queryByTestId } = renderWithProviders(<Attendances />);
     expect(queryByTestId('convite-avaliar')).toBeNull();
+  });
+});
+
+describe('Atendimentos — o segundo de dois horários que se cruzam (DEC-599)', () => {
+  beforeEach(() => jest.clearAllMocks());
+  afterEach(() => { mockMarca = null; });
+  const naFila = () => mockCountdown.mockReturnValue({
+    activeQueue: { attendanceId: 'a1', status: 'SCHEDULED', estimatedMinutes: 20, enteredAt: Date.now() },
+    remaining: 20, semPrevisao: false, isInQueue: true, isBeingAttended: false, isPaused: false,
+  });
+
+  it('conta só os vivos, e o card da fila diz o que ele escolheu', () => {
+    naFila();
+    mockMarca = { estado: 'Mantido', linha: 'atraso ou desistência têm multa', semHorario: false };
+    mockHistory.mockReturnValue({
+      data: [aguardando, { ...aguardando, id: 'velho', status: 'FINISHED' }],
+      isLoading: false, refetch: jest.fn(), isRefetching: false,
+    });
+    const { getByTestId } = renderWithProviders(<Attendances />);
+    expect(mockCruzamentos).toHaveBeenLastCalledWith(1);
+    expect(getByTestId('cruzamento-da-fila')).toHaveTextContent('Mantido · atraso ou desistência têm multa');
+  });
+
+  it('sem cruzamento, o card fica como sempre', () => {
+    naFila();
+    mockHistory.mockReturnValue({ data: [aguardando], isLoading: false, refetch: jest.fn(), isRefetching: false });
+    const { queryByTestId } = renderWithProviders(<Attendances />);
+    expect(queryByTestId('cruzamento-da-fila')).toBeNull();
   });
 });
 

@@ -45,6 +45,8 @@ jest.mock('@react-navigation/native', () => ({
   useScrollToTop: jest.fn(),
 }));
 jest.mock('@hooks/useAttendances', () => ({ useClientAttendances: jest.fn() }));
+// cliente-em-duas-lojas (DEC-599): sem horários que cruzam; o hook tem o próprio teste.
+jest.mock('@hooks/useCruzamentos', () => ({ useCruzamentos: () => () => null }));
 let mockPendentes: unknown[] | undefined;
 const mockRefetchPendentes = jest.fn();
 jest.mock('@hooks/usePagamentosPendentes', () => ({

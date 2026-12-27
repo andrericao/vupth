@@ -1,5 +1,5 @@
 import {
-  cruzamentoDoAviso, horariosDepoisDoPrimeiro, mensagemDoCruzamento, mensagemDoPar, parDoAviso, saidaDoSegundo,
+  cruzamentoDoAviso, horariosDepoisDoPrimeiro, mensagemDoCruzamento, marcaDoSegundo, mensagemDoPar, parParaAvisar, parDoAviso, saidaDoSegundo,
 } from '@domain/attendance/cruzamento';
 import type { AtendimentoQueCruza, ParQueCruza } from '@services/cruzamentoService';
 
@@ -91,5 +91,26 @@ describe('horários que passaram a cruzar', () => {
     expect(horas[0]).toBeGreaterThanOrEqual(as(15, 20).getTime());
     expect(horas).toContain(as(16, 30).getTime());
     expect(horariosDepoisDoPrimeiro(par, { ...livre, horarios: null })).toEqual([]);
+  });
+
+  it('na cadeira, o texto manda pedir a troca (mockup ⑦)', () => {
+    expect(mensagemDoPar({ ...par, canRequestSwap: true })).toContain('Corte é às 15:00. Peça para trocar de lugar com alguém depois de você. Se desistir');
+  });
+
+  it('o segundo diz Mantido ou Troca pedida; o primeiro, o chamado e quem não escolheu, nada', () => {
+    const pedido = { status: 'OPEN' as const, requesterAttendanceId: 'b' };
+    const mantido = { ...par, kept: true };
+    expect(marcaDoSegundo([mantido], [], 'b')).toEqual({ estado: 'Mantido', linha: 'atraso ou desistência têm multa', semHorario: false });
+    expect(marcaDoSegundo([par], [pedido], 'b')?.estado).toBe('Troca pedida');
+    expect(marcaDoSegundo([par], [{ ...pedido, status: 'EXPIRED' }], 'b')).toBeNull();
+    expect(marcaDoSegundo([mantido], undefined, 'a')).toBeNull();
+    expect(marcaDoSegundo([{ ...mantido, second: { ...corte, status: 'LATE' } }], [], 'b')).toBeNull();
+    expect(marcaDoSegundo(undefined, [pedido], 'b')).toBeNull();
+  });
+
+  it('avisa só o par sem escolha: nem mantido, nem com a troca pedida', () => {
+    expect(parParaAvisar([{ ...par, kept: true }, par], [])).toBe(par);
+    expect(parParaAvisar([par], [{ status: 'OPEN', requesterAttendanceId: 'b' }])).toBeNull();
+    expect(parParaAvisar(undefined, [])).toBeNull();
   });
 });
