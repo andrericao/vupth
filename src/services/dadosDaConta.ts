@@ -12,6 +12,7 @@ import { usePedidoDeCorteStore } from "@stores/pedidoDeCorteStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { usePendingSwapStore } from "@stores/pendingSwapStore";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
+import { useCruzamentoStore } from "@stores/cruzamentoStore";
 import { useQueueStore } from "@stores/queueStore";
 import { useRatedStore } from "@stores/ratedStore";
 import { useVagaStore } from "@stores/vagaStore";
@@ -54,6 +55,7 @@ export async function limparDadosDaConta(): Promise<void> {
   useConviteDeTrocaStore.setState({ atual: null, jaMostradas: [], naoVistas: [], encerrados: [] });
   usePendenciaStore.setState({ aviso: null, pagando: null, recusado: false });
   useQuedaBruscaStore.setState({ queda: null, opcoes: false });
+  useCruzamentoStore.setState({ par: null });
   useVagaStore.setState({ vaga: null, preenchida: false });
   useMultaStore.setState({ aberta: false });
   useFeedbackStore.setState({ aberto: false });

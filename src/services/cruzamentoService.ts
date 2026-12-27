@@ -24,6 +24,15 @@ export interface ConferenciaDeCruzamento {
   expectedEnd?: string | null;
 }
 
+export interface ParQueCruza {
+  /** O que começa antes. */
+  first: AtendimentoQueCruza;
+  second: AtendimentoQueCruza;
+  /** O cliente já tocou em "Manter os dois". */
+  kept: boolean;
+  canRequestSwap: boolean;
+}
+
 /** Quanto o agendar espera por esta conferência: ela avisa, e nunca segura quem quer marcar. */
 export const ESPERA_DA_CONFERENCIA_MS = 8000;
 
@@ -36,5 +45,20 @@ export const cruzamentoService = {
       params: { ...dados, serviceItemIds: dados.serviceItemIds.join(',') },
       timeout: ESPERA_DA_CONFERENCIA_MS,
     });
+  },
+
+  pares(accessToken: string) {
+    return api.get<{ pairs: ParQueCruza[] }>('/attendances/client/me/overlaps', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  },
+
+  /** "Manter os dois" (DEC-551). 204; repetir não dá erro; 409 OVERLAP_NOT_FOUND se já não cruzam. */
+  manter(par: Pick<ParQueCruza, 'first' | 'second'>, accessToken: string) {
+    return api.post<void>(
+      '/attendances/client/me/overlaps/keep',
+      { attendanceIds: [par.first.attendanceId, par.second.attendanceId] },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
   },
 };

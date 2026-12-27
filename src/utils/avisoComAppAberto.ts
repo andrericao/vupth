@@ -13,6 +13,8 @@ import { mostrarVaga } from "@utils/mostrarVaga";
 import { limparAvisoDaVaga } from "@utils/limparAvisoDaVaga";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
+import { cruzamentoDoAviso } from "@domain/attendance/cruzamento";
+import { mostrarCruzamento } from "@utils/mostrarCruzamento";
 import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
 import { avisarRecusaDoPedido, recusaDoPedido } from "@domain/queue/recusaDoPedido";
 import { horarioOcupado } from "@domain/queue/horarioOcupado";
@@ -46,6 +48,12 @@ export function mostrarAvisoComAppAberto(conteudo: ConteudoDoAviso): void {
   const queda = quedaBruscaDoPush(dados);
   if (queda) {
     useQuedaBruscaStore.getState().abrir(queda);
+    return;
+  }
+  // cliente-em-duas-lojas (DEC-599): os horarios passaram a cruzar; abre o aviso com as saidas, sem aviso com OK.
+  const cruzamento = cruzamentoDoAviso(dados);
+  if (cruzamento) {
+    void mostrarCruzamento(cruzamento);
     return;
   }
   // quase-a-sua-vez-so-em-1h-e-30min: sozinho na fila e a poucos minutos da vez, o aviso nao abre.

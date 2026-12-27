@@ -1,5 +1,7 @@
-import { mensagemDoCruzamento } from '@domain/attendance/cruzamento';
-import type { AtendimentoQueCruza } from '@services/cruzamentoService';
+import {
+  cruzamentoDoAviso, horariosDepoisDoPrimeiro, mensagemDoCruzamento, mensagemDoPar, parDoAviso, saidaDoSegundo,
+} from '@domain/attendance/cruzamento';
+import type { AtendimentoQueCruza, ParQueCruza } from '@services/cruzamentoService';
 
 jest.mock('@services/api', () => ({ api: {} }));
 
@@ -43,5 +45,51 @@ describe('mensagemDoCruzamento', () => {
     expect(mensagemDoCruzamento({ overlaps: [] }, { horario: as(15, 0) })).toBeNull();
     expect(mensagemDoCruzamento({} as never, { horario: as(15, 0) })).toBeNull();
     expect(mensagemDoCruzamento(null, { horario: as(15, 0) })).toBeNull();
+  });
+});
+
+// O aviso ③: a previsão mudou durante o dia.
+describe('horários que passaram a cruzar', () => {
+  const corte = {
+    attendanceId: 'b', establishmentName: 'Barbearia', professionalName: 'Ricardo', status: 'INTENTION',
+    services: [{ id: 'c', customName: 'Corte', estimatedMinutes: 30 }],
+    expectedStart: as(15, 0).toISOString(), expectedEnd: as(15, 30).toISOString(),
+  } as unknown as AtendimentoQueCruza;
+  const par: ParQueCruza = { first: { ...manicure, attendanceId: 'a' }, second: corte, kept: false, canRequestSwap: false };
+
+  it('o texto diz quem termina, quem começa e quando há multa', () => {
+    expect(mensagemDoPar(par)).toBe(
+      'Manicure deve terminar às 15:20, e Corte é às 15:00. Se desistir de Corte agora, você não paga multa. Se mantiver os dois, paga multa ao chegar atrasado ou desistir depois.',
+    );
+  });
+
+  it('o aviso traz os ids em lista (ao vivo) ou em texto (push)', () => {
+    expect(cruzamentoDoAviso({ type: 'ATTENDANCES_OVERLAP', attendanceIds: ['a', 'b'] })).toEqual(['a', 'b']);
+    expect(cruzamentoDoAviso({ type: 'ATTENDANCES_OVERLAP', attendanceIds: '["a-1","b-2"]' })).toEqual(['a-1', 'b-2']);
+    expect(cruzamentoDoAviso({ type: 'ATTENDANCES_OVERLAP', attendanceIds: 'a-1,b-2' })).toEqual(['a-1', 'b-2']);
+    expect(cruzamentoDoAviso({ type: 'ATTENDANCES_OVERLAP' })).toEqual([]);
+    expect(cruzamentoDoAviso({ type: 'SUDDEN_DROP' })).toBeNull();
+    expect(cruzamentoDoAviso(null)).toBeNull();
+  });
+
+  it('mostra o par do aviso; sem ele, o primeiro ainda não decidido', () => {
+    const outro = { ...par, first: { ...par.first, attendanceId: 'x' } };
+    expect(parDoAviso([outro, par], ['b', 'a'])).toBe(par);
+    expect(parDoAviso([outro, par], [])).toBe(outro);
+    expect(parDoAviso([{ ...par, kept: true }], ['a', 'b'])).toBeNull();
+    expect(parDoAviso(undefined, [])).toBeNull();
+  });
+
+  it('agendamento muda de horário; na fila vai para o final; chamado, nenhum dos dois', () => {
+    expect(['INTENTION', 'SCHEDULED', 'LATE'].map(saidaDoSegundo)).toEqual(['horario', 'final', null]);
+  });
+
+  it('só os horários livres depois de o primeiro terminar', () => {
+    const loja = { configured: true, weekly: [], exceptions: [], upcoming: [{ date: '2026-12-30', closed: false, opens: '09:00', closes: '17:00' }] };
+    const livre = { agoraMs: as(13, 0).getTime(), agenda: null, horarios: loja as never };
+    const horas = horariosDepoisDoPrimeiro(par, livre).map((h) => h.getTime());
+    expect(horas[0]).toBeGreaterThanOrEqual(as(15, 20).getTime());
+    expect(horas).toContain(as(16, 30).getTime());
+    expect(horariosDepoisDoPrimeiro(par, { ...livre, horarios: null })).toEqual([]);
   });
 });

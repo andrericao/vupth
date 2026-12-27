@@ -48,6 +48,8 @@ import { horarioOcupado } from "@domain/queue/horarioOcupado";
 import { abrirDoHorarioOcupado } from "@utils/horarioOcupado";
 import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
+import { cruzamentoDoAviso } from "@domain/attendance/cruzamento";
+import { mostrarCruzamento } from "@utils/mostrarCruzamento";
 import { useModoSeguroStore } from "@stores/modoSeguroStore";
 import { useFirstRunStore } from "@stores/firstRunStore";
 import { PUSH_PERGUNTADO_KEY } from "@hooks/ofertaDePush";
@@ -305,6 +307,13 @@ export function usePushRegistration() {
       if (queda) {
         Notifications.dismissNotificationAsync(id).catch(() => {});
         useQuedaBruscaStore.getState().abrir(queda);
+        return;
+      }
+      // ATTENDANCES_OVERLAP (DEC-599): o toque abre o aviso com as saidas.
+      const cruzamento = cruzamentoDoAviso(data);
+      if (cruzamento) {
+        Notifications.dismissNotificationAsync(id).catch(() => {});
+        void mostrarCruzamento(cruzamento);
         return;
       }
       // PAYMENT_REFUSED e PAYMENT_PENDING (categoria PAGAR): o toque, no corpo ou no "Pagar", abre o pagamento.

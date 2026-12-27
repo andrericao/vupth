@@ -16,6 +16,8 @@ import { useConviteDeTrocaStore } from '@stores/conviteDeTrocaStore';
 import { useVagaStore } from '@stores/vagaStore';
 import { useQuedaBruscaStore } from '@stores/quedaBruscaStore';
 const mockMostrarVaga = jest.fn();
+const mockMostrarCruzamento = jest.fn();
+jest.mock('@utils/mostrarCruzamento', () => ({ mostrarCruzamento: (...a: unknown[]) => mockMostrarCruzamento(...a) }));
 jest.mock('@utils/mostrarVaga', () => ({ mostrarVaga: (...a: unknown[]) => mockMostrarVaga(...a) }));
 
 // cobertura-98 (08/10): o registro do push (POST /devices), os canais, o aviso
@@ -369,6 +371,19 @@ describe('usePushRegistration — com o app aberto', () => {
     expect(useQuedaBruscaStore.getState().queda?.horario).toMatch(/^\d{2}:20$/);
     expect(alerta).not.toHaveBeenCalled();
     useQuedaBruscaStore.getState().fechar();
+  });
+
+  // cliente-em-duas-lojas (DEC-599): com o app aberto ou pelo toque, o aviso busca o par; nunca um Alert com OK.
+  it('ATTENDANCES_OVERLAP abre o aviso de horários que cruzam, com o app aberto e pelo toque', () => {
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    renderHook(() => usePushRegistration());
+    const data = { type: 'ATTENDANCES_OVERLAP', attendanceIds: '["a1","b1"]' };
+    recebido?.({ request: { content: { title: 'Seus horários podem se cruzar', body: 'x', data } } });
+    expect(mockMostrarCruzamento).toHaveBeenLastCalledWith(['a1', 'b1']);
+    tocou?.(resposta('n-cruza', undefined, data));
+    expect(mockMostrarCruzamento).toHaveBeenCalledTimes(2);
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n-cruza');
+    expect(alerta).not.toHaveBeenCalled();
   });
 
   it('PAYMENT_REFUSED com o app aberto pergunta; "Agora não" não abre nada e "Pagar" abre o pagamento recusado', () => {
