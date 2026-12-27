@@ -1,6 +1,7 @@
 import {
   desfechoDoPedido,
   pedidoDaResposta,
+  precisaDoVigia,
   avisoDoPedidoEnviado,
   avisoDoPedidoNaoAceito,
   HORARIO_ESTIMADO,
@@ -54,6 +55,22 @@ describe('o desfecho do pedido de corte', () => {
   it('o aceite ganha do prazo: chegou tarde, ainda é aceito', () => {
     expect(desfechoDoPedido(pedido, [att({})], pedido.expiraEm! + 10 * 60_000).tipo).toBe('aceito');
   });
+
+  it('pedido de outro dia: estar hoje na fila do mesmo profissional não é o aceite', () => {
+    // O servidor manda o proprio horario pedido como prazo (Xiaomi, 26/12, 49.22): o prazo nao diz de que dia e.
+    const amanha = CRIADO + 24 * 3_600_000;
+    for (const deOutroDia of [{ ...pedido, expiraEm: null }, { ...pedido, expiraEm: amanha, paraOutroDia: true }])
+      for (const status of ['SCHEDULED', 'LATE', 'IN_PROGRESS', 'PAUSED'] as const)
+        expect(desfechoDoPedido(deOutroDia, [att({ status })], CRIADO + 60_000).tipo).toBe('aguardando');
+  });
+
+  it('pedido de outro dia vencido: encerra, sem dizer que foi aceito nem que ficou sem resposta', () => {
+    const deOutroDia = { ...pedido, expiraEm: CRIADO + 24 * 3_600_000, paraOutroDia: true };
+    const depois = deOutroDia.expiraEm + FOLGA_DO_PRAZO_MS + 1;
+    expect(precisaDoVigia(deOutroDia, CRIADO)).toBe(false);
+    expect(precisaDoVigia(deOutroDia, depois)).toBe(true);
+    expect(desfechoDoPedido(deOutroDia, [att({})], depois).tipo).toBe('encerrado');
+  });
 });
 
 describe('o pedido a partir da resposta do servidor', () => {
@@ -72,6 +89,14 @@ describe('o pedido a partir da resposta do servidor', () => {
   it('sem expires_at (backend anterior), vale o contrato antigo: 5 minutos a partir de agora', () => {
     const p = pedidoDaResposta({ id: 'cr1', created_at: null }, ctx, CRIADO);
     expect(p.expiraEm).toBe(CRIADO + 5 * 60_000);
+  });
+
+  it('o horário pedido diz se é de outro dia, mesmo com prazo; o de hoje e o "assim que abrir" não são', () => {
+    const resposta = (desired_time: string | null) =>
+      pedidoDaResposta({ id: 'cr1', created_at: '2026-09-25T15:00:00Z', expires_at: desired_time ?? '2026-09-25T15:05:00Z', desired_time }, ctx, 0);
+    expect(resposta('2026-09-26T15:00:00Z').paraOutroDia).toBe(true);
+    expect(resposta('2026-09-25T17:00:00Z').paraOutroDia).toBeUndefined();
+    expect(resposta(null).paraOutroDia).toBeUndefined();
   });
 
   it('expires_at nulo (DEC-27, pedido para outro dia): sem prazo, nunca vira "sem resposta"', () => {
