@@ -1,0 +1,65 @@
+# Etapa avulsa 66 (cliente-em-duas-lojas, DEC-599, passos 3 e 4): o cliente tem um horário amanhã na loja A e solicita outro na
+# B, que cruza. A B aceita com o app aberto: vem o aviso Seus horários podem se cruzar, e o cliente mantém os dois.
+# Precisa da chave duas_lojas ligada no staging (comando do Painel, DEC-576), do começo ao fim; depois ela volta como estava.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.vupth.client.preview'}
+  API: https://vupth-backend-ia.onrender.com
+  SENHA: "Teste@123"
+onFlowComplete:
+  # teste-apaga-o-que-criou (DEC-469): apaga as contas que a etapa criou, passe ou falhe. A da loja B vai no
+  # EMAIL_CONSULTA (as contas a mais do limpar.yaml).
+  - runFlow:
+      file: ../apoio/limpar.yaml
+---
+- runFlow:
+    file: ../apoio/preparo.yaml
+    env:
+      ETAPA: "66"
+      LOJA: "1"
+      CONTA: "1"
+      ABERTURA: "1"
+      FILA_FECHADA: "0"
+      MINUTOS: "60"
+    label: "66.P0 · prepara a etapa (loja A com serviço de 60 min)"
+- runScript:
+    file: ../scripts/duas_lojas.js
+    env:
+      ACAO: "marcar"
+      HORA: "00:30"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "66.PD · marca amanhã às 00:30 na loja A (API)"
+- evalScript:
+    script: "${output.EMAIL_CONSULTA = 'prop_c' + output.TAG + 'b@teste.com'}"
+    label: "66.PE · marca a conta da loja B para a limpeza"
+- runScript:
+    file: ../scripts/loja_aberta.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      TAG: "${output.TAG + 'b'}"
+      SEM_SEMANA: "1"
+    label: "66.PF · monta a loja B pela API, sem a semana (amanhã só por solicitação)"
+- runScript:
+    file: ../scripts/duas_lojas.js
+    env:
+      ACAO: "solicitar"
+      HORA: "01:00"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${output.EMAIL_CLIENTE}
+      PROF_ID: ${output.PROF_ID}
+      LOJA_ID: ${output.LOJA_ID}
+      SERVICO_ID: ${output.SERVICO_ID}
+    label: "66.PG · solicita amanhã à 01:00 na loja B (API)"
+- runFlow:
+    file: ../etapas/66_horarios_podem_se_cruzar.yaml
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF_B: ${output.EMAIL_PROF}
+    label: "66.E1 · roda 66_horarios_podem_se_cruzar"

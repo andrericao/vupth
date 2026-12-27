@@ -1,6 +1,8 @@
 // cliente-em-duas-lojas (DEC-599, etapas 65 e 66): o CLIENTE da etapa marca, ou solicita, um horario de amanha pela API.
 //
-// Entradas (env do runScript): API, SENHA, EMAIL_CLIENTE, ACAO ("marcar"|"solicitar"), PROF_ID, SERVICO_ID, HORA ("00:30")
+// Entradas (env do runScript): API, SENHA, EMAIL_CLIENTE, ACAO ("marcar"|"solicitar"|"esperar"), PROF_ID, SERVICO_ID, HORA ("00:30")
+//   esperar: so espera ate passarem 130 s do "marcar". O servidor nao manda o aviso do dia a quem marcou ha menos de
+//     2 min (o app ja avisou antes de confirmar).
 //   solicitar: tambem LOJA_ID. O dia do profissional tem de estar sem a semana montada (SEM_SEMANA no preparo).
 
 function pedir(metodo, url, corpo, token) {
@@ -20,16 +22,22 @@ function pedir(metodo, url, corpo, token) {
   return r.body ? json(r.body) : null;
 }
 
-var token = pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
-var hoje = new Date();
-var partes = String(HORA).split(":");
-var quando = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1, Number(partes[0]), Number(partes[1]), 0, 0).toISOString();
-if (ACAO === "marcar") {
-  pedir("POST", "/attendances/intentions", { professionalId: PROF_ID, serviceItemIds: [SERVICO_ID], desiredTime: quando }, token);
-} else if (ACAO === "solicitar") {
-  pedir("POST", "/attendances/cut-requests", {
-    professionalId: PROF_ID, establishmentId: LOJA_ID, serviceItemIds: [SERVICO_ID], desiredTime: quando
-  }, token);
+if (ACAO === "esperar") {
+  var ate = Number(output.MARCADO_EM) + 130000;
+  while (Date.now() < ate) {}
 } else {
-  throw new Error("ACAO deve ser marcar ou solicitar, veio: " + ACAO);
+  var token = pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
+  var hoje = new Date();
+  var partes = String(HORA).split(":");
+  var quando = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1, Number(partes[0]), Number(partes[1]), 0, 0).toISOString();
+  if (ACAO === "marcar") {
+    pedir("POST", "/attendances/intentions", { professionalId: PROF_ID, serviceItemIds: [SERVICO_ID], desiredTime: quando }, token);
+    output.MARCADO_EM = String(Date.now());
+  } else if (ACAO === "solicitar") {
+    pedir("POST", "/attendances/cut-requests", {
+      professionalId: PROF_ID, establishmentId: LOJA_ID, serviceItemIds: [SERVICO_ID], desiredTime: quando
+    }, token);
+  } else {
+    throw new Error("ACAO deve ser marcar, solicitar ou esperar, veio: " + ACAO);
+  }
 }

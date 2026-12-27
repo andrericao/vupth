@@ -1,0 +1,120 @@
+# cliente-em-duas-lojas (DEC-599, mockup ③, ④, ⑤ e ⑥): a loja B aceita a solicitacao, e o horario cruza com o da loja A. Com o
+# app aberto vem o aviso com as saidas. A etapa olha cada uma e fica com Manter os dois.
+# Precisa do Backend feat/duas-lojas-cruzamento (rodada 55) no staging e da chave duas_lojas ligada; sem eles, o aviso nao
+# vem e a etapa FALHA no 66.05.
+# Comeca no app, com a A marcada (00:30 a 01:30) e a B solicitada (01:00). env: API, SENHA, EMAIL_PROF_B
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Atendimentos"
+    retryTapIfNoChange: true
+    label: "66.01 · toca em Atendimentos"
+- runScript:
+    file: ../scripts/duas_lojas.js
+    env:
+      ACAO: "esperar"
+    label: "66.02 · espera passar 2 min da marcação na loja A"
+- runScript:
+    file: ../scripts/responder_pedido.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${EMAIL_PROF_B}
+      ACAO: accept
+    label: "66.03 · a loja B aceita a solicitação (API)"
+# O servidor confere de minuto em minuto. Antes chega o aviso do aceite, que cobre este.
+- repeat:
+    times: 24
+    while:
+      notVisible:
+        id: "cruzamento-aviso"
+    commands:
+      - runFlow:
+          file: ../apoio/fechar_avisos_ao_vivo.yaml
+      - extendedWaitUntil:
+          visible:
+            id: "cruzamento-aviso"
+          timeout: 5000
+          optional: true
+    label: "66.04 · fecha o aviso do aceite e espera o do cruzamento"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "66.04b · fecha o que tiver chegado por cima"
+- assertVisible:
+    text: "Seus horários podem se cruzar"
+    label: "66.05 · o aviso diz que podem se cruzar"
+- assertVisible:
+    text: ".*deve terminar às 01:30, e .* é às 01:00.*"
+    label: "66.06 · com as duas horas"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "66_podem_se_cruzar"
+      O_QUE: "O aviso do dia, com Mudar o horário, Manter os dois, Desistir e o X (mockup 3 da DEC-599)."
+    label: "66.06p · print do aviso"
+- tapOn:
+    id: "cruzamento-mudar"
+    label: "66.07 · toca em Mudar o horário"
+- extendedWaitUntil:
+    visible:
+      id: "cruzamento-horario-01:30"
+    timeout: ${30000 * LENTO}
+    label: "66.08 · o primeiro horário é 01:30, quando a loja A termina"
+- assertNotVisible:
+    id: "cruzamento-horario-01:00"
+    label: "66.09 · não oferece o que cruza"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "66_mudar_o_horario"
+      O_QUE: "Mudar o horário: só os horários livres depois das 01:30 (mockup 4 da DEC-599)."
+    label: "66.09p · print dos horários"
+- tapOn:
+    id: "cruzamento-x"
+    label: "66.10 · o X volta ao aviso, sem mudar"
+- extendedWaitUntil:
+    visible:
+      id: "cruzamento-desistir"
+    timeout: ${10000 * LENTO}
+    label: "66.11 · de volta ao aviso"
+- tapOn:
+    id: "cruzamento-desistir"
+    label: "66.12 · toca em Desistir"
+- extendedWaitUntil:
+    visible:
+      id: "cruzamento-desistir-sim"
+    timeout: ${10000 * LENTO}
+    label: "66.13 · pergunta antes"
+- assertVisible:
+    text: "Você sai do horário em .*, sem multa."
+    label: "66.14 · diz que não tem multa"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "66_desistir"
+      O_QUE: "A pergunta antes de desistir, com a loja e o sem multa (mockup 6 da DEC-599)."
+    label: "66.14p · print da pergunta"
+- tapOn:
+    id: "cruzamento-voltar"
+    label: "66.15 · toca em Voltar, sem desistir"
+- extendedWaitUntil:
+    visible:
+      id: "cruzamento-manter"
+    timeout: ${10000 * LENTO}
+    label: "66.16 · de volta ao aviso"
+- tapOn:
+    id: "cruzamento-manter"
+    label: "66.17 · toca em Manter os dois"
+- extendedWaitUntil:
+    visible: "Mantido · atraso ou desistência têm multa"
+    timeout: ${90000 * LENTO}
+    label: "66.18 · o horário da loja B diz Mantido"
+- assertNotVisible:
+    id: "cruzamento-aviso"
+    label: "66.19 · o aviso fechou"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "66_mantido"
+      O_QUE: "Atendimentos com os dois horários, e o da loja B com Mantido · atraso ou desistência têm multa (mockup 5 da DEC-599)."
+    label: "66.19p · print do Mantido"
