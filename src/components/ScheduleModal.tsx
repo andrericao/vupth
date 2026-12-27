@@ -7,7 +7,7 @@ import { VStack, HStack, Box, Text, Heading, Spinner } from "@gluestack-ui/theme
 import { Button } from "@components/Button";
 import { DaySelector } from "@components/DaySelector";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
+import { comDiaDesligado, horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
 import { horariosOcupadosDeHoje } from "@domain/encaixe/horarios";
 import { formatClockTime } from "@domain/queue/types";
 import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
@@ -205,6 +205,8 @@ export function ScheduleModal({
         Alert.alert("Cupom", mensagemDoCupom(error));
         return;
       }
+      // agenda-desligada-leva-a-solicitar (DEC-583): a janela fica aberta, com o horário escolhido, e passa a Solicitar.
+      if (error?.response?.data?.code === "AGENDA_NOT_ACCEPTING_NEW") setAgenda((a) => comDiaDesligado(a, horario));
       Alert.alert("Não foi possível agendar", mensagemDoAgendamento(error?.response?.status, error?.response?.data?.code));
     } finally {
       setEnviando(false);

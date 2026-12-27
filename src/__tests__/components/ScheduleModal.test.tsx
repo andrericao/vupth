@@ -496,6 +496,36 @@ describe('ScheduleModal — o que sobra (cobertura-98)', () => {
     expect(t.queryByText('Solicitar agendamento')).toBeNull();
   });
 
+  // agenda-desligada-leva-a-solicitar (DEC-583): o profissional desligou a agenda do dia com esta janela aberta.
+  it.each([
+    ['Agendar', 'onSolicitar', 'Solicitar agendamento'],
+    ['pedido de corte', 'corte', 'Solicitar'],
+  ])('%s, com a agenda desligada no meio: avisa, continua aberto com o horário e passa a solicitar', async (_caso, janela, botao) => {
+    horas({ closed: false, opens: '09:00', closes: '11:00' });
+    agendaComDia({ closed: false, store_open: true, agenda_released: true });
+    (intentionsService.create as jest.Mock).mockRejectedValue({ response: { status: 409, data: { code: 'AGENDA_NOT_ACCEPTING_NEW' } } });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const pedir = jest.fn();
+    const t = abrir(janela === 'corte' ? { corte: { onEscolher: pedir } } : { onSolicitar: pedir });
+    await act(async () => {});
+    fireEvent.press(t.getByLabelText(`Dia ${amanha().getDate()}`));
+    fireEvent.press(await t.findByTestId('horario-09:00'));
+    await act(async () => {
+      fireEvent.press(t.getByTestId('confirmar-agendamento'));
+    });
+    expect(alerta).toHaveBeenCalledWith('Não foi possível agendar', 'O profissional fechou a agenda deste dia. Você ainda pode solicitar o horário.');
+    expect(t.props.onClose).not.toHaveBeenCalled();
+    expect(pedir).not.toHaveBeenCalled(); // nada é pedido sozinho
+    expect(within(t.getByTestId('confirmar-agendamento')).getByText(botao)).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.press(t.getByTestId('confirmar-agendamento'));
+    });
+    expect((pedir.mock.calls[0] as [Date])[0].getHours()).toBe(9);
+    expect(intentionsService.create).toHaveBeenCalledTimes(1);
+    alerta.mockRestore();
+  });
+
   it('o serviço não cabe no dia: diz que não há horário livre', async () => {
     horas({ closed: false, opens: '09:00', closes: '09:30' });
     const { getAllByRole, findByText } = abrir();
