@@ -3,7 +3,8 @@ import { Alert } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 
 import { attendanceService } from '@services/attendanceService';
-import { desfechoDoPedido, avisoDoPedidoNaoAceito, precisaDoVigia } from '@domain/queue/pedidoDeCorte';
+import { intentionsService } from '@services/intentionsService';
+import { desfechoDoPedido, avisoDoPedidoAgendado, avisoDoPedidoNaoAceito, precisaDoVigia, respostaVemPelaFila } from '@domain/queue/pedidoDeCorte';
 import { filaDoAtendimento } from '@domain/queue/reconciliar';
 import { filaEncerrada } from '@domain/queue/types';
 import { useAuthStore } from '@stores/authStore';
@@ -35,21 +36,34 @@ export function usePedidoDeCorte() {
     staleTime: 0,
   });
 
+  // solicitar-nos-dois-modos (DEC-484): em quem só usa agenda, o pedido com hora para hoje, aceito, vira agendamento. A
+  // mesma leitura de "Meus agendamentos" (mesma chave): a aba já mostra o horário novo.
+  const { data: agenda } = useQuery({
+    queryKey: ['client-intentions'],
+    queryFn: () => intentionsService.getClientAgenda(accessToken!).then((r) => r.data),
+    enabled: !!accessToken && pedidos.some((p) => p.desejadoEm != null && respostaVemPelaFila(p)),
+    refetchInterval: 15000,
+    staleTime: 0,
+  });
+
   const resolver = useCallback(async () => {
     if (!historico || resolvendo.current) return;
     resolvendo.current = true;
     try {
       for (const pedido of pedidos) {
-        const desfecho = desfechoDoPedido(pedido, historico, Date.now());
+        const desfecho = desfechoDoPedido(pedido, historico, Date.now(), agenda?.intentions);
         if (desfecho.tipo === 'aguardando') continue;
         if (desfecho.tipo === 'encerrado') {
           await usePedidoDeCorteStore.getState().remover(pedido.id);
           continue;
         }
 
-        await pedidoRespondido(pedido.id, desfecho.tipo === 'aceito' ? 'aceita' : 'nao_aceita');
+        await pedidoRespondido(pedido.id, desfecho.tipo === 'sem_resposta' ? 'nao_aceita' : 'aceita');
 
-        if (desfecho.tipo === 'aceito') {
+        if (desfecho.tipo === 'agendado') {
+          const aviso = avisoDoPedidoAgendado(pedido, desfecho.quando, Date.now());
+          Alert.alert(aviso.titulo, aviso.mensagem);
+        } else if (desfecho.tipo === 'aceito') {
           // Ja ha fila VIVA no aparelho (entrou por outro caminho): so avisa. A encerrada nao conta
           // (aceito-com-fila-encerrada, varredura 14): o aviso dizia "Você já está na fila" e o Inicio ficava sem ela.
           const local = useQueueStore.getState().activeQueue;
@@ -85,7 +99,7 @@ export function usePedidoDeCorte() {
     } finally {
       resolvendo.current = false;
     }
-  }, [historico, pedidos]);
+  }, [historico, agenda, pedidos]);
 
   useEffect(() => {
     resolver();
