@@ -56,11 +56,15 @@ export function parDoAviso(pares: ParQueCruza[] | null | undefined, ids: string[
 
 export function mensagemDoPar({ first, second }: ParQueCruza): string {
   const segundo = servicosDe(second);
+  const semMulta = podeDesistir(second.status) ? `Se desistir de ${segundo} agora, você não paga multa. ` : '';
   return (
     `${servicosDe(first)} deve terminar às ${hora(first.expectedEnd)}, e ${segundo} é às ${hora(second.expectedStart)}. ` +
-    `Se desistir de ${segundo} agora, você não paga multa. Se mantiver os dois, paga multa ao chegar atrasado ou desistir depois.`
+    `${semMulta}Se mantiver os dois, paga multa ao chegar atrasado ou desistir depois.`
   );
 }
+
+/** Chamado e atrasado (LATE), o servidor recusa a saída: o app não a oferece. */
+export const podeDesistir = (status: string) => status === 'INTENTION' || status === 'SCHEDULED';
 
 /** Agendamento muda de horário; quem já está na fila vai para o final. Chamado ou em atendimento, nenhum dos dois. */
 export function saidaDoSegundo(status: string): 'horario' | 'final' | null {

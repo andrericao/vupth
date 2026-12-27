@@ -91,6 +91,13 @@ describe('ModalDeCruzamento', () => {
     expect(tela.queryByText('Ir para o final da fila')).toBeNull();
   });
 
+  it('já chamado e atrasado: só manter, porque o servidor recusa sair ou ir para o final', async () => {
+    const tela = await abrir('LATE');
+    expect(tela.getByTestId('cruzamento-manter')).toBeTruthy();
+    for (const b of ['mudar', 'final', 'desistir']) expect(tela.queryByTestId(`cruzamento-${b}`)).toBeNull();
+    expect(tela.queryByText(/você não paga multa/)).toBeNull();
+  });
+
   it.each(['cruzamento-manter', 'cruzamento-x'])('%s guarda a escolha e fecha', async (botao) => {
     mockManter.mockResolvedValue({});
     const tela = await abrir();

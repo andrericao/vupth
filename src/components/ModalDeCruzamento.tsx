@@ -5,7 +5,7 @@ import { X } from "lucide-react-native";
 
 import { Button } from "@components/Button";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { PODEM_SE_CRUZAR, horariosDepoisDoPrimeiro, mensagemDoPar, saidaDoSegundo, servicosDe } from "@domain/attendance/cruzamento";
+import { PODEM_SE_CRUZAR, horariosDepoisDoPrimeiro, mensagemDoPar, podeDesistir, saidaDoSegundo, servicosDe } from "@domain/attendance/cruzamento";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
 import { mensagemDoAgendamento } from "@domain/schedule/encaixe";
 import { formatClockTime } from "@domain/queue/types";
@@ -160,15 +160,17 @@ function DoPar({ par }: { par: ParQueCruza }) {
               {saida === "horario" && <Button title="Mudar o horário" testID="cruzamento-mudar" isDisabled={ocupado} onPress={verHorarios} />}
               {saida === "final" && <Button title="Ir para o final da fila" testID="cruzamento-final" isDisabled={ocupado} onPress={irParaOFinal} />}
               <Button title="Manter os dois" variant="outline" testID="cruzamento-manter" isDisabled={ocupado} onPress={manter} />
-              <Pressable
-                onPress={() => setEtapa("desistir")}
-                disabled={ocupado}
-                testID="cruzamento-desistir"
-                accessibilityRole="button"
-                style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}
-              >
-                <Text style={{ color: cores.danger, fontFamily: "Inter_600SemiBold", fontSize: fs(15) }}>{`Desistir de ${servico}`}</Text>
-              </Pressable>
+              {podeDesistir(second.status) && (
+                <Pressable
+                  onPress={() => setEtapa("desistir")}
+                  disabled={ocupado}
+                  testID="cruzamento-desistir"
+                  accessibilityRole="button"
+                  style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}
+                >
+                  <Text style={{ color: cores.danger, fontFamily: "Inter_600SemiBold", fontSize: fs(15) }}>{`Desistir de ${servico}`}</Text>
+                </Pressable>
+              )}
             </View>
           ) : etapa === "desistir" ? (
             <View style={{ gap: 10 }}>
