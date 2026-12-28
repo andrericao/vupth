@@ -3,6 +3,7 @@ import { fireEvent } from '@testing-library/react-native';
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { PRIVACIDADE, Privacy, TERMOS, Terms, VERSAO_DO_TEXTO } from '@screens/Terms';
 import { ExcluirConta } from '@screens/ExcluirConta';
+import { VERSAO_DOS_TERMOS } from '@domain/termos/leituraDosTermos';
 
 // paginas-legais (Evolucao, Degrau 1, 08/10): /privacidade, /termos e
 // /excluir-conta na web — as URLs que a Play Store pede.
@@ -75,6 +76,24 @@ describe('páginas legais', () => {
     expect(tudo).not.toMatch(/gmail/);
     expect(tudo).not.toMatch(/35 dias/);
     expect(tudo).not.toMatch(/não são apagados|Depois de 5 anos/);
+  });
+
+  // privacidade-do-posthog (DEC-493 e 495): o mesmo texto do Suporte (PR #24 de la).
+  it('a Privacidade diz o que a medição de uso leva, para onde, por quanto tempo e como desligar', () => {
+    const tudo = JSON.stringify(PRIVACIDADE);
+    expect(tudo).toContain('PostHog, com servidor nos Estados Unidos');
+    expect(tudo).toContain('esses dados são transferidos para outro país. (Ponto provisório, até a revisão de um advogado.)');
+    expect(tudo).toContain('O envio leva também o endereço IP do aparelho');
+    expect(tudo).toContain('Medição de uso: 12 meses.');
+    expect(tudo).toContain('desligar a medição de uso quando quiser, no app (Perfil, Medição de uso);');
+    expect(tudo).not.toContain('União Europeia');
+  });
+
+  // Em 13/12 a data do app diferente da exigida travou os dois apps: a do texto e a enviada mudam juntas.
+  it('a data do texto é a mesma que o "Concordar" manda ao servidor', () => {
+    const [ano, mes, dia] = VERSAO_DOS_TERMOS.split('-').map(Number);
+    const meses = 'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ');
+    expect(VERSAO_DO_TEXTO).toContain(`Versão de ${dia} de ${meses[mes - 1]} de ${ano} `);
   });
 
   it('/excluir-conta diz como excluir nos dois apps e na web, e o que é apagado', () => {

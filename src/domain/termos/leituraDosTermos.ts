@@ -5,7 +5,7 @@
 // leu qual versão e diz se a leitura é exigida.
 
 /** A versão do texto que o app mostra. Muda junto com o texto do Suporte (VERSAO_DO_TEXTO, Terms.tsx). */
-export const VERSAO_DOS_TERMOS = "2026-11-15";
+export const VERSAO_DOS_TERMOS = "2026-12-23";
 
 /** O app ficou com o texto velho: o Backend exige outra versão (pede OTA). */
 export const ERRO_VERSAO_VELHA = "TERMS_VERSION_OUTDATED";
