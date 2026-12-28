@@ -1,0 +1,117 @@
+# agenda-desligada-leva-a-solicitar (DEC-583 e 588, André 26/12): o profissional desliga "Agenda liberada" enquanto o
+# cliente escolhe a hora. A janela segue aberta, com o horário escolhido, e passa a Solicitar.
+# Precisa do Backend feat/agenda-liberada-por-dia (rodada 40) no staging; antes dele, FALHA no 64.05.
+# Continua na escolha de servicos, com o servico marcado. env: API, SENHA, EMAIL_PROF
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "primary-schedule"
+    label: "64.01 · toca em Agendar (a única ação de quem só usa agenda)"
+- tapOn:
+    text: "Hoje"
+    label: "64.02 · escolhe o dia: Hoje"
+# O terceiro horario fica a 1 h ou mais: sem o aviso "Esteja na loja", salvo na virada da hora (64.06b).
+- extendedWaitUntil:
+    visible:
+      id: "horario-.*"
+      index: 2
+    timeout: ${30000 * LENTO}
+    label: "64.03 · os horários aparecem"
+- assertNotVisible:
+    id: "agenda-nao-liberada"
+    label: "64.03b · a agenda de hoje está liberada"
+- tapOn:
+    id: "horario-.*"
+    index: 2
+    label: "64.04 · escolhe o terceiro horário"
+- runScript:
+    file: ../scripts/desligar_agenda.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${EMAIL_PROF}
+    label: "64.05 · com a janela aberta, o profissional desliga a agenda de hoje (API)"
+- assertNotVisible:
+    text: "Solicitar agendamento"
+    label: "64.05b · a janela ainda diz Agendar"
+- tapOn:
+    id: "confirmar-agendamento"
+    label: "64.06 · toca em Agendar"
+- runFlow:
+    file: ../apoio/confirmar_chegada.yaml
+    label: "64.06b · confirma o Esteja na loja, se vier"
+- extendedWaitUntil:
+    visible: "O profissional fechou a agenda deste dia. Você ainda pode solicitar o horário."
+    timeout: ${30000 * LENTO}
+    label: "64.07 · lê a frase da agenda fechada (DEC-588)"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "64_agenda_fechada"
+      O_QUE: "O aviso da agenda fechada, com a frase inteira: O profissional fechou a agenda deste dia. Você ainda pode solicitar o horário (DEC-588)."
+    label: "64.07p · print do aviso"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "64.08 · fecha o aviso"
+- extendedWaitUntil:
+    visible:
+      id: "agenda-nao-liberada"
+    timeout: ${15000 * LENTO}
+    label: "64.09 · a janela continua aberta, agora no dia não liberado"
+- assertVisible:
+    text: "Solicitar agendamento"
+    label: "64.10 · o botão passou a Solicitar agendamento"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "64_passa_a_solicitar"
+      O_QUE: "A mesma janela, com o horário ainda escolhido e o botão Solicitar agendamento (DEC-583)."
+    label: "64.10p · print da janela"
+# Sem escolher o horario de novo: o botao so funciona porque o escolhido foi mantido.
+- tapOn:
+    id: "confirmar-agendamento"
+    label: "64.11 · toca em Solicitar agendamento"
+- extendedWaitUntil:
+    visible: "Pedido enviado.*"
+    timeout: ${30000 * LENTO}
+    label: "64.12 · a solicitação foi enviada, com o mesmo horário"
+# solicitar-nos-dois-modos (DEC-484, #316): o aceite de um pedido para HOJE, em quem so usa agenda, vira agendamento. O app
+# confere a agenda de 15 em 15 s; antes ele dizia "Pedido não aceito". A 53 pede para amanha, e la quem avisa e o servidor.
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "64.13 · fecha o Pedido enviado"
+- runScript:
+    file: ../scripts/responder_pedido.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${EMAIL_PROF}
+      ACAO: accept
+    label: "64.14 · o profissional aceita, com a agenda ainda desligada (API)"
+# O aviso do servidor ("Pedido de atendimento aceito") pode vir antes e cobrir o do app: so ele e fechado aqui.
+- repeat:
+    times: 12
+    while:
+      notVisible: "Pedido aceito"
+    commands:
+      - runFlow:
+          when:
+            visible: "Pedido de atendimento aceito"
+          commands:
+            - tapOn:
+                id: "dialogo-botao-0"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Pedido aceito"
+          timeout: 5000
+          optional: true
+    label: "64.15 · espera o aviso do app"
+- assertVisible:
+    text: ".*aceitou. Seu horário ficou para .*"
+    label: "64.16 · Pedido aceito, com o horário"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "64_aceito_para_hoje"
+      O_QUE: "O aviso Pedido aceito de um pedido para hoje, com o horário, em quem só usa agenda (DEC-484)."
+    label: "64.16p · print do aceite"

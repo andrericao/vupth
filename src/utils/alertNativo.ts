@@ -22,7 +22,7 @@ import type { TipoDeDialogo } from "@domain/tipoDeDialogo";
 // O TIPO (faixa + selo, design-modais 17/10) viaja no 4o argumento, ao lado do
 // `cancelable`: `alertaTipado()` e o jeito de pedir. A rede de emergencia o tira
 // antes de repassar ao Alert do sistema — ele nao conhece o campo.
-type OpcoesDoAlert = { cancelable?: boolean; tipo?: TipoDeDialogo; selo?: string };
+type OpcoesDoAlert = { cancelable?: boolean; tipo?: TipoDeDialogo; selo?: string; cancelarNoX?: boolean };
 
 type Alvo = {
   alert: typeof Alert.alert;
@@ -68,10 +68,10 @@ export function instalarDialogoNativo(deps: {
   alvo.__vupthAlertOriginal = original;
   const abrirNoSistema = (titulo: string, mensagem?: string, botoes?: any[], opcoes?: OpcoesDoAlert) => {
     // Repassa exatamente o que veio: sem opcoes, a mesma chamada de antes. So o
-    // tipo e o selo ficam de fora — o Alert do sistema nao os conhece.
+    // tipo, o selo e o X ficam de fora — o Alert do sistema nao os conhece (la o cancelar segue como botao).
     if (opcoes === undefined) original(titulo, mensagem, botoes);
     else {
-      const { tipo, selo, ...doSistema } = opcoes;
+      const { tipo, selo, cancelarNoX, ...doSistema } = opcoes;
       original(titulo, mensagem, botoes, doSistema);
     }
   };
@@ -86,6 +86,7 @@ export function instalarDialogoNativo(deps: {
       cancelavel: opcoes?.cancelable !== false,
       tipo: opcoes?.tipo,
       selo: opcoes?.selo,
+      cancelarNoX: opcoes?.cancelarNoX,
     }).then((indice) => lista[indice]?.onPress?.());
   };
   alvo.alert = ((titulo: string, mensagem?: string, botoes?: any[], opcoes?: OpcoesDoAlert) => {
