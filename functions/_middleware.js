@@ -6,7 +6,7 @@
 export const FRASE = 'Tempo sem fila. Tempo pra vida.';
 export const DESCRICAO = 'Garanta sua vez de onde estiver. O app avisa quando está quase na hora, e você chega sem esperar.';
 export const TITULO_PADRAO = 'Vupth — Tempo sem fila. Tempo pra vida.';
-const CAPA = '/og.png?v=0087b0bf'; // DEC-268: endereço novo a cada capa nova, para o WhatsApp buscar de novo
+const CAPA = '/og.png?v=fcd4cda5'; // DEC-268: endereço novo a cada capa nova, para o WhatsApp buscar de novo
 const ESPERA_DA_API_MS = 3000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
