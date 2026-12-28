@@ -30,6 +30,11 @@ jest.mock('@hooks/usePagamentoAdiantado', () => ({
 jest.mock('@services/establishmentService', () => ({ establishmentService: { getHours: jest.fn() } }));
 jest.setTimeout(90000);
 
+// aviso-agendado-vaza (noite de 28/12): o "Agendado" sai 0,4 s depois de agendar. Todo teste que agenda com sucesso espera
+// o aviso antes de acabar; senão ele cai dentro do teste seguinte. O prazo folgado é para a máquina lenta.
+const esperarAgendado = (alerta: unknown = Alert.alert, texto: unknown = expect.any(String)) =>
+  waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', texto), { timeout: 10000 });
+
 const amanha = () => {
   const d = new Date();
   d.setDate(d.getDate() + 1);
@@ -122,7 +127,7 @@ describe('ScheduleModal — barra de encaixe', () => {
     // aviso-agendado: a tela sai primeiro; o "Agendado" vem depois que a janela fechou.
     expect(props.onAgendado).toHaveBeenCalled();
     expect(mockMedir.mock.calls).toEqual([['agendou', { antecedencia: 'amanha', cupom: 'nao' }]]);
-    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.stringMatching(/às 09:30/)));
+    await esperarAgendado(alerta, expect.stringMatching(/às 09:30/));
     // A ordem, e nao o relogio: com o PC carregado o adiamento ja tinha passado antes da conferencia e o teste
     // falhava sem defeito (teste no PC de 22/12, 104 s nesta suite). A tela sai antes do "Agendado".
     const aviso = alerta.mock.calls.findIndex(([titulo]) => titulo === 'Agendado');
@@ -146,7 +151,7 @@ describe('ScheduleModal — barra de encaixe', () => {
     });
     expect((intentionsService.create as jest.Mock).mock.calls[0][0]).toHaveProperty('tolerance_minutes', 60);
     // aviso-agendado: o "Agendado" adiado sai aqui, e nao no teste seguinte (CI do #296, linha do PAYMENT_PENDING).
-    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Agendado', expect.any(String)));
+    await esperarAgendado();
     (Alert.alert as jest.Mock).mockRestore();
   });
 
@@ -197,7 +202,7 @@ describe('ScheduleModal — barra de encaixe', () => {
     expect(intentionsService.create).toHaveBeenCalledTimes(1);
     agora.mockRestore();
     // aviso-agendado: o "Agendado" adiado sai aqui, e nao no teste seguinte.
-    await waitFor(() => expect(alerta).toHaveBeenCalledWith('Agendado', expect.any(String)));
+    await esperarAgendado(alerta);
     alerta.mockRestore();
   });
 
@@ -242,7 +247,7 @@ describe('ScheduleModal — barra de encaixe', () => {
       const tela = await tentarAs9(alerta);
 
       expect(tela.props.onClose).not.toHaveBeenCalled();
-      await waitFor(() => expect(tela.queryByTestId('horario-09:00')).toBeNull());
+      await waitFor(() => expect(!!tela.queryByTestId('horario-09:00')).toBe(false));
 
       (intentionsService.create as jest.Mock).mockResolvedValueOnce({ data: {} });
       fireEvent.press(tela.getByTestId('horario-10:00'));
@@ -252,6 +257,7 @@ describe('ScheduleModal — barra de encaixe', () => {
       const [dados] = (intentionsService.create as jest.Mock).mock.calls[1];
       expect(dados.serviceItemIds).toEqual(['s1']);
       expect(dados.desiredTime).toBe(as(10));
+      await esperarAgendado(alerta);
       alerta.mockRestore();
     });
 
@@ -411,7 +417,7 @@ describe('ScheduleModal — modo corte', () => {
     });
 
   it('dia liberado: vira "Agendar", agenda direto e não manda o pedido; "Assim que abrir" continua', async () => {
-    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     (intentionsService.create as jest.Mock).mockResolvedValue({ data: {} });
     mockAdiantado.mockReturnValue(true);
     agendaDeAmanha(true);
@@ -438,6 +444,8 @@ describe('ScheduleModal — modo corte', () => {
     );
     expect(onEscolher).not.toHaveBeenCalled();
     expect(onAgendado).toHaveBeenCalled();
+    await esperarAgendado(alerta);
+    alerta.mockRestore();
   });
 
   it('dia não liberado: segue como solicitação', async () => {
