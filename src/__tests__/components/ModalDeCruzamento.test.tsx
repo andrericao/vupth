@@ -1,6 +1,8 @@
 import { Alert } from 'react-native';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { ModalDeCruzamento } from '@components/ModalDeCruzamento';
 import { mostrarCruzamento } from '@utils/mostrarCruzamento';
@@ -50,11 +52,18 @@ const par = (status: string) => ({
   canRequestSwap: false,
 });
 
+// No App ele fica dentro do provedor das consultas: ao resolver o cruzamento, as listas sao buscadas de novo.
+const montar = () =>
+  renderWithProviders(
+    <QueryClientProvider client={new QueryClient()}>
+      <ModalDeCruzamento />
+    </QueryClientProvider>,
+  );
 const doPar = () => useCruzamentoStore.getState().par;
 let alerta: jest.SpyInstance;
 
 async function abrir(status = 'INTENTION', canRequestSwap = false) {
-  const tela = renderWithProviders(<ModalDeCruzamento />);
+  const tela = montar();
   mockPares.mockResolvedValue({ data: { pairs: [{ ...par(status), canRequestSwap }] } });
   await act(async () => {
     await mostrarCruzamento(['a', 'b']);
@@ -73,7 +82,7 @@ afterEach(() => alerta.mockRestore());
 
 describe('ModalDeCruzamento', () => {
   it('sem par, sem sessão ou sem rede, nada abre', async () => {
-    const tela = renderWithProviders(<ModalDeCruzamento />);
+    const tela = montar();
     mockPares.mockRejectedValue(new Error('sem rede'));
     await act(async () => { await mostrarCruzamento([]); });
     mockPares.mockResolvedValue({ data: { pairs: [] } });
