@@ -18,6 +18,17 @@ appId: ${APP_ID}
 - assertVisible:
     text: "lojadeteste.*Instagram"
     label: "03.02c · vê o Instagram da loja (DEC-405)"
+# faltas-de-teste, lote 6: o coracao so estava no jest. Marca aqui; no fim, depois de sair da loja, confere e desmarca.
+- assertVisible:
+    text: "Salvar nos favoritos"
+    label: "03.02d · a loja ainda não é favorita"
+- tapOn:
+    id: "favorite-button"
+    label: "03.02e · toca no coração"
+- extendedWaitUntil:
+    visible: "Remover dos favoritos"
+    timeout: ${10000 * LENTO}
+    label: "03.02f · a loja virou favorita"
 # conferencia-por-print (CLI-11, lote 2).
 - runFlow:
     file: ../apoio/para_o_andre.yaml
@@ -94,3 +105,13 @@ appId: ${APP_ID}
 - runFlow:
     file: ../apoio/abrir_a_loja.yaml
     label: "03.10 · volta para a loja (roda abrir_a_loja)"
+- assertVisible:
+    text: "Remover dos favoritos"
+    label: "03.11 · de volta à loja, ela segue favorita"
+- tapOn:
+    id: "favorite-button"
+    label: "03.12 · toca no coração de novo"
+- extendedWaitUntil:
+    visible: "Salvar nos favoritos"
+    timeout: ${10000 * LENTO}
+    label: "03.13 · deixou de ser favorita"

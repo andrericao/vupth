@@ -349,6 +349,9 @@ rodar() {
   local prazo="$ETAPA_PRAZO" verificada=1
   [ "$nome" = "00_atualizacao" ] && { prazo="$ATUALIZACAO_PRAZO"; verificada=0; }
   case "$nome" in 00b_*) prazo="$FUMACA_PRAZO" ;; esac
+  # A 05 espera a tolerancia de verdade passar: ~24min40s no Xiaomi. Na bateria 2026-12-24_220543 ela terminou com tudo
+  # verde e o prazo de 25 min a cortou no fim (rodou inteira de novo). So ela ganha 40 min.
+  case "$nome" in 05_*) [ "$prazo" -lt 2400 ] && prazo=2400 ;; esac
   PRAZO_USADO="$prazo"
   timeout -k 30 "$prazo" maestro "${MAESTRO_APARELHO[@]}" test \
     -e APP_ID="$APP_ID" -e API="$API" -e SENHA=Teste@123 -e COMMIT="$COMMIT_ACEITOS" \

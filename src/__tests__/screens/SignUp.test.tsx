@@ -92,6 +92,16 @@ describe('SignUp — e-mail vindo do login/esqueci e erros de 03/10', () => {
     expect(mockMedir).not.toHaveBeenCalled();
   });
 
+  // DEC-79: 64 letras com acento passam no app e estouram o limite do servidor.
+  it('senha longa demais para o servidor: mostra o motivo', async () => {
+    const motivo = 'A senha precisa ter de 6 a 64 caracteres (acentos contam dois).';
+    mockRegister.mockRejectedValue({ response: { status: 422, data: { code: 'PASSWORD_TOO_LONG', message: motivo } } });
+
+    await cadastrar('novo@vupth.com');
+
+    await waitFor(() => expect(alert).toHaveBeenCalledWith('Erro', motivo));
+  });
+
   it('EMAIL_NOT_FOUND no cadastro (não esperado): cai no texto padrão', async () => {
     mockRegister.mockRejectedValue({ response: { status: 404, data: { code: 'EMAIL_NOT_FOUND' } } });
 

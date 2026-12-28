@@ -43,6 +43,14 @@ appId: ${APP_ID}
     id: "horario-.*"
     index: 0
     label: "07.03 · toca em horario-.*"
+# O primeiro horario pode estar a poucos minutos: o agendamento entra logo na fila e some de "Meus agendamentos"
+# (bateria 2026-12-24_195939, 07.09: 20:30 marcado as 20:23). O segundo esta a mais de 30 min; tarde da noite pode nao
+# haver segundo, e fica o primeiro.
+- tapOn:
+    id: "horario-.*"
+    index: 1
+    optional: true
+    label: "07.03a · troca para o segundo horário, se houver"
 # tolerancia-do-agendamento (DEC-313): com o horario escolhido, a tolerancia aparece (30 min marcado).
 - assertVisible:
     id: "tolerancia-30"
