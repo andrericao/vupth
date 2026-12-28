@@ -527,6 +527,17 @@ describe('usePushRegistration — toque na notificação', () => {
     usePendenciaStore.getState().fechar();
   });
 
+  // aviso-de-horario-ocupado (DEC-515)
+  it('CUT_EXPIRED com SLOT_TAKEN: o toque leva aos horários do profissional; sem o motivo, não', () => {
+    renderHook(() => usePushRegistration());
+    const dados = { type: 'CUT_EXPIRED', cutRequestId: 'c1', establishmentId: 'e1', professionalId: 'p1' };
+    tocou?.(resposta('n40', 'default', dados));
+    expect(mockAbrirLoja).not.toHaveBeenCalled();
+    tocou?.(resposta('n41', 'default', { ...dados, reason: 'SLOT_TAKEN' }));
+    expect(mockAbrirLoja).toHaveBeenCalledWith('e1', 'p1');
+    expect(n.dismissNotificationAsync).toHaveBeenCalledWith('n41');
+  });
+
   it('PAYMENT_PENDING e PAYMENT_REFUSED (categoria PAGAR) abrem o pagamento do atendimento', () => {
     renderHook(() => usePushRegistration());
     tocou?.(resposta('n14', 'PAGAR', { type: 'PAYMENT_PENDING', attendanceId: 'a9' }));
@@ -561,10 +572,11 @@ describe('usePushRegistration — toque na notificação', () => {
 });
 
 describe('usePushRegistration — o que sobra (cobertura-98)', () => {
-  it('com o app aberto, o banner não sai (o aviso com OK já diz)', async () => {
+  // DEC-305: no Android a biblioteca publica a notificação se o banner OU a lista for true.
+  it('com o app aberto, nem banner nem notificação na barra (o modal já diz)', async () => {
     await expect(handlerDoModulo.handleNotification()).resolves.toEqual({
       shouldShowBanner: false,
-      shouldShowList: true,
+      shouldShowList: false,
       shouldPlaySound: true,
       shouldSetBadge: false,
     });

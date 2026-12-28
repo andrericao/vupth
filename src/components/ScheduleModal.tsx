@@ -7,7 +7,7 @@ import { VStack, HStack, Box, Text, Heading, Spinner } from "@gluestack-ui/theme
 import { Button } from "@components/Button";
 import { DaySelector } from "@components/DaySelector";
 import { CaixaDeModal } from "@components/CaixaDeModal";
-import { horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
+import { agendaEnvelheceu, comDiaDesligado, horariosDoDia, mensagemDoAgendamento, situacaoDoDia, AgendaPublica } from "@domain/schedule/encaixe";
 import { horariosOcupadosDeHoje } from "@domain/encaixe/horarios";
 import { formatClockTime } from "@domain/queue/types";
 import { HorariosDaLoja, horarioDeHoje } from "@domain/establishment/horarios";
@@ -81,6 +81,8 @@ export function ScheduleModal({
   const [horariosDaLoja, setHorariosDaLoja] = useState<HorariosDaLoja | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [agora, setAgora] = useState(0);
+  // Conta as recargas da agenda depois de uma recusa por horario ocupado.
+  const [recarga, setRecarga] = useState(0);
   const [ocupado, setOcupado] = useState<Date | null>(null);
 
   // A agenda e o horario da loja: uma leitura ao abrir.
@@ -92,14 +94,15 @@ export function ScheduleModal({
       establishmentService.getHours(establishmentId).then((r) => r.data).catch(() => null),
     ]).then(([a, h]) => {
       if (!vivo) return;
-      setAgenda(a);
-      setHorariosDaLoja(h);
+      // Na recarga que falha, fica o que ja estava: sem agenda, todo horario pareceria livre.
+      setAgenda((antes) => a ?? (recarga > 0 ? antes : null));
+      setHorariosDaLoja((antes) => h ?? (recarga > 0 ? antes : null));
       setAgora(Date.now());
     });
     return () => {
       vivo = false;
     };
-  }, [visible, professionalId, establishmentId]);
+  }, [visible, professionalId, establishmentId, recarga]);
 
   function close() {
     setSelectedDate(null);
@@ -108,6 +111,7 @@ export function ScheduleModal({
     setOcupado(null);
     // Ao reabrir, le de novo: "agora" zerado = carregando.
     setAgora(0);
+    setRecarga(0);
     onClose();
   }
 
@@ -205,6 +209,13 @@ export function ScheduleModal({
         Alert.alert("Cupom", mensagemDoCupom(error));
         return;
       }
+      // horario-ocupado-recusa (DEC-492): outra pessoa ficou com o horario. O dia e os servicos ficam; os horarios vem de novo.
+      if (agendaEnvelheceu(error?.response?.data?.code)) {
+        setHorario(null);
+        setRecarga((n) => n + 1);
+      }
+      // agenda-desligada-leva-a-solicitar (DEC-583): a janela fica aberta, com o horário escolhido, e passa a Solicitar.
+      if (error?.response?.data?.code === "AGENDA_NOT_ACCEPTING_NEW") setAgenda((a) => comDiaDesligado(a, horario));
       Alert.alert("Não foi possível agendar", mensagemDoAgendamento(error?.response?.status, error?.response?.data?.code));
     } finally {
       setEnviando(false);

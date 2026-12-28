@@ -37,6 +37,13 @@ appId: ${APP_ID}
       id: "fila-fechada-${PROF_ID}"
     timeout: ${90000 * LENTO}
     label: "08.03 · espera fila-fechada-${PROF_ID}"
+# fila-fechada-nao-diz-agora (DEC-585): com alguem na fila dele, a loja segue aberta, sem tempo de espera nem "sem espera".
+- assertVisible:
+    text: "Aberto agora"
+    label: "08.03a · a loja aparece aberta"
+- assertNotVisible:
+    text: "(~.*|sem espera|menor espera .*)"
+    label: "08.03b · não promete espera de uma fila fechada"
 
 # DEC-6 (02/10): na escolha do servico, so "Agendar" e "Mais opcoes" — o
 # pedido de corte mora no menu, e a troca (que poe na fila) nao aparece.
