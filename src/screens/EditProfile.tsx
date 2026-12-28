@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Alert, ScrollView } from "react-native";
+import { Alert, ScrollView, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { VStack, Text } from "@gluestack-ui/themed";
 
 import { ScreenHeader } from "@components/ScreenHeader";
 import { Input2 } from "@components/Input2";
@@ -21,6 +20,7 @@ const GENDER_LABELS: Record<string, string> = {
   OTHERS: "Outro",
 };
 
+/** No NativeWind (nativewind-no-app-de-teste, DEC-454). */
 export function EditProfile() {
   const navigation = useNavigation();
   const user = useAuthStore((s) => s.user);
@@ -81,74 +81,73 @@ export function EditProfile() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
-      <VStack flex={1} pb={30} px={16} bg="$brandBackground">
+    <ScrollView className="bg-vupth-background" contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <View className="flex-1 bg-vupth-background px-4 pb-[30px]" testID="tela-dados-pessoais">
         <ScreenHeader title="DADOS PESSOAIS" />
 
-        <VStack pt={24} flex={1}>
+        <View className="flex-1 pt-6">
+          <View className="gap-4">
+            <View className="gap-1">
+              <Text className="font-body text-sm text-vupth-textSecondary">Nome</Text>
+              <Input2 placeholder="Nome" value={firstName} onChangeText={setFirstName} />
+            </View>
 
-        <VStack gap="$4">
-          <VStack gap="$1">
-            <Text size="sm" color="$brandTextSecondary">Nome</Text>
-            <Input2 placeholder="Nome" value={firstName} onChangeText={setFirstName} />
-          </VStack>
+            <View className="gap-1">
+              <Text className="font-body text-sm text-vupth-textSecondary">Sobrenome</Text>
+              <Input2 placeholder="Sobrenome" value={lastName} onChangeText={setLastName} />
+            </View>
 
-          <VStack gap="$1">
-            <Text size="sm" color="$brandTextSecondary">Sobrenome</Text>
-            <Input2 placeholder="Sobrenome" value={lastName} onChangeText={setLastName} />
-          </VStack>
+            <View className="gap-1">
+              <Text className="font-body text-sm text-vupth-textSecondary">Telefone</Text>
+              <Input2
+                placeholder="11999998888"
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+              />
+            </View>
 
-          <VStack gap="$1">
-            <Text size="sm" color="$brandTextSecondary">Telefone</Text>
-            <Input2
-              placeholder="11999998888"
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
+            <View className="gap-1">
+              <Text className="font-body text-sm text-vupth-textSecondary">Data de nascimento</Text>
+              <Input2
+                placeholder="dd/mm/aaaa"
+                value={birthDate}
+                onChangeText={(t: string) => setBirthDate(maskDate(t))}
+                keyboardType="number-pad"
+                maxLength={10}
+                accessibilityLabel="Data de nascimento, dia, mês e ano"
+                testID="perfil-nascimento"
+              />
+            </View>
+
+            <View className="gap-1">
+              <Text className="font-body text-sm text-vupth-textSecondary">Gênero</Text>
+              <View className="gap-2">
+                {GENDER_OPTIONS.map((g) => (
+                  // Sem `h`: a altura fixa de 40 brigava com a altura minima de 54 do
+                  // Button — o botao era DESENHADO com 54, mas o layout reservava 40.
+                  // Com quatro opcoes a diferenca somava quase um botao, e o "Salvar"
+                  // subia por cima do "Outro" (print do Andre, 26/09).
+                  <Button
+                    key={g}
+                    title={GENDER_LABELS[g]}
+                    variant={gender === g ? "solid" : "outline"}
+                    onPress={() => setGender(g)}
+                  />
+                ))}
+              </View>
+            </View>
+          </View>
+
+          <View className="mt-8">
+            <Button
+              title={isSaving ? "Salvando..." : "Salvar"}
+              onPress={handleSave}
+              isDisabled={isSaving}
             />
-          </VStack>
-
-          <VStack gap="$1">
-            <Text size="sm" color="$brandTextSecondary">Data de nascimento</Text>
-            <Input2
-              placeholder="dd/mm/aaaa"
-              value={birthDate}
-              onChangeText={(t: string) => setBirthDate(maskDate(t))}
-              keyboardType="number-pad"
-              maxLength={10}
-              accessibilityLabel="Data de nascimento, dia, mês e ano"
-              testID="perfil-nascimento"
-            />
-          </VStack>
-
-          <VStack gap="$1">
-            <Text size="sm" color="$brandTextSecondary">Gênero</Text>
-            <VStack gap="$2">
-              {GENDER_OPTIONS.map((g) => (
-                // Sem `h`: a altura fixa de 40 brigava com a altura minima de 54 do
-                // Button — o botao era DESENHADO com 54, mas o layout reservava 40.
-                // Com quatro opcoes a diferenca somava quase um botao, e o "Salvar"
-                // subia por cima do "Outro" (print do Andre, 26/09).
-                <Button
-                  key={g}
-                  title={GENDER_LABELS[g]}
-                  variant={gender === g ? "solid" : "outline"}
-                  onPress={() => setGender(g)}
-                />
-              ))}
-            </VStack>
-          </VStack>
-        </VStack>
-
-        <VStack mt="$8">
-          <Button
-            title={isSaving ? "Salvando..." : "Salvar"}
-            onPress={handleSave}
-            isDisabled={isSaving}
-          />
-        </VStack>
-        </VStack>
-      </VStack>
+          </View>
+        </View>
+      </View>
     </ScrollView>
   );
 }
