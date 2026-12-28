@@ -60,8 +60,8 @@ import { usePushDiagnosticsStore } from "@stores/pushDiagnosticsStore";
 const PUSH_TOKEN_KEY = "vupth_push_token";
 // A chave "a caixa do sistema ja apareceu" e a tela 10 moram em ofertaDePush.
 
-// Push em foreground: banner/lista/som (o WS já cobre a UI in-app; o banner
-// reforça). Registrado uma vez no módulo.
+// Push em foreground: só o som e o modal (DEC-305); a notificação não vai para a barra.
+// Registrado uma vez no módulo.
 //
 // ⚠️ RESILIÊNCIA OTA: este arquivo pode carregar num binário SEM o módulo nativo
 // (ex.: OTA novo — que já tem este código — rodando sobre um APK antigo, buildado
@@ -70,11 +70,11 @@ const PUSH_TOKEN_KEY = "vupth_push_token";
 // deixa o resto do app (JS) rodar; push só funciona num build COM o módulo.
 try {
   Notifications.setNotificationHandler({
-    // Com o app aberto o push vira aviso com "OK" (listener abaixo): o banner
-    // sairia junto e diria a mesma coisa duas vezes.
+    // Com o app aberto o push vira modal (listener abaixo), sem notificacao na barra (DEC-305). Os dois campos em
+    // false: no Android o expo-notifications junta banner e lista, e um so em true publica a notificacao inteira.
     handleNotification: async () => ({
       shouldShowBanner: false,
-      shouldShowList: true,
+      shouldShowList: false,
       shouldPlaySound: true,
       shouldSetBadge: false,
     }),
