@@ -47,7 +47,7 @@ const consulta = (data: unknown[] | undefined, over: Record<string, unknown> = {
 
 // A fechada vem primeiro e a de menor espera por ultimo: a ordem da tela nao pode ser a que chegou.
 const FECHADA = loja('fechada', 'Barbearia do Porto', {
-  open_status: 'CLOSED', is_open: false, estimated_wait_minutes: null, distance_km: 0.2,
+  open_status: 'CLOSED', is_open: false, estimated_wait_minutes: null, distance_km: 0.2, available_professionals: 1,
 });
 const LONGE = loja('longe', 'Barbearia Central', { estimated_wait_minutes: 5, distance_km: 8 });
 const PERTO = loja('perto', 'Salão da Bia', {
@@ -128,6 +128,10 @@ describe('Lista de lojas, montada e tocada', () => {
     expect(tela.getByText('Nenhuma aberta agora')).toBeTruthy();
     expect(tela.queryByTestId('shortest-wait-shortcut')).toBeNull();
     expect(tela.getByTestId('establishment-fechada')).toBeTruthy();
+  });
+
+  it('a loja fechada sem profissional com serviço não aparece', () => {
+    expect(ordem(abrir(consulta([PERTO, { ...FECHADA, available_professionals: 0 }])))).toEqual(['perto']);
   });
 
   it('com a lista salva, ainda não confirmada, não diz a espera nem oferece o atalho (DEC-148)', () => {
