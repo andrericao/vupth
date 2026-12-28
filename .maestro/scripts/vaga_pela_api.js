@@ -31,12 +31,16 @@ function login(email) {
   return pedir("POST", "/auth/login", { email: email, password: SENHA }).tokens.access_token;
 }
 
+// cpf-do-cliente (DEC-522): com o Asaas ligado, a fila pede o CPF. O numero e de teste.
+function informarCpf(token) {
+  try { pedir("PUT", "/clients/me/cpf", { cpf: "52998224725" }, token); } catch (e) { console.log("CPF nao informado: " + e); }
+}
+
 function conta(email, nome) {
   pedir("POST", "/auth/register", { email: email, password: SENHA });
   var token = login(email);
   pedir("PATCH", "/profile/general-infos", { first_name: nome }, token);
-  // cpf-do-cliente (DEC-522): com o Asaas ligado, a fila pede o CPF. O numero e de teste.
-  try { pedir("PUT", "/clients/me/cpf", { cpf: "52998224725" }, token); } catch (e) { console.log("CPF nao informado: " + e); }
+  informarCpf(token);
   return token;
 }
 

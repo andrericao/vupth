@@ -25,7 +25,7 @@ onFlowComplete:
     label: "62.P1 · e-mails dos outros clientes"
 # Os dois da segunda desistência entram na limpeza por EMAIL_CONSULTA (o EXTRA da limpar_contas.js).
 - evalScript:
-    script: "${output.FRENTE_2 = 'vaga_f' + output.TAG + '@teste.com'; output.TRAS_2 = 'vaga_t' + output.TAG + '@teste.com'; output.EMAIL_CONSULTA = output.FRENTE_2 + ',' + output.TRAS_2}"
+    script: "${output.FRENTE_2 = 'client_o' + output.TAG + 'b@teste.com'; output.TRAS_2 = 'client_t' + output.TAG + 'b@teste.com'; output.EMAIL_CONSULTA = output.FRENTE_2 + ',' + output.TRAS_2}"
     label: "62.P2 · e-mails da segunda desistência"
 - runScript:
     file: ../scripts/vaga_pela_api.js
