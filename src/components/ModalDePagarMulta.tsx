@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
-import QRCode from "react-native-qrcode-svg";
 
-import { FUNDO_DO_QR } from "@components/ModalDePagamento";
+import { QrDoPix } from "@components/QrDoPix";
 import { COPIAR_PIX_FALHOU, mensagemDoErro } from "@domain/erros/mensagemDoErro";
 import { penaltyService, type PagamentoDaMulta } from "@services/penaltyService";
 import { useAuthStore } from "@stores/authStore";
@@ -101,10 +100,7 @@ function ConteudoDaMulta() {
               {pagamento.holder_name ? <Text style={{ color: cores.textSecondary, fontSize: fs(13) }}>Para: {pagamento.holder_name}</Text> : null}
               {codigo ? (
                 <>
-                  {/* tema-fixo: QR escuro sobre branco nos dois temas; o leitor do banco nao le o codigo invertido */}
-                  <View style={{ alignSelf: "center", padding: 8, backgroundColor: FUNDO_DO_QR, borderRadius: 12 }}>
-                    <QRCode value={codigo} size={180} color={cores.forest} backgroundColor={FUNDO_DO_QR} />
-                  </View>
+                  <QrDoPix codigo={codigo} />
                   <Pressable
                     onPress={copiar}
                     testID="pagar-multa-copiar"

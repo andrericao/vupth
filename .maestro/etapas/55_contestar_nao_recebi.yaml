@@ -1,0 +1,158 @@
+# Contestar o "não recebi" (contestar-nao-recebi, DEC-304): Atendimentos → pagamento pendente → Já paguei → o profissional
+# recusa → "Eu paguei: contestar" → motivo. NUNCA toca em "Enviar contestação": o envio manda um e-mail de verdade a
+# equipe do VUPTH. O envio (rota, corpo, erros) esta no jest (paymentService, ModalDePagamento).
+# env: API, SENHA, EMAIL_CLIENTE, EMAIL_PROF, ATENDIMENTO_ID
+appId: ${APP_ID}
+---
+# O lembrete "Pagamento pendente" abre sozinho uma vez a cada abertura do app e cobre as abas.
+- extendedWaitUntil:
+    visible:
+      id: "aviso-de-pendencia"
+    timeout: ${30000 * LENTO}
+    label: "55.00a · o lembrete do pagamento pendente aparece"
+- tapOn:
+    id: "pendencia-agora-nao"
+    label: "55.00b · Agora não fecha o lembrete"
+- tapOn:
+    text: "Atendimentos"
+    retryTapIfNoChange: true
+    label: "55.01 · toca em Atendimentos"
+- extendedWaitUntil:
+    visible:
+      id: "pagar-${ATENDIMENTO_ID}"
+    timeout: ${30000 * LENTO}
+    label: "55.02 · vê o pagamento pendente"
+- tapOn:
+    id: "pagar-${ATENDIMENTO_ID}"
+    label: "55.03 · abre o pagamento"
+- extendedWaitUntil:
+    visible:
+      id: "pix-ja-paguei"
+    timeout: ${30000 * LENTO}
+    label: "55.04 · vê o Já paguei"
+# Finalizar sem receber ja e o "Não recebi" do profissional (DEC-531): o refused_at vem preenchido desde o comeco, sem
+# push e sem recusa ao vivo (bateria 2026-12-26_191610).
+- assertVisible:
+    id: "contestar-nao-recebi"
+    label: "55.05 · finalizado sem receber, já pode contestar"
+- tapOn:
+    id: "pix-ja-paguei"
+    label: "55.06 · toca em Já paguei"
+- extendedWaitUntil:
+    visible: "Aguardando o profissional confirmar"
+    timeout: ${30000 * LENTO}
+    label: "55.07 · espera o profissional confirmar"
+- assertNotVisible:
+    id: "contestar-nao-recebi"
+    label: "55.07b · com o Já paguei esperando resposta, não há o que contestar"
+- runScript:
+    file: ../scripts/pagamento_pendente.js
+    env:
+      ACAO: "recusar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+      EMAIL_PROF: ${EMAIL_PROF}
+      ATENDIMENTO_ID: ${ATENDIMENTO_ID}
+    label: "55.08 · o profissional diz que não recebeu (API)"
+# O modal consulta de 5 em 5 s; o aviso da recusa ao vivo pode chegar por cima (um botao so).
+- repeat:
+    times: 12
+    while:
+      notVisible:
+        id: "contestar-nao-recebi"
+    commands:
+      - runFlow:
+          file: ../apoio/fechar_aviso.yaml
+    label: "55.09 · espera a recusa chegar à tela"
+- assertVisible:
+    id: "pix-recusado"
+    label: "55.10 · vê que o profissional não confirmou"
+- assertVisible:
+    id: "contestar-nao-recebi"
+    label: "55.11 · vê Eu paguei: contestar"
+- tapOn:
+    id: "contestar-nao-recebi"
+    label: "55.12 · abre o formulário"
+- assertVisible:
+    id: "contestar-nao-recebi-form"
+    label: "55.13 · vê o formulário"
+- assertVisible:
+    id: "contestar-nao-recebi-anexar"
+    label: "55.14 · pode anexar uma foto"
+- assertVisible:
+    id: "contestar-nao-recebi-arquivo"
+    label: "55.15 · pode anexar um arquivo"
+- tapOn:
+    id: "contestar-nao-recebi-motivo"
+    label: "55.16 · toca no motivo"
+- inputText:
+    text: "Paguei no Pix na hora"
+    label: "55.17 · escreve o motivo"
+- hideKeyboard:
+    label: "55.18 · fecha o teclado"
+- scrollUntilVisible:
+    element:
+      id: "contestar-nao-recebi-enviar"
+    timeout: ${15000 * LENTO}
+    label: "55.19 · o Enviar contestação está à vista"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "55_contestar_nao_recebi"
+      O_QUE: "O formulário Eu paguei: contestar, com o motivo, os dois anexos opcionais e os botões inteiros (contestar-nao-recebi)."
+    label: "55.19p · print do formulário"
+- tapOn:
+    id: "contestar-nao-recebi-voltar"
+    label: "55.20 · Voltar fecha o formulário, sem enviar"
+- extendedWaitUntil:
+    visible:
+      id: "contestar-nao-recebi"
+    timeout: ${10000 * LENTO}
+    label: "55.21 · o contestar continua lá"
+- assertNotVisible:
+    id: "contestacao-enviada"
+    label: "55.22 · nada foi enviado"
+# contestar-some-ao-fechar (DEC-304): a recusa vem gravada do servidor (refused_at). Antes, fechar o app apagava o caminho.
+- stopApp:
+    label: "55.23 · fecha o app"
+- launchApp:
+    permissions:
+      location: allow
+      notifications: deny
+    label: "55.24 · abre o app de novo, sem limpar"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "55.25 · fecha as caixas"
+# O lembrete "Pagamento pendente" abre sozinho uma vez a cada abertura do app e cobre as abas.
+- extendedWaitUntil:
+    visible:
+      id: "aviso-de-pendencia"
+    timeout: ${30000 * LENTO}
+    label: "55.25a · o lembrete do pagamento pendente aparece"
+- tapOn:
+    id: "pendencia-agora-nao"
+    label: "55.25b · Agora não fecha o lembrete"
+- tapOn:
+    text: "Atendimentos"
+    retryTapIfNoChange: true
+    label: "55.26 · volta a Atendimentos"
+- extendedWaitUntil:
+    visible:
+      id: "pagar-${ATENDIMENTO_ID}"
+    timeout: ${30000 * LENTO}
+    label: "55.27 · o pagamento segue pendente"
+- tapOn:
+    id: "pagar-${ATENDIMENTO_ID}"
+    label: "55.28 · abre o pagamento de novo"
+- extendedWaitUntil:
+    visible:
+      id: "contestar-nao-recebi"
+    timeout: ${30000 * LENTO}
+    label: "55.29 · ainda vê Eu paguei: contestar"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "55_contestar_depois_de_reabrir"
+      O_QUE: "Depois de fechar e abrir o app, o pagamento recusado ainda oferece Eu paguei: contestar (contestar-some-ao-fechar)."
+    label: "55.29p · print depois de reabrir"
