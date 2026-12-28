@@ -22,11 +22,17 @@ function pedir(metodo, url, corpo, token) {
   return r.body ? json(r.body) : null;
 }
 
+// cpf-do-cliente (DEC-522): com o Asaas ligado, a agenda pede o CPF. O numero e de teste. Quem ja informou, repete sem erro.
+function informarCpf(token) {
+  try { pedir("PUT", "/clients/me/cpf", { cpf: "52998224725" }, token); } catch (e) { console.log("CPF nao informado: " + e); }
+}
+
 if (ACAO === "esperar") {
   var ate = Number(output.MARCADO_EM) + 130000;
   while (Date.now() < ate) {}
 } else {
   var token = pedir("POST", "/auth/login", { email: EMAIL_CLIENTE, password: SENHA }).tokens.access_token;
+  informarCpf(token);
   var hoje = new Date();
   var partes = String(HORA).split(":");
   var quando = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1, Number(partes[0]), Number(partes[1]), 0, 0).toISOString();
