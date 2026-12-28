@@ -41,6 +41,7 @@ export const MENSAGEM_POR_CODIGO: Record<string, string> = {
   ESTABLISHMENT_NOBODY_WORKING: 'Nenhum profissional está atendendo agora.',
   PROFESSIONAL_NOT_FOUND: 'Não encontramos este profissional.',
   PROFESSIONAL_AGENDA_FULL: 'A agenda deste profissional está cheia.',
+  AGENDA_NOT_ACCEPTING_NEW: 'O profissional fechou a agenda deste dia. Você ainda pode solicitar o horário.',
   PROFESSIONAL_AGENDA_ONLY: 'Este profissional atende só por agendamento.',
   PROFESSIONAL_NOT_ACCEPTING_NEW: 'Este profissional não está aceitando novos clientes agora.',
   PROFESSIONAL_HAS_NO_SERVICE: 'Este profissional ainda não tem serviços.',
