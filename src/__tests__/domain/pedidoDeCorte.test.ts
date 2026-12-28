@@ -1,6 +1,8 @@
 import {
   desfechoDoPedido,
   pedidoDaResposta,
+  avisoDoPedidoAgendado,
+  precisaDoVigia,
   avisoDoPedidoEnviado,
   avisoDoPedidoNaoAceito,
   HORARIO_ESTIMADO,
@@ -31,6 +33,55 @@ const pedido: PedidoDeCorte = {
 const att = (over: Partial<ClientAttendance>) =>
   ({ id: 'a1', professionalId: 'p1', status: 'SCHEDULED', scheduledTime: '2026-09-25T20:02:00Z', ...over }) as ClientAttendance;
 
+// solicitar-nos-dois-modos (DEC-484): em quem só usa agenda, o aceite vira agendamento, até para hoje.
+describe('o pedido com dia e hora que vira agendamento', () => {
+  const QUANDO = CRIADO + 2 * 3600_000;
+  const comHora: PedidoDeCorte = { ...pedido, desejadoEm: QUANDO, expiraEm: QUANDO };
+  const marcado = (over = {}) => ({ professionalId: 'p1', desiredTime: new Date(QUANDO).toISOString(), ...over });
+  const vencido = QUANDO + FOLGA_DO_PRAZO_MS + 1;
+
+  it('o agendamento do mesmo profissional e horário = aceito, mesmo depois do prazo', () => {
+    expect(desfechoDoPedido(comHora, [], CRIADO, [marcado()])).toEqual({ tipo: 'agendado', quando: QUANDO });
+    expect(desfechoDoPedido(comHora, [], vencido, [marcado()]).tipo).toBe('agendado');
+  });
+
+  it('o mesmo instante escrito com outro fuso também vale', () => {
+    expect(desfechoDoPedido(comHora, [], CRIADO, [marcado({ desiredTime: '2026-09-25T19:00:00-03:00' })]).tipo).toBe('agendado');
+  });
+
+  it('agendamento de outro profissional ou de outro horário não responde este pedido', () => {
+    const outros = [marcado({ professionalId: 'p2' }), marcado({ desiredTime: new Date(QUANDO + 1800_000).toISOString() })];
+    expect(desfechoDoPedido(comHora, [], CRIADO, outros).tipo).toBe('aguardando');
+    expect(desfechoDoPedido(comHora, [], vencido, outros).tipo).toBe('sem_resposta');
+  });
+
+  it('sem saber dos agendamentos (leitura falhou), não diz que ninguém respondeu', () => {
+    expect(desfechoDoPedido(comHora, [], vencido, undefined).tipo).toBe('aguardando');
+    expect(desfechoDoPedido(comHora, [], vencido, []).tipo).toBe('sem_resposta');
+  });
+
+  it('já promovido para a fila = aceito', () => {
+    expect(desfechoDoPedido(comHora, [att({})], vencido, []).tipo).toBe('aceito');
+  });
+
+  it('guarda o horário que o servidor devolveu; "assim que abrir" fica sem', () => {
+    const ctx = { professionalId: 'p1', professionalName: 'Carlos', establishmentId: 'e1', establishmentName: 'B' };
+    const iso = new Date(QUANDO).toISOString();
+    expect(pedidoDaResposta({ id: 'x', desired_time: iso, expires_at: iso }, ctx, CRIADO)).toMatchObject({ desejadoEm: QUANDO, expiraEm: QUANDO });
+    expect(pedidoDaResposta({ id: 'x', desired_time: null }, ctx, CRIADO)).not.toHaveProperty('desejadoEm');
+  });
+
+  it('o aviso diz quem aceitou, para quando ficou e onde ver', () => {
+    const amanha = new Date(2026, 8, 26, 9, 30).getTime();
+    const hoje = new Date(2026, 8, 25, 10, 0).getTime();
+    expect(avisoDoPedidoAgendado(pedido, amanha, hoje)).toEqual({
+      titulo: 'Pedido aceito',
+      mensagem: 'Carlos aceitou. Seu horário ficou para amanhã às 09:30. Ele aparece em Atendimentos.',
+    });
+    expect(avisoDoPedidoAgendado({ professionalName: '' }, amanha, hoje).mensagem).toMatch(/^O profissional aceitou\./);
+  });
+});
+
 describe('o desfecho do pedido de corte', () => {
   it('atendimento vivo com o profissional do pedido = aceito', () => {
     const d = desfechoDoPedido(pedido, [att({})], CRIADO + 60_000);
@@ -54,6 +105,22 @@ describe('o desfecho do pedido de corte', () => {
   it('o aceite ganha do prazo: chegou tarde, ainda é aceito', () => {
     expect(desfechoDoPedido(pedido, [att({})], pedido.expiraEm! + 10 * 60_000).tipo).toBe('aceito');
   });
+
+  it('pedido de outro dia: estar hoje na fila do mesmo profissional não é o aceite', () => {
+    // O servidor manda o proprio horario pedido como prazo (Xiaomi, 26/12, 49.22): o prazo nao diz de que dia e.
+    const amanha = CRIADO + 24 * 3_600_000;
+    for (const deOutroDia of [{ ...pedido, expiraEm: null }, { ...pedido, expiraEm: amanha, paraOutroDia: true }])
+      for (const status of ['SCHEDULED', 'LATE', 'IN_PROGRESS', 'PAUSED'] as const)
+        expect(desfechoDoPedido(deOutroDia, [att({ status })], CRIADO + 60_000).tipo).toBe('aguardando');
+  });
+
+  it('pedido de outro dia vencido: encerra, sem dizer que foi aceito nem que ficou sem resposta', () => {
+    const deOutroDia = { ...pedido, expiraEm: CRIADO + 24 * 3_600_000, paraOutroDia: true };
+    const depois = deOutroDia.expiraEm + FOLGA_DO_PRAZO_MS + 1;
+    expect(precisaDoVigia(deOutroDia, CRIADO)).toBe(false);
+    expect(precisaDoVigia(deOutroDia, depois)).toBe(true);
+    expect(desfechoDoPedido(deOutroDia, [att({})], depois).tipo).toBe('encerrado');
+  });
 });
 
 describe('o pedido a partir da resposta do servidor', () => {
@@ -72,6 +139,14 @@ describe('o pedido a partir da resposta do servidor', () => {
   it('sem expires_at (backend anterior), vale o contrato antigo: 5 minutos a partir de agora', () => {
     const p = pedidoDaResposta({ id: 'cr1', created_at: null }, ctx, CRIADO);
     expect(p.expiraEm).toBe(CRIADO + 5 * 60_000);
+  });
+
+  it('o horário pedido diz se é de outro dia, mesmo com prazo; o de hoje e o "assim que abrir" não são', () => {
+    const resposta = (desired_time: string | null) =>
+      pedidoDaResposta({ id: 'cr1', created_at: '2026-09-25T15:00:00Z', expires_at: desired_time ?? '2026-09-25T15:05:00Z', desired_time }, ctx, 0);
+    expect(resposta('2026-09-26T15:00:00Z').paraOutroDia).toBe(true);
+    expect(resposta('2026-09-25T17:00:00Z').paraOutroDia).toBeUndefined();
+    expect(resposta(null).paraOutroDia).toBeUndefined();
   });
 
   it('expires_at nulo (DEC-27, pedido para outro dia): sem prazo, nunca vira "sem resposta"', () => {
