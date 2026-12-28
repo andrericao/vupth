@@ -1,0 +1,96 @@
+# solicitar-nos-dois-modos (DEC-484, André 23/12): quem só usa agenda segue a mesma regra. Dia não liberado: o cliente
+# solicita. O profissional aceita: vira agendamento, e o dia passa a agendar direto.
+# Precisa do Backend feat/solicitar-nos-dois-modos no staging; antes dele, a solicitação leva 409 no 53.06.
+# Continua na escolha de servicos, com o servico marcado. env: API, SENHA, EMAIL_PROF
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: "so-agenda"
+    label: "53.00 · vê o aviso de só agenda"
+- tapOn:
+    id: "primary-schedule"
+    label: "53.01 · toca em Agendar (a única ação de quem só usa agenda)"
+- tapOn:
+    text: "Dia \\d+"
+    index: 0
+    label: "53.02 · escolhe o primeiro dia depois de hoje (amanhã)"
+- extendedWaitUntil:
+    visible:
+      id: "agenda-nao-liberada"
+    timeout: ${30000 * LENTO}
+    label: "53.03 · dia não liberado"
+- tapOn:
+    id: "horario-.*"
+    index: 0
+    label: "53.04 · escolhe o primeiro horário"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "53_so_agenda_solicitar"
+      O_QUE: "Profissional que só usa agenda, dia não liberado: a janela diz Solicitar agendamento (DEC-484)."
+    label: "53.04p · print do Solicitar agendamento"
+- tapOn:
+    id: "confirmar-agendamento"
+    label: "53.05 · toca em Solicitar agendamento"
+- extendedWaitUntil:
+    visible: "Pedido enviado.*"
+    timeout: ${30000 * LENTO}
+    label: "53.06 · a solicitação foi enviada"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "53.07 · fecha o aviso"
+- runScript:
+    file: ../scripts/responder_pedido.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_PROF: ${EMAIL_PROF}
+      ACAO: accept
+    label: "53.08 · o profissional aceita (API)"
+- extendedWaitUntil:
+    visible: "(Pedido aceito|Pedido de atendimento aceito)"
+    timeout: ${60000 * LENTO}
+    label: "53.09 · o cliente fica sabendo do aceite"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "53_so_agenda_aceito"
+      O_QUE: "O aviso de que o pedido foi aceito, com o dia e a hora do agendamento."
+    label: "53.09p · print do aceite"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "53.10 · fecha o aviso"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "53.11 · fecha os avisos ao vivo"
+# Com uma solicitacao aceita, o dia agenda direto.
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    label: "53.12 · volta à loja de teste"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    label: "53.13 · escolhe o serviço de novo"
+- tapOn:
+    id: "primary-schedule"
+    label: "53.14 · toca em Agendar (a única ação de quem só usa agenda)"
+- tapOn:
+    text: "Dia \\d+"
+    index: 0
+    label: "53.15 · escolhe o primeiro dia depois de hoje (amanhã)"
+- extendedWaitUntil:
+    visible:
+      id: "barra-de-encaixe"
+    timeout: ${30000 * LENTO}
+    label: "53.16 · a barra de horários aparece"
+- assertNotVisible:
+    id: "agenda-nao-liberada"
+    label: "53.17 · o dia ficou liberado"
+- assertNotVisible:
+    text: "Solicitar agendamento"
+    label: "53.18 · sem Solicitar agendamento"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "53_so_agenda_liberado"
+      O_QUE: "O mesmo dia, depois do aceite: a janela diz Agendar, direto (DEC-484)."
+    label: "53.18p · print do dia liberado"
