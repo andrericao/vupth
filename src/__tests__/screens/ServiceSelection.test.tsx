@@ -61,6 +61,10 @@ jest.mock('@services/establishmentService', () => ({
 jest.mock('@services/intentionsService', () => ({
   intentionsService: { getPublicAgenda: jest.fn(() => Promise.resolve({ data: null })), create: jest.fn() },
 }));
+// cliente-em-duas-lojas (DEC-599): antes de agendar, a janela confere se cruza com outra loja. Aqui, nada cruza.
+jest.mock('@services/cruzamentoService', () => ({
+  cruzamentoService: { conferir: jest.fn(() => Promise.resolve({ data: { overlaps: [] } })) },
+}));
 // O snapshot da loja (WS) vem do cache do react-query, que a tela da loja
 // mantem; aqui nao ha loja atras — sem snapshot.
 let mockSnapshot: unknown = undefined;
