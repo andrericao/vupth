@@ -17,7 +17,8 @@
 //     (GET /attendances/{id}/no-show-status). Saida: output.PODE_MARCAR ("sim"|"nao"). Nao entra com o
 //     cliente; o token do profissional fica em output.TOKEN_PROF (um login so, por causa do 429).
 //   iniciar, finalizar: EMAIL_PROF — o profissional inicia, ou finaliza sem marcar que recebeu, o atendimento em aberto
-//     do cliente (telas-do-passo-a-passo, DEC-380)
+//     do cliente (telas-do-passo-a-passo, DEC-380). Opcionais: ATENDIMENTO_ID, quando o cliente tem mais de um em
+//     aberto (aviso-de-outro-atendimento, etapa 60); RECEBIDO "1" finaliza marcando que recebeu
 //   iniciar-sem-codigo: EMAIL_PROF, ATENDIMENTO_ID — o profissional inicia sem o codigo (DEC-303/441): o cliente
 //     recebe o START_WITHOUT_CODE
 //   ler-codigo: ATENDIMENTO_ID — o codigo que o servidor deu ao cliente. Saidas: output.CODIGO,
@@ -85,7 +86,8 @@ if (ACAO === "pode-marcar-falta") {
 } else if (ACAO === "iniciar" || ACAO === "finalizar") {
   var doCliente = pedir("GET", "/attendances/client/me", null, token) || [];
   var encerrados = ["FINISHED", "CANCELLED", "REMOVED", "NO_SHOW"];
-  var aberto = doCliente.filter(function (a) { return encerrados.indexOf(a.status) < 0; })[0];
+  var qual = typeof ATENDIMENTO_ID !== "undefined" && ATENDIMENTO_ID ? ATENDIMENTO_ID : null;
+  var aberto = doCliente.filter(function (a) { return encerrados.indexOf(a.status) < 0 && (!qual || a.id === qual); })[0];
   if (!aberto) throw new Error("o cliente nao tem atendimento em aberto");
   var tokenPro = pedir("POST", "/auth/login", { email: EMAIL_PROF, password: SENHA }).tokens.access_token;
   if (ACAO === "iniciar") {
@@ -94,7 +96,7 @@ if (ACAO === "pode-marcar-falta") {
     try { codigo = pedir("GET", "/attendances/" + aberto.id + "/start-code", null, token).code; } catch (e) { console.log("sem codigo de inicio: " + e); }
     pedir("PATCH", "/attendances/" + aberto.id + "/start", codigo ? { code: codigo } : null, tokenPro);
   }
-  else pedir("PATCH", "/attendances/" + aberto.id + "/finish", { payment_received: false }, tokenPro);
+  else pedir("PATCH", "/attendances/" + aberto.id + "/finish", { payment_received: typeof RECEBIDO !== "undefined" && RECEBIDO === "1" }, tokenPro);
 } else if (ACAO === "final") {
   // O da frente vai para o final: quem estava atras sobe (queda brusca, DEC-128; Backend 85730dc).
   pedir("PATCH", "/attendances/" + ATENDIMENTO_ID + "/move-to-end", null, token);
