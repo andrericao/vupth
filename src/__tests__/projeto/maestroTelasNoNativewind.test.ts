@@ -27,6 +27,23 @@ describe("Maestro 50 — telas no NativeWind", () => {
     }
   });
 
+  it("CPF e Alterar senha: três prints de cada, por textos que a tela tem", () => {
+    const apoio = ler(".maestro/apoio/print_dado_cadastral.yaml");
+    const lista = ler("src/screens/DadosCadastrais.tsx");
+    for (const [linha, ve, arquivo, nome] of [
+      ["CPF", "000.000.000-00", "EditCpf", "50_cpf_"],
+      ["Senha", "Confirmar nova senha", "EditPassword", "50_senha_"],
+    ]) {
+      expect(lista).toContain(`label="${linha}"`);
+      expect(ler(`src/screens/${arquivo}.tsx`)).toContain(`placeholder="${ve}"`);
+      expect(etapa.split(`VE: "${ve}"`)).toHaveLength(4);
+      for (const tom of ["claro", "escuro", "letra4"]) {
+        expect(etapa).toContain(`NOME: "${nome}${tom}_\${VERSAO_DA_TELA}"`);
+      }
+    }
+    expect(apoio).toContain("visible: ${VE}");
+  });
+
   it("Sistema: três prints, pelos ids da tela migrada", () => {
     const apoio = ler(".maestro/apoio/print_sistema.yaml");
     const tela = ler("src/screens/Sistema.tsx");

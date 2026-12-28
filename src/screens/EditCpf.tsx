@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { ScrollView, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { VStack, Text, ScrollView } from "@gluestack-ui/themed";
 
 import { ScreenHeader } from "@components/ScreenHeader";
 import { Input2 } from "@components/Input2";
@@ -17,6 +17,7 @@ const INVALIDO = "CPF inválido. Confira os números.";
 
 // cpf-do-cliente (DEC-520, 522 e 523). Com o Asaas ligado o CPF é exigido; desligado, é opcional. Serve para informar
 // e para trocar: o número guardado nunca volta do servidor, então o campo começa vazio.
+// No NativeWind (nativewind-no-app-de-teste, DEC-454).
 export function EditCpf() {
   const navigation = useNavigation();
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -48,16 +49,16 @@ export function EditCpf() {
   }
 
   return (
-    <ScrollView flex={1} bg="$brandBackground" contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-      <VStack flex={1} pb={30} px={16} bg="$brandBackground">
+    <ScrollView className="flex-1 bg-vupth-background" contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+      <View className="flex-1 bg-vupth-background px-4 pb-[30px]" testID="tela-cpf">
         <ScreenHeader title={exigido ? "CPF" : "CPF (opcional)"} />
-        <Text size="sm" color="$brandTextSecondary" mt="$4">
+        <Text className="mt-4 font-body text-sm text-vupth-textSecondary">
           {exigido
             ? TEXTO_DA_TELA_DO_CPF
             : "Vai ser usado para gerar a cobrança por Pix quando o pagamento pelo app estiver ligado."}
         </Text>
-        <VStack gap="$1" mt="$5">
-          <Text size="sm" color="$brandTextSecondary">CPF</Text>
+        <View className="mt-5 gap-1">
+          <Text className="font-body text-sm text-vupth-textSecondary">CPF</Text>
           <Input2
             placeholder="000.000.000-00"
             value={cpf}
@@ -72,16 +73,18 @@ export function EditCpf() {
             testID="campo-cpf"
           />
           {erro && (
-            <Text size="sm" color="$brandDanger" testID="erro-cpf">
+            <Text className="font-body text-sm text-vupth-danger" testID="erro-cpf">
               {erro}
             </Text>
           )}
-          <Text size="xs" color="$brandTextSecondary">
+          <Text className="font-body text-xs text-vupth-textSecondary">
             Fica guardado com criptografia. O profissional não vê.
           </Text>
-        </VStack>
-        <Button title="Salvar" mt="$8" onPress={salvar} isLoading={salvando} isDisabled={salvando} testID="salvar-cpf" />
-      </VStack>
+        </View>
+        <View className="mt-8">
+          <Button title="Salvar" onPress={salvar} isLoading={salvando} isDisabled={salvando} testID="salvar-cpf" />
+        </View>
+      </View>
     </ScrollView>
   );
 }
