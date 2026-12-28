@@ -217,6 +217,61 @@ describe('ScheduleModal — barra de encaixe', () => {
     alerta.mockRestore();
   });
 
+  // horario-ocupado-recusa (DEC-492)
+  describe('o horário foi ocupado enquanto a pessoa escolhia (409 AGENDA_SLOT_TAKEN)', () => {
+    const as = (h: number) => new Date(new Date(amanha()).setHours(h, 0, 0, 0)).toISOString();
+
+    async function tentarAs9(alerta: jest.SpyInstance) {
+      (intentionsService.create as jest.Mock).mockRejectedValueOnce({ response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } });
+      const tela = abrir();
+      await act(async () => {});
+      fireEvent.press(tela.getAllByRole('button')[1]);
+      fireEvent.press(await tela.findByTestId('horario-09:00'));
+      await act(async () => {
+        fireEvent.press(tela.getByTestId('confirmar-agendamento'));
+      });
+      expect(alerta).toHaveBeenCalledWith('Não foi possível agendar', 'Este horário acabou de ser ocupado. Escolha outro.');
+      return tela;
+    }
+
+    it('avisa, busca os horários de novo e agenda outro com os mesmos serviços', async () => {
+      const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      (intentionsService.getPublicAgenda as jest.Mock)
+        .mockResolvedValueOnce({ data: { frame: null, blocks: [] } })
+        .mockResolvedValue({ data: { frame: null, blocks: [{ start: as(9), durationMinutes: 60, type: 'INTENTION' }] } });
+      const tela = await tentarAs9(alerta);
+
+      expect(tela.props.onClose).not.toHaveBeenCalled();
+      await waitFor(() => expect(tela.queryByTestId('horario-09:00')).toBeNull());
+
+      (intentionsService.create as jest.Mock).mockResolvedValueOnce({ data: {} });
+      fireEvent.press(tela.getByTestId('horario-10:00'));
+      await act(async () => {
+        fireEvent.press(tela.getByTestId('confirmar-agendamento'));
+      });
+      const [dados] = (intentionsService.create as jest.Mock).mock.calls[1];
+      expect(dados.serviceItemIds).toEqual(['s1']);
+      expect(dados.desiredTime).toBe(as(10));
+      alerta.mockRestore();
+    });
+
+    it('a busca nova falhou: ficam os horários que já apareciam, e nenhum escolhido', async () => {
+      const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      (intentionsService.getPublicAgenda as jest.Mock)
+        .mockResolvedValueOnce({ data: { frame: null, blocks: [{ start: as(10), durationMinutes: 60, type: 'INTENTION' }] } })
+        .mockRejectedValue(new Error('Network Error'));
+      const tela = await tentarAs9(alerta);
+
+      await waitFor(() => expect(intentionsService.getPublicAgenda).toHaveBeenCalledTimes(2));
+      await act(async () => {});
+      expect(tela.getByTestId('horario-09:00')).toBeTruthy();
+      expect(tela.queryByTestId('horario-10:00')).toBeNull();
+      fireEvent.press(tela.getByTestId('confirmar-agendamento'));
+      expect(intentionsService.create).toHaveBeenCalledTimes(1);
+      alerta.mockRestore();
+    });
+  });
+
   it('pagamento pendente (409 PAYMENT_PENDING, CLI-30): fecha e mostra o aviso com o "Pagar"', async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { usePendenciaStore } = require('@stores/pendenciaStore');
@@ -494,6 +549,36 @@ describe('ScheduleModal — o que sobra (cobertura-98)', () => {
     expect(await t.findByTestId('horario-09:00')).toBeTruthy();
     expect(t.queryByTestId('agenda-nao-liberada')).toBeNull();
     expect(t.queryByText('Solicitar agendamento')).toBeNull();
+  });
+
+  // agenda-desligada-leva-a-solicitar (DEC-583): o profissional desligou a agenda do dia com esta janela aberta.
+  it.each([
+    ['Agendar', 'onSolicitar', 'Solicitar agendamento'],
+    ['pedido de corte', 'corte', 'Solicitar'],
+  ])('%s, com a agenda desligada no meio: avisa, continua aberto com o horário e passa a solicitar', async (_caso, janela, botao) => {
+    horas({ closed: false, opens: '09:00', closes: '11:00' });
+    agendaComDia({ closed: false, store_open: true, agenda_released: true });
+    (intentionsService.create as jest.Mock).mockRejectedValue({ response: { status: 409, data: { code: 'AGENDA_NOT_ACCEPTING_NEW' } } });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const pedir = jest.fn();
+    const t = abrir(janela === 'corte' ? { corte: { onEscolher: pedir } } : { onSolicitar: pedir });
+    await act(async () => {});
+    fireEvent.press(t.getByLabelText(`Dia ${amanha().getDate()}`));
+    fireEvent.press(await t.findByTestId('horario-09:00'));
+    await act(async () => {
+      fireEvent.press(t.getByTestId('confirmar-agendamento'));
+    });
+    expect(alerta).toHaveBeenCalledWith('Não foi possível agendar', 'O profissional fechou a agenda deste dia. Você ainda pode solicitar o horário.');
+    expect(t.props.onClose).not.toHaveBeenCalled();
+    expect(pedir).not.toHaveBeenCalled(); // nada é pedido sozinho
+    expect(within(t.getByTestId('confirmar-agendamento')).getByText(botao)).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.press(t.getByTestId('confirmar-agendamento'));
+    });
+    expect((pedir.mock.calls[0] as [Date])[0].getHours()).toBe(9);
+    expect(intentionsService.create).toHaveBeenCalledTimes(1);
+    alerta.mockRestore();
   });
 
   it('o serviço não cabe no dia: diz que não há horário livre', async () => {
