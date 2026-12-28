@@ -85,7 +85,21 @@ describe('PortaoDosTermos', () => {
     const { findByTestId, queryByTestId } = montar();
     fireEvent.press(await findByTestId('portao-dos-termos-li'));
     await waitFor(() => expect(registrar).toHaveBeenCalledWith(VERSAO_DOS_TERMOS));
-    await waitFor(() => expect(queryByTestId('portao-dos-termos')).toBeNull());
+    await waitFor(() => expect(!!queryByTestId('portao-dos-termos')).toBe(false));
+  });
+
+  // espera-que-imprime-a-tela: na noite de 27/12 a tela ainda estava aberta na primeira checagem, e o teste caiu.
+  it('"Li" com o servidor demorando a responder: a tela fica e depois sai', async () => {
+    buscar.mockResolvedValueOnce({ version: VERSAO_DOS_TERMOS, required: true });
+    buscar.mockImplementation(
+      () => new Promise((r) => setTimeout(() => r({ version: VERSAO_DOS_TERMOS, required: false }), 200)),
+    );
+    registrar.mockResolvedValue(undefined);
+    const { findByTestId, queryByTestId } = montar();
+    fireEvent.press(await findByTestId('portao-dos-termos-li'));
+    await waitFor(() => expect(registrar).toHaveBeenCalledWith(VERSAO_DOS_TERMOS));
+    expect(!!queryByTestId('portao-dos-termos')).toBe(true);
+    await waitFor(() => expect(!!queryByTestId('portao-dos-termos')).toBe(false));
   });
 
   it('o 409 de versão velha pede para fechar e abrir o app; a tela fica', async () => {
