@@ -154,7 +154,9 @@ jobs:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           SUBJECT="$(printf '%s\n' "$COMMIT_MSG" | head -n1)"
-          eas update --branch preview --platform android --message "$SUBJECT" --non-interactive
+          # ota-preview-com-o-ambiente (28/12): sem o ambiente do EAS, as variaveis criadas no Expo (a medicao, DEC-490, e o
+          # DSN do Sentry) nao entravam no pacote. O que vem de la se soma ao env deste passo; a API segue staging.
+          eas update --branch preview --environment preview --platform android --message "$SUBJECT" --non-interactive
 
       - name: Publish OTA (main -> production)
         if: github.ref == 'refs/heads/main' && steps.guarda.outcome == 'success'
