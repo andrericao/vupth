@@ -12,7 +12,6 @@ jest.mock('@services/penaltyService', () => ({
 }));
 const mockCopiar = jest.fn();
 jest.mock('@utils/copiar', () => ({ copiarTexto: (...a: unknown[]) => mockCopiar(...a) }));
-jest.mock('react-native-qrcode-svg', () => 'QRCode');
 
 const pagamento = (status: string) => ({ data: { id: 'p1', amount: '8.00', status, pix_copy_paste: '000201pix', holder_name: 'Vupth' } });
 
@@ -40,6 +39,25 @@ describe('ModalDePagarMulta (pagar-multa-avulso)', () => {
     fireEvent.press(t.getByTestId('pagar-multa-copiar'));
     await waitFor(() => expect(mockCopiar).toHaveBeenCalledWith('000201pix'));
     expect(await t.findByText('Copiado')).toBeTruthy();
+  });
+
+  // varredura-de-qa (DEC-488): sem copiar, o botao nao pode dizer que copiou.
+  it('copiar falhou: avisa e não diz Copiado; tocar de novo copia e o aviso sai (DEC-512)', async () => {
+    mockPay.mockResolvedValue(pagamento('PENDING'));
+    mockCopiar.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const t = renderWithProviders(<ModalDePagarMulta />);
+    act(() => useMultaStore.getState().abrir());
+    const copiar = await t.findByTestId('pagar-multa-copiar');
+    await act(async () => {
+      fireEvent.press(copiar);
+    });
+    expect(mockCopiar).toHaveBeenCalledTimes(1);
+    expect(t.queryByText('Copiado')).toBeNull();
+    expect(t.getByText('Copiar o código Pix')).toBeTruthy();
+    expect(t.getByText('Não foi possível copiar. Tente de novo.')).toBeTruthy();
+    fireEvent.press(t.getByTestId('pagar-multa-copiar'));
+    expect(await t.findByText('Copiado')).toBeTruthy();
+    expect(t.queryByTestId('pagar-multa-copiar-erro')).toBeNull();
   });
 
   it('acompanha o pagamento e confirma quando cai', async () => {

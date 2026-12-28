@@ -3,6 +3,8 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
 import { QueueStatus } from '@screens/QueueStatus';
+import { recusaAoEntrar } from '@domain/queue/entrarNaFila';
+import { rescheduleErrorMessage } from '@domain/queue/types';
 
 // cobertura-98 (08/10): entrar na fila — o servidor sem acordar, a loja fechada
 // com o "Solicitar atendimento", a fila fechada do profissional e os outros erros.
@@ -16,8 +18,18 @@ const mockAdicionar = jest.fn();
 const mockWait = jest.fn();
 const mockJoin = jest.fn();
 const mockHistorico = jest.fn();
+// A fila do aparelho, como o store a guarda: a entrada a cria sem id.
+let mockFila: Record<string, unknown> | null = null;
 let mockParams: Record<string, unknown> = {};
 
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+const mockMedirRecusa = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+  medirRecusa: (...a: unknown[]) => mockMedirRecusa(...a),
+}));
 // A chave do codigo de inicio (DEC-375) vem do /features/me por react-query: aqui, desligada.
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn().mockResolvedValue('1'), setItemAsync: jest.fn() }));
@@ -58,9 +70,12 @@ jest.mock('@stores/authStore', () => ({
 }));
 jest.mock('@stores/ratedStore', () => ({ useRatedStore: (sel: (s: unknown) => unknown) => sel({ ids: [] }) }));
 jest.mock('@stores/queueStore', () => {
-  const estado = { leaveQueue: () => mockLeave(), updateQueue: (...a: unknown[]) => mockUpdate(...a) };
+  const estado = {
+    leaveQueue: () => { mockFila = null; return mockLeave(); },
+    updateQueue: (...a: unknown[]) => { mockFila = { ...mockFila, ...(a[0] as object) }; return mockUpdate(...a); },
+  };
   const useQueueStore = (sel: (s: unknown) => unknown) => sel(estado);
-  useQueueStore.getState = () => ({ ...estado, joinQueue: (...a: unknown[]) => mockJoin(...a), activeQueue: null });
+  useQueueStore.getState = () => ({ ...estado, joinQueue: (...a: unknown[]) => { mockFila = a[0] as Record<string, unknown>; return mockJoin(...a); }, activeQueue: mockFila });
   return { useQueueStore };
 });
 jest.mock('@components/SwapOffersModal', () => ({ SwapOffersModal: () => null }));
@@ -75,6 +90,7 @@ let alertSpy: jest.SpyInstance;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFila = null;
   alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   mockParams = {
     professionalId: 'p1',
@@ -95,7 +111,29 @@ describe('QueueStatus — entrar na fila', () => {
   it('entra: cria o atendimento e guarda o id', async () => {
     renderWithProviders(<QueueStatus />);
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith({ attendanceId: 'a9' }));
-    expect(mockCreate.mock.calls[0][0]).toHaveProperty('scheduledTime');
+    // testes-entrar-na-fila: o corpo inteiro, e a fila otimista que a tela mostra enquanto o servidor responde.
+    expect(mockCreate.mock.calls).toEqual([[
+      { professionalId: 'p1', establishmentId: 'e1', serviceItemIds: ['s1'], scheduledTime: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/) },
+      'tk',
+    ]]);
+    expect(mockJoin.mock.calls).toEqual([[expect.objectContaining({ professionalId: 'p1', establishmentName: 'Barbearia', status: 'SCHEDULED' })]]);
+    expect(mockFila).toMatchObject({ attendanceId: 'a9' });
+    expect(mockLeave).not.toHaveBeenCalled();
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it('mede a entrada só depois de o servidor criar: faixa de espera e cupom', async () => {
+    mockParams.estimatedWaitMinutes = 45;
+    mockParams.couponCampaignId = 'cp1';
+    const { unmount } = renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockMedir.mock.calls).toEqual([['entrou_na_fila', { espera: '30_a_60', cupom: 'sim' }]]));
+    unmount();
+    mockMedir.mockClear();
+    delete mockParams.estimatedWaitMinutes;
+    delete mockParams.couponCampaignId;
+    renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockMedir.mock.calls).toEqual([['entrou_na_fila', { espera: 'sem_previsao', cupom: 'nao' }]]));
+    expect(mockMedirRecusa).not.toHaveBeenCalled();
   });
 
   // cupom-em-configuracoes: o cupom escolhido na selecao vai no corpo do atendimento.
@@ -118,6 +156,8 @@ describe('QueueStatus — entrar na fila', () => {
     renderWithProviders(<QueueStatus />);
     await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Cupom', 'Este cupom não está valendo. Escolha outro ou siga sem cupom.'));
     expect(mockGoBack).toHaveBeenCalled();
+    expect(mockMedirRecusa).toHaveBeenCalledWith({ response: { status: 422, data: { code: 'COUPON_NOT_ACTIVE' } } });
+    expect(mockMedir).not.toHaveBeenCalled();
   });
 
   it('agendar manda o horário pedido', async () => {
@@ -125,6 +165,53 @@ describe('QueueStatus — entrar na fila', () => {
     renderWithProviders(<QueueStatus />);
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     expect(mockCreate.mock.calls[0][0]).toHaveProperty('targetTime', '2026-10-08T18:00:00.000Z');
+    // Com horário pedido, o "agora" não vai junto: o servidor escolheria um dos dois.
+    expect(mockCreate.mock.calls[0][0]).not.toHaveProperty('scheduledTime');
+  });
+
+  // fila-sem-atendimento (varredura 13): voltar durante o "Entrando na fila...".
+  describe('saiu da tela no meio da entrada', () => {
+    const adiado = <T,>() => {
+      let resolver!: (v: T) => void;
+      const promessa = new Promise<T>((r) => { resolver = r; });
+      return { promessa, resolver };
+    };
+
+    it('antes de o servidor responder: não cria e a fila sai do aparelho', async () => {
+      const espera = adiado<boolean>();
+      mockWait.mockReturnValue(espera.promessa);
+      const { unmount } = renderWithProviders(<QueueStatus />);
+      await waitFor(() => expect(mockWait).toHaveBeenCalled());
+      unmount();
+      await act(async () => espera.resolver(false));
+      expect(mockCreate).not.toHaveBeenCalled();
+      expect(mockLeave).toHaveBeenCalledTimes(1);
+      expect(mockFila).toBeNull();
+    });
+
+    it('com o atendimento criado: guarda o id', async () => {
+      const criar = adiado<unknown>();
+      mockCreate.mockReturnValue(criar.promessa);
+      const { unmount } = renderWithProviders(<QueueStatus />);
+      await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+      unmount();
+      await act(async () => criar.resolver({ data: { id: 'a9' } }));
+      expect(mockUpdate).toHaveBeenCalledWith({ attendanceId: 'a9' });
+      expect(mockLeave).not.toHaveBeenCalled();
+    });
+
+    it('já em outra fila: a resposta atrasada não mexe nela', async () => {
+      const criar = adiado<unknown>();
+      mockCreate.mockReturnValue(criar.promessa);
+      const { unmount } = renderWithProviders(<QueueStatus />);
+      await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+      unmount();
+      const outra = { attendanceId: 'b1', professionalId: 'p2' };
+      mockFila = outra;
+      await act(async () => criar.resolver({ data: { id: 'a9' } }));
+      expect(mockUpdate).not.toHaveBeenCalled();
+      expect(mockFila).toBe(outra);
+    });
   });
 
   it('o servidor sem acordar: limpa a fila e diz para tentar de novo', async () => {
@@ -138,7 +225,9 @@ describe('QueueStatus — entrar na fila', () => {
   it('a fila fechada do profissional avisa e volta no "Entendi"', async () => {
     mockCreate.mockRejectedValue({ response: { status: 409, data: { code: 'PROFESSIONAL_NOT_ACCEPTING_NEW' } } });
     renderWithProviders(<QueueStatus />);
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Fila fechada', expect.any(String), expect.any(Array)));
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Fila fechada', recusaAoEntrar({ response: { data: { code: 'PROFESSIONAL_NOT_ACCEPTING_NEW' } } }).mensagem, [expect.objectContaining({ text: 'Entendi' })]));
+    expect(mockFila).toBeNull();
+    expect(mockGoBack).not.toHaveBeenCalled();
     const botoes = alertSpy.mock.calls[0][2] as { onPress: () => void }[];
     botoes[0].onPress();
     expect(mockGoBack).toHaveBeenCalled();
@@ -146,28 +235,59 @@ describe('QueueStatus — entrar na fila', () => {
 
   it('outro erro mostra a mensagem do servidor', async () => {
     mockCreate.mockRejectedValue({ response: { status: 500, data: { message: 'Falhou' } } });
-    const { findByText } = renderWithProviders(<QueueStatus />);
+    const { findByText, queryByText } = renderWithProviders(<QueueStatus />);
     expect(await findByText('Falhou')).toBeTruthy();
+    // Nada foi criado: a fila sai do aparelho, a pessoa fica na tela, e não se oferece o pedido da loja fechada.
+    expect(mockFila).toBeNull();
+    expect(mockGoBack).not.toHaveBeenCalled();
+    expect(queryByText('Solicitar atendimento')).toBeNull();
   });
 
   it('erro sem mensagem usa a do erro, ou a padrão', async () => {
     mockCreate.mockRejectedValue({});
-    const { findByText } = renderWithProviders(<QueueStatus />);
-    expect(await findByText('Erro ao entrar na fila')).toBeTruthy();
+    const semNada = renderWithProviders(<QueueStatus />);
+    expect(await semNada.findByText('Erro ao entrar na fila')).toBeTruthy();
+    semNada.unmount();
+    // Texto técnico não vai à tela.
+    mockCreate.mockRejectedValue(new TypeError("Cannot read property 'id' of undefined"));
+    const tecnico = renderWithProviders(<QueueStatus />);
+    expect(await tecnico.findByText('Erro ao entrar na fila')).toBeTruthy();
+    expect(tecnico.queryByText(/Cannot read/)).toBeNull();
   });
 
   it('agendamento recusado explica pelo código', async () => {
     mockParams.targetTime = '2026-10-08T18:00:00.000Z';
     mockCreate.mockRejectedValue({ response: { status: 422, data: { code: 'X' } } });
-    const { findByText } = renderWithProviders(<QueueStatus />);
-    expect(await findByText('Voltar')).toBeTruthy();
+    const { findByText, queryByText } = renderWithProviders(<QueueStatus />);
+    expect(await findByText(rescheduleErrorMessage(422, 'X'))).toBeTruthy();
+    expect(queryByText('Erro ao entrar na fila')).toBeNull();
+    expect(mockFila).toBeNull();
+  });
+
+  // erro-ao-agendar-diz-reagendar: quem agenda pela primeira vez não pode ler "reagendar".
+  it.each([
+    ['sem rede', new Error('Network Error'), 'Sem conexão com o servidor. Confira a sua internet.'],
+    ['com ele mesmo (422)', { response: { status: 422, data: { code: 'SELF_BOOKING_NOT_ALLOWED' } } }, 'Você não pode marcar um horário com você mesmo. Escolha outro profissional.'],
+    ['sem explicação', { response: { status: 409, data: {} } }, 'Não foi possível agendar. Tente novamente.'],
+    ['horário ocupado', { response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } }, 'Este horário acabou de ser ocupado. Escolha outro.'],
+    ['a fila já prevê', { response: { status: 422, data: { code: 'QUEUE_TARGET_NOT_FEASIBLE' } } }, 'A fila já prevê te atender nesse horário ou depois. Escolha um horário mais adiante.'],
+    ['horário passado', { response: { status: 400, data: { code: 'INVALID_ARGUMENT' } } }, 'Horário inválido. Escolha um horário no futuro.'],
+  ])('agendamento recusado, %s: diz o que aconteceu', async (_caso, erro, texto) => {
+    mockParams.targetTime = '2026-10-08T18:00:00.000Z';
+    mockCreate.mockRejectedValue(erro);
+    const { findByText, queryByText } = renderWithProviders(<QueueStatus />);
+    expect(await findByText(texto)).toBeTruthy();
+    expect(queryByText(/reagendar/)).toBeNull();
   });
 
   it('"Voltar" na tela de erro limpa a fila e volta', async () => {
     mockCreate.mockRejectedValue({ response: { status: 500, data: { message: 'Falhou' } } });
     const { findByText } = renderWithProviders(<QueueStatus />);
-    fireEvent.press(await findByText('Voltar'));
-    expect(mockGoBack).toHaveBeenCalled();
+    const voltar = await findByText('Voltar');
+    mockLeave.mockClear();
+    fireEvent.press(voltar);
+    expect(mockLeave).toHaveBeenCalledTimes(1);
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -183,7 +303,8 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
       { professionalId: 'p1', establishmentId: 'e1', serviceItemIds: ['s1'] },
       'tk',
     ));
-    await waitFor(() => expect(mockAdicionar).toHaveBeenCalled());
+    await waitFor(() => expect(mockAdicionar.mock.calls).toEqual([[expect.objectContaining({ id: 'c1', professionalName: 'Carlos', establishmentName: 'Barbearia' })]]));
+    expect(mockMedir.mock.calls).toEqual([['solicitou', { tipo: 'atendimento' }]]);
     // Guia de texto §4.6: título que diz o fato, quem responde e até quando, e "Ok".
     expect(alertSpy).toHaveBeenLastCalledWith(
       'Pedido enviado',
@@ -201,7 +322,9 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     await act(async () => {
       fireEvent.press(botao);
     });
-    await waitFor(() => expect(mockAdicionar).toHaveBeenCalled());
+    await waitFor(() => expect(mockAdicionar.mock.calls).toEqual([[expect.objectContaining({ professionalName: '', establishmentName: '' })]]));
+    // O aviso não pode sair com "undefined" no lugar do nome.
+    expect(JSON.stringify(alertSpy.mock.calls)).not.toContain('undefined');
   });
 
   it('o 409 antigo diz que a loja está aberta', async () => {
@@ -212,7 +335,10 @@ describe('QueueStatus — loja fechada: Pedir corte', () => {
     await act(async () => {
       fireEvent.press(botao);
     });
-    await waitFor(() => expect(alertSpy).toHaveBeenLastCalledWith('Erro', expect.stringContaining('aberta')));
+    await waitFor(() => expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'A loja está aberta agora — tente entrar na fila normalmente.'));
+    // O pedido não existe: nada é guardado, e a pessoa fica na tela.
+    expect(mockAdicionar).not.toHaveBeenCalled();
+    expect(mockGoBack).not.toHaveBeenCalled();
   });
 
   it('outro erro mostra a mensagem do servidor, ou a padrão', async () => {
@@ -294,6 +420,21 @@ describe('QueueStatus — pagamento pendente (CLI-30)', () => {
     expect(mockLeave).toHaveBeenCalled();
     expect(mockGoBack).toHaveBeenCalled();
     usePendenciaStore.getState().fechar();
+  });
+});
+
+// cpf-do-cliente (DEC-522): o app ainda nao sabia que o CPF era exigido; quem decide e o servidor.
+describe('QueueStatus — falta o CPF', () => {
+  it('409 CPF_REQUIRED: limpa a fila, avisa, acende a bolinha e volta', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { useCpfStore } = require('@stores/cpfStore');
+    mockCreate.mockRejectedValue({ response: { status: 409, data: { code: 'CPF_REQUIRED' } } });
+    renderWithProviders(<QueueStatus />);
+    await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
+    expect(mockLeave).toHaveBeenCalled();
+    expect(alertSpy.mock.calls.map((c: unknown[]) => c[0])).toEqual(['Informe o seu CPF']);
+    expect(useCpfStore.getState().situacao).toEqual({ required: true, informed: false });
+    useCpfStore.getState().definir(null);
   });
 });
 

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
-import QRCode from "react-native-qrcode-svg";
 import { copiarTexto } from "@utils/copiar";
+import { COPIAR_PIX_FALHOU } from "@domain/erros/mensagemDoErro";
 
 import {
   Pagamento,
@@ -18,16 +18,15 @@ import {
 } from "@domain/pagamento/pendencia";
 import { CHAVE_PENDENTES } from "@hooks/usePagamentosPendentes";
 import { paymentService } from "@services/paymentService";
+import { medir } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
 import { usePendenciaStore } from "@stores/pendenciaStore";
 import { fs } from "@stores/fonteStore";
 import { FaixaESelo } from "@components/FaixaESelo";
+import { QrDoPix } from "@components/QrDoPix";
 import { SaibaMaisDoPreco } from "@components/SaibaMaisDoPreco";
 import { useTema } from "@hooks/useTema";
 import { ContestarNaoRecebi } from "@components/ContestarNaoRecebi";
-
-// tema-fixo: o leitor do banco nao le o codigo invertido; o QR e branco nos dois temas.
-export const FUNDO_DO_QR = "#FFFFFF";
 
 function Botao({ titulo, onPress, claro, testID, desligado }: {
   titulo: string; onPress: () => void; claro?: boolean; testID: string; desligado?: boolean;
@@ -95,7 +94,9 @@ export function ModalDePagamento() {
   const [motivo, setMotivo] = useState("");
   const [erroRecebi, setErroRecebi] = useState(false);
   const [pixCopiado, setPixCopiado] = useState(false);
-  const recusado = recusadoPeloPush || recusadoAoVivo;
+  const [copiaFalhou, setCopiaFalhou] = useState(false);
+  // contestar-some-ao-fechar (DEC-304): quem fechou o modal e voltou depois da recusa so a conhece pelo refused_at.
+  const recusado = recusadoPeloPush || recusadoAoVivo || !!pagamento?.refused_at;
 
   useEffect(() => {
     if (!pagando || !accessToken) return;
@@ -113,6 +114,7 @@ export function ModalDePagamento() {
       setMotivo("");
       setErroRecebi(false);
       setPixCopiado(false);
+      setCopiaFalhou(false);
       statusAnterior.current = null;
     };
   }, [pagando, accessToken]);
@@ -129,7 +131,10 @@ export function ModalDePagamento() {
     !!pix.codigo &&
     (pix.viaAsaas ? pagamento.status !== "PAID" : podeAvisarQuePagou(pagamento.status) && !pagamento.contested);
   async function copiarPix() {
-    if (pix.codigo && (await copiarTexto(pix.codigo))) setPixCopiado(true);
+    if (!pix.codigo) return;
+    const copiou = await copiarTexto(pix.codigo);
+    setPixCopiado(copiou);
+    setCopiaFalhou(!copiou); // DEC-512
   }
 
   // pagamento-ja-paguei: o Asaas (webhook) e o profissional ("recebi" ou recusa) mudam o status por
@@ -158,6 +163,7 @@ export function ModalDePagamento() {
     setEnviando(true);
     try {
       const { data } = await paymentService.claim(pagando, accessToken);
+      void medir("informou_pagamento", {});
       setRecusadoAoVivo(false);
       statusAnterior.current = data?.status ?? "AWAITING_CONFIRMATION";
       setPagamento((p) => ({ ...(p ?? data), ...data, status: data?.status ?? "AWAITING_CONFIRMATION" }));
@@ -274,16 +280,18 @@ export function ModalDePagamento() {
                   profissional ou da loja nao aparece aqui. Sem gateway, o Pix do profissional, se houver chave (DEC-438). */}
               {mostraPix && pix.codigo ? (
                 <View testID={pix.viaAsaas ? "pix-do-gateway" : "pix-do-profissional"} style={{ gap: 10 }}>
-                  {/* tema-fixo: QR escuro sobre branco nos dois temas; o leitor do banco nao le o codigo invertido */}
-                  <View style={{ alignSelf: "center", padding: 8, backgroundColor: FUNDO_DO_QR, borderRadius: 12 }}>
-                    <QRCode value={pix.codigo} size={180} color={cores.forest} backgroundColor={FUNDO_DO_QR} />
-                  </View>
+                  <QrDoPix codigo={pix.codigo} />
                   {chave ? (
                     <Text selectable testID="pix-chave" style={{ color: cores.textPrimary, fontSize: fs(14), textAlign: "center" }}>
                       Chave Pix: {chave}
                     </Text>
                   ) : null}
                   <Botao titulo={pixCopiado ? "Copiado" : "Copiar Pix"} testID="pix-copiar" onPress={copiarPix} />
+                  {copiaFalhou ? (
+                    <Text testID="pix-copiar-erro" accessibilityLiveRegion="polite" style={{ color: cores.danger, fontSize: fs(13), textAlign: "center" }}>
+                      {COPIAR_PIX_FALHOU}
+                    </Text>
+                  ) : null}
                 </View>
               ) : null}
               {pix.viaAsaas && pagamento.status !== "PAID" ? (

@@ -16,6 +16,7 @@ import { useQueueStore } from "@stores/queueStore";
 import { useRatedStore } from "@stores/ratedStore";
 import { useVagaStore } from "@stores/vagaStore";
 
+import { trocarIdentificador } from "./medicao";
 import { queryClient } from "./queryClient";
 import { limparCacheSalvo } from "./queryPersist";
 
@@ -65,7 +66,8 @@ export async function limparDadosDaConta(): Promise<void> {
  */
 export async function limparAoEncerrarSessao(): Promise<void> {
   queryClient.clear();
-  await limparDadosDaConta();
+  // posthog-no-app (DEC-493): o codigo aleatorio da medicao nao liga uma conta a outra.
+  await Promise.all([limparDadosDaConta(), trocarIdentificador()]);
 }
 
 /**

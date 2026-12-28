@@ -28,6 +28,26 @@ describe('handleQueueNotification', () => {
     expect(f.alert).toHaveBeenCalledWith('Atendimento concluído', 'msg');
   });
 
+  // aviso-de-outro-atendimento: com servico em duas lojas, o inicio ou o fim em uma mudava a fila da outra.
+  it.each([
+    ['ATTENDANCE_STARTED', 'É a sua vez'],
+    ['ATTENDANCE_FINISHED', 'Atendimento concluído'],
+  ] as const)('%s de OUTRO attendance → alerta sem mexer na fila', (tipo, titulo) => {
+    const f = fx();
+    handleQueueNotification(notif(tipo, 'att-OUTRO'), f);
+    expect(f.updateQueue).not.toHaveBeenCalled();
+    expect(f.alert).toHaveBeenCalledWith(titulo, 'msg');
+  });
+
+  it('sem o id da fila (acabou de entrar) ou do aviso, vale como antes', () => {
+    const semFila = { ...fx(), activeAttendanceId: null };
+    handleQueueNotification(notif('ATTENDANCE_STARTED'), semFila);
+    expect(semFila.updateQueue).toHaveBeenCalledWith({ status: 'IN_PROGRESS' });
+    const semId = fx();
+    handleQueueNotification(notif('ATTENDANCE_FINISHED', ''), semId);
+    expect(semId.updateQueue).toHaveBeenCalledWith({ status: 'FINISHED' });
+  });
+
   it('ATTENDANCE_PROMOTED → só alerta (intenção virou fila; sem fila ativa local)', () => {
     const f = fx();
     handleQueueNotification(notif('ATTENDANCE_PROMOTED'), f);
@@ -125,11 +145,26 @@ describe('handleQueueNotification', () => {
     for (const type of ['CUT_ACCEPTED', 'CUT_REFUSED', 'CUT_EXPIRED'] as const) {
       const f = { ...fx(), pedidoDeCorteRespondido: jest.fn() };
       handleQueueNotification({ ...notif(type), cutRequestId: 'c1' }, f);
-      expect(f.pedidoDeCorteRespondido).toHaveBeenCalledWith('c1');
+      expect(f.pedidoDeCorteRespondido).toHaveBeenCalledWith('c1', type === 'CUT_ACCEPTED' ? 'aceita' : 'nao_aceita');
       expect(f.alert).toHaveBeenCalledTimes(1);
       const g = { ...fx(), pedidoDeCorteRespondido: jest.fn() };
       handleQueueNotification(notif(type), g);
       expect(g.pedidoDeCorteRespondido).not.toHaveBeenCalled();
     }
+  });
+
+  // aviso-de-horario-ocupado (DEC-515): SLOT_TAKEN tem aviso próprio; sem o motivo, segue "Pedido expirou".
+  it('CUT_EXPIRED com SLOT_TAKEN → o aviso do horário ocupado, no lugar de "Pedido expirou"', () => {
+    const f = { ...fx(), horarioDoPedidoOcupado: jest.fn() };
+    handleQueueNotification({ ...notif('CUT_EXPIRED'), cutRequestId: 'c1', reason: 'SLOT_TAKEN' }, f);
+    expect(f.horarioDoPedidoOcupado).toHaveBeenCalledWith(
+      { cutRequestId: 'c1', establishmentId: 'est-1', professionalId: null },
+      'msg',
+    );
+    expect(f.alert).not.toHaveBeenCalled();
+
+    handleQueueNotification({ ...notif('CUT_EXPIRED'), cutRequestId: 'c2' }, f);
+    expect(f.horarioDoPedidoOcupado).toHaveBeenCalledTimes(1);
+    expect(f.alert).toHaveBeenCalledWith('Pedido expirou', 'msg');
   });
 });

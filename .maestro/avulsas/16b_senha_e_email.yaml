@@ -18,8 +18,17 @@ onFlowComplete:
       ABERTURA: "1"
       FILA_FECHADA: "0"
     label: "16b.P0 · prepara a etapa"
+- runScript:
+    file: ../scripts/cliente.js
+    env:
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: "${'client_o' + output.TAG + '@teste.com'}"
+      NOME_CLIENTE: "Outra conta"
+    label: "16b.P1 · cria outra conta pela API (o e-mail repetido)"
 - runFlow:
     file: ../etapas/16b_senha_e_email.yaml
     env:
+      EMAIL_DE_OUTRA: "${'client_o' + output.TAG + '@teste.com'}"
       TAG: ${output.TAG}
     label: "16b.E1 · roda 16b_senha_e_email"

@@ -21,7 +21,52 @@ describe("Maestro — a etapa apaga o que criou (DEC-469)", () => {
     const servico = ler("src/services/profileService.ts");
     expect(servico).toContain("api.delete('/profile/delete/me'");
     expect(servico).toContain("current_password: currentPassword");
-    expect(script).toContain('tentar("DELETE", "/profile/delete/me", { current_password: SENHA }');
+    expect(script).toContain('tentar("DELETE", "/profile/delete/me", { current_password: senha }');
+    expect(script).toContain("var senha = SENHA;");
+  });
+
+  // limpeza-apaga-a-loja (25/12): a loja ficava (409) e passou de 200 no staging, o teto da lista do "Pra ontem" (03.07).
+  describe("apaga a loja e sai da fila antes das contas", () => {
+    type Pedido = { metodo: string; url: string; corpo: unknown; quem: string };
+    const rodar = (atendimentos: { id: string; status: string }[]) => {
+      const pedidos: Pedido[] = [];
+      const request = (url: string, o: { method: string; headers: Record<string, string>; body?: string }) => {
+        const corpo = o.body ? JSON.parse(o.body) : undefined;
+        const quem = (o.headers.Authorization ?? "").replace("Bearer ", "");
+        pedidos.push({ metodo: o.method, url, corpo, quem });
+        const ok = (dado: unknown) => ({ status: 200, body: JSON.stringify(dado) });
+        if (url === "/auth/login") {
+          return /^(client_c|prop_c)/.test(corpo.email) ? ok({ tokens: { access_token: corpo.email.slice(0, 6) } }) : { status: 401, body: "" };
+        }
+        if (url === "/attendances/client/me") return ok(atendimentos);
+        if (url === "/establishment/mine") return ok([{ id: "loja1", name: "Loja C1" }]);
+        return { status: 204, body: "" };
+      };
+      const output: Record<string, string> = {};
+      new Function("http", "json", "API", "SENHA", "TAG", "EXTRA", "output", "console", script)(
+        { request }, JSON.parse, "", "Teste@123", "1", "", output, { log: () => undefined },
+      );
+      return { pedidos: pedidos.filter((p) => p.url !== "/auth/login" && p.metodo !== "GET"), output };
+    };
+
+    it("cancela o que está em aberto, encerra o que começou, apaga a loja e depois as contas", () => {
+      const { pedidos, output } = rodar([
+        { id: "a1", status: "SCHEDULED" }, { id: "a2", status: "IN_PROGRESS" }, { id: "a3", status: "FINISHED" },
+      ]);
+      expect(pedidos.map((p) => `${p.quem} ${p.metodo} ${p.url}`)).toEqual([
+        "client PUT /attendances/a1/cancel",
+        "prop_c PATCH /attendances/a2/finish",
+        "prop_c DELETE /establishment/loja1",
+        "client DELETE /profile/delete/me",
+        "prop_c DELETE /profile/delete/me",
+      ]);
+      expect(pedidos[2].corpo).toEqual({ current_password: "Teste@123" });
+      expect(output.LIMPEZA).toBe("apagadas 2, ficaram 0");
+    });
+
+    it("sem nada em aberto, só a loja e as contas", () => {
+      expect(rodar([]).pedidos.map((p) => p.url)).toEqual(["/establishment/loja1", "/profile/delete/me", "/profile/delete/me"]);
+    });
   });
 
   it("só as contas da TAG da etapa: cada prefixo que os fluxos criam, e nenhuma conta fixa", () => {
@@ -51,6 +96,25 @@ describe("Maestro — a etapa apaga o que criou (DEC-469)", () => {
 
   it("o que a limpeza fez vai ao relatorio da rodada (sobra na rodada verde)", () => {
     expect(ler(".maestro/bateria.sh")).toMatch(/grep -h "JsConsole: limpeza" "\$pasta\/maestro\.log"[\s\S]*relatorio\.txt/);
+  });
+
+  it("a 16b troca a senha e o e-mail: a limpeza acha a conta com os novos", () => {
+    const etapa = ler(".maestro/etapas/16b_senha_e_email.yaml");
+    expect(etapa).toContain('text: "Teste@1234"');
+    expect(script).toContain('senha = "Teste@1234"');
+    expect(etapa).toContain("output.EMAIL_CONSULTA = 'client_c' + TAG + 'novo@teste.com'");
+  });
+
+  it("a 16b confere a recusa do e-mail de outra conta (Backend #219), com print", () => {
+    const etapa = ler(".maestro/etapas/16b_senha_e_email.yaml");
+    expect(etapa).toContain('visible: "Este e-mail já está em uso.*"');
+    expect(etapa).toContain('NOME: "16b_email_repetido"');
+    // O toque vai no fim do campo (o eraseText so apaga a esquerda do cursor), e o texto e conferido antes do Salvar.
+    expect(etapa.match(/point: "95%,50%"/g)).toHaveLength(2);
+    const conferido = etapa.indexOf("16.11c2");
+    expect(conferido).toBeGreaterThan(etapa.indexOf("16.11c ·"));
+    expect(etapa.indexOf("16.11e ·")).toBeGreaterThan(conferido);
+    expect(ler("src/domain/erros/mensagemDoErro.ts")).toContain("EMAIL_NOT_AVAILABLE: 'Este e-mail já está em uso.'");
   });
 
   it("a conta de consulta das campanhas (25, 26) entra como EXTRA", () => {

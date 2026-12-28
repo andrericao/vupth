@@ -26,8 +26,9 @@ import { PlaceAvatar } from "@components/PlaceAvatar";
 import { LiveDot } from "@components/LiveDot";
 import { ProfessionalWithQueue } from "@domain/professional/types";
 import { semOProprio } from "@domain/professional/proprio";
+import { medir, origemDaLoja, simNao } from "@services/medicao";
 import { useAuthStore } from "@stores/authStore";
-import { agruparPorExpediente, emIntervalo, estaNoExpediente, filaFechada } from "@domain/professional/expediente";
+import { agruparPorExpediente, emIntervalo, filaFechada } from "@domain/professional/expediente";
 import { resolveRating } from "@domain/establishment/rating";
 import { NotaDaLoja } from "@components/NotaDaLoja";
 import { BadgeAgendar } from "@components/BadgeAgendar";
@@ -49,6 +50,10 @@ type RouteParams = {
   establishmentId: string;
   /** Link compartilhado apontando um profissional (24/09). */
   profissional?: string;
+  /** Codigo de indicacao do link. */
+  ref?: string;
+  /** posthog-no-app (DEC-501): de onde a pessoa veio (origemDaLoja). */
+  origem?: string;
 };
 
 // Linha do profissional (Pencil CLIENT · 08 Estabelecimento).
@@ -82,6 +87,7 @@ function ProfessionalRow({
 }) {
   const { cores } = useTema();
   const queueCount = professional.queue_count ?? 0;
+  const naoRecebe = filaFechada(professional);
   const r = resolveRating(
     professional.rating_average,
     professional.rating_count,
@@ -123,21 +129,29 @@ function ProfessionalRow({
                 </Text>
               ) : (
                 <>
-                  <Text size="xs" color="$brandTextPrimary" fontFamily="$heading">
-                    {queueCount === 0 ? "Sem fila" : `${queueCount} na fila`}
-                  </Text>
-                  <Center width={3} height={3} borderRadius="$full" bg="$brandTextSecondary" />
-                  <Text size="xs" color="$brandTextSecondary">
-                    {queueCount === 0
-                      ? "Agora"
-                      : `~${formatWaitTime(professional.estimated_wait_minutes ?? 0)}`}
-                  </Text>
+                  {/* fila-fechada-nao-diz-agora (DEC-585): com a fila fechada ninguem novo entra; "Sem fila · Agora" ou o
+                      tempo de espera chamariam para uma fila que nao recebe. Quem ja esta nela continua contado. */}
+                  {(!naoRecebe || queueCount > 0) && (
+                    <Text size="xs" color="$brandTextPrimary" fontFamily="$heading">
+                      {queueCount === 0 ? "Sem fila" : `${queueCount} na fila`}
+                    </Text>
+                  )}
+                  {!naoRecebe && (
+                    <>
+                      <Center width={3} height={3} borderRadius="$full" bg="$brandTextSecondary" />
+                      <Text size="xs" color="$brandTextSecondary">
+                        {queueCount === 0
+                          ? "Agora"
+                          : `~${formatWaitTime(professional.estimated_wait_minutes ?? 0)}`}
+                      </Text>
+                    </>
+                  )}
                   {/* Intervalo e almoco ou saida rapida: a pessoa VOLTA e a fila
                       dela segue andando, por isso ela fica entre quem trabalha —
                       mas com o rotulo, senao a espera anunciada engana. */}
-                  {estaNoExpediente(professional.work_status) && professional.accepting_new === false && (
+                  {naoRecebe && (
                     <>
-                      <Center width={3} height={3} borderRadius="$full" bg="$brandTextSecondary" />
+                      {queueCount > 0 && <Center width={3} height={3} borderRadius="$full" bg="$brandTextSecondary" />}
                       <Text size="xs" color="$brandTextSecondary" fontFamily="$heading" testID={`fila-fechada-${professional.id}`}>
                         Fila fechada
                       </Text>
@@ -247,6 +261,17 @@ export function EstablishmentDetail() {
   // servicos virava a de quem esta Fora (fila-aberta-aparece-fechada, 18/10).
   const recebem = trabalhando.filter((p) => !filaFechada(p));
 
+  // posthog-no-app (DEC-501): uma vez por visita, quando a loja carrega.
+  const mediu = useRef(false);
+  useEffect(() => {
+    if (!establishment || mediu.current) return;
+    mediu.current = true;
+    void medir("viu_a_loja", {
+      origem: origemDaLoja(route.params as RouteParams),
+      aberta: simNao(isEffectivelyOpen(establishment)),
+    });
+  }, [establishment, route.params]);
+
   // Link compartilhado com `?profissional=` (24/09): assim que a loja e a
   // lista chegam, abre os servicos dele — uma vez so, para o voltar trazer a
   // pessoa a loja, e nao reabrir o profissional.
@@ -323,8 +348,8 @@ export function EstablishmentDetail() {
   const contatos = contatosDaLoja(establishment);
   const showPhoto = !!establishment.urlImage && !heroFailed;
   const minWait =
-    trabalhando.length > 0
-      ? Math.min(...trabalhando.map((p) => p.estimated_wait_minutes ?? 0))
+    recebem.length > 0
+      ? Math.min(...recebem.map((p) => p.estimated_wait_minutes ?? 0))
       : 0;
   // Secao vazia nao entra: loja com todo mundo em expediente nao ganha um
   // "Fora" vazio, e loja fechada (que leva todos a OFF) mostra so o "Fora".
@@ -459,7 +484,7 @@ export function EstablishmentDetail() {
           </Text>
           {/* agendar-ambar (18/10): o que da pra fazer com a loja fechada. */}
           {!isOpen && <BadgeAgendar pequeno testID="badge-agendar-loja" />}
-          {isOpen && trabalhando.length > 0 && (
+          {isOpen && recebem.length > 0 && (
             <>
               <Center width={3} height={3} borderRadius="$full" bg="$brandTextSecondary" />
               {/* `formatWaitTime(0)` devolve "Agora" — "menor espera Agora" fica

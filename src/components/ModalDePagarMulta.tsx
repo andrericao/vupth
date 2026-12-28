@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
-import QRCode from "react-native-qrcode-svg";
 
-import { FUNDO_DO_QR } from "@components/ModalDePagamento";
-import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
+import { QrDoPix } from "@components/QrDoPix";
+import { COPIAR_PIX_FALHOU, mensagemDoErro } from "@domain/erros/mensagemDoErro";
 import { penaltyService, type PagamentoDaMulta } from "@services/penaltyService";
 import { useAuthStore } from "@stores/authStore";
 import { useMultaStore } from "@stores/multaStore";
@@ -32,6 +31,7 @@ function ConteudoDaMulta() {
   const [pagamento, setPagamento] = useState<PagamentoDaMulta | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
+  const [copiaFalhou, setCopiaFalhou] = useState(false);
 
   // Ao abrir: gera (ou reabre, se já há um vigente) o Pix das multas.
   useEffect(() => {
@@ -65,7 +65,10 @@ function ConteudoDaMulta() {
   const expirou = pagamento?.status === "EXPIRED";
 
   async function copiar() {
-    if (codigo && (await copiarTexto(codigo))) setCopiado(true);
+    if (!codigo) return;
+    const copiou = await copiarTexto(codigo);
+    setCopiado(copiou);
+    setCopiaFalhou(!copiou); // DEC-512
   }
 
   return (
@@ -97,10 +100,7 @@ function ConteudoDaMulta() {
               {pagamento.holder_name ? <Text style={{ color: cores.textSecondary, fontSize: fs(13) }}>Para: {pagamento.holder_name}</Text> : null}
               {codigo ? (
                 <>
-                  {/* tema-fixo: QR escuro sobre branco nos dois temas; o leitor do banco nao le o codigo invertido */}
-                  <View style={{ alignSelf: "center", padding: 8, backgroundColor: FUNDO_DO_QR, borderRadius: 12 }}>
-                    <QRCode value={codigo} size={180} color={cores.forest} backgroundColor={FUNDO_DO_QR} />
-                  </View>
+                  <QrDoPix codigo={codigo} />
                   <Pressable
                     onPress={copiar}
                     testID="pagar-multa-copiar"
@@ -111,6 +111,11 @@ function ConteudoDaMulta() {
                       {copiado ? "Copiado" : "Copiar o código Pix"}
                     </Text>
                   </Pressable>
+                  {copiaFalhou ? (
+                    <Text testID="pagar-multa-copiar-erro" accessibilityLiveRegion="polite" style={{ color: cores.danger, fontSize: fs(13), textAlign: "center" }}>
+                      {COPIAR_PIX_FALHOU}
+                    </Text>
+                  ) : null}
                 </>
               ) : null}
               <Text style={{ color: cores.textSecondary, fontSize: fs(12) }}>A tela confirma sozinha quando o pagamento cair.</Text>

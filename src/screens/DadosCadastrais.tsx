@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Alert, TouchableOpacity } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { VStack, ScrollView, Text } from "@gluestack-ui/themed";
-import { User, Mail, Lock, MapPin } from "lucide-react-native";
+import { User, Mail, Lock, MapPin, IdCard } from "lucide-react-native";
 
 import { AppNavigatorRoutesProps } from "@routes/auth.routes";
 import { ScreenHeader } from "@components/ScreenHeader";
@@ -11,6 +11,7 @@ import { DeleteAccountModal } from "@components/DeleteAccountModal";
 import { FotoEditavel } from "@components/FotoEditavel";
 import type { AcaoDaFoto } from "@components/FotoEditavel";
 import { useAuthStore } from "@stores/authStore";
+import { faltaCpf, useCpfStore } from "@stores/cpfStore";
 import { profileService } from "@services/profileService";
 import { mensagemDoErro } from "@domain/erros/mensagemDoErro";
 import { addressService, AddressResponse } from "@services/addressService";
@@ -29,6 +30,8 @@ export function DadosCadastrais() {
   const logout = useAuthStore((s) => s.logout);
   const updateUser = useAuthStore((s) => s.updateUser);
 
+  const cpf = useCpfStore((s) => s.situacao);
+  const semCpf = useCpfStore(faltaCpf);
   const [mainAddress, setMainAddress] = useState<AddressResponse | null>(null);
 
   useFocusEffect(
@@ -130,6 +133,17 @@ export function DadosCadastrais() {
               value={displayName}
               onPress={() => navigation.navigate("editProfile")}
             />
+            {/* cpf-do-cliente (DEC-522): o numero nunca volta do servidor. Sem a situacao, a linha nao aparece. */}
+            {cpf && (
+              <MenuItem
+                icon={<IdCard size={20} color={cores.textPrimary} />}
+                label="CPF"
+                value={cpf.informed ? "Informado" : cpf.required ? "Não informado" : "Opcional"}
+                onPress={() => navigation.navigate("editCpf")}
+                testID="dados-cpf"
+                comAviso={semCpf}
+              />
+            )}
             <MenuItem
               icon={<Mail size={20} color={cores.textPrimary} />}
               label="E-mail"

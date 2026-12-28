@@ -58,6 +58,16 @@ describe('QueueStore', () => {
     expect(activeQueue).toEqual(sampleQueue);
   });
 
+  // fila-sem-atendimento (varredura 13): o app fechou no meio do "Entrando na fila...".
+  it('restoreQueue com a fila sem o id do atendimento: apaga e não restaura', async () => {
+    mockSecureStore.getItemAsync.mockResolvedValueOnce(JSON.stringify({ ...sampleQueue, attendanceId: undefined }));
+
+    await useQueueStore.getState().restoreQueue();
+
+    expect(useQueueStore.getState().activeQueue).toBeNull();
+    expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith(QUEUE_KEY);
+  });
+
   it('restoreQueue sem dados deve manter null', async () => {
     mockSecureStore.getItemAsync.mockResolvedValueOnce(null);
 

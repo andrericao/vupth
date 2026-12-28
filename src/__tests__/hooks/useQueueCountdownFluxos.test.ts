@@ -154,6 +154,38 @@ describe('useQueueCountdown — o que o servidor manda', () => {
     expect(leave).toHaveBeenCalled();
   });
 
+  // consulta-atrasada-na-fila-nova (varredura 15)
+  describe('trocou de fila com a consulta no ar', () => {
+    const adiado = () => {
+      let resolver!: (v: unknown) => void;
+      return { promessa: new Promise((r) => { resolver = r; }), resolver: (v: unknown) => resolver(v) };
+    };
+    const trocar = () => useQueueStore.setState({ activeQueue: fila({ attendanceId: 'b1', professionalId: 'p2' }) } as never);
+
+    it('a previsão da antiga não vai para a nova', async () => {
+      const espera = adiado();
+      mockWait.mockReturnValueOnce(espera.promessa);
+      mockWait.mockReturnValue(new Promise(() => {}));
+      montar(fila());
+      await avancar(1);
+      await act(async () => trocar());
+      await act(async () => espera.resolver({ data: { estimatedWaitingTime: 99, position: 9 } }));
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('a antiga cancelada não tira a pessoa da nova', async () => {
+      const hist = adiado();
+      mockHist.mockReturnValueOnce(hist.promessa);
+      mockHist.mockReturnValue(new Promise(() => {}));
+      montar(fila());
+      await avancar(1);
+      expect(mockHist).toHaveBeenCalledTimes(1);
+      await act(async () => trocar());
+      await act(async () => hist.resolver({ data: [{ id: 'a1', status: 'CANCELLED', services: [] }] }));
+      expect(leave).not.toHaveBeenCalled();
+    });
+  });
+
   it('histórico sem o atendimento, ou falhando: nada', async () => {
     mockHist.mockResolvedValueOnce({ data: [] });
     const { result } = montar(fila({ position: 2, initialPosition: 2 }));

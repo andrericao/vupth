@@ -1,3 +1,4 @@
+import { MENSAGEM_HORARIO_OCUPADO } from '@domain/schedule/encaixe';
 import { Alert, Linking, StyleSheet } from 'react-native';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '../utils/renderWithProviders';
@@ -5,7 +6,9 @@ import { ServiceSelection } from '@screens/ServiceSelection';
 import { establishmentService } from '@services/establishmentService';
 import { swapOfferService } from '@services/swapOfferService';
 import { cutRequestService } from '@services/cutRequestService';
+import { intentionsService } from '@services/intentionsService';
 import { useAuthStore } from '@stores/authStore';
+import { useCpfStore } from '@stores/cpfStore';
 import { usePendingSwapStore } from '@stores/pendingSwapStore';
 import { useQueueStore } from '@stores/queueStore';
 import { dataISO } from '@domain/establishment/horarios';
@@ -28,6 +31,14 @@ jest.mock('@hooks/useMeusCupons', () => ({ useMeusCupons: () => mockCupons }));
 jest.mock('@hooks/usePagamentoAdiantado', () => ({ ...jest.requireActual('@hooks/usePagamentoAdiantado'), usePagamentoAdiantado: () => false }));
 jest.mock('@hooks/useTabBarInset', () => ({ useTabBarInset: () => mockInset }));
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+const mockMedirRecusa = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+  medirRecusa: (...a: unknown[]) => mockMedirRecusa(...a),
+}));
 // pedir-encaixe (CLI-25): a chave 'encaixe' desligada aqui; o encaixe tem os proprios testes.
 jest.mock('@hooks/useRecursos', () => ({ useRecurso: () => false }));
 const mockPedirMonitoramento = jest.fn();
@@ -241,6 +252,32 @@ describe('ServiceSelection — portão de auth (modo visitante)', () => {
     expect(mockNavigate).not.toHaveBeenCalledWith('login', expect.anything());
   });
 
+  // cpf-do-cliente (DEC-522): com o Asaas ligado e sem CPF, nem entra na fila; com ele desligado, entra.
+  it('falta o CPF: avisa e não entra; "Informar CPF" pede a tela, e a escolha fica', async () => {
+    useAuthStore.setState({ isAuthenticated: true });
+    useCpfStore.getState().definir({ required: true, informed: false });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const { getByTestId, findByTestId } = renderWithProviders(<ServiceSelection />);
+    fireEvent.press(await findByTestId('service-s1', {}, { timeout: 15000 }));
+    fireEvent.press(getByTestId('primary-queue'));
+    const [titulo, , botoes] = alerta.mock.calls[0] as [string, string, { text: string; onPress?: () => void }[]];
+    expect(titulo).toBe('Informe o seu CPF');
+    expect(mockNavigate).not.toHaveBeenCalled();
+    act(() => botoes[1].onPress!());
+    expect(useCpfStore.getState().abrindo).toBe(true);
+    // Informado, o mesmo toque segue: o serviço continua marcado.
+    alerta.mockClear();
+    act(() => {
+      useCpfStore.getState().abriu();
+      useCpfStore.getState().definir({ required: true, informed: true });
+    });
+    fireEvent.press(getByTestId('primary-queue'));
+    confirmarChegada(alerta);
+    expect(mockNavigate).toHaveBeenCalledWith('queueStatus', expect.objectContaining({ serviceItemIds: ['s1'] }));
+    alerta.mockRestore();
+    act(() => useCpfStore.getState().definir(null));
+  });
+
   it('sem-agendar-consigo-mesmo: o profissional escolhido é o próprio usuário — avisa e não marca', async () => {
     useAuthStore.setState({ isAuthenticated: true, user: { id: 'p1', email: 'eu@vupth.com', roles: [] } });
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
@@ -274,6 +311,20 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     fireEvent.press(screen.getByTestId('more-options'));
     return screen;
   }
+
+  it('medição: seguir com a escolha mede uma vez por visita, só com as faixas', async () => {
+    useAuthStore.setState({ isAuthenticated: true });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const { getByTestId, findByTestId } = renderWithProviders(<ServiceSelection />);
+    fireEvent.press(await findByTestId('service-s1', {}, { timeout: 15000 }));
+    expect(mockMedir).not.toHaveBeenCalled();
+    fireEvent.press(getByTestId('primary-queue'));
+    act(() => confirmarChegada(alerta));
+    fireEvent.press(getByTestId('primary-queue'));
+    act(() => confirmarChegada(alerta));
+    alerta.mockRestore();
+    expect(mockMedir.mock.calls).toEqual([['escolheu_servicos', { quantos: '1', preco: 'ate_30' }]]);
+  });
 
   it('LOGADO: "Entrar por troca" publica a oferta EARLIER com os serviços escolhidos', async () => {
     useAuthStore.setState({ isAuthenticated: true, accessToken: 'tok' });
@@ -373,6 +424,8 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
         'tok',
       ),
     );
+    await waitFor(() => expect(mockMedir).toHaveBeenCalledWith('solicitou', { tipo: 'atendimento' }));
+    expect(mockMedirRecusa).not.toHaveBeenCalled();
   });
 
   // cupom-ativado-nao-computado (André, 24/10): o pedido de corte leva o cupom do toggle.
@@ -411,6 +464,8 @@ describe('ServiceSelection — menu "Mais opções" + entrar por troca (F8 fatia
     fireEvent.press(await findByTestId('corte-assim-que-abrir'));
     await waitFor(() => expect(alerta).toHaveBeenCalledWith('Cupom', expect.any(String)));
     expect(queryByTestId('valor-com-cupom')).toBeNull();
+    expect(mockMedirRecusa).toHaveBeenCalledWith({ response: { status: 422, data: { code: 'COUPON_NOT_ACTIVE' } } });
+    expect(mockMedir).not.toHaveBeenCalledWith('solicitou', expect.anything());
     alerta.mockRestore();
     mockCupons = [];
   });
@@ -852,6 +907,54 @@ describe('ServiceSelection — pedido de corte com dia e horário', () => {
     alerta.mockRestore();
   });
 
+  // solicitar-nos-dois-modos (DEC-484): em quem só usa agenda vale a mesma regra, por agenda_released.
+  describe('só agenda', () => {
+    const publica = intentionsService.getPublicAgenda as jest.Mock;
+    const comDia = (agenda_released: boolean) =>
+      publica.mockResolvedValue({ data: { frame: null, blocks: [], days: [{ date: dataISO(amanha()), store_open: true, agenda_released }] } });
+    beforeEach(() => setRouteParams({ ...OPEN_PARAMS, soAgenda: true }));
+    afterAll(() => publica.mockImplementation(() => Promise.resolve({ data: null })));
+
+    async function abrirAmanhaAs0930() {
+      const tela = renderWithProviders(<ServiceSelection />);
+      fireEvent.press(await tela.findByTestId('service-s1', {}, { timeout: 15000 }));
+      fireEvent.press(tela.getByTestId('primary-schedule'));
+      await tela.findByTestId('agenda-caixa');
+      await act(async () => {});
+      const dias = tela.getAllByText(String(amanha().getDate()));
+      fireEvent.press(dias[dias.length - 1]);
+      fireEvent.press(await tela.findByTestId('horario-09:30'));
+      return tela;
+    }
+
+    it('dia não liberado: "Solicitar agendamento" manda a solicitação com o horário', async () => {
+      comDia(false);
+      mockCreateCut.mockResolvedValue({ data: { id: 'cut-1', expires_at: new Date().toISOString() } });
+      const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      const tela = await abrirAmanhaAs0930();
+      expect(tela.getAllByText('Solicitar agendamento').length).toBeGreaterThan(0);
+      await act(async () => {
+        fireEvent.press(tela.getByTestId('confirmar-agendamento'));
+      });
+      expect(mockCreateCut.mock.calls[0][0].desiredTime).toMatch(/T09:30:00[+-]\d{2}:\d{2}$/);
+      expect(intentionsService.create).not.toHaveBeenCalled();
+      expect(alerta).toHaveBeenCalledWith('Pedido enviado', expect.any(String), [{ text: 'Ok' }]);
+      alerta.mockRestore();
+    });
+
+    it('dia liberado: agenda direto, sem solicitação', async () => {
+      comDia(true);
+      (intentionsService.create as jest.Mock).mockResolvedValue({ data: { id: 'i1' } });
+      const tela = await abrirAmanhaAs0930();
+      expect(tela.queryByText('Solicitar agendamento')).toBeNull();
+      await act(async () => {
+        fireEvent.press(tela.getByTestId('confirmar-agendamento'));
+      });
+      expect(intentionsService.create).toHaveBeenCalledTimes(1);
+      expect(mockCreateCut).not.toHaveBeenCalled();
+    });
+  });
+
   it('horário que já passou (422 fieldErrors.desiredTime): pede outro', async () => {
     mockCreateCut.mockRejectedValue({
       response: { status: 422, data: { code: 'VALIDATION_ERROR', fieldErrors: { desiredTime: 'must be in the future' } } },
@@ -884,6 +987,18 @@ describe('ServiceSelection — pedido de corte com dia e horário', () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await escolherAmanhaAs0930();
     expect(alerta).toHaveBeenCalledWith('Erro', 'Outra pessoa já pediu um horário próximo deste. Escolha outro.');
+    alerta.mockRestore();
+  });
+
+  // aviso-de-horario-ocupado (DEC-515): o horário já é de alguém.
+  it('horário que já tem dono (409 AGENDA_SLOT_TAKEN): pede outro e segue na tela', async () => {
+    mockCreateCut.mockRejectedValue({ response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } });
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mockNavigate.mockClear();
+    await escolherAmanhaAs0930();
+    expect(alerta).toHaveBeenCalledTimes(1);
+    expect(alerta).toHaveBeenCalledWith('Erro', MENSAGEM_HORARIO_OCUPADO);
+    expect(mockNavigate).not.toHaveBeenCalled();
     alerta.mockRestore();
   });
 

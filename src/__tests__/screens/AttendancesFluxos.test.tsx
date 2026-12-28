@@ -26,6 +26,12 @@ let mockPending: unknown[] = [];
 let mockRouteParams: Record<string, unknown> | undefined;
 const mockSetParams = jest.fn();
 
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
 jest.mock('expo-secure-store');
 // pedir-encaixe (CLI-25): o card do encaixe tem o proprio teste (CartoesDeEncaixe.test).
 jest.mock('@components/CartoesDeEncaixe', () => ({ CartoesDeEncaixe: () => null }));
@@ -414,14 +420,17 @@ describe('Atendimentos — meus agendamentos', () => {
     await tocarNoAlerta('Cancelar agendamento');
     expect(mockCancelIntention).toHaveBeenCalledWith('i1', 'tk', undefined);
     expect(mockRefetchIntentions).toHaveBeenCalled();
+    expect(mockMedir).toHaveBeenLastCalledWith('desistiu', { de: 'agendamento', multa: 'nao' });
   });
 
   it('400: já virou fila', async () => {
+    mockMedir.mockClear();
     mockCancelIntention.mockRejectedValue({ response: { status: 400 } });
     const { getAllByText } = renderWithProviders(<Attendances />);
     fireEvent.press(getAllByText('Cancelar')[0]);
     await tocarNoAlerta('Cancelar agendamento');
     expect(alertSpy).toHaveBeenLastCalledWith('Erro', 'Este agendamento já virou fila (ou já foi cancelado).');
+    expect(mockMedir).not.toHaveBeenCalled();
   });
 
   it('outro erro: a mensagem do servidor, ou a padrão', async () => {
@@ -476,6 +485,7 @@ describe('Atendimentos — meus agendamentos: filtros e multa (CLI-30)', () => {
     expect(alertSpy.mock.calls.at(-1)?.[1]).toContain('gera multa de R$ 5,00');
     await tocarNoAlerta('Cancelar agendamento');
     expect(mockCancelIntention).toHaveBeenLastCalledWith('p1', 'tk', 5);
+    expect(mockMedir).toHaveBeenLastCalledWith('desistiu', { de: 'agendamento', multa: 'sim' });
   });
 
   it('409 com outro valor: o aviso volta com a multa do servidor e repete com ela', async () => {

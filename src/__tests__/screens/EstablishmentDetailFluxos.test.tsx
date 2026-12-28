@@ -1,4 +1,5 @@
-import { Alert, Linking } from 'react-native';
+import { useReducer } from 'react';
+import { Alert, Linking, Text } from 'react-native';
 import { fireEvent } from '@testing-library/react-native';
 
 import { renderWithProviders } from '../utils/renderWithProviders';
@@ -16,12 +17,19 @@ let mockErro = false;
 let mockProfs: unknown[] = [];
 
 jest.mock('expo-secure-store');
+// posthog-no-app (DEC-501): o que a tela manda medir; o envio tem teste próprio (medicao.test.ts).
+const mockMedir = jest.fn();
+jest.mock('@services/medicao', () => ({
+  ...jest.requireActual('@services/medicao'),
+  medir: (...a: unknown[]) => mockMedir(...a),
+}));
+let mockParams: Record<string, unknown> = { establishmentId: 'e1' };
 // avisar-quando-abrir (CLI-26): o componente usa React Query e tem teste proprio (AvisarQuandoAbrir.test.tsx).
 jest.mock('@components/AvisarQuandoAbrir', () => ({ AvisarQuandoAbrir: () => null }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn() }),
-  useRoute: () => ({ params: { establishmentId: 'e1' } }),
+  useRoute: () => ({ params: mockParams }),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
@@ -77,6 +85,7 @@ const prof = (id: string, over: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockLoja = { ...LOJA };
+  mockParams = { establishmentId: 'e1' };
   mockCarregando = false;
   mockErro = false;
   mockProfs = [prof('a', { queue_count: 2, estimated_wait_minutes: 30 }), prof('b', { estimated_wait_minutes: 10, queue_count: 1 })];
@@ -92,6 +101,41 @@ describe('EstablishmentDetail — estados', () => {
   it('não achada', () => {
     mockErro = true;
     expect(renderWithProviders(<EstablishmentDetail />).getByText('Estabelecimento não encontrado')).toBeTruthy();
+  });
+});
+
+// A mesma tela desenhada de novo, sem remontar: é o que acontece quando a busca da loja responde.
+function TelaQueRedesenha() {
+  const [, redesenhar] = useReducer((n: number) => n + 1, 0);
+  return (
+    <>
+      <Text testID="redesenhar" onPress={redesenhar} />
+      <EstablishmentDetail />
+    </>
+  );
+}
+
+describe('EstablishmentDetail — medição (DEC-501)', () => {
+  it('mede a visita uma vez, quando a loja carrega, com a origem', () => {
+    mockParams = { establishmentId: 'e1', origem: 'recentes' };
+    mockLoja = null;
+    mockCarregando = true;
+    const tela = renderWithProviders(<TelaQueRedesenha />);
+    expect(mockMedir).not.toHaveBeenCalled();
+    mockLoja = { ...LOJA };
+    mockCarregando = false;
+    fireEvent.press(tela.getByTestId('redesenhar'));
+    mockLoja = { ...LOJA, name: 'Outro nome' };
+    fireEvent.press(tela.getByTestId('redesenhar'));
+    expect(tela.getByText('Outro nome')).toBeTruthy();
+    expect(mockMedir.mock.calls).toEqual([['viu_a_loja', { origem: 'recentes', aberta: 'sim' }]]);
+  });
+
+  it('loja fechada, vinda de um link de profissional', () => {
+    mockParams = { establishmentId: 'e1', profissional: 'a' };
+    mockLoja = { ...LOJA, open_status: 'CLOSED', is_open: false };
+    renderWithProviders(<EstablishmentDetail />);
+    expect(mockMedir).toHaveBeenCalledWith('viu_a_loja', { origem: 'link', aberta: 'nao' });
   });
 });
 
@@ -224,6 +268,34 @@ describe('EstablishmentDetail — os profissionais', () => {
     mockProfs = [prof('a', { accepting_new: false }), prof('b', { accepting_new: false })];
     const { queryByText } = renderWithProviders(<EstablishmentDetail />);
     expect(queryByText('Entrar com menor espera')).toBeNull();
+    // fila-fechada-nao-diz-agora (DEC-585): a loja segue aberta, sem prometer entrada na hora.
+    expect(queryByText('Aberto agora')).toBeTruthy();
+    expect(queryByText('sem espera')).toBeNull();
+  });
+
+  // fila-fechada-nao-diz-agora (DEC-585): a linha dizia "Sem fila · Agora · Fila fechada".
+  it('fila fechada: a linha não diz "Sem fila", "Agora" nem o tempo; quem já está na fila continua contado', () => {
+    mockProfs = [
+      prof('vazia', { accepting_new: false, queue_count: 0, estimated_wait_minutes: 0 }),
+      prof('andando', { accepting_new: false, queue_count: 2, estimated_wait_minutes: 25 }),
+    ];
+    const t = renderWithProviders(<EstablishmentDetail />);
+    expect(t.getByTestId('fila-fechada-vazia')).toBeTruthy();
+    expect(t.getByTestId('fila-fechada-andando')).toBeTruthy();
+    expect(t.queryByText('Sem fila')).toBeNull();
+    expect(t.queryByText('Agora')).toBeNull();
+    expect(t.queryByText(/25 min/)).toBeNull();
+    expect(t.getByText('2 na fila')).toBeTruthy();
+  });
+
+  it('a menor espera do cabeçalho só conta quem recebe', () => {
+    mockProfs = [
+      prof('fechada', { accepting_new: false, queue_count: 0, estimated_wait_minutes: 0 }),
+      prof('aberta', { accepting_new: true, queue_count: 3, estimated_wait_minutes: 40 }),
+    ];
+    const { getByText, queryByText } = renderWithProviders(<EstablishmentDetail />);
+    expect(getByText(/menor espera 40 min/)).toBeTruthy();
+    expect(queryByText('sem espera')).toBeNull();
   });
 
   it('o profissional com foto amplia a foto; a ⓘ abre as informações', () => {

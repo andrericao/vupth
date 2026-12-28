@@ -48,6 +48,9 @@ appId: ${APP_ID}
           id: "pix-chave"
           text: "Chave Pix: \\(11\\) 11111-1111"
           label: "22.04b3 · a chave Pix do profissional, com a máscara"
+      - assertVisible:
+          id: "qr-do-pix"
+          label: "22.04b3a · o QR do Pix, com o V da marca no centro (DEC-538)"
       - runFlow:
           file: ../apoio/para_o_andre.yaml
           env:
