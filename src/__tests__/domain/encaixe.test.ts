@@ -115,7 +115,7 @@ describe('a recusa do servidor ao agendar', () => {
     expect(mensagemDoAgendamento(422, 'INTENTION_BEFORE_QUEUE_END')).toMatch(/fila de hoje/);
     expect(mensagemDoAgendamento(409, 'PROFESSIONAL_AGENDA_FULL')).toMatch(/ocupado/);
     // horario-marcado-pelo-profissional (DEC-299): o texto do contrato do Backend.
-    expect(mensagemDoAgendamento(409, 'AGENDA_SLOT_TAKEN')).toBe('Este horário já está ocupado. Escolha outro.');
+    expect(mensagemDoAgendamento(409, 'AGENDA_SLOT_TAKEN')).toBe('Este horário acabou de ser ocupado. Escolha outro.');
     expect(mensagemDoAgendamento(400)).toMatch(/já passou/);
     expect(mensagemDoAgendamento(500)).toMatch(/Tente de novo/);
   });
