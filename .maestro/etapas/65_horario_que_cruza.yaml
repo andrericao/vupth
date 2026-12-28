@@ -1,0 +1,119 @@
+# cliente-em-duas-lojas (DEC-599, mockup ①, e DEC-600): o app avisa que o horario cruza com o de outra loja. So avisa: o
+# cliente escolhe outro, marca mesmo assim ou fecha no X. Antes de entrar na fila, o mesmo aviso.
+# Precisa do Backend feat/duas-lojas-cruzamento (rodada 55) no staging e da chave duas_lojas ligada; sem eles, o aviso nao
+# vem e a etapa FALHA no 65.06.
+# env: API, SENHA, EMAIL_CLIENTE, LOJA_A, LOJA_A_ID, PROF_A_ID, SERVICO_A_ID e, da loja B, TAG, LOJA, PROF_ID, SERVICO_ID
+appId: ${APP_ID}
+---
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    label: "65.01 · abre a loja B"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    label: "65.02 · escolhe o serviço"
+- tapOn:
+    id: "more-options"
+    label: "65.03 · toca em Mais opções"
+- tapOn:
+    id: "more-option-schedule"
+    label: "65.03b · toca em Agendar, no menu"
+- tapOn:
+    text: "Dia \\d+"
+    index: 0
+    label: "65.04 · escolhe amanhã"
+- extendedWaitUntil:
+    visible:
+      id: "horario-00:30"
+    timeout: ${30000 * LENTO}
+    label: "65.04b · os horários aparecem"
+- tapOn:
+    id: "horario-00:30"
+    label: "65.05 · escolhe 00:30, o mesmo da loja A"
+- tapOn:
+    id: "confirmar-agendamento"
+    label: "65.05b · toca em Agendar"
+- extendedWaitUntil:
+    visible: "Você já tem um horário perto deste"
+    timeout: ${30000 * LENTO}
+    label: "65.06 · o aviso vem antes de marcar"
+- assertVisible:
+    text: ".*das 00:30 às 01:00.*"
+    label: "65.07 · diz o horário da loja A"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "65_antes_de_marcar"
+      O_QUE: "O aviso Você já tem um horário perto deste, com a loja, as horas, Escolher outro horário, Marcar mesmo assim e o X (mockup 1 da DEC-599)."
+    label: "65.07p · print do aviso ao agendar"
+- tapOn:
+    id: "dialogo-fechar-x"
+    label: "65.08 · o X fecha o aviso"
+- extendedWaitUntil:
+    notVisible: "Você já tem um horário perto deste"
+    timeout: ${10000 * LENTO}
+    label: "65.08b · o aviso saiu"
+- assertNotVisible:
+    text: "Agendado"
+    label: "65.09 · nada foi marcado"
+- tapOn:
+    id: "confirmar-agendamento"
+    label: "65.10 · o horário continua escolhido: toca em Agendar de novo"
+- extendedWaitUntil:
+    visible: "Marcar mesmo assim"
+    timeout: ${30000 * LENTO}
+    label: "65.11 · o aviso volta"
+- tapOn:
+    text: "Marcar mesmo assim"
+    label: "65.12 · toca em Marcar mesmo assim"
+- extendedWaitUntil:
+    visible: "Agendado"
+    timeout: ${30000 * LENTO}
+    label: "65.13 · agendou"
+- runFlow:
+    file: ../apoio/fechar_aviso.yaml
+    label: "65.14 · fecha o Agendado"
+# DEC-600: agora a fila. O cliente entra na da loja A pela API; a da B cruza com ela.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+      PROF_ID: ${PROF_A_ID}
+      LOJA_ID: ${LOJA_A_ID}
+      SERVICO_ID: ${SERVICO_A_ID}
+    label: "65.15 · entra na fila da loja A (API)"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "65.16 · fecha os avisos que chegaram"
+- runFlow:
+    file: ../apoio/abrir_a_loja.yaml
+    label: "65.17 · abre a loja B de novo"
+- runFlow:
+    file: ../apoio/escolher_servico.yaml
+    label: "65.18 · escolhe o serviço"
+- tapOn:
+    id: "primary-queue"
+    label: "65.19 · toca em Entrar na fila"
+- extendedWaitUntil:
+    visible: "Entrar mesmo assim"
+    timeout: ${30000 * LENTO}
+    label: "65.20 · o aviso vem antes de entrar na fila"
+- assertVisible:
+    text: "Você já tem um horário perto deste"
+    label: "65.21 · com o mesmo título"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "65_antes_da_fila"
+      O_QUE: "O mesmo aviso ao entrar na fila, com Entrar mesmo assim e o X (DEC-600)."
+    label: "65.21p · print do aviso ao entrar na fila"
+- tapOn:
+    id: "dialogo-fechar-x"
+    label: "65.22 · o X fecha o aviso"
+- extendedWaitUntil:
+    visible:
+      id: "primary-queue"
+    timeout: ${10000 * LENTO}
+    label: "65.23 · segue na escolha do serviço, sem entrar na fila"
