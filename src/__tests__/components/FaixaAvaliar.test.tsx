@@ -104,6 +104,6 @@ describe('FaixaAvaliar', () => {
     set.mockRejectedValue(new Error('x'));
     const tela = render(<FaixaAvaliar />);
     fireEvent.press(await tela.findByTestId('faixa-avaliar-fechar'));
-    await waitFor(() => expect(tela.queryByTestId('faixa-avaliar')).toBeNull());
+    await waitFor(() => expect(tela.queryByTestId('faixa-avaliar') === null).toBe(true));
   });
 });

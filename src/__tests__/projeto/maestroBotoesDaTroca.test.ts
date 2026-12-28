@@ -17,6 +17,17 @@ describe("Maestro 37 — botões do pedido de troca", () => {
     expect(script).toMatch(/ACAO === "cancelar-oferta"[\s\S]*"DELETE", "\/swap-offers\/" \+ OFERTA_ID/);
   });
 
+  // bateria 2026-12-25_004723 (37.T3): sem entrar na fila pela tela, o app nunca pedia o token de push.
+  it("entra na fila pela tela e permite as notificações antes de conferir o token", () => {
+    const entra = avulsa.indexOf('id: "primary-queue"');
+    const permite = avulsa.indexOf('label: "37.AA');
+    const sai = avulsa.indexOf('label: "37.AB');
+    expect(entra).toBeGreaterThan(0);
+    expect(permite).toBeGreaterThan(entra);
+    expect(sai).toBeGreaterThan(permite);
+    expect(avulsa.indexOf('label: "37.T3')).toBeGreaterThan(sai);
+  });
+
   it("confere os dois botões, toca em Recusar e depois em Trocar", () => {
     const recusar = avulsa.indexOf('text: "Recusar"\n    label: "37.07');
     const trocar = avulsa.indexOf('text: "Trocar"\n    label: "37.12');

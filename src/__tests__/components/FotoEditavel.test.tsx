@@ -63,7 +63,7 @@ describe('FotoEditavel', () => {
       fireEvent.press(getByTestId('foto-editavel-camera'));
     });
     await act(async () => terminar());
-    await waitFor(() => expect(queryByText('Enviando…')).toBeNull());
+    await waitFor(() => expect(queryByText('Enviando…') === null).toBe(true));
     expect(getByText('Pôr foto')).toBeTruthy();
   });
 
