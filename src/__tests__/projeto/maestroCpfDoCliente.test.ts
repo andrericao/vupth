@@ -8,7 +8,7 @@ const SCRIPTS = fs.readdirSync(path.join(process.cwd(), ".maestro/scripts")).fil
 describe("Maestro — o CPF das contas de teste", () => {
   it("todo script que entra na fila, agenda ou pede troca informa o CPF antes", () => {
     const entram = SCRIPTS.filter((f) => /pedir\("POST", "\/(attendances(\/intentions)?|swap-offers)"/.test(ler(`scripts/${f}`)));
-    expect(entram.sort()).toEqual(["fechar_fila.js", "fila_pela_api.js", "marcar_amanha.js"]);
+    expect(entram.sort()).toEqual(["fechar_fila.js", "fila_pela_api.js", "marcar_amanha.js", "pagamento_pendente.js"]);
     for (const f of [...entram, "cliente.js"]) {
       const s = ler(`scripts/${f}`);
       expect(s).toContain('pedir("PUT", "/clients/me/cpf"');
