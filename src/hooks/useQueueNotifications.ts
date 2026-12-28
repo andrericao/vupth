@@ -14,7 +14,8 @@ import { QueueNotification, AttendanceStatus } from "@domain/queue/types";
 import { handleQueueNotification } from "@domain/queue/notifications";
 import { oferecerVezAdiantada } from "@utils/vezAdiantada";
 import { perguntarInicioSemCodigo } from "@utils/inicioSemCodigo";
-import { findMyPosition, QueueBroadcast } from "@domain/queue/broadcast";
+import { avisarHorarioOcupado } from "@utils/horarioOcupado";
+import { findMyPosition, minhaFrenteMudou, QueueBroadcast } from "@domain/queue/broadcast";
 
 /**
  * Tempo real da fila via STOMP. Assina DOIS destinos, na conexao UNICA do app
@@ -48,6 +49,7 @@ export function useQueueNotifications(enabled: boolean) {
           oferecerVezAdiantada,
           novoPedidoDeTroca: () => useConviteDeTrocaStore.getState().pedirBusca(),
           pedidoDeCorteRespondido: (cutRequestId, resposta) => void pedidoRespondido(cutRequestId, resposta),
+          horarioDoPedidoOcupado: avisarHorarioOcupado,
           pedidoDeTrocaEncerrado: (swapId) => {
             useConviteDeTrocaStore.getState().encerrar(swapId);
             void usePendingSwapStore.getState().removePending(swapId);
@@ -65,6 +67,9 @@ export function useQueueNotifications(enabled: boolean) {
       }
     });
 
+    // A minha frente na ultima mensagem, e de qual atendimento.
+    let vista: { attendanceId?: string; frente: string } | null = null;
+
     // Fila do estabelecimento: reflete posicao/espera sem esperar o poll.
     const sairDaFila = establishmentId
       ? assinar(`/topic/establishment/${establishmentId}/queue`, "personal", (message) => {
@@ -73,18 +78,21 @@ export function useQueueNotifications(enabled: boolean) {
             // ciclo-do-pedido-de-troca (DEC-282, regra final): a fila mudou, e um pedido de troca pode ter
             // morrido (a vez de quem pediu chegou) ou mudado de quem o ve (servico trocado). As listas buscam de novo.
             useConviteDeTrocaStore.getState().pedirBusca();
-            const mine = findMyPosition(payload, useQueueStore.getState().activeQueue?.attendanceId);
+            const fila = useQueueStore.getState().activeQueue;
+            const mine = findMyPosition(payload, fila?.attendanceId);
             // Nao estou na lista: pode ser transicao — quem conclui saida da
             // fila e o poll do /attendances/client/me (le o status real).
             if (!mine) return;
+            const anterior = vista && vista.attendanceId === fila?.attendanceId ? vista.frente : null;
+            vista = { attendanceId: fila?.attendanceId, frente: mine.frente };
             // posicao-em-tempo-real (DEC-499): alguem saiu, e quem esta depois ve a posicao e a previsao novas na hora.
             // Numa gravacao so: em duas, a segunda partia da fila antiga e podia desfazer a primeira.
             void updateQueue({
               status: mine.status as AttendanceStatus,
               // Como no servidor: 1 = o proximo; quem esta em atendimento nao conta.
               position: mine.peopleAhead + 1,
-              enteredAt: Date.now(),
-              estimatedMinutes: mine.minutesAhead,
+              // Entrou alguem atras de mim: a espera segue descontando de onde estava (DEC-597).
+              ...(minhaFrenteMudou(mine, anterior, fila) ? { enteredAt: Date.now(), estimatedMinutes: mine.minutesAhead } : {}),
             });
           } catch (e) {
             if (__DEV__) console.log("[ws] erro ao processar fila", e);

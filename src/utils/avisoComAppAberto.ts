@@ -15,6 +15,8 @@ import { useQuedaBruscaStore } from "@stores/quedaBruscaStore";
 import { quedaBruscaDoPush } from "@domain/queda/quedaBrusca";
 import { avisarTrocaFeitaDoServidor } from "@domain/queue/trocaFeita";
 import { avisarRecusaDoPedido, recusaDoPedido } from "@domain/queue/recusaDoPedido";
+import { horarioOcupado } from "@domain/queue/horarioOcupado";
+import { avisarHorarioOcupado } from "@utils/horarioOcupado";
 
 /** O que o push e o aviso ao vivo trazem: o mesmo title, body e data (com o type). */
 export type ConteudoDoAviso = { title?: string | null; body?: string | null; data?: unknown };
@@ -59,6 +61,12 @@ export function mostrarAvisoComAppAberto(conteudo: ConteudoDoAviso): void {
   const recusado = recusaDoPedido(dados);
   if (recusado) {
     avisarRecusaDoPedido(Alert.alert, recusado);
+    return;
+  }
+  // aviso-de-horario-ocupado (DEC-515): o pedido se encerrou; o aviso leva a escolher outro horario.
+  const ocupado = horarioOcupado(dados);
+  if (ocupado) {
+    avisarHorarioOcupado(ocupado, conteudo.body);
     return;
   }
   if (dados.type === "SWAP_OFFER_CREATED") {
