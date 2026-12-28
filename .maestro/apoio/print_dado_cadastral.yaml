@@ -1,0 +1,27 @@
+# nativewind-no-app-de-teste (DEC-454): de Dados cadastrais, abre um dado (Dados pessoais, CPF ou Senha), tira o print e volta.
+# Só textos e ids que o app da dev também tem: o "antes" roda nele.
+# env: LINHA (o nome na lista), VE (um texto ou placeholder da tela), NOME, O_QUE
+appId: ${APP_ID}
+---
+- tapOn:
+    text: ${LINHA}
+    index: 0
+    label: "dado · abre o dado"
+- extendedWaitUntil:
+    visible: ${VE}
+    timeout: ${15000 * LENTO}
+    label: "dado · vê a tela do dado"
+- runFlow:
+    file: para_o_andre.yaml
+    env:
+      NOME: ${NOME}
+      O_QUE: ${O_QUE}
+    label: "dado · print"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "dado · volta a Dados cadastrais"
+- extendedWaitUntil:
+    visible: "E-mail"
+    timeout: ${15000 * LENTO}
+    label: "dado · vê Dados cadastrais"

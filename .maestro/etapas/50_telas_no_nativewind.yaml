@@ -1,0 +1,284 @@
+# nativewind-no-app-de-teste (DEC-454): as telas que vao para o NativeWind, printadas no claro, no escuro e com a
+# letra maior (+4), para o André comparar com o print de antes (a mesma etapa rodada no app da dev).
+# Hoje: Recentes, Alterar e-mail, CPF, Alterar senha, Dados pessoais e Sistema. Cada tela nova entra aqui, com os seus prints. Termina no claro e na letra Normal.
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Perfil"
+    retryTapIfNoChange: true
+    label: "50.01 · toca em Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "50.02 · logado: vê CONTA"
+- runFlow:
+    file: ../apoio/escolher_tema.yaml
+    env:
+      TEMA: "claro"
+    label: "50.03 · tema claro"
+- tapOn:
+    text: "Recentes"
+    label: "50.04 · abre Recentes"
+- extendedWaitUntil:
+    visible:
+      id: "recentes-faltas"
+    timeout: ${15000 * LENTO}
+    label: "50.05 · vê as faltas"
+- assertVisible:
+    id: "recentes-multas"
+    label: "50.06 · vê as multas"
+- assertVisible:
+    id: "recentes-atividades"
+    label: "50.07 · vê as últimas atividades"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_recentes_claro_${VERSAO_DA_TELA}"
+      O_QUE: "Recentes no claro (${VERSAO_DA_TELA}): títulos FALTAS, MULTAS PENDENTES e ÚLTIMAS ATIVIDADES, textos e espaços iguais aos de antes."
+    label: "50.08 · print de Recentes no claro"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.09 · volta ao Perfil"
+- tapOn:
+    text: "Dados cadastrais"
+    label: "50.09a · abre Dados cadastrais"
+- tapOn:
+    text: "E-mail"
+    index: 0
+    label: "50.09b · abre E-mail"
+- extendedWaitUntil:
+    visible: "E-mail atual"
+    timeout: ${15000 * LENTO}
+    label: "50.09c · vê E-mail atual (texto: o app da dev não tem o id)"
+- assertVisible:
+    text: "Novo e-mail"
+    label: "50.09d · vê Novo e-mail"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_email_claro_${VERSAO_DA_TELA}"
+      O_QUE: "Alterar e-mail no claro (${VERSAO_DA_TELA}): E-mail atual em destaque, campo Novo e-mail e Salvar."
+    label: "50.09e · print de Alterar e-mail"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.09f · volta a Dados cadastrais"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "CPF"
+      VE: "000.000.000-00"
+      NOME: "50_cpf_claro_${VERSAO_DA_TELA}"
+      O_QUE: "CPF no claro (${VERSAO_DA_TELA}): a explicação, o campo e Salvar."
+    label: "50.09f1 · print do CPF"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "Senha"
+      VE: "Confirmar nova senha"
+      NOME: "50_senha_claro_${VERSAO_DA_TELA}"
+      O_QUE: "Alterar senha no claro (${VERSAO_DA_TELA}): os três campos e Salvar apagado."
+    label: "50.09f2 · print de Alterar senha"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "Dados pessoais"
+      VE: "Sobrenome"
+      NOME: "50_dados_claro_${VERSAO_DA_TELA}"
+      O_QUE: "Dados pessoais no claro (${VERSAO_DA_TELA}): os campos e as opções de gênero."
+    label: "50.09f3 · print de Dados pessoais"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.09g · volta ao Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "50.09h · vê CONTA"
+- runFlow:
+    file: ../apoio/print_sistema.yaml
+    env:
+      NOME: "50_sistema_claro_${VERSAO_DA_TELA}"
+      O_QUE: "Sistema no claro (${VERSAO_DA_TELA}): o botão Verificar atualização e a linha da versão."
+    label: "50.09i · print de Sistema"
+- runFlow:
+    file: ../apoio/escolher_tema.yaml
+    env:
+      TEMA: "escuro"
+    label: "50.10 · tema escuro"
+- tapOn:
+    text: "Recentes"
+    label: "50.11 · abre Recentes"
+- extendedWaitUntil:
+    visible:
+      id: "recentes-faltas"
+    timeout: ${15000 * LENTO}
+    label: "50.12 · vê as faltas"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_recentes_escuro_${VERSAO_DA_TELA}"
+      O_QUE: "Recentes no escuro (${VERSAO_DA_TELA}): fundo grafite e textos legíveis, nada branco."
+    label: "50.13 · print de Recentes no escuro"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.14 · volta ao Perfil"
+- tapOn:
+    text: "Dados cadastrais"
+    label: "50.14a · abre Dados cadastrais"
+- tapOn:
+    text: "E-mail"
+    index: 0
+    label: "50.14b · abre E-mail"
+- extendedWaitUntil:
+    visible: "E-mail atual"
+    timeout: ${15000 * LENTO}
+    label: "50.14c · vê E-mail atual (texto: o app da dev não tem o id)"
+- assertVisible:
+    text: "Novo e-mail"
+    label: "50.14d · vê Novo e-mail"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_email_escuro_${VERSAO_DA_TELA}"
+      O_QUE: "Alterar e-mail no escuro (${VERSAO_DA_TELA}): fundo grafite, textos e campo legíveis."
+    label: "50.14e · print de Alterar e-mail"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.14f · volta a Dados cadastrais"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "CPF"
+      VE: "000.000.000-00"
+      NOME: "50_cpf_escuro_${VERSAO_DA_TELA}"
+      O_QUE: "CPF no escuro (${VERSAO_DA_TELA}): a explicação, o campo e Salvar."
+    label: "50.14f1 · print do CPF"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "Senha"
+      VE: "Confirmar nova senha"
+      NOME: "50_senha_escuro_${VERSAO_DA_TELA}"
+      O_QUE: "Alterar senha no escuro (${VERSAO_DA_TELA}): os três campos e Salvar apagado."
+    label: "50.14f2 · print de Alterar senha"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "Dados pessoais"
+      VE: "Sobrenome"
+      NOME: "50_dados_escuro_${VERSAO_DA_TELA}"
+      O_QUE: "Dados pessoais no escuro (${VERSAO_DA_TELA}): os campos e as opções de gênero."
+    label: "50.14f3 · print de Dados pessoais"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.14g · volta ao Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "50.14h · vê CONTA"
+- runFlow:
+    file: ../apoio/print_sistema.yaml
+    env:
+      NOME: "50_sistema_escuro_${VERSAO_DA_TELA}"
+      O_QUE: "Sistema no escuro (${VERSAO_DA_TELA}): o botão Verificar atualização e a linha da versão."
+    label: "50.14i · print de Sistema"
+- runFlow:
+    file: ../apoio/escolher_fonte.yaml
+    env:
+      PASSO: "4"
+    label: "50.15 · letra +4"
+- tapOn:
+    text: "Recentes"
+    label: "50.16 · abre Recentes"
+- extendedWaitUntil:
+    visible:
+      id: "recentes-faltas"
+    timeout: ${15000 * LENTO}
+    label: "50.17 · vê as faltas"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_recentes_letra4_${VERSAO_DA_TELA}"
+      O_QUE: "Recentes no escuro com a letra +4 (${VERSAO_DA_TELA}): os textos crescem como no resto do app."
+    label: "50.18 · print de Recentes com a letra +4"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.19 · volta ao Perfil"
+- tapOn:
+    text: "Dados cadastrais"
+    label: "50.19a · abre Dados cadastrais"
+- tapOn:
+    text: "E-mail"
+    index: 0
+    label: "50.19b · abre E-mail"
+- extendedWaitUntil:
+    visible: "E-mail atual"
+    timeout: ${15000 * LENTO}
+    label: "50.19c · vê E-mail atual (texto: o app da dev não tem o id)"
+- assertVisible:
+    text: "Novo e-mail"
+    label: "50.19d · vê Novo e-mail"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "50_email_letra4_${VERSAO_DA_TELA}"
+      O_QUE: "Alterar e-mail no escuro com a letra +4 (${VERSAO_DA_TELA}): os textos crescem."
+    label: "50.19e · print de Alterar e-mail"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.19f · volta a Dados cadastrais"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "CPF"
+      VE: "000.000.000-00"
+      NOME: "50_cpf_letra4_${VERSAO_DA_TELA}"
+      O_QUE: "CPF no escuro com a letra +4 (${VERSAO_DA_TELA}): a explicação, o campo e Salvar."
+    label: "50.19f1 · print do CPF"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "Senha"
+      VE: "Confirmar nova senha"
+      NOME: "50_senha_letra4_${VERSAO_DA_TELA}"
+      O_QUE: "Alterar senha no escuro com a letra +4 (${VERSAO_DA_TELA}): os três campos e Salvar apagado."
+    label: "50.19f2 · print de Alterar senha"
+- runFlow:
+    file: ../apoio/print_dado_cadastral.yaml
+    env:
+      LINHA: "Dados pessoais"
+      VE: "Sobrenome"
+      NOME: "50_dados_letra4_${VERSAO_DA_TELA}"
+      O_QUE: "Dados pessoais no escuro com a letra +4 (${VERSAO_DA_TELA}): os campos e as opções de gênero."
+    label: "50.19f3 · print de Dados pessoais"
+- tapOn:
+    id: "back-button"
+    retryTapIfNoChange: true
+    label: "50.19g · volta ao Perfil"
+- extendedWaitUntil:
+    visible: "CONTA"
+    timeout: ${15000 * LENTO}
+    label: "50.19h · vê CONTA"
+- runFlow:
+    file: ../apoio/print_sistema.yaml
+    env:
+      NOME: "50_sistema_letra4_${VERSAO_DA_TELA}"
+      O_QUE: "Sistema no escuro com a letra +4 (${VERSAO_DA_TELA}): o botão Verificar atualização e a linha da versão."
+    label: "50.19i · print de Sistema"
+- runFlow:
+    file: ../apoio/escolher_fonte.yaml
+    env:
+      PASSO: "0"
+    label: "50.20 · volta a letra Normal"
+- runFlow:
+    file: ../apoio/escolher_tema.yaml
+    env:
+      TEMA: "claro"
+    label: "50.21 · volta ao claro"
