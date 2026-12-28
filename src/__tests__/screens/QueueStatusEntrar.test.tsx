@@ -269,7 +269,7 @@ describe('QueueStatus — entrar na fila', () => {
     ['sem rede', new Error('Network Error'), 'Sem conexão com o servidor. Confira a sua internet.'],
     ['com ele mesmo (422)', { response: { status: 422, data: { code: 'SELF_BOOKING_NOT_ALLOWED' } } }, 'Você não pode marcar um horário com você mesmo. Escolha outro profissional.'],
     ['sem explicação', { response: { status: 409, data: {} } }, 'Não foi possível agendar. Tente novamente.'],
-    ['horário ocupado', { response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } }, 'Este horário já está ocupado. Escolha outro.'],
+    ['horário ocupado', { response: { status: 409, data: { code: 'AGENDA_SLOT_TAKEN' } } }, 'Este horário acabou de ser ocupado. Escolha outro.'],
     ['a fila já prevê', { response: { status: 422, data: { code: 'QUEUE_TARGET_NOT_FEASIBLE' } } }, 'A fila já prevê te atender nesse horário ou depois. Escolha um horário mais adiante.'],
     ['horário passado', { response: { status: 400, data: { code: 'INVALID_ARGUMENT' } } }, 'Horário inválido. Escolha um horário no futuro.'],
   ])('agendamento recusado, %s: diz o que aconteceu', async (_caso, erro, texto) => {
