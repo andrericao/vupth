@@ -242,7 +242,7 @@ describe('ScheduleModal — barra de encaixe', () => {
       const tela = await tentarAs9(alerta);
 
       expect(tela.props.onClose).not.toHaveBeenCalled();
-      await waitFor(() => expect(tela.queryByTestId('horario-09:00')).toBeNull());
+      await waitFor(() => expect(!!tela.queryByTestId('horario-09:00')).toBe(false));
 
       (intentionsService.create as jest.Mock).mockResolvedValueOnce({ data: {} });
       fireEvent.press(tela.getByTestId('horario-10:00'));
