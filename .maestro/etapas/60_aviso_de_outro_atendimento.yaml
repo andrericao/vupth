@@ -1,0 +1,108 @@
+# aviso-de-outro-atendimento: com servico em duas lojas, "É a sua vez" e "Atendimento concluído" da loja B avisam, mas a
+# fila da loja A, que o app guarda, segue aguardando. Antes, a tela virava "Em atendimento" e depois "Concluído" ate a
+# proxima consulta ao servidor (de 30 s a 2 min): por isso a conferencia vem logo depois do OK.
+# Comeca com o cliente ja na fila da loja A e o app reaberto no Inicio.
+# env: API, SENHA, EMAIL_CLIENTE, LOJA_A, PROF_A, EMAIL_PROF_B, PROF_B_ID, LOJA_B_ID, SERVICO_B_ID
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Início"
+    label: "60.01 · toca em Início"
+- extendedWaitUntil:
+    visible:
+      id: "card-da-fila"
+    timeout: ${60000 * LENTO}
+    label: "60.02 · espera o card da fila"
+- tapOn:
+    id: "card-da-fila"
+    label: "60.03 · abre a fila (liga o tempo real)"
+- runFlow:
+    file: ../apoio/esperar_a_fila.yaml
+    label: "60.04 · espera a fila, fechando os avisos"
+- assertVisible:
+    id: "queue-professional"
+    text: ${PROF_A}
+    label: "60.05 · a fila guardada é a da loja A"
+# So agora entra na B: o app ja guardou a A.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "entrar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+      PROF_ID: ${PROF_B_ID}
+      LOJA_ID: ${LOJA_B_ID}
+      SERVICO_ID: ${SERVICO_B_ID}
+    label: "60.06 · entra na fila da loja B pela API"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "60.07 · fecha os avisos que chegaram"
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "iniciar"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+      EMAIL_PROF: ${EMAIL_PROF_B}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "60.08 · o profissional da loja B inicia (API)"
+- extendedWaitUntil:
+    visible: "É a sua vez! Seu atendimento começou."
+    timeout: ${30000 * LENTO}
+    label: "60.09 · o aviso da loja B aparece"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "60.10 · OK fecha o aviso"
+- assertVisible:
+    id: "queue-position"
+    label: "60.11 · a loja A segue aguardando"
+- assertVisible:
+    id: "queue-professional"
+    text: ${PROF_A}
+    label: "60.12 · com o profissional da loja A"
+- assertNotVisible:
+    text: "Em atendimento"
+    label: "60.13 · não virou Em atendimento"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "60_inicio_na_outra_loja"
+      O_QUE: "Depois do início na loja B, a tela segue Aguardando, na loja A (aviso-de-outro-atendimento)."
+    label: "60.13p · print depois do início na outra loja"
+# Recebido: sem isso, o lembrete de pagamento pendente cobriria a fila.
+- runScript:
+    file: ../scripts/fila_pela_api.js
+    env:
+      ACAO: "finalizar"
+      RECEBIDO: "1"
+      API: ${API}
+      SENHA: ${SENHA}
+      EMAIL_CLIENTE: ${EMAIL_CLIENTE}
+      EMAIL_PROF: ${EMAIL_PROF_B}
+      ATENDIMENTO_ID: ${output.ATENDIMENTO_ID}
+    label: "60.14 · o profissional da loja B finaliza (API)"
+- extendedWaitUntil:
+    visible: "Seu atendimento foi concluído."
+    timeout: ${30000 * LENTO}
+    label: "60.15 · o aviso de concluído aparece"
+- runFlow:
+    file: ../apoio/fechar_avisos_ao_vivo.yaml
+    label: "60.16 · OK fecha os avisos (vem também o do pagamento)"
+- assertVisible:
+    id: "queue-position"
+    label: "60.17 · a loja A segue aguardando"
+- assertVisible:
+    id: "queue-professional"
+    text: ${PROF_A}
+    label: "60.18 · com o profissional da loja A"
+- assertNotVisible:
+    id: "finish-home"
+    label: "60.19 · não virou Concluído"
+- runFlow:
+    file: ../apoio/para_o_andre.yaml
+    env:
+      NOME: "60_fim_na_outra_loja"
+      O_QUE: "Depois do fim na loja B, a tela segue Aguardando, na loja A (aviso-de-outro-atendimento)."
+    label: "60.19p · print depois do fim na outra loja"
