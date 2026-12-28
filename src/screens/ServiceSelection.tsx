@@ -46,6 +46,7 @@ import {
   horarioDoPedido,
   MENSAGEM_HORARIO_JA_PEDIDO,
 } from "@domain/queue/pedidoDeCorte";
+import { MENSAGEM_HORARIO_OCUPADO } from "@domain/schedule/encaixe";
 import { comFuso, quandoDoPedido } from "@domain/queue/horarioDoCorte";
 import { contaComMultas, lembreteDaMulta, origemDaMulta, reais } from "@domain/queue/multasPendentes";
 import { usePreviaDoDesconto } from "@hooks/usePreviaDoDesconto";
@@ -535,6 +536,8 @@ export function ServiceSelection() {
           ? MENSAGEM_SO_AGENDA
           : code === "AGENDA_SLOT_REQUESTED"
           ? MENSAGEM_HORARIO_JA_PEDIDO
+          : code === "AGENDA_SLOT_TAKEN" // DEC-515: o horario ja e de alguem
+          ? MENSAGEM_HORARIO_OCUPADO
           : code === "CUT_REQUEST_NOT_ALLOWED"
           ? // Desde o Backend d8039b5 (DEC-27) o servidor aceita o pedido com o
             // profissional em Fora; o codigo so volta de backend anterior.

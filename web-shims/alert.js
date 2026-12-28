@@ -54,6 +54,7 @@ function criarEstilo() {
       background: rgba(0,0,0,.45); padding: 24px;
     }
     .vupth-alert-box {
+      position: relative;
       background: #FFFFFF; color: #163300;
       border-radius: 20px; padding: 24px;
       max-width: 420px; width: 100%;
@@ -88,6 +89,13 @@ function criarEstilo() {
     .vupth-alert-btn[data-peso="vazado-perigo"] { color: #B3261E; }
     .vupth-alert-btn[data-peso="vazado"]:hover,
     .vupth-alert-btn[data-peso="vazado-perigo"]:hover { background: #E2F6D5; }
+    /* horario-ocupado-com-x (DEC-535): o cancelar no canto da caixa. */
+    .vupth-alert-x {
+      position: absolute; top: 6px; right: 6px; width: 44px; height: 44px;
+      border: 0; background: transparent; color: #163300; font-size: 18px; cursor: pointer;
+    }
+    .vupth-alert-x + .vupth-alert-title { padding-right: 32px; }
+    .vupth-alert-x:focus-visible,
     .vupth-alert-btn:focus-visible { outline: 2px solid #163300; outline-offset: 2px; }
   `;
   document.head.appendChild(style);
@@ -111,6 +119,20 @@ export function alertWeb(title, message, buttons, options) {
 
   const box = document.createElement("div");
   box.className = "vupth-alert-box";
+
+  const lista = normalizarBotoes(buttons);
+  const cancelavel = options?.cancelable !== false;
+  const botaoCancelar = lista.find((b) => b?.style === "cancel");
+  const noX = options?.cancelarNoX ? botaoCancelar : undefined;
+  if (noX) {
+    const x = document.createElement("button");
+    x.className = "vupth-alert-x";
+    x.type = "button";
+    x.setAttribute("aria-label", noX.text ?? "Fechar");
+    x.textContent = "✕";
+    x.onclick = () => fechar(noX.onPress);
+    box.appendChild(x);
+  }
 
   if (title) {
     const h = document.createElement("h2");
@@ -140,10 +162,6 @@ export function alertWeb(title, message, buttons, options) {
     if (typeof onPress === "function") onPress();
   }
 
-  const lista = normalizarBotoes(buttons);
-  const cancelavel = options?.cancelable !== false;
-  const botaoCancelar = lista.find((b) => b?.style === "cancel");
-
   function aoTeclar(e) {
     if (e.key !== "Escape" || !cancelavel) return;
     fechar(botaoCancelar?.onPress ?? options?.onDismiss);
@@ -151,6 +169,7 @@ export function alertWeb(title, message, buttons, options) {
 
   const comEstilo = lista.map((b) => ({ estilo: b?.style }));
   lista.forEach((b, i) => {
+    if (b === noX) return;
     const btn = document.createElement("button");
     btn.className = "vupth-alert-btn";
     btn.type = "button";
